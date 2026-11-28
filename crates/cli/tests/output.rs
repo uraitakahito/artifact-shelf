@@ -190,31 +190,22 @@ fn 英語で_無いページは_置き場の文を英語の枠に入れて出す
 
 #[test]
 fn 英語で_本物の_server_の英語の誤りが_英語の枠に入る() {
-    // 16 MiB を超える本文は、サーバーの守りの層が 413 で断る（その文は、サーバーが言語で出し分ける）。
+    // `api` の命令は、答えの本文をそのまま stdout に出す。崩れた頁の印の断り（400）の文は、サーバーが言語で出し分ける。
+    // （前は 16 MiB を超える本文の 413 で見ていたが、サーバーは本文を読む前に断ってつなぎを閉じるので、送っている途中の CLI が
+    // 「応えない」になる回が在った。本文を送らない頼みで見る。）
     let s = Server::start();
-    let big = vec![b'a'; 16 * 1024 * 1024 + 1];
-    let ran = run_with(
-        &s.url,
-        &[
-            "api",
-            "/api/projects/p/keys/AI-22/kinds/plan/pages",
-            "--input",
-            "-",
-            "--content-type",
-            "text/html",
-        ],
-        EN,
-        Some(&big),
-    );
+    let ran = run_with(&s.url, &["api", "/api/pages?nextToken=ff"], EN, None);
     assert_eq!(ran.code, 1, "{}", ran.stderr);
     assert!(
-        ran.stdout.contains("The body is too large (up to 16 MiB)"),
+        ran.stdout.contains(
+            "Cannot read nextToken (pass the nextToken from the previous answer unchanged)"
+        ),
         "{}",
         ran.stdout
     );
     assert_eq!(
         ran.stderr,
-        "pagetray: The page store returned 413 PayloadTooLarge: POST /api/projects/p/keys/AI-22/kinds/plan/pages\n"
+        "pagetray: The page store returned 400 ValidationException: GET /api/pages?nextToken=ff\n"
     );
     no_japanese(&ran.stdout);
 }
