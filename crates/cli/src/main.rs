@@ -6,12 +6,14 @@
 
 mod client;
 mod file;
+mod help;
+mod i18n;
 mod lang;
 mod names;
 mod output;
 mod page;
 
-use clap::{Args, CommandFactory, Parser, Subcommand};
+use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand};
 use client::{Failure, REFUSED, Route, Store, TIMEOUT};
 use serde_json::json;
 use std::io::{Read, Write};
@@ -91,7 +93,16 @@ struct ApiArgs {
 }
 
 fn main() -> ExitCode {
-    let cli = Cli::parse();
+    // 言語を決めてから、その言語の help を付けた命令の木で引数を読む（`--help` と使い方の誤りは、ここで出て終わる）。
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    let lang = lang::decide(&args, &Cli::command(), |name| std::env::var(name).ok());
+    i18n::choose(lang);
+    let mut command = command();
+    let mut matches = command.get_matches_mut();
+    let cli = match Cli::from_arg_matches_mut(&mut matches) {
+        Ok(cli) => cli,
+        Err(e) => e.format(&mut command).exit(),
+    };
     let runtime = match tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
@@ -111,14 +122,19 @@ fn main() -> ExitCode {
     }
 }
 
+/// 決めた言語の help を付けた命令の木。
+fn command() -> clap::Command {
+    help::localize(Cli::command(), i18n::chosen())
+}
+
 /// 命令を動かし、stdout に出す字を返す。
 async fn run(cli: Cli) -> Result<Vec<u8>, Failure> {
     if let Command::Completion { shell } = cli.command {
         let mut script = Vec::new();
-        clap_complete::generate(shell, &mut Cli::command(), "pagetray", &mut script);
+        clap_complete::generate(shell, &mut command(), "pagetray", &mut script);
         return Ok(script);
     }
-    let store = Store::new(&cli.url, lang::from_env(|name| std::env::var(name).ok()))?;
+    let store = Store::new(&cli.url, i18n::chosen())?;
     match cli.command {
         Command::Status(args) => status(&store, &args).await,
         Command::Page(command) => page::run(&store, command).await,
