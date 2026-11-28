@@ -169,11 +169,11 @@ fn 処理の中の_warn_の行は記録の_file_と_stdout_に出る() {
     let log = read(&db, "server.log");
     assert!(
         log.lines()
-            .any(|l| l.contains(" WARN ") && l.contains("castlist: つながらない")),
+            .any(|l| l.contains(" WARN ") && l.contains("castlist: cannot connect")),
         "{log}"
     );
     let out = server.stdout();
-    assert!(out.contains("castlist: つながらない"), "{out}");
+    assert!(out.contains("castlist: cannot connect"), "{out}");
     server.stop();
     remove_db(&db);
 }

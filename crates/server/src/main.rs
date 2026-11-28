@@ -24,7 +24,7 @@ use tokio_util::sync::CancellationToken;
 async fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if !args.is_empty() {
-        eprintln!("{USAGE}");
+        eprintln!("{}", pagetray_server::usage());
         return ExitCode::from(2);
     }
     let path = PathBuf::from(env_or("PAGETRAY_DB", "/data/pages.db"));
@@ -58,9 +58,6 @@ async fn main() -> ExitCode {
         }
     }
 }
-
-/// 使い方。引数は取らない。
-const USAGE: &str = "使い方: pagetray-server（image の中では /pagetray-server。環境変数 PAGETRAY_DB・PAGETRAY_LISTEN などで起きる。引数は取らない）";
 
 /// 起きて、止める合図まで受け続ける。
 async fn serve(

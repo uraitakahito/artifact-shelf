@@ -10,6 +10,7 @@ use pagetray_sdk::output::{AddReviewMarksOutput, SetReplyStateOutput};
 use crate::db::{Db, Marked, PageKey, PageRow, Party, Reply};
 use crate::errors::{Failure, invalid};
 use crate::events::{Events, Note};
+use crate::i18n::text;
 use crate::pages::{is_dot, parse_page_path};
 use crate::record::Record;
 
@@ -26,13 +27,13 @@ fn page_key<'a>(
     n: &str,
 ) -> Result<PageKey<'a>, String> {
     if is_dot(project) {
-        return Err("project に . と .. は使えない".to_owned());
+        return Err(text("project-dots"));
     }
     if is_dot(key) {
-        return Err("key に . と .. は使えない".to_owned());
+        return Err(text("key-dots"));
     }
     // 頭に 0 の無い 18 桁までは、定義が見てある。
-    let n = n.parse().map_err(|_| "n は 1 以上の数".to_owned())?;
+    let n = n.parse().map_err(|_| text("n-positive"))?;
     Ok(PageKey {
         project,
         key,
@@ -43,7 +44,7 @@ fn page_key<'a>(
 
 fn not_found() -> NotFound {
     NotFound {
-        message: "そのページは無い".to_owned(),
+        message: text("page-not-found"),
     }
 }
 
@@ -60,11 +61,10 @@ pub async fn set_reply_state(
     const OPERATION: &str = "SetReplyState";
     let page = page_key(&input.project, &input.key, &input.kind, &input.n).map_err(invalid)?;
     // 形（waiting・answered と pm・review・tpm）は定義が見てある。
-    let reply =
-        Reply::parse(&input.state).ok_or_else(|| invalid("state は waiting か answered"))?;
+    let reply = Reply::parse(&input.state).ok_or_else(|| invalid(text("reply-state")))?;
     let on = match input.on.as_deref() {
         None => Party::Pm,
-        Some(on) => Party::parse(on).ok_or_else(|| invalid("on は pm・review・tpm のどれか"))?,
+        Some(on) => Party::parse(on).ok_or_else(|| invalid(text("reply-on")))?,
     };
     match db
         .set_reply(&page, reply, on)
@@ -85,7 +85,7 @@ pub async fn set_reply_state(
         }
         Marked::Missing => Err(not_found().into()),
         Marked::Refused => Err(Conflict {
-            message: "そのページは、on の相手の返事を待っていない（何も替えていない）".to_owned(),
+            message: text("reply-not-waiting"),
         }
         .into()),
     }
@@ -110,14 +110,11 @@ pub async fn add_review_marks(
     let page = page_key(&input.project, &input.key, &input.kind, &input.n).map_err(invalid)?;
     // 判定の形（4 つの字）は定義が見てある。
     if input.verdict.is_some() && page.kind != "review" {
-        return Err(invalid("判定を書けるのは、kind が review のページだけ").into());
+        return Err(invalid(text("review-verdict-kind")).into());
     }
     let targets = input.targets.as_deref().unwrap_or_default();
     if targets.len() > MAX_TARGETS || !targets.iter().all(|t| is_target(t)) {
-        return Err(invalid(
-            "targets は、置き場のページの path（/<project>/<key>/<kind>-<n>.html）か https の URL（2048 字まで）を、100 個まで",
-        )
-        .into());
+        return Err(invalid(text("review-targets")).into());
     }
     match db
         .add_marks(&page, input.verdict.as_deref(), targets, MAX_TARGETS as i64)
@@ -137,8 +134,6 @@ pub async fn add_review_marks(
             Ok(record.into())
         }
         Marked::Missing => Err(not_found().into()),
-        Marked::Refused => {
-            Err(invalid("足すと、ページ 1 枚の見た物が 100 個を超える（何も替えていない）").into())
-        }
+        Marked::Refused => Err(invalid(text("review-targets-full")).into()),
     }
 }
