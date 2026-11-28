@@ -209,9 +209,9 @@ pub fn fields<'a>(fields: &'a str, known: &[&str]) -> Result<Vec<&'a str>, Failu
         .filter(|f| !f.is_empty())
         .collect();
     if let Some(unknown) = wanted.iter().find(|f| !known.contains(f)) {
-        return Err(Failure::usage(format!(
-            "--json に無い欄: {unknown}（選べるのは {}）",
-            known.join(",")
+        return Err(Failure::usage(crate::i18n::text_with(
+            "out-json-unknown-field",
+            &[("field", unknown), ("fields", &known.join(","))],
         )));
     }
     Ok(wanted)

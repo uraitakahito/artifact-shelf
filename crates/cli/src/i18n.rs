@@ -7,7 +7,7 @@
 //! - 鍵の節は 2 つ:
 //!   - help の字（`help-…`・`value-…`・`choice-…`）: 鍵は、命令の木から機械で作る（[`crate::help`]）。コードに鍵の字は書かない。
 //!   - 出力の字（stdout・stderr に出す文）: 鍵を字でじかに書いて [`text`]・[`text_with`] で引く
-//!     （試験が、コードの中の鍵と訳の file を突き合わせる）。今はまだ無い（コードに日本語のまま）。
+//!     （`out-…`。試験が、コードの中の鍵と訳の file を突き合わせ、日本語の字を、移す前の字の写しと比べる）。
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::fmt::Display;

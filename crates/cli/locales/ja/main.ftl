@@ -137,4 +137,97 @@ choice-verdict-concerns = 気になる所あり
 choice-verdict-reject = 直すべき
 choice-verdict-not-assessed = 見られなかった
 
-## 出力の字（stdout・stderr に出す文）。まだ無い（コードに日本語のまま。AI-48 の次の段で、ここへ移す）。
+## 出力の字（stdout・stderr に出す文。out-<何の文か>）。コードが鍵を字で名指して引く（src/i18n.rs の text・text_with）。
+## 日本語の字を替える時は、試験の写しの表（src/i18n.rs の JA_OUTPUT）も一緒に直す（roster と担当が、この日本語を読む）。
+## 頭の「pagetray: 」と行の終わりの改行は、コードが足す。行をまたぐ出力は、行ごとの鍵に分ける。物の名や数え方（枚・個）を
+## 値で埋めて文を使い回さない（言語で語順が変わるので、ページの文と file の文を分ける）。
+
+# 置き場に頼む所（src/client.rs）。out-refused の what は「何をしようとしたか」の文（…-refused の鍵）、message は置き場の言う訳。
+out-url-not-http = 置き場の URL は http:// で始める（相手は、この Mac の中の置き場だけ）: { $url }
+out-refused = { $what }（{ $status } { $kind }）: { $message }
+out-no-answer-in-time = 10 秒で答えが無い
+out-request-unbuildable = 要求を組めない: { $error }
+out-request-unbuildable-uri = 要求を組めない（{ $uri }）: { $error }
+out-not-api-shape = 置き場（{ $url }）の答えが、API の形でない（置き場の URL が違う？）: { $error }
+out-down = 置き場（{ $url }）が応えない: { $why }
+out-content-type-not-header = 本文の種類（--content-type）を header にできない（{ $value }）: { $error }
+out-answer-unreadable-in-time = 置き場の答えを読めない: 10 秒で読み終えない
+out-answer-unreadable = 置き場の答えを読めない: { $error }
+out-answer-stalled = 置き場の答えが { $seconds } 秒届かない（途中で止まった）
+out-answer-cut = 置き場の答えが途中で切れた: { $error }
+out-unknown-operation = 置き場（{ $url }）が、この CLI（pagetray { $version }）の呼ぶ操作を知らない（置き場の版が古い）。置き場を上げて、版を合わせる
+
+# どの命令にも（src/main.rs・src/output.rs）
+out-cannot-start = 動かせない: { $error }
+out-cannot-write-output = 出力を書けない: { $error }
+out-stdin-unreadable = stdin を読めない: { $error }
+out-file-unreadable = file を読めない（{ $file }）: { $error }
+out-cannot-write-file = file に書けない（{ $file }）: { $error }
+out-no-delete = PAGETRAY_NO_DELETE が付いているので、消さない（何も消していない）
+out-browser-failed = { $program } が開けなかった（{ $status }）: { $url }
+out-browser-unrunnable = { $program } を動かせない（{ $error }）。URL: { $url }
+out-json-unknown-field = --json に無い欄: { $field }（選べるのは { $fields }）
+out-project-here-unknown = 今いる folder がわからない: { $error }
+out-project-name = project の名は、英数字と . _ - で 255 字まで: { $name }
+
+# status
+out-status-refused = 置き場が生きていると答えなかった
+out-status-store = 置き場: { $url }（{ $state }）
+out-status-alive = 生きている
+out-status-server-version = サーバーの版: { $version }
+out-status-cli-version = pagetray の版: { $version }
+
+# backup
+out-backup-refused = 置き場が DB の写しを返さなかった
+out-backup-cannot-write = 写しを書けない（{ $file }）: { $error }
+out-backup-not-sqlite = SQLite の file でない
+out-backup-stopped = 合図（{ $signal }）で止めた。書きかけの写しは消した（{ $file }）
+out-backup-done = 写した: { $file }（{ $size } bytes）
+out-signal-unavailable = 止める合図を受けられない: { $error }
+
+# api
+out-api-path = path は / で始める（/api/pages など）: { $path }
+out-api-field = --field は 名=値 の形で書く: { $field }
+out-api-refused = 置き場が { $status } { $kind } を返した: { $method } { $path }
+
+# page と file の両方（一覧・消す前の確かめ・並べる時の区切り）
+out-list-refused = 置き場が一覧を返さなかった
+out-more = 続きがある（次の頁は、同じ命令に --next-token { $token } を付けて打つ）
+out-delete-confirm-hint = 消すには、同じ命令に --yes を付ける
+out-list-separator = ・
+
+# page
+out-page-list-empty = 合うページは無い
+out-page-name-usage = ページの URL か <project>/<key>/<種類>-<番号> を書く: { $page }
+out-page-reply-refused = 返事の状態を書けない: { $url }
+out-page-view-refused = ページを読めない: { $url }
+out-page-put-refused = 置き場がページを受け取らなかった
+out-page-delete-usage = 消すページの URL か、--project <名> [--key <KEY> [--kind <種類>]] を書く
+out-page-delete-none = 置き場に、消すページは無い
+out-page-delete-confirm = 消すページ（{ $n } 枚。戻せない。まだ消していない）:
+out-page-delete-done = 消した（{ $n } 枚）:
+out-page-delete-refused = 置き場がページを消さなかった
+out-page-watch-refused = 置き場が新着を流さなかった
+
+# file
+out-file-list-empty = 合う file は無い
+out-file-name-usage = file の URL か <project>/<key>/files/<語>-<番号>.<拡張子> を書く: { $file }
+out-file-view-binary = 画像と PDF の中身は端末に出さない。-o <file> で file に書くか、pipe でつなぐ
+out-file-view-refused = file を読めない: { $url }
+out-file-put-name = --name は <語>.<拡張子>。語は英小文字・数字・- _ で 64 字まで（英小文字か数字で始まる）: { $name }
+out-file-put-no-extension = file の名に拡張子が無い。--name <語>.<拡張子> で名を付ける: { $file }
+out-file-put-type = .{ $ext } は置けない（置けるのは { $types }）
+out-file-put-empty = file が空: { $file }
+out-file-put-too-large = file が大きすぎる（{ $size } bytes。1 つ { $mib } MiB まで）: { $file }
+out-file-put-mismatch = 中身が .{ $ext } の形でない: { $file }
+out-file-put-exif = 注意: この JPEG には EXIF があり、写した場所（位置情報）が入っているかもしれない。消すなら、exiftool -all= などで消してから置く: { $file }
+out-file-put-secret = 秘密（token・鍵）の形の字が { $lines } 行目にあるので、置かない（何も送っていない）。消してから置き直す。わざと置くなら --allow-secret を付ける: { $file }
+out-file-put-secret-allowed = 注意: 秘密（token・鍵）の形の字が { $lines } 行目にあるが、--allow-secret が付いているので置く: { $file }
+out-file-put-unreviewed = 画像と PDF は、置く前に人が中身を見る（何も送っていない）。その file を開いて（担当なら Read tool で）、token・鍵・個人の情報・ほかの人の画面・この Mac の path（home の folder の名など）が写っていないかを確かめ、--reviewed を付けて打ち直す: { $file }
+out-file-put-refused = 置き場が file を受け取らなかった
+out-file-delete-usage = 消す file の URL か、--project <名> [--key <KEY> [--name <語>.<拡張子>]] を書く
+out-file-delete-name = --name は <語>.<拡張子>: { $name }
+out-file-delete-none = 置き場に、消す file は無い
+out-file-delete-confirm = 消す file（{ $n } 個。戻せない。まだ消していない）:
+out-file-delete-done = 消した（{ $n } 個）:
+out-file-delete-refused = 置き場が file を消さなかった
