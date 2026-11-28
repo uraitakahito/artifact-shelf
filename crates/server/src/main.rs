@@ -69,9 +69,11 @@ async fn serve(
     // 開けない時（移行に落ちた・外のキーの崩れた行がある）は、訳を出して起きない。
     let db = Arc::new(Db::open(path).await?);
     let listener = tokio::net::TcpListener::bind(&listen).await?;
+    // 待ち受けた所を出す（port を 0 にして空いた port を取らせた時も、取れた port が読める）。
     tracing::info!(
-        "pagetray {} listen={listen} db={}{}",
+        "pagetray {} listen={} db={}{}",
         env!("CARGO_PKG_VERSION"),
+        listener.local_addr()?,
         path.display(),
         castlist
             .as_ref()
