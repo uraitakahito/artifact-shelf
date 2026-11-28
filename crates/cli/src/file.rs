@@ -14,122 +14,78 @@ use serde_json::{Map, Value};
 use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
 
+// help の字（命令と引数の説明・値の名）は、ここに書かない。訳の file（locales/{en,ja}/main.ftl）に置き、起こす時に
+// 鍵（help-file-<命令>・help-file-<命令>-<欄の名>・value-<欄の名>）から差し替える（crate::help）。
 #[derive(Subcommand)]
 pub enum FileCommand {
-    /// file を絞って探す（新しい順）
     List(ListArgs),
-    /// file の中身を出す（画像と PDF は、端末には出さない。-o か pipe で）
     View(ViewArgs),
-    /// file を置く（番号は置き場が決める。同じ名で置き直すと次の番号になる）
     Put(PutArgs),
-    /// file を消す（戻せない）。まず消す物を一覧で出し、--yes を付けた時だけ消す
     Delete(DeleteArgs),
 }
 
 #[derive(Args)]
 pub struct ListArgs {
-    /// project の名（`.` は、今いる folder の path から作る）。無ければ、どの project も
-    #[arg(
-        short,
-        long,
-        env = "PAGETRAY_PROJECT",
-        value_name = "名",
-        allow_hyphen_values = true
-    )]
+    #[arg(short, long, env = "PAGETRAY_PROJECT", allow_hyphen_values = true)]
     project: Option<String>,
-    /// 課題の Key
     #[arg(short, long, value_name = "KEY")]
     key: Option<String>,
-    /// 置いた担当の役割
-    #[arg(long, value_name = "役割")]
+    #[arg(long)]
     role: Option<String>,
-    /// 置いた担当の居場所
     #[arg(long, value_name = "ID")]
     workspace: Option<String>,
-    /// 名（`<語>.<拡張子>`）の字を探す
-    #[arg(short, long = "query", value_name = "語")]
+    #[arg(short, long = "query")]
     q: Option<String>,
-    /// 古い順に出す
     #[arg(long)]
     oldest: bool,
-    /// 出す件数（1〜1000）。続きがあれば、続きの印を stderr に出す
-    #[arg(short = 'L', long, default_value_t = 50, value_name = "件", value_parser = clap::value_parser!(i32).range(1..=1000))]
+    #[arg(short = 'L', long, default_value_t = 50, value_parser = clap::value_parser!(i32).range(1..=1000))]
     limit: i32,
-    /// 前の答えの続き（前に出た続きの印をそのまま書く。同じ並びの物だけ）
-    #[arg(long, value_name = "印")]
+    #[arg(long)]
     next_token: Option<String>,
-    /// JSON で出す。欄を `name,url` のように名指すと、その欄だけ
-    #[arg(long, value_name = "欄", num_args = 0..=1, default_missing_value = "", require_equals = true)]
+    #[arg(long, num_args = 0..=1, default_missing_value = "", require_equals = true)]
     json: Option<String>,
 }
 
 #[derive(Args)]
 pub struct ViewArgs {
-    /// file の URL か、`<project>/<key>/files/<語>-<番号>.<拡張子>`
     #[arg(allow_hyphen_values = true)]
     file: String,
-    /// 中身を file に書く
     #[arg(short, long, value_name = "FILE")]
     output: Option<PathBuf>,
 }
 
 #[derive(Args)]
 pub struct PutArgs {
-    /// 置く file
     file: PathBuf,
-    /// project の名（`.` は、今いる folder の path から作る）
-    #[arg(
-        short,
-        long,
-        env = "PAGETRAY_PROJECT",
-        value_name = "名",
-        allow_hyphen_values = true
-    )]
+    #[arg(short, long, env = "PAGETRAY_PROJECT", allow_hyphen_values = true)]
     project: String,
-    /// 課題の Key
     #[arg(short, long, value_name = "KEY")]
     key: String,
-    /// 置く名（`<語>.<拡張子>`）。無ければ、file の名から作る
-    #[arg(long, value_name = "名")]
+    #[arg(long)]
     name: Option<String>,
-    /// 置く人の役割
-    #[arg(
-        long,
-        env = "PAGETRAY_ROLE",
-        default_value = "human",
-        value_name = "役割"
-    )]
+    #[arg(long, env = "PAGETRAY_ROLE", default_value = "human")]
     role: String,
-    /// 置く人の居場所
     #[arg(long, default_value = "", value_name = "ID")]
     workspace: String,
-    /// 中身を開いて、秘密や個人の情報が写っていないかを見た（画像と PDF に要る）
     #[arg(long)]
     reviewed: bool,
-    /// 字の file に秘密の形があっても置く
     #[arg(long)]
     allow_secret: bool,
-    /// 置いた file の記録を JSON で出す（既定は URL と、ページからの参照）
     #[arg(long)]
     json: bool,
 }
 
 #[derive(Args)]
 pub struct DeleteArgs {
-    /// 消す file の URL か、`<project>/<key>/files/<語>-<番号>.<拡張子>`（`-` で始まる名は、URL で書くか `--` の後ろに書く）
     // いくつも受ける引数に `-` で始まる値を許すと、後ろの `--yes` まで値として読んでしまうので、許さない。
     #[arg(conflicts_with_all = ["project", "key", "name"])]
     files: Vec<String>,
-    /// この project の file を消す（--key が無ければ、project の file をみな）。環境変数からは読まない
-    #[arg(short, long, value_name = "名", allow_hyphen_values = true)]
+    #[arg(short, long, allow_hyphen_values = true)]
     project: Option<String>,
-    /// この Key の file だけ
     #[arg(short, long, value_name = "KEY", requires = "project")]
     key: Option<String>,
-    /// この名（`<語>.<拡張子>`）の file だけ（どの番号も）
-    #[arg(long, value_name = "名", requires = "key")]
+    #[arg(long, requires = "key")]
     name: Option<String>,
-    /// 一覧を見せるだけでなく、本当に消す
     #[arg(long)]
     yes: bool,
 }

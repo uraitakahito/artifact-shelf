@@ -1,37 +1,45 @@
 //! `pagetray page …`: ページを探す・読む・置く・消す・返事の状態を書く・新着を待つ。
 
 use crate::client::{Failure, Route, Store, TIMEOUT};
+use crate::help;
 use crate::names::{is_page_path, is_segment, parse_page_path};
 use crate::output::{self, page_record, page_state};
 use aws_smithy_types::Blob;
+use clap::builder::PossibleValue;
 use clap::{Args, Subcommand, ValueEnum};
 use serde_json::{Map, Value};
 use std::io::{IsTerminal, Read, Write};
 use std::path::PathBuf;
 
+// help の字（命令と引数の説明・値の名）は、ここに書かない。訳の file（locales/{en,ja}/main.ftl）に置き、起こす時に
+// 鍵（help-page-<命令>・help-page-<命令>-<欄の名>・value-<欄の名>）から差し替える（crate::help）。
 #[derive(Subcommand)]
 pub enum PageCommand {
-    /// ページを絞って探す（新しい順）
     List(ListArgs),
-    /// ページの本文を出す
     View(ViewArgs),
-    /// ページを置く（番号は置き場が決める。置き直すと次の番号になる）
     Put(PutArgs),
-    /// ページを消す（戻せない）。まず消す物を一覧で出し、--yes を付けた時だけ消す
     Delete(DeleteArgs),
-    /// ページの返事の状態（返事待ち・答えた）を書く
     Reply(ReplyArgs),
-    /// ページが置かれるたびに 1 行出す（止めるまで待ち続ける）
     Watch(WatchArgs),
 }
 
 /// 返事の状態。API の `reply`・`state` の値と同じ名。
-#[derive(Clone, Copy, ValueEnum)]
+// 値の説明（--help と補完に出る）は、決めた言語の字を引く（鍵は choice-reply-<値>）。derive は説明を注釈から取るので、
+// `ValueEnum` は手で実装する（下の Party・Verdict も同じ）。
+#[derive(Clone, Copy)]
 pub enum ReplyState {
-    /// 返事待ち（求めて、まだ答えていない）
     Waiting,
-    /// 答えた
     Answered,
+}
+
+impl ValueEnum for ReplyState {
+    fn value_variants<'a>() -> &'a [Self] {
+        &[Self::Waiting, Self::Answered]
+    }
+
+    fn to_possible_value(&self) -> Option<PossibleValue> {
+        Some(help::choice("reply", self.name()))
+    }
 }
 
 impl ReplyState {
@@ -44,14 +52,21 @@ impl ReplyState {
 }
 
 /// 待ちの相手。API の `on` の値と同じ名。
-#[derive(Clone, Copy, ValueEnum)]
+#[derive(Clone, Copy)]
 pub enum Party {
-    /// Product Manager（書かない時と同じ）
     Pm,
-    /// レビューの席（レビューの依頼書）
     Review,
-    /// TPM 担当（判定を受けずに上げたレビュー）
     Tpm,
+}
+
+impl ValueEnum for Party {
+    fn value_variants<'a>() -> &'a [Self] {
+        &[Self::Pm, Self::Review, Self::Tpm]
+    }
+
+    fn to_possible_value(&self) -> Option<PossibleValue> {
+        Some(help::choice("party", self.name()))
+    }
 }
 
 impl Party {
@@ -65,16 +80,27 @@ impl Party {
 }
 
 /// レビューの判定。API の `verdict` の値と同じ名。
-#[derive(Clone, Copy, ValueEnum)]
+#[derive(Clone, Copy)]
 pub enum Verdict {
-    /// よい
     Approve,
-    /// 気になる所あり
     Concerns,
-    /// 直すべき
     Reject,
-    /// 見られなかった
     NotAssessed,
+}
+
+impl ValueEnum for Verdict {
+    fn value_variants<'a>() -> &'a [Self] {
+        &[
+            Self::Approve,
+            Self::Concerns,
+            Self::Reject,
+            Self::NotAssessed,
+        ]
+    }
+
+    fn to_possible_value(&self) -> Option<PossibleValue> {
+        Some(help::choice("verdict", self.name()))
+    }
 }
 
 impl Verdict {
@@ -91,144 +117,93 @@ impl Verdict {
 #[derive(Args)]
 #[command(group(clap::ArgGroup::new("state").required(true).multiple(false).args(["waiting", "answered"])))]
 pub struct ReplyArgs {
-    /// ページの URL か、`<project>/<key>/<種類>-<番号>`
     #[arg(allow_hyphen_values = true)]
     page: String,
-    /// 返事待ちにする
     #[arg(long)]
     waiting: bool,
-    /// 答えたにする
     #[arg(long)]
     answered: bool,
-    /// 待ちの相手（既定は pm）。答えたにする時は、この相手を待っているページだけが替わる
-    #[arg(long, value_enum, value_name = "相手")]
+    #[arg(long, value_enum)]
     on: Option<Party>,
-    /// ページの記録を JSON で出す（既定は、状態と URL の 1 行）
     #[arg(long)]
     json: bool,
 }
 
 #[derive(Args)]
 pub struct PutArgs {
-    /// 置く HTML の file（`-` は stdin）
     file: PathBuf,
-    /// project の名（`.` は、今いる folder の path から作る）
-    #[arg(
-        short,
-        long,
-        env = "PAGETRAY_PROJECT",
-        value_name = "名",
-        allow_hyphen_values = true
-    )]
+    #[arg(short, long, env = "PAGETRAY_PROJECT", allow_hyphen_values = true)]
     project: String,
-    /// 課題の Key
     #[arg(short, long, value_name = "KEY")]
     key: String,
-    /// 種類（brief・plan・result など。英小文字で始まり、英小文字・数字・- で 32 字まで）
-    #[arg(long, value_name = "種類")]
+    #[arg(long)]
     kind: String,
-    /// 置く人の役割
-    #[arg(
-        long,
-        env = "PAGETRAY_ROLE",
-        default_value = "human",
-        value_name = "役割"
-    )]
+    #[arg(long, env = "PAGETRAY_ROLE", default_value = "human")]
     role: String,
-    /// 置く人の居場所
     #[arg(long, default_value = "", value_name = "ID")]
     workspace: String,
-    /// 置いたページの記録を JSON で出す（既定は URL だけ）
     #[arg(long)]
     json: bool,
 }
 
 #[derive(Args)]
 pub struct DeleteArgs {
-    /// 消すページの URL か、`<project>/<key>/<種類>-<番号>`（`-` で始まる名は、URL で書くか `--` の後ろに書く）
     // いくつも受ける引数に `-` で始まる値を許すと、後ろの `--yes` まで値として読んでしまうので、許さない。
     #[arg(conflicts_with_all = ["project", "key", "kind"])]
     pages: Vec<String>,
-    /// この project のページを消す（--key が無ければ、project のページをみな）。環境変数からは読まない
-    #[arg(short, long, value_name = "名", allow_hyphen_values = true)]
+    #[arg(short, long, allow_hyphen_values = true)]
     project: Option<String>,
-    /// この Key のページだけ
     #[arg(short, long, value_name = "KEY", requires = "project")]
     key: Option<String>,
-    /// この種類のページだけ
-    #[arg(long, value_name = "種類", requires = "key")]
+    #[arg(long, requires = "key")]
     kind: Option<String>,
-    /// 一覧を見せるだけでなく、本当に消す
     #[arg(long)]
     yes: bool,
 }
 
 #[derive(Args)]
 pub struct WatchArgs {
-    /// 1 件を 1 行の JSON で出す
     #[arg(long)]
     json: bool,
 }
 
 #[derive(Args)]
 pub struct ListArgs {
-    /// project の名（`.` は、今いる folder の path から作る）。無ければ、どの project も
     // roster の project の名は `-` で始まる（folder の path から作るため）ので、`-` で始まる値も受ける。
-    #[arg(
-        short,
-        long,
-        env = "PAGETRAY_PROJECT",
-        value_name = "名",
-        allow_hyphen_values = true
-    )]
+    #[arg(short, long, env = "PAGETRAY_PROJECT", allow_hyphen_values = true)]
     project: Option<String>,
-    /// 課題の Key
     #[arg(short, long, value_name = "KEY")]
     key: Option<String>,
-    /// 種類（brief・plan・result など）
-    #[arg(long, value_name = "種類")]
+    #[arg(long)]
     kind: Option<String>,
-    /// 置いた担当の役割
-    #[arg(long, value_name = "役割")]
+    #[arg(long)]
     role: Option<String>,
-    /// 置いた担当の居場所
     #[arg(long, value_name = "ID")]
     workspace: Option<String>,
-    /// 題と本文の字を探す
-    #[arg(short, long = "query", value_name = "語")]
+    #[arg(short, long = "query")]
     q: Option<String>,
-    /// 返事の状態で絞る（waiting は返事待ち、answered は答えた物だけ）
-    #[arg(long, value_enum, value_name = "状態")]
+    #[arg(long, value_enum)]
     reply: Option<ReplyState>,
-    /// --reply で絞る時の待ちの相手（既定は pm）
-    #[arg(long, value_enum, value_name = "相手", requires = "reply")]
+    #[arg(long, value_enum, requires = "reply")]
     on: Option<Party>,
-    /// レビューの判定で絞る
-    #[arg(long, value_enum, value_name = "判定")]
+    #[arg(long, value_enum)]
     verdict: Option<Verdict>,
-    /// 古い順に出す
     #[arg(long)]
     oldest: bool,
-    /// 出す件数（1〜1000）。続きがあれば、続きの印を stderr に出す
-    #[arg(short = 'L', long, default_value_t = 50, value_name = "件", value_parser = clap::value_parser!(i32).range(1..=1000))]
+    #[arg(short = 'L', long, default_value_t = 50, value_parser = clap::value_parser!(i32).range(1..=1000))]
     limit: i32,
-    /// 前の答えの続き（前に出た続きの印をそのまま書く。同じ並びの物だけ）
-    #[arg(long, value_name = "印")]
+    #[arg(long)]
     next_token: Option<String>,
-    /// JSON で出す。欄を `key,url` のように名指すと、その欄だけ
-    #[arg(long, value_name = "欄", num_args = 0..=1, default_missing_value = "", require_equals = true)]
+    #[arg(long, num_args = 0..=1, default_missing_value = "", require_equals = true)]
     json: Option<String>,
 }
 
 #[derive(Args)]
 pub struct ViewArgs {
-    /// ページの URL か、`<project>/<key>/<種類>-<番号>`
     #[arg(allow_hyphen_values = true)]
     page: String,
-    /// 本文を出さずに、browser で開く
     #[arg(short, long, conflicts_with = "output")]
     web: bool,
-    /// 本文を file に書く
     #[arg(short, long, value_name = "FILE")]
     output: Option<PathBuf>,
 }

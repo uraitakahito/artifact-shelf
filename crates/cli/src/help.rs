@@ -13,10 +13,10 @@
 //!
 //! 引数の id（derive の欄の名）の `_` は `-` に替える（`next_token` → `next-token`）。
 //! clap が自分で足す引数（`--help`・`--version`）は、作る前の木に無いので、差し替えない（英語のまま）。
-#![allow(dead_code)] // 形だけの段。鍵の名を作る関数は、まだ試験だけが使う。
 use clap::Command;
 use clap::builder::PossibleValue;
 
+use crate::i18n;
 use crate::lang::Lang;
 
 /// 鍵の頭（help の字）。
@@ -43,16 +43,45 @@ fn choice_key(kind: &str, value: &str) -> String {
 }
 
 /// 命令の木（derive が作った物）の help の字を、`lang` の字に差し替える。
-// 形だけ（試験を先に書く段）。まだ何も差し替えない。
-pub fn localize(root: Command, _lang: Lang) -> Command {
-    root
+pub fn localize(root: Command, lang: Lang) -> Command {
+    let about = root_key(&root);
+    apply(root, &about, HELP, lang)
+}
+
+fn apply(command: Command, about: &str, base: &str, lang: Lang) -> Command {
+    let args: Vec<(String, bool)> = command
+        .get_arguments()
+        .map(|arg| (arg.get_id().to_string(), arg.get_action().takes_values()))
+        .collect();
+    let subcommands: Vec<String> = command
+        .get_subcommands()
+        .map(|sub| sub.get_name().to_owned())
+        .collect();
+    let mut command = command.about(i18n::text_in(lang, about, &[]));
+    for (id, takes_values) in args {
+        let help = i18n::text_in(lang, &child_key(base, &id), &[]);
+        let value_name = takes_values
+            .then(|| i18n::find_in(lang, &value_key(&id)))
+            .flatten();
+        command = command.mut_arg(&id, |arg| {
+            let arg = arg.help(help);
+            match value_name {
+                Some(name) => arg.value_name(name),
+                None => arg,
+            }
+        });
+    }
+    for name in subcommands {
+        let key = child_key(base, &name);
+        command = command.mut_subcommand(&name, |sub| apply(sub, &key, &key, lang));
+    }
+    command
 }
 
 /// 選ぶ値（`ValueEnum` の値）を、決めた言語の説明を付けて返す。`kind` は値の型の名（鍵の中の名）。
-// 形だけ（試験を先に書く段）。まだ説明を付けない。
-#[allow(dead_code)]
-pub fn choice(_kind: &str, value: &'static str) -> PossibleValue {
-    PossibleValue::new(value)
+/// `ValueEnum` の derive は説明を注釈から取るので、説明を引く型は `ValueEnum` を手で実装して、ここを呼ぶ。
+pub fn choice(kind: &str, value: &'static str) -> PossibleValue {
+    PossibleValue::new(value).help(i18n::text(&choice_key(kind, value)))
 }
 
 #[cfg(test)]

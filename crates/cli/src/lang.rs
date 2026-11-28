@@ -12,7 +12,7 @@
 //! `--lang` は、clap で読む前に手で見る（[`from_args`]）。help を作る前に言語が要り、`--help` が付くと clap は読んだ物を返さずに
 //! help を出して終わるため。`--lang` の値の誤り（`ja`・`en` のほか）は、後から clap が断る。
 
-use clap::Command;
+use clap::{Arg, Command};
 use std::ffi::OsString;
 
 /// CLI の言語。
@@ -35,11 +35,9 @@ impl Lang {
     }
 
     /// `--lang` に書ける名（`ja`・`en`）。
-    #[allow(dead_code)]
     pub const NAMES: [&'static str; 2] = ["ja", "en"];
 
     /// `--lang` の値（`ja`・`en` の字そのもの）。ほかは None。
-    #[allow(dead_code)]
     fn named(value: &str) -> Option<Self> {
         match value {
             "ja" => Some(Lang::Ja),
@@ -74,9 +72,53 @@ pub fn decide(args: &[OsString], root: &Command, var: impl Fn(&str) -> Option<St
 /// - `--` から後ろは読まない（みな、位置の引数の値）。
 /// - 値を取る引数（`-p`・`--field` など）のすぐ後ろの語は、その引数の値（`-p --lang` の `--lang` は project の名）。
 ///   どの引数が値を取るかは、命令の木（`root`）に聞く。命令の名に当たる語で、下の命令へ降りる。
-// 形だけ（試験を先に書く段）。まだ読まない。
-pub fn from_args(_args: &[OsString], _root: &Command) -> Option<Lang> {
-    None
+pub fn from_args(args: &[OsString], root: &Command) -> Option<Lang> {
+    let mut command = root;
+    let mut found = None;
+    let mut args = args.iter().map(|arg| arg.to_string_lossy());
+    while let Some(arg) = args.next() {
+        if arg == "--" {
+            break;
+        }
+        if let Some(long) = arg.strip_prefix("--") {
+            let (name, value) = match long.split_once('=') {
+                Some((name, value)) => (name, Some(value.to_owned())),
+                None => (long, None),
+            };
+            if name == "lang" {
+                found = value
+                    .or_else(|| args.next().map(|value| value.into_owned()))
+                    .and_then(|value| Lang::named(&value));
+            } else if value.is_none()
+                && takes_next_word(command, root, |arg| arg.get_long() == Some(name))
+            {
+                args.next();
+            }
+        } else if let Some(shorts) = arg.strip_prefix('-').filter(|rest| !rest.is_empty()) {
+            // `-wo FILE`・`-L5` の形: 値を取る引数に当たれば、残りの字（無ければ次の語）がその値。
+            for (at, short) in shorts.char_indices() {
+                if takes_next_word(command, root, |arg| arg.get_short() == Some(short)) {
+                    if shorts[at + short.len_utf8()..].is_empty() {
+                        args.next();
+                    }
+                    break;
+                }
+            }
+        } else if let Some(sub) = command.find_subcommand(arg.as_ref()) {
+            command = sub;
+        }
+    }
+    found
+}
+
+/// `command` の引数（と、どの命令にも付く `root` の引数）のうち `is` に当たる物が、次の語を値に取るか。
+/// `--json[=<欄>]` のように `=` でしか値を書けない引数は、次の語を取らない。
+fn takes_next_word(command: &Command, root: &Command, is: impl Fn(&Arg) -> bool) -> bool {
+    command
+        .get_arguments()
+        .chain(root.get_arguments().filter(|arg| arg.is_global_set()))
+        .find(|arg| is(arg))
+        .is_some_and(|arg| arg.get_action().takes_values() && !arg.is_require_equals_set())
 }
 
 /// 環境の言語。`var` は環境変数を読む関数。

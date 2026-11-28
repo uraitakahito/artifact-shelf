@@ -8,14 +8,37 @@
 //!   - help の字（`help-…`・`value-…`・`choice-…`）: 鍵は、命令の木から機械で作る（[`crate::help`]）。コードに鍵の字は書かない。
 //!   - 出力の字（stdout・stderr に出す文）: 鍵を字でじかに書いて [`text`]・[`text_with`] で引く
 //!     （試験が、コードの中の鍵と訳の file を突き合わせる）。今はまだ無い（コードに日本語のまま）。
-#![allow(dead_code)] // 形だけ（試験を先に書く段）。訳の file はまだ引かず、どの鍵にも鍵の字を返す。
+use std::borrow::Cow;
+use std::collections::HashMap;
 use std::fmt::Display;
 use std::sync::OnceLock;
 
+use fluent_templates::fluent_bundle::FluentValue;
+use fluent_templates::{LanguageIdentifier, Loader, langid};
+
 use crate::lang::{DEFAULT, Lang};
+
+fluent_templates::static_loader! {
+    static LOCALES = {
+        locales: "./locales",
+        fallback_language: "en",
+        // 差し込む値の前後に、向きの見えない印（U+2068・U+2069）を足さない（日本語と英語には要らず、字を比べる側を壊す）。
+        customise: |bundle| bundle.set_use_isolating(false),
+    };
+}
+
+static EN: LanguageIdentifier = langid!("en");
+static JA: LanguageIdentifier = langid!("ja");
 
 /// 起こす時に決めた言語。
 static CHOSEN: OnceLock<Lang> = OnceLock::new();
+
+fn id(lang: Lang) -> &'static LanguageIdentifier {
+    match lang {
+        Lang::En => &EN,
+        Lang::Ja => &JA,
+    }
+}
 
 /// この process の言語を決める（起こす時に 1 度だけ。2 度目からは何もしない）。
 pub fn choose(lang: Lang) {
@@ -38,14 +61,19 @@ pub fn text_with(key: &str, values: &[(&'static str, &dyn Display)]) -> String {
 }
 
 /// 鍵の文に値を入れて、名指した言語で返す。鍵が無ければ、鍵の字（試験が、無い鍵を止める）。
-pub fn text_in(_lang: Lang, key: &str, _values: &[(&'static str, &dyn Display)]) -> String {
-    key.to_owned()
+pub fn text_in(lang: Lang, key: &str, values: &[(&'static str, &dyn Display)]) -> String {
+    let args: HashMap<Cow<'static, str>, FluentValue<'static>> = values
+        .iter()
+        .map(|(name, value)| (Cow::Borrowed(*name), FluentValue::from(value.to_string())))
+        .collect();
+    LOCALES
+        .try_lookup_with_args(id(lang), key, &args)
+        .unwrap_or_else(|| key.to_owned())
 }
 
 /// 鍵が訳の file に在る時だけ、その文を名指した言語で返す（在れば差し替える、の形の鍵のため）。
-#[allow(dead_code)]
-pub fn find_in(_lang: Lang, _key: &str) -> Option<String> {
-    None
+pub fn find_in(lang: Lang, key: &str) -> Option<String> {
+    LOCALES.try_lookup(id(lang), key)
 }
 
 #[cfg(test)]
