@@ -7,6 +7,7 @@ use pagetray_sdk::output::ListPagesOutput;
 
 use crate::db::{Db, Party, Reply};
 use crate::errors::{Failure, invalid};
+use crate::i18n::text;
 use crate::record::Record;
 use crate::search::{LIMIT, PageQuery};
 use crate::token;
@@ -49,9 +50,7 @@ fn query(input: ListPagesInput) -> Result<PageQuery, ListPagesError> {
     let on = input.on.as_deref().and_then(Party::parse);
     let reply = match (reply, on) {
         (None, Some(_)) => {
-            return Err(
-                invalid("on は reply と一緒に書く（返事の状態を、待ちの相手で絞る）").into(),
-            );
+            return Err(invalid(text("pages-on-needs-reply")).into());
         }
         (None, None) => None,
         (Some(reply), on) => Some((reply, on.unwrap_or_default())),
@@ -60,7 +59,7 @@ fn query(input: ListPagesInput) -> Result<PageQuery, ListPagesError> {
     let after = input
         .next_token
         .as_deref()
-        .map(|t| token::after(t, TOKEN_KIND, "ページの検索", oldest).map_err(invalid))
+        .map(|t| token::after(t, TOKEN_KIND, token::Search::Pages, oldest).map_err(invalid))
         .transpose()?;
     Ok(PageQuery {
         project: input.project,

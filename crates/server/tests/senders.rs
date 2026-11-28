@@ -238,6 +238,11 @@ async fn a_chunked_answer_is_read() {
 
 /// castlist に登録の無い送り手は 400 `ValidationException`（castlist の PutEvent が、引けない `by` を 400 にするのと同じ）。
 /// 何も残さない。
+///
+/// 別の repo の roster が、この文の日本語の字の頭（「castlist に登録の無い送り手」）で見分けている（roster の
+/// cli/src/commands/store.ts の `UNREGISTERED`。roster は、いつも `Accept-Language: ja` を付ける）。字を替えない
+/// （訳の file は crates/server/locales/ja/main.ftl の `sender-unregistered`。写しは tests/locales.rs）。
+/// `fieldList` の `message` にも、同じ字を入れる。
 #[tokio::test]
 async fn a_sender_castlist_does_not_know_is_refused() {
     let fake = Fake::start().await;
@@ -252,7 +257,12 @@ async fn a_sender_castlist_does_not_know_is_refused() {
             .starts_with("castlist に登録の無い送り手"),
         "{json}"
     );
+    assert_eq!(
+        json["message"],
+        "castlist に登録の無い送り手（claude.session:nobody）"
+    );
     assert_eq!(json["fieldList"][0]["path"], "/actorRef", "{json}");
+    assert_eq!(json["fieldList"][0]["message"], json["message"], "{json}");
     assert_eq!(fake.requests().len(), 1);
     nothing_stored(&app).await;
 }

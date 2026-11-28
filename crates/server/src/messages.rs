@@ -16,6 +16,7 @@ use crate::db::{Db, NewMessage, message_from_sender};
 use crate::errors::{Failure, PutFailure, internal, invalid};
 use crate::events::{Events, Note};
 use crate::facets::{Count, MessagePicked};
+use crate::i18n::text;
 use crate::pages::{Checked, ask, check, is_dot, stamp_of};
 use crate::record;
 use crate::search::{LIMIT, MessageQuery};
@@ -51,7 +52,7 @@ pub async fn put_message(
     )
     .map_err(PutFailure::Invalid)?;
     if is_dot(&input.id) {
-        return Err(PutFailure::Invalid("id に . と .. は使えない".to_owned()).into());
+        return Err(PutFailure::Invalid(text("id-dots")).into());
     }
     let sent_at = stamp_of("sentAt", &input.sent_at).map_err(PutFailure::Invalid)?;
     let delivered_at = input
@@ -80,7 +81,13 @@ pub async fn put_message(
             sender: sender.as_ref(),
         })
         .await
-        .map_err(|e| PutFailure::write(OPERATION, e, "同じ id の記録を、同時に置いた"))?;
+        .map_err(|e| {
+            PutFailure::write(
+                OPERATION,
+                e,
+                "a record with the same id was put at the same time",
+            )
+        })?;
     tracing::info!(
         "message {}/{} state={} created={created}",
         row.project,
@@ -108,7 +115,8 @@ pub async fn list_messages(
         .next_token
         .as_deref()
         .map(|t| {
-            token::after_by(t, TOKEN_KIND, "メッセージの検索", sort_name(oldest)).map_err(invalid)
+            token::after_by(t, TOKEN_KIND, token::Search::Messages, sort_name(oldest))
+                .map_err(invalid)
         })
         .transpose()?;
     let query = MessageQuery {

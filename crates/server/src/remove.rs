@@ -9,6 +9,7 @@ use pagetray_sdk::output::DeletePagesOutput;
 
 use crate::db::{Db, Target};
 use crate::errors::{Failure, invalid};
+use crate::i18n::text;
 use crate::pages::{is_dot, page_path};
 
 const OPERATION: &str = "DeletePages";
@@ -19,17 +20,17 @@ pub async fn delete_pages(
 ) -> Result<DeletePagesOutput, DeletePagesError> {
     // 形は定義が見てある。. と .. と、番号だけの名指しは、ここで断る。
     if is_dot(&input.project) {
-        return Err(invalid("project に . と .. は使えない").into());
+        return Err(invalid(text("project-dots")).into());
     }
     if input.key.as_deref().is_some_and(is_dot) {
-        return Err(invalid("key に . と .. は使えない").into());
+        return Err(invalid(text("key-dots")).into());
     }
     let n = match &input.n {
         None => None,
         Some(_) if input.key.is_none() || input.kind.is_none() => {
-            return Err(invalid("n を書くときは key と kind も書く").into());
+            return Err(invalid(text("pages-n-needs-key-kind")).into());
         }
-        Some(n) => Some(n.parse().map_err(|_| invalid("n は 1 以上の数"))?),
+        Some(n) => Some(n.parse().map_err(|_| invalid(text("n-positive")))?),
     };
     let removed = db
         .remove(&Target {
