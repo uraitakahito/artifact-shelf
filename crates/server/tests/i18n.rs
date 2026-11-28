@@ -279,7 +279,7 @@ async fn 引数を断る文も_頼みの言語で返す() {
         // 役割の無い file（CreateFile）。
         (
             put_file(&files_uri("p", "k", "name=a.png"), Some("image/png"), PNG),
-            "role is required (it starts with a lowercase letter and has up to 32 lowercase letters, digits and -)",
+            "role is required (must start with a lowercase letter; up to 32 lowercase letters, digits or -)",
             "role が要る（英小文字で始まり、英小文字・数字・- で 32 字まで）",
         ),
     ] {

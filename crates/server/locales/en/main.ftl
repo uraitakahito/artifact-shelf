@@ -25,7 +25,7 @@ project-reserved = project cannot be ., .. or api
 project-dots = project cannot be . or ..
 key-dots = key cannot be . or ..
 id-dots = id cannot be . or ..
-n-positive = n must be a number of 1 or more
+n-positive = n must be a number 1 or greater
 actor-pair = Give both actorIssuer and actorRef (the sender), or neither
 time-milliseconds = { $name } must not be finer than milliseconds
 time-range = { $name } must be a time between year 0001 and year 9999
@@ -54,7 +54,7 @@ pages-on-needs-reply = on must be given together with reply (it filters the repl
 
 file-not-found = That file does not exist
 file-gone = That file was deleted ({ $at })
-file-role-required = role is required (it starts with a lowercase letter and has up to 32 lowercase letters, digits and -)
+file-role-required = role is required (must start with a lowercase letter; up to 32 lowercase letters, digits or -)
 file-extension = That extension is not accepted (accepted: { $taken })
 list-separator = {", "}
 file-content-type = The Content-Type of .{ $ext } is { $mime }
@@ -65,7 +65,7 @@ files-n-needs-key-name = When giving n, also give key and name
 
 reply-state = state must be waiting or answered
 reply-on = on must be one of pm, review, tpm
-reply-not-waiting = That page is not waiting for a reply from the party in on (nothing was changed)
+reply-not-waiting = That page is not waiting for a reply from the party named in on (nothing was changed)
 review-verdict-kind = A verdict can be written only on a page whose kind is review
 review-targets = targets takes up to 100 entries, each a path of a page stored here (/<project>/<key>/<kind>-<n>.html) or an https URL (up to 2048 characters)
 review-targets-full = Adding these would put more than 100 targets on one page (nothing was changed)
