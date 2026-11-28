@@ -198,10 +198,32 @@ pub fn run_with(url: &str, args: &[&str], env: &[(&str, &str)], stdin: Option<&[
     }
 }
 
-/// だれも待ち受けていない URL（port を取って、すぐ放す）。
+/// だれも待ち受けていない所（`127.0.0.1:1`）。
+///
+/// 空いた口を取って放した所にすると、並んで走る別の試験の偽の server が同じ口を取ることがあり、頼みがそこに届いて
+/// 試験が揺れた（AI-56。Linux では手放した口がまた渡る）。番号 1 は、OS が `127.0.0.1:0` で渡す帯（既定で Linux は
+/// 32768〜、macOS は 49152〜）の外なので、並ぶ試験の偽の server が取ることは無い。待ち受ける物が居れば、揺れでなく、
+/// ここで落ちる。
+pub const NOWHERE: &str = "127.0.0.1:1";
+
+/// だれも待ち受けていない URL（つなぐと、すぐ断られる）。
 pub fn closed_url() -> String {
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    format!("http://127.0.0.1:{}", listener.local_addr().unwrap().port())
+    assert_refused(NOWHERE);
+    format!("http://{NOWHERE}")
+}
+
+/// `addr` へつなぎ、すぐ断られる（ECONNREFUSED）ことを確かめる。つながった・待たされた時は、訳を書いて落ちる。
+pub fn assert_refused(addr: &str) {
+    let to = addr.parse().unwrap();
+    match std::net::TcpStream::connect_timeout(&to, std::time::Duration::from_secs(2)) {
+        Err(e) if e.kind() == std::io::ErrorKind::ConnectionRefused => {}
+        Ok(_) => panic!(
+            "{addr} で何かが待ち受けている。だれも待ち受けていない所の試験は、この機械では流せない"
+        ),
+        Err(e) => panic!(
+            "{addr} へつなぐと、断られずに {e} になった。だれも待ち受けていない所の試験は、この機械では流せない"
+        ),
+    }
 }
 
 /// どの要求にも、決まった答えを 1 つ返すだけの server。受けた要求の頭（要求の行と header。小文字にした物）を、
