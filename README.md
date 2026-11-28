@@ -1,7 +1,7 @@
 # pagetray
 
 ページ（HTML）の置き場のサーバー。置かれたページを DB（SQLite）に持ち、番号を付け、API で絞って探せるようにする。一覧の画面は、callboard（castlist と pagetray の画面を出すサーバー）が出す（2.0.0 から。pagetray は画面を持たない）。
-この Mac の中（`127.0.0.1`）だけで使う物で、`roster page` の命令（[roster](https://github.com/uraitakahito/roster)）が、ここの API を `curl` で呼ぶ。
+この Mac の中（`127.0.0.1`）だけで使う物で、`roster page` の命令（[roster](https://github.com/uraitakahito/roster)）が、ここの API を呼ぶ。
 
 誤りの文は、頼みの `Accept-Language` の言語（日本語か英語）で返す（2.1.0 から。言語を付けない頼みには英語）。CLI の字は、`--lang` か環境変数 `PAGETRAY_LANG`（`ja`・`en`）で選ぶ（無ければ環境の言語、それも無ければ英語）。
 

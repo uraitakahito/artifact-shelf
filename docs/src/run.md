@@ -11,7 +11,7 @@ Apple Container（`container` CLI）で、release の image を動かす。`127.
 | 記録 | 同じ volume の `/data/logs/`（0.7.0 から。合わせて 4 MiB と 64 KiB まで）。下の「落ちた後に調べる」 |
 | 設定 | 環境変数 `PAGETRAY_DB`（既定 `/data/pages.db`）・`PAGETRAY_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい。`PAGETRAY_CASTLIST_URL`（0.6.0 から。既定は無し）は下の「送り手を castlist に聞く」 |
 
-誤りの文（`message`）は、頼みの `Accept-Language` の言語（日本語か英語）で返る（2.1.0 から）。言語を付けない頼み（素の `curl` など）には英語で返るので、日本語で読むには `-H 'Accept-Language: ja'` を付ける。CLI（`pagetray`）の字は、`PAGETRAY_LANG=ja` か `--lang ja` で日本語になる（[CLI](cli.md) の「言語」）。記録（log）の行は、いつも英語。
+誤りの文（`message`）は、頼みの `Accept-Language` の言語（日本語か英語）で返る（2.1.0 から）。言語を付けない頼み（素の `curl` など）には英語で返るので、日本語で読むには `-H 'Accept-Language: ja'` を付ける。CLI（`pagetray`）の字は、`PAGETRAY_LANG=ja` か `--lang ja` で日本語になる（[CLI](cli.md) の「言語」）。記録（log）の行は英語（起こす時の誤りの字は、日本語のまま）。
 
 画面（ページの一覧とメッセージの一覧）は、2.0.0 から callboard の `http://127.0.0.1:8803/pages/`・`/messages` にある（前の画面の道 `http://127.0.0.1:8801/` などは `404`）。Product Manager が file を上げるのも、callboard のページの一覧の Key の画面から。
 

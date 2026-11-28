@@ -65,7 +65,7 @@ API は Smithy の定義から作る。server は定義から作った骨（`cra
 |---|---|---|
 | 文の file | `crates/server/locales/{en,ja}/main.ftl` | `crates/cli/locales/{en,ja}/main.ftl` |
 | 引く所 | `crates/server/src/i18n.rs` の `text("<key>")`・`text_with("<key>", &[("<name>", &value)])` | 出力の字は `crates/cli/src/i18n.rs` の `text`・`text_with`。help の字は、`crates/cli/src/help.rs` が命令の木から文の鍵を作って差し替える |
-| 文の鍵の名 | `<所>-<中身>`（`page-not-found`・`guard-host`。英小文字・数字・`-`）。どの操作にも共通の物（`internal`・`busy`）と使い方の行（`usage`）は、頭を付けない | help は `help-<命令の道>`・`help-<命令の道>-<引数>`、引数の値の名は `value-<引数>`、選ぶ値の説明は `choice-<値の型>-<値>`。出力は `out-<中身>` |
+| 文の鍵の名 | `<所>-<中身>`（`page-not-found`・`guard-host`。英小文字・数字・`-`）。どの操作にも共通の物（`internal`・`busy`）と使い方の行（`usage`）は、頭を付けない | help は `help-<命令の道>`・`help-<命令の道>-<引数>`（いちばん上の命令の説明は `help-pagetray`、その引数は `help-<引数>`: `help-url`・`help-lang`）、引数の値の名は `value-<引数>`、選ぶ値の説明は `choice-<値の型>-<値>`。出力は `out-<中身>` |
 | 言語が決まる時 | 頼みごと。`Accept-Language` から決めた言語が、その頼みを捌く間だけ届く（tokio の `task_local`） | 起こす時に 1 度（`crates/cli/src/lang.rs` の `decide`） |
 | 日本語の字の写し | `crates/server/tests/locales.rs` の `JA` | 出力は `crates/cli/src/i18n.rs` の `JA_OUTPUT`、help は `crates/cli/tests/fixtures/help/ja/` |
 

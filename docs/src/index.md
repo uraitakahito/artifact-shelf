@@ -1,7 +1,7 @@
 # pagetray
 
 ページ（HTML）の置き場のサーバー。置かれたページを DB（SQLite）に持ち、番号を付け、API で絞って探せるようにする。一覧の画面は、callboard（castlist と pagetray の画面を出すサーバー）が出す（2.0.0 から。pagetray は画面を持たない）。
-この Mac の中（`127.0.0.1`）だけで使う物で、`roster page` の命令（[roster](https://github.com/uraitakahito/roster)）が、ここの API を `curl` で呼ぶ。
+この Mac の中（`127.0.0.1`）だけで使う物で、`roster page` の命令（[roster](https://github.com/uraitakahito/roster)）が、ここの API を呼ぶ。
 
 ```mermaid
 flowchart LR
