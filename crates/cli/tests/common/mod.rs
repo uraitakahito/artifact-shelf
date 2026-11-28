@@ -170,6 +170,9 @@ pub fn run_with(url: &str, args: &[&str], env: &[(&str, &str)], stdin: Option<&[
         .args(args)
         .env_clear()
         .env("PAGETRAY_URL", url)
+        // 言語は日本語に決める（言語の環境が無いと、CLI は英語で出し、サーバーにも英語を頼む。AI-48）。
+        // 試験は日本語の字を見る。ほかの言語を見る試験は、env で上書きする。
+        .env("PAGETRAY_LANG", "ja")
         .envs(env.iter().copied())
         .stdin(if stdin.is_some() {
             Stdio::piped()

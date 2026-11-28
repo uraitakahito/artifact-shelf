@@ -18,6 +18,7 @@ use tokio_util::io::ReaderStream;
 
 use crate::db::{BackupError, Db};
 use crate::errors::{Failure, reply};
+use crate::i18n::text;
 use crate::runlog::RunLog;
 
 /// backup と logs の道。
@@ -55,7 +56,7 @@ async fn backup(State(db): State<Arc<Db>>) -> Response {
 /// 印と記録を読む（塞ぐ読み方なので、tokio の糸の外で）。多くて 4 MiB と 64 KiB。
 async fn logs(runlog: Option<RunLog>) -> Response {
     let Some(runlog) = runlog else {
-        return reply(StatusCode::NOT_FOUND, "NotFound", "記録の置き場が無い");
+        return reply(StatusCode::NOT_FOUND, "NotFound", &text("logs-missing"));
     };
     match tokio::task::spawn_blocking(move || runlog.read_all()).await {
         Ok(text) => ([(header::CONTENT_TYPE, "text/plain; charset=utf-8")], text).into_response(),

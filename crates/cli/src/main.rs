@@ -6,6 +6,7 @@
 
 mod client;
 mod file;
+mod lang;
 mod names;
 mod output;
 mod page;
@@ -117,7 +118,7 @@ async fn run(cli: Cli) -> Result<Vec<u8>, Failure> {
         clap_complete::generate(shell, &mut Cli::command(), "pagetray", &mut script);
         return Ok(script);
     }
-    let store = Store::new(&cli.url)?;
+    let store = Store::new(&cli.url, lang::from_env(|name| std::env::var(name).ok()))?;
     match cli.command {
         Command::Status(args) => status(&store, &args).await,
         Command::Page(command) => page::run(&store, command).await,

@@ -28,6 +28,8 @@ use pagetray_client::config::timeout::TimeoutConfig;
 use pagetray_client::config::{BehaviorVersion, Config};
 use std::time::Duration;
 
+use crate::lang::Lang;
+
 /// 終わりの code: 置き場が断った（4xx・5xx。無い・消したページを含む）。
 pub const REFUSED: u8 = 1;
 /// 終わりの code: 使い方の誤り（clap が引数の誤りに使う code と同じ）。
@@ -72,6 +74,8 @@ pub struct Store {
     pub base: String,
     /// 送る `Host`（`127.0.0.1` に、`--url` の port があれば付けた物）。
     host: String,
+    /// 送る `Accept-Language`（CLI の言語）。
+    lang: Lang,
 }
 
 /// 手の道の答えの、生成した層の知らない道の 404 `UnknownOperationException` の見方。
@@ -94,7 +98,8 @@ pub struct Reply {
 }
 
 impl Store {
-    pub fn new(url: &str) -> Result<Self, Failure> {
+    /// `lang` は CLI の言語。どの頼みにも `Accept-Language` で付ける（サーバーの誤りの文の言語になる）。
+    pub fn new(url: &str, lang: Lang) -> Result<Self, Failure> {
         let base = url.trim_end_matches('/').to_owned();
         if !base.starts_with("http://") {
             return Err(Failure::usage(format!(
@@ -112,7 +117,10 @@ impl Store {
             )
             .retry_config(RetryConfig::disabled())
             .timeout_config(TimeoutConfig::builder().operation_timeout(TIMEOUT).build())
-            .interceptor(Wire { host: host.clone() })
+            .interceptor(Wire {
+                host: host.clone(),
+                lang,
+            })
             .build();
         let http = Connector::builder().pool_max_idle_per_host(0).build_http();
         Ok(Self {
@@ -120,6 +128,7 @@ impl Store {
             http,
             base,
             host,
+            lang,
         })
     }
 
@@ -200,6 +209,9 @@ impl Store {
         request.set_method(method).map_err(|e| bad(&e))?;
         request.set_uri(uri.as_str()).map_err(|e| bad(&e))?;
         request.headers_mut().insert("host", self.host.clone());
+        request
+            .headers_mut()
+            .insert("accept-language", self.lang.code());
         let deadline = timeout.map(|limit| tokio::time::Instant::now() + limit);
         let call = self.http.call(request);
         let response = match deadline {
@@ -299,10 +311,11 @@ impl Reply {
     }
 }
 
-/// 生成した client の要求に掛ける決まり（`Host` を 127.0.0.1 と `--url` の port にする）。
+/// 生成した client の要求に掛ける決まり（`Host` を 127.0.0.1 と `--url` の port にし、`Accept-Language` に CLI の言語を付ける）。
 #[derive(Debug)]
 struct Wire {
     host: String,
+    lang: Lang,
 }
 
 impl Intercept for Wire {
@@ -316,10 +329,9 @@ impl Intercept for Wire {
         _: &RuntimeComponents,
         _: &mut ConfigBag,
     ) -> Result<(), aws_smithy_runtime_api::box_error::BoxError> {
-        context
-            .request_mut()
-            .headers_mut()
-            .insert("host", self.host.clone());
+        let headers = context.request_mut().headers_mut();
+        headers.insert("host", self.host.clone());
+        headers.insert("accept-language", self.lang.code());
         Ok(())
     }
 }
