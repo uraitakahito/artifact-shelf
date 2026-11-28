@@ -15,7 +15,7 @@ use crate::db::{Db, NewPage, NewSender};
 use crate::errors::{Failure, PutFailure, internal, reply};
 use crate::events::{Events, Note};
 use crate::guard::RequestHost;
-use crate::text;
+use crate::i18n::{text, text_with};
 
 /// ページの本文の path。
 pub fn page_path(project: &str, key: &str, kind: &str, n: i64) -> String {
@@ -80,15 +80,15 @@ pub(crate) fn check(
     actor: (Option<&String>, Option<&String>),
 ) -> Result<Checked, String> {
     if is_dot(project) || project == "api" {
-        return Err("project に .・..・api は使えない".to_owned());
+        return Err(text("project-reserved"));
     }
     if is_dot(key) {
-        return Err("key に . と .. は使えない".to_owned());
+        return Err(text("key-dots"));
     }
     let n = match n {
         None => None,
         // 形（頭に 0 の無い 18 桁まで）は定義が見てある。
-        Some(n) => Some(n.parse::<i64>().map_err(|_| "n は 1 以上の数".to_owned())?),
+        Some(n) => Some(n.parse::<i64>().map_err(|_| text("n-positive"))?),
     };
     let created_at = match created_at {
         None => None,
@@ -98,7 +98,7 @@ pub(crate) fn check(
         (None, None) => None,
         (Some(issuer), Some(actor_ref)) => Some((issuer.clone(), actor_ref.clone())),
         _ => {
-            return Err("actorIssuer と actorRef（送り手）は、両方書くか、両方書かない".to_owned());
+            return Err(text("actor-pair"));
         }
     };
     Ok(Checked {
@@ -122,15 +122,16 @@ pub(crate) async fn ask(
         Some(castlist) => match castlist.resolve(&issuer, &actor_ref).await {
             Ok(Some(answer)) => Some(answer),
             Ok(None) => {
-                return Err(PutFailure::UnknownSender(format!(
-                    "castlist に登録の無い送り手（{actor_ref}）"
+                // roster が、この文の日本語の字の頭で見分けている（locales/ja/main.ftl の注）。
+                return Err(PutFailure::UnknownSender(text_with(
+                    "sender-unregistered",
+                    &[("ref", &actor_ref)],
                 )));
             }
             Err(why) => {
-                tracing::warn!("castlist: {why} ref={actor_ref}");
-                return Err(PutFailure::Unreachable(format!(
-                    "castlist に聞けない（{why}）。少し待ってから送り直す"
-                )));
+                // 記録には決まった字（頼みの言語で揺れない）、答えには頼みの言語の文。
+                tracing::warn!("castlist: {} ref={actor_ref}", why.log());
+                return Err(PutFailure::Unreachable(why.message()));
             }
         },
     };
@@ -172,13 +173,13 @@ fn created_at(t: &aws_smithy_types::DateTime) -> Result<String, String> {
 /// 0001〜9999 年の外は断る（切って残すと、書いた時刻が替わる）。
 pub(crate) fn stamp_of(name: &str, t: &aws_smithy_types::DateTime) -> Result<String, String> {
     if !t.subsec_nanos().is_multiple_of(1_000_000) {
-        return Err(format!("{name} はミリ秒まで"));
+        return Err(text_with("time-milliseconds", &[("name", &name)]));
     }
     time::OffsetDateTime::from_unix_timestamp_nanos(t.as_nanos())
         .ok()
         .filter(|t| (1..=9999).contains(&t.year()))
         .map(crate::db::stamp)
-        .ok_or_else(|| format!("{name} は 0001 年から 9999 年までの時刻"))
+        .ok_or_else(|| text_with("time-range", &[("name", &name)]))
 }
 
 /// ページを 1 枚置く。
@@ -206,7 +207,7 @@ pub async fn create_page(
     let workspace = input.workspace.as_deref().unwrap_or("");
     let body = input.body.as_ref();
     let html = String::from_utf8_lossy(body);
-    let (title, plain) = (text::title(&html), text::plain(&html));
+    let (title, plain) = (crate::text::title(&html), crate::text::plain(&html));
     let placed = db
         .put_page(&NewPage {
             project: &input.project,
@@ -222,7 +223,7 @@ pub async fn create_page(
             sender: sender.as_ref(),
         })
         .await
-        .map_err(|e| PutFailure::write("CreatePage", e, "その番号は、もう使われている"))?;
+        .map_err(|e| PutFailure::write("CreatePage", e, &text("conflict-number")))?;
     let path = page_path(&input.project, &input.key, &input.kind, placed.n);
     tracing::info!(
         "put {path} role={} workspace={workspace} size={}",
@@ -298,7 +299,7 @@ pub async fn show(
             Ok(Some(at)) => reply(
                 StatusCode::GONE,
                 "Gone",
-                &format!("そのページは消した（{at}）"),
+                &text_with("page-gone", &[("at", &at)]),
             ),
             Ok(None) => not_found(),
             Err(e) => Failure::db("page", e).reply(),
@@ -308,5 +309,5 @@ pub async fn show(
 }
 
 fn not_found() -> Response {
-    reply(StatusCode::NOT_FOUND, "NotFound", "そのページは無い")
+    reply(StatusCode::NOT_FOUND, "NotFound", &text("page-not-found"))
 }

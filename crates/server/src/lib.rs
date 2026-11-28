@@ -185,6 +185,13 @@ pub fn app_with(db: Arc<Db>, config: Config) -> Router {
         .layer(middleware::from_fn(guard::stamp))
 }
 
+/// 使い方の 1 行（起こす binary が、引数を付けて起こされた時に stderr に出す）。頼みが無いので、環境の言語で出す
+/// （[`i18n::from_env`]）。
+pub fn usage() -> String {
+    let lang = i18n::from_env(|name| std::env::var(name).ok());
+    i18n::text_in(lang, "usage", &[])
+}
+
 async fn get_health(
     _input: pagetray_sdk::input::GetHealthInput,
 ) -> Result<GetHealthOutput, GetHealthError> {

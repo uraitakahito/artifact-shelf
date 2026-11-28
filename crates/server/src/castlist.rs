@@ -14,6 +14,8 @@ use castlist_client::config::timeout::TimeoutConfig;
 use castlist_client::config::{BehaviorVersion, Config};
 use castlist_client::error::SdkError;
 
+use crate::i18n::{text, text_with};
+
 /// 1 度に待つ長さ（つなぐ・送る・答えを読み終えるまでの全部）。過ぎれば聞けなかったとする。
 pub const TIMEOUT: Duration = Duration::from_secs(1);
 
@@ -39,6 +41,50 @@ pub struct Answer {
     pub actor: Actor,
     /// castlist が答えた時刻（答えの `asOf`。[`crate::db::stamp`] の字）。
     pub as_of: String,
+}
+
+/// castlist に聞けなかった訳。答えの文（頼みの言語。[`Unreachable::message`]）と、記録の字（[`Unreachable::log`]）を、
+/// ここから別々に作る（頼みの言語の字を、記録に書かない）。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Unreachable {
+    /// [`TIMEOUT`] で答えが無い。
+    Timeout,
+    /// つながらない。
+    Unconnected,
+    /// 2xx でない答え（状態の数）。
+    Status(u16),
+    /// 答えが読めない。
+    Unreadable,
+    /// 答えの形が合わない。
+    Shape,
+    /// 答えに、聞いた送り手が無い。
+    Missing,
+}
+
+impl Unreachable {
+    /// 答えの文（503 の `message`）。訳ごとに 1 文（言語で語順が違うので、訳を埋めて組まない）。
+    pub fn message(self) -> String {
+        match self {
+            Unreachable::Timeout => text("castlist-timeout"),
+            Unreachable::Unconnected => text("castlist-unconnected"),
+            Unreachable::Status(status) => text_with("castlist-status", &[("status", &status)]),
+            Unreachable::Unreadable => text("castlist-unreadable"),
+            Unreachable::Shape => text("castlist-shape"),
+            Unreachable::Missing => text("castlist-missing"),
+        }
+    }
+
+    /// 記録に書く字（頼みの言語に依らない、決まった字）。
+    pub fn log(self) -> String {
+        match self {
+            Unreachable::Timeout => "1 秒で答えが無い".to_owned(),
+            Unreachable::Unconnected => "つながらない".to_owned(),
+            Unreachable::Status(status) => format!("castlist が {status} を返した"),
+            Unreachable::Unreadable => "答えが読めない".to_owned(),
+            Unreachable::Shape => "答えの形が合わない".to_owned(),
+            Unreachable::Missing => "答えに、聞いた送り手が無い".to_owned(),
+        }
+    }
 }
 
 impl Castlist {
@@ -79,7 +125,11 @@ impl Castlist {
 
     /// 付随する id の送り手を聞く。登録が無ければ `None`。聞けなければ（つながらない・1 秒で答えない・2xx でない・
     /// 答えが読めない・答えの形が合わない）、その訳。
-    pub async fn resolve(&self, issuer: &str, actor_ref: &str) -> Result<Option<Answer>, String> {
+    pub async fn resolve(
+        &self,
+        issuer: &str,
+        actor_ref: &str,
+    ) -> Result<Option<Answer>, Unreachable> {
         let output = self
             .client
             .resolve_actors()
@@ -92,28 +142,26 @@ impl Castlist {
             .send()
             .await
             .map_err(|e| match e {
-                SdkError::TimeoutError(_) => "1 秒で答えが無い".to_owned(),
-                SdkError::DispatchFailure(e) if e.is_timeout() => "1 秒で答えが無い".to_owned(),
-                SdkError::DispatchFailure(_) => "つながらない".to_owned(),
+                SdkError::TimeoutError(_) => Unreachable::Timeout,
+                SdkError::DispatchFailure(e) if e.is_timeout() => Unreachable::Timeout,
+                SdkError::DispatchFailure(_) => Unreachable::Unconnected,
                 SdkError::ServiceError(e) if !e.raw().status().is_success() => {
-                    format!("castlist が {} を返した", e.raw().status())
+                    Unreachable::Status(e.raw().status().as_u16())
                 }
-                SdkError::ServiceError(_) | SdkError::ResponseError(_) => {
-                    "答えが読めない".to_owned()
-                }
+                SdkError::ServiceError(_) | SdkError::ResponseError(_) => Unreachable::Unreadable,
                 e => {
                     // 残りの枝（client の中の誤り）は、詳しい字を記録に書き、答えには決まった字だけを出す
                     // （中の誤りの字・endpoint の URL を外に出さない。errors.rs の決まり）。
                     tracing::warn!(error = %castlist_client::error::DisplayErrorContext(&e), "castlist に聞けない");
-                    "答えが読めない".to_owned()
+                    Unreachable::Unreadable
                 }
             })?;
-        let unreadable = || "答えの形が合わない".to_owned();
+        let unreadable = || Unreachable::Shape;
         let found = output
             .results()
             .iter()
             .find(|r| r.r#ref() == actor_ref)
-            .ok_or_else(|| "答えに、聞いた送り手が無い".to_owned())?;
+            .ok_or(Unreachable::Missing)?;
         let as_of = as_of(output.as_of()).ok_or_else(unreadable)?;
         let Some(actor) = found.actor() else {
             return Ok(None);
