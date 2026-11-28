@@ -6,6 +6,7 @@ mod common;
 
 use std::path::{Path, PathBuf};
 
+use common::castlist::closed_url;
 use common::server::{Server, command};
 use common::{remove_db, temp_db};
 use pagetray_server::runlog::{LOG_FILE_MAX, LOG_FILES, RUNS_MAX};
@@ -152,13 +153,8 @@ fn 問い合わせの行は記録の_file_に時刻つきで残り_stdout_には
 #[test]
 fn 処理の中の_warn_の行は記録の_file_と_stdout_に出る() {
     let db = temp_db("warn");
-    // 聞く先の port には、だれも待ち受けていない。
-    let closed = std::net::TcpListener::bind("127.0.0.1:0")
-        .unwrap()
-        .local_addr()
-        .unwrap()
-        .port();
-    let url = format!("http://127.0.0.1:{closed}");
+    // 聞く先には、だれも待ち受けていない。
+    let url = closed_url();
     let mut server = Server::start_with(&db, &[("PAGETRAY_CASTLIST_URL", url.as_str())]);
     let answer = server.post(
         "/api/projects/p/keys/k/kinds/plan/pages?role=tpm&actorIssuer=tpm&actorRef=claude.session%3Aa",
