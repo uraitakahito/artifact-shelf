@@ -11,6 +11,8 @@ Apple Container（`container` CLI）で、release の image を動かす。`127.
 | 記録 | 同じ volume の `/data/logs/`（0.7.0 から。合わせて 4 MiB と 64 KiB まで）。下の「落ちた後に調べる」 |
 | 設定 | 環境変数 `PAGETRAY_DB`（既定 `/data/pages.db`）・`PAGETRAY_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい。`PAGETRAY_CASTLIST_URL`（0.6.0 から。既定は無し）は下の「送り手を castlist に聞く」 |
 
+誤りの文（`message`）は、頼みの `Accept-Language` の言語（日本語か英語）で返る（2.1.0 から）。言語を付けない頼み（素の `curl` など）には英語で返るので、日本語で読むには `-H 'Accept-Language: ja'` を付ける。CLI（`pagetray`）の字は、`PAGETRAY_LANG=ja` か `--lang ja` で日本語になる（[CLI](cli.md) の「言語」）。記録（log）の行は、いつも英語。
+
 画面（ページの一覧とメッセージの一覧）は、2.0.0 から callboard の `http://127.0.0.1:8803/pages/`・`/messages` にある（前の画面の道 `http://127.0.0.1:8801/` などは `404`）。Product Manager が file を上げるのも、callboard のページの一覧の Key の画面から。
 
 `roster` を使う Mac では、container と volume に触る命令を `roster infra run pagetray -- <命令>` で打つ（この repo の `.claude/roles/config.jsonc` と、roster の設定が、環境 `pagetray` を「TPM に相談」の手続きで宣言している）。下の命令は、その頭を省いて書いてある。使う版は、roster の `.pagetray-version`（roster の cli と合わせてある版）。
@@ -136,7 +138,7 @@ container run --rm -v pagetray-data-v1:/data docker.io/library/rust:1.100.0-alpi
 
 ## 版を上げる
 
-1. [CHANGELOG.md](https://github.com/uraitakahito/pagetray/blob/main/CHANGELOG.md) で、API の形が替わるか・移行の SQL が足されるかを見る（移行が足された版は、当てた後に前の版へ戻せない。1.0.0 から後の server は、自分より新しい版が移行を足した DB では起きない）。
+1. [CHANGELOG.md](https://github.com/uraitakahito/pagetray/blob/main/CHANGELOG.md) で、API の形が替わるか・移行の SQL が足されるか・先に上げておく呼び手があるかを見る（2.1.0 は、言語を付けない頼みの誤りの文が英語に変わるので、roster と callboard を先に上げる。移行が足された版は、当てた後に前の版へ戻せない。1.0.0 から後の server は、自分より新しい版が移行を足した DB では起きない）。
 2. 新しい版の image を pull し、digest を release の値と見比べる。
 3. 「DB の写しを取る」をする。
 4. `container stop pagetray.box`・`container delete pagetray.box` の後、新しい版で「起こす」の `container run` を打ち、「確かめる」をする（volume はそのまま付く）。前の名 `pagetray` で動かしている時は、止める・消すを前の名で打つ（起こすのは、新しい名 `pagetray.box`）。

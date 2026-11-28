@@ -15,6 +15,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | 欄と引数の名 | camelCase（`createdAt`・`askedAt`・`answeredAt`・`waitsOn`・`actorIssuer`・`actorRef`・`sentAt`・`deliveredAt`・`replyTo`・`maxResults`・`nextToken`） |
 | 時刻 | RFC 3339 の UTC（末尾 `Z`。`ai.common#DateTime`）。時差の付いた時刻（`+09:00`）は生成した層が 400 で断る。残す字は UTC・ミリ秒まで・24 字（`2026-11-24T00:00:00.000Z`）にそろえ、字の順が時刻の順になる |
 | 誤り | 定義に書いた型だけ: 400 `ValidationException`・404 `NotFound`・409 `Conflict`・410 `Gone`・415 `UnsupportedMediaType`（`ai.pagetray` の型。file の種類を受けない。下の「file を置く」）・500 `InternalError`（server の中の失敗。訳は記録に書き、答えは決まった字。`@retryable` は付けない）・503 `Unavailable`（混んでいる・時間切れ・呼ぶ先の castlist が答えない。`@retryable`）。守りの層が断る 403 `Forbidden`・413 `PayloadTooLarge`・503 `Unavailable` は、service の `errors` に置き、どの操作の誤りにも入る。生成した層の外の道（本文・SSE・backup・logs）の誤りも、同じ形で返す。生成した層が自分で返す物は、知らない道の 404 `UnknownOperationException`（本文は `{}`）・読めない引数の 400 `SerializationException`・違う `Content-Type` の 415 `UnsupportedMediaTypeException` |
+| 誤りの文の言語 | 誤りの `message` は、頼みの `Accept-Language` の言語で返す（2.1.0 から）。言語は日本語（`ja`）と英語（`en`）。並びを前から見て、初めに当たった物を選ぶ（`ja-JP` は `ja`。重み `;q=` と `q=0` は見ない。header の行が 2 つあれば、初めの行だけを見る）。**header が無い・`*`・どちらでもない言語（`fr` など）は、英語**。日本語で受けるには `Accept-Language: ja` を付ける（[CLI](cli.md) と roster と callboard は、いつも言語を付ける）。誤りの種類（`X-Amzn-Errortype`）と状態の数は、言語で変わらない。守りの層と手の道（ページの本文・file の中身・backup・logs）が断る文も、同じ決まりで返す。生成した層が自分で返す文（定義の形の検査の 400・生成した層が読めない本文・知らない道）は、いつも英語（同じ 400 `SerializationException` でも、守りの層が本文を読み切れない時の文は、頼みの言語）。文は `crates/server/locales/{en,ja}/main.ftl` に在る（足し方は [開発](development.md) の「外に出す文」） |
 | id | 道に入る id は字にする。ページの番号 `n` も、頭に 0 の無い数の字（`"7"`。`^[1-9][0-9]{0,17}$`）で、答えの `n` も字 |
 | ページ送り | `@paginated`。`maxResults`（1〜1000。既定 100）と、前の答えの `nextToken` をそのまま渡す |
 | 状態の数 | 決まっている物は `@http` の `code`（置けば 201）。答えで替わる物だけ `@httpResponseCode`（`PutMessage` の 201・200） |
@@ -22,7 +23,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | 知らない欄と引数 | restJson1 は読み飛ばす。重ねられない引数を 2 度付ければ初めの物を使う |
 | 版 | 版の header と版だけを返す道は無い。形の版は、service の版（`GET /healthz` の `version`）と、定義の release の tag との `smithy diff`（`ci/gen.sh --diff`。壊す変わりで落ちる）で守る |
 
-呼ぶ側は、知らない欄を読み飛ばし、`message` の文で分けないこと（誤りは状態の数と `X-Amzn-Errortype` で見分ける）。
+呼ぶ側は、知らない欄を読み飛ばし、`message` の文で分けないこと（誤りは状態の数と `X-Amzn-Errortype` で見分ける。`message` の字は、頼みの言語と版で変わる: 上の表の「誤りの文の言語」）。
 
 ## 操作
 
@@ -84,8 +85,8 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | castlist の答え | pagetray の答え | 残す物 |
 |---|---|---|
 | 送り手を知っている | 201。`sender` に `issuer`・`ref`・`actor`（`id`・`name`・`kind`）・`resolvedAt`（答えの `asOf`） | ページと、送り手の行（答えた時刻は残す字の 24 字） |
-| 送り手を知らない（`actor` が無い） | 400 `ValidationException`（`message` は「castlist に登録の無い送り手（…）」、`fieldList` の path は `/actorRef`） | 何も残さない |
-| つながらない・1 秒で答えない・2xx でない・読めない | 503 `Unavailable`（`message` は「castlist に聞けない（訳）。…」。訳は記録にも書く。記録の訳も答えと同じ粗い字（`castlist: つながらない ref=…`）で、つなぎの誤りの細かい字（hyper の誤り）は書かない） | 何も残さない |
+| 送り手を知らない（`actor` が無い） | 400 `ValidationException`（`message` は、日本語なら「castlist に登録の無い送り手（…）」。`fieldList` の path は `/actorRef`） | 何も残さない |
+| つながらない・1 秒で答えない・2xx でない・読めない | 503 `Unavailable`（`message` は、聞けない訳ごとの 1 文で、頼みの言語。日本語なら「castlist に聞けない（訳）。…」。訳は記録にも書く。記録の訳は、頼みの言語に依らない決まった英語の字（`castlist: cannot connect ref=…` の形。訳は `no answer within 1 second`・`cannot connect`・`castlist returned <status>`・`cannot read the answer`・`the answer has an unexpected shape`・`the answer lacks the sender that was asked for` の 6 つ）で、答えと同じ粗さ。つなぎの誤りの細かい字（hyper の誤り）は、答えにも記録にも書かない） | 何も残さない |
 | castlist が無い（`PAGETRAY_CASTLIST_URL` が空） | 201。`sender` は `issuer`・`ref` だけ | ページと、答えの欄の空の送り手の行 |
 
 呼び手は、`fieldList` に `/actorRef` のある 400 を「castlist に登録が無い送り手（session が castlist に登録されてから打ち直す）」と見分ける。503 は、少し待ってから送り直す。
@@ -158,7 +159,7 @@ callboard のページの一覧の画面が、絞り込みの列と操作の帯�
 | 答えた（相手が `on`） | 求めた時刻を今にし、答えた時刻を消す | 何も替えない（答えた時刻を保つ） |
 | 答えた（相手が `on` でない） | 求めた時刻を今にし、答えた時刻を消し、待ちの相手を `on` に（求め直しは相手を替えてよい） | 409 |
 
-- 409 `Conflict` は何も替えない（`message` は「そのページは、on の相手の返事を待っていない（何も替えていない）」）。
+- 409 `Conflict` は何も替えない（`message` は、日本語なら「そのページは、on の相手の返事を待っていない（何も替えていない）」）。
 - 無いページも、消したページも 404 `NotFound`（410 でない）。`project`・`key` の `.`・`..` は 400。`state` の無い本文・JSON でない本文は 400。
 - 見る・書く・答えの記録を読むは、書く接続の 1 つの取引。書く接続を 2 秒待っても取れなければ 503、DB の誤りは 500（どちらも何も替えない）。時刻は残す字（24 字）。
 - だれが書いてよいかは、呼ぶ側（roster）が持つ。browser の中のページからは書けない（守りの層が `Origin` の付いた要求を 403）。
@@ -375,7 +376,7 @@ pagetray は画面を持たない（2.0.0 で外した）。ページの一覧�
 
 起こす binary は `pagetray-server`（`crates/server/src/main.rs`）。image（`Containerfile`）に `/pagetray-server` の名で入る（[release を出す](release.md)）。
 
-- 引数は付けない。引数を付けると、使い方を出して 2 で終わる。
+- 引数は付けない。引数を付けると、使い方を出して 2 で終わる。使い方の 1 行は、環境の言語（`LC_ALL` → `LC_MESSAGES` → `LANG` の初めの空でない値。`C`・`POSIX` は英語）で出し、無ければ英語（2.1.0 から）。
 - 環境変数: `PAGETRAY_DB`（既定 `/data/pages.db`）・`PAGETRAY_LISTEN`（既定 `0.0.0.0:8080`）・`PAGETRAY_CASTLIST_URL`（上の「送り手」）。
 - 起きずに 1 で終わる物: castlist の設定の形が違う時（stderr に訳を書き、DB も記録の置き場も作らない）と、DB を開けない時（後の版の DB を含む。下の「データ」。記録の置き場に訳を残す）。
 - 記録の置き場は DB の隣の `logs/`（大きさで回す記録の file・終わり方の印・生きている印。[動かす](run.md) の「落ちた後に調べる」）。起きて初めに前の回の終わり方の行（`previous: …`）、待ち受けたら起きた行（`pagetray <版> listen=… db=…`。castlist を設定すれば後ろに ` castlist=…`）。

@@ -42,6 +42,13 @@ pagetray の文書と code で使う語を、1 か所に並べる。語を足す
 | 移行（migration） | `crates/server/migrations/` | DB の表を作る・変える SQL。サーバーが起きる時に、まだ当てていない物を番号の順に当てる。当てた物は変えない | — |
 | 写し（backup） | `pagetray backup` | DB をそのまま写した、SQLite の file 1 つ | バックアップ |
 
+## 外に出す文
+
+| 語 | code の名 | 意味 | 使わない言い方 |
+|---|---|---|---|
+| 外に出す文（user-facing text） | `crates/server/locales/`・`crates/cli/locales/` | 呼ぶ側と人に向けて出す文: API の誤りの `message`・サーバーの使い方の行・CLI の help と出力。日本語と英語を、言語ごとの file に持つ。記録（log）の行は入らない | — |
+| 文の鍵（message key） | `text("…")` | 外に出す文の file の中で、文 1 つを指す名（`page-not-found`・`out-more` など）。コードは、この名で文を引く。課題の名の Key（上の「置き場の物」）とは別の物で、秘密の鍵（token など）とも別の物。文書では、いつも「文の鍵」と書く | 鍵（頭に何も付けない形。Key と紛れる）・メッセージの鍵（メッセージの記録と紛れる） |
+
 ## API
 
 | 語 | code の名 | 意味 | 使わない言い方 |

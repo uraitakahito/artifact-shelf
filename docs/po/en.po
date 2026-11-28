@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: pagetray\n"
-"POT-Creation-Date: 2026-11-28T14:47:57+09:00\n"
+"POT-Creation-Date: 2026-11-28T23:03:12+09:00\n"
 "Last-Translator: pagetray contributors\n"
 "Language-Team: none\n"
 "Language: en\n"
@@ -26,7 +26,7 @@ msgstr "Usage"
 msgid "動かす"
 msgstr "Running"
 
-#: src/SUMMARY.md src/cli.md src/glossary.md
+#: src/SUMMARY.md src/cli.md src/development.md src/glossary.md
 msgid "CLI"
 msgstr "CLI"
 
@@ -385,6 +385,20 @@ msgstr ""
 
 #: src/index.md
 msgid ""
+"**誤りの文の言語**: 誤りの `message` は、頼みの `Accept-Language` の言語"
+"（`ja` か `en`）で返す（2.1.0 から）。言語を付けない頼みには、英語。CLI"
+"（`pagetray`）の help と出力は、`--lang` か環境変数 `PAGETRAY_LANG` の言語で"
+"出て、無ければ環境の言語、それも無ければ英語（[CLI](cli.md) の「言語」）。"
+msgstr ""
+"**Language of error messages**: The error `message` is returned in the "
+"language of the request's `Accept-Language` (`ja` or `en`; since 2.1.0). A "
+"request that names no language gets English. The CLI (`pagetray`) prints its "
+"help and output in the language given by `--lang` or the `PAGETRAY_LANG` "
+"environment variable; without them it follows the language of the "
+"environment, and falls back to English (\"Language\" in [CLI](cli.md))."
+
+#: src/index.md
+msgid ""
 "**種類と役割の名**: 一覧は持たない。字の形（英小文字で始まり、英小文字・数"
 "字・`-` で 32 字まで）だけを見る。"
 msgstr ""
@@ -435,7 +449,7 @@ msgstr ""
 "Run the release image with Apple Container (the `container` CLI). It listens "
 "only on `127.0.0.1` and is not open to the LAN or the internet."
 
-#: src/run.md
+#: src/run.md src/development.md
 msgid "物"
 msgstr "Item"
 
@@ -524,6 +538,21 @@ msgstr ""
 "`PAGETRAY_LISTEN` (default `0.0.0.0:8080`). The image defaults are fine as "
 "is. For `PAGETRAY_CASTLIST_URL` (since 0.6.0; no default), see \"Asking "
 "castlist for the sender\" below"
+
+#: src/run.md
+msgid ""
+"誤りの文（`message`）は、頼みの `Accept-Language` の言語（日本語か英語）で返"
+"る（2.1.0 から）。言語を付けない頼み（素の `curl` など）には英語で返るので、"
+"日本語で読むには `-H 'Accept-Language: ja'` を付ける。CLI（`pagetray`）の字"
+"は、`PAGETRAY_LANG=ja` か `--lang ja` で日本語になる（[CLI](cli.md) の「言"
+"語」）。記録（log）の行は、いつも英語。"
+msgstr ""
+"Error messages (`message`) come back in the language of the request's "
+"`Accept-Language` (Japanese or English; since 2.1.0). A request that names "
+"no language (a plain `curl`, for example) gets English, so add `-H 'Accept-"
+"Language: ja'` to read them in Japanese. The CLI (`pagetray`) prints in "
+"Japanese with `PAGETRAY_LANG=ja` or `--lang ja` (\"Language\" in [CLI]"
+"(cli.md)). Log lines are always in English."
 
 #: src/run.md
 msgid ""
@@ -1094,15 +1123,19 @@ msgstr "Upgrading"
 #: src/run.md
 msgid ""
 "[CHANGELOG.md](https://github.com/uraitakahito/pagetray/blob/main/"
-"CHANGELOG.md) で、API の形が替わるか・移行の SQL が足されるかを見る（移行が足"
-"された版は、当てた後に前の版へ戻せない。1.0.0 から後の server は、自分より新"
-"しい版が移行を足した DB では起きない）。"
+"CHANGELOG.md) で、API の形が替わるか・移行の SQL が足されるか・先に上げておく"
+"呼び手があるかを見る（2.1.0 は、言語を付けない頼みの誤りの文が英語に変わるの"
+"で、roster と callboard を先に上げる。移行が足された版は、当てた後に前の版へ"
+"戻せない。1.0.0 から後の server は、自分より新しい版が移行を足した DB では起"
+"きない）。"
 msgstr ""
 "Check [CHANGELOG.md](https://github.com/uraitakahito/pagetray/blob/main/"
-"CHANGELOG.md) to see whether the API shape changes and whether migration SQL "
-"is added (a version that adds migrations cannot be rolled back to the "
-"previous version once they are applied. Servers from 1.0.0 on do not start "
-"on a database to which a newer version has added migrations)."
+"CHANGELOG.md) to see whether the API shape changes, whether migration SQL is "
+"added, and whether any caller must be upgraded first (in 2.1.0 the error "
+"messages for requests that name no language change to English, so upgrade "
+"roster and callboard first. A version that adds migrations cannot be rolled "
+"back to the previous version once they are applied. Servers from 1.0.0 on do "
+"not start on a database to which a newer version has added migrations)."
 
 #: src/run.md
 msgid "新しい版の image を pull し、digest を release の値と見比べる。"
@@ -1343,15 +1376,18 @@ msgstr "Prints a shell completion script (`bash`, `zsh`, `fish`, and others)"
 
 #: src/cli.md
 msgid ""
-"旗の一覧は、どの命令も `--help` で出る。`<page>` は、ページの URL か、"
-"`<project>/<key>/<kind>-<n>` の形で書く。`file view`・`file delete` の "
-"`<file>` は、file の URL か、`<project>/<key>/files/<語>-<n>.<拡張子>` の形で"
-"書く。"
+"旗の一覧は、どの命令も `--help` で出る。help と出力の字は、日本語か英語で出る"
+"（下の「言語」。この章に引く出力の字は、日本語の時の物）。`<page>` は、ページ"
+"の URL か、`<project>/<key>/<kind>-<n>` の形で書く。`file view`・`file "
+"delete` の `<file>` は、file の URL か、`<project>/<key>/files/<語>-<n>.<拡張"
+"子>` の形で書く。"
 msgstr ""
-"Every command lists its flags with `--help`. Write `<page>` as the URL of a "
-"page, or in the form `<project>/<key>/<kind>-<n>`. For `file view` and `file "
-"delete`, write `<file>` as the URL of a file, or in the form `<project>/"
-"<key>/files/<stem>-<n>.<ext>`."
+"Every command lists its flags with `--help`. The help and the output come in "
+"Japanese or English (\"Language\" below; this chapter describes the output "
+"rather than quoting it). Write `<page>` as the URL of a page, or in the form "
+"`<project>/<key>/<kind>-<n>`. For `file view` and `file delete`, write "
+"`<file>` as the URL of a file, or in the form `<project>/<key>/files/<stem>-"
+"<n>.<ext>`."
 
 #: src/cli.md
 msgid "# 今いる folder の project の、Key が AI-22 のページ\n"
@@ -1844,6 +1880,24 @@ msgid "置き場の URL（`http://` だけ。`https://` は code 2）"
 msgstr "The store URL (`http://` only; `https://` is code 2)"
 
 #: src/cli.md
+msgid "`--lang`"
+msgstr "`--lang`"
+
+#: src/cli.md
+msgid "`PAGETRAY_LANG`"
+msgstr "`PAGETRAY_LANG`"
+
+#: src/cli.md
+msgid "環境の言語（無ければ英語）"
+msgstr "The language of the environment (English if there is none)"
+
+#: src/cli.md
+msgid "help と出力の言語（`ja` か `en`）。下の「言語」"
+msgstr ""
+"The language of the help and the output (`ja` or `en`). See \"Language\" "
+"below"
+
+#: src/cli.md
 msgid "`--project`"
 msgstr "`--project`"
 
@@ -1898,6 +1952,102 @@ msgstr "Command that opens the browser for `page view --web`"
 #: src/cli.md
 msgid "環境変数の proxy（`HTTP_PROXY` など）は使わない。"
 msgstr "Proxy environment variables (such as `HTTP_PROXY`) are not used."
+
+#: src/cli.md
+msgid "言語"
+msgstr "Language"
+
+#: src/cli.md
+msgid ""
+"help と、stdout・stderr に出す字は、日本語か英語で出る（2.1.0 から）。言語"
+"は、起こす時に 1 度決める。"
+msgstr ""
+"The help, and the text printed to stdout and stderr, come in Japanese or "
+"English (since 2.1.0). The language is decided once, at startup."
+
+#: src/cli.md
+msgid "ja"
+msgstr "ja"
+
+#: src/cli.md
+msgid ""
+"**決め方**: 旗 `--lang <ja|en>` → 環境変数 `PAGETRAY_LANG` → `LC_ALL` → "
+"`LC_MESSAGES` → `LANG` の順に見て、初めの空でない値で決める。`ja_JP.UTF-8` "
+"は `ja`、`en_US.UTF-8` は `en`。`C`・`POSIX`（`C.UTF-8` も）は英語。**どれも"
+"無い・`ja`・`en` のどちらでもなければ、英語**（2.0.0 までは、いつも日本語）。"
+"GNU の `LANGUAGE` は見ない。"
+msgstr ""
+"**How it is decided**: The flag `--lang <ja|en>`, then the environment "
+"variables `PAGETRAY_LANG`, `LC_ALL`, `LC_MESSAGES`, and `LANG` are looked at "
+"in this order, and the first non-empty value decides. `ja_JP.UTF-8` means "
+"`ja`, and `en_US.UTF-8` means `en`. `C` and `POSIX` (and `C.UTF-8`) mean "
+"English. **If none is set, or the value is neither `ja` nor `en`, the "
+"language is English** (up to 2.0.0 it was always Japanese). GNU's `LANGUAGE` "
+"is not looked at."
+
+#: src/cli.md
+msgid ""
+"**`PAGETRAY_LANG` に書くのは、言語 1 つ**（`ja` か `en`）。`ja,en` のような並"
+"びは書けない（どちらでもない値として、英語になる）。`--lang` に `ja`・`en` の"
+"ほかを書くと code 2。"
+msgstr ""
+"**`PAGETRAY_LANG` takes a single language** (`ja` or `en`). A list such as "
+"`ja,en` cannot be written (it counts as a value that is neither, so the "
+"language is English). Any value other than `ja` or `en` for `--lang` is exit "
+"code 2."
+
+#: src/cli.md
+msgid ""
+"**`--lang` は、命令の前に書く**（`pagetray --lang en page view …`）。命令の後"
+"ろに書いても効くが、`-` で始まる値を取れる位置の値（`page view`・`file "
+"view`・`page reply` の `<page>`・`<file>`）のすぐ後ろに書いた `--lang` は、"
+"help と出力の言語に効かないことがある。違うのは字の言語だけで、置く・消す物は"
+"変わらない。"
+msgstr ""
+"**Write `--lang` before the command** (`pagetray --lang en page view …`). It "
+"also works after the command, but a `--lang` written right after a "
+"positional value that may start with `-` (the `<page>` or `<file>` of `page "
+"view`, `file view`, and `page reply`) may not take effect on the language of "
+"the help and the output. Only the language of the text differs; what is "
+"stored or deleted does not change."
+
+#: src/cli.md
+msgid ""
+"**サーバーへの頼みにも言語を付ける**: 決めた言語を、どの頼みにも `Accept-"
+"Language` で付ける（`api` の命令も）。置き場の誤りの文（[API の仕様](api.md) "
+"の「共通の決まり」の「誤りの文の言語」）が、CLI の言語と揃う。2.0.0 までの "
+"CLI は言語を付けないので、2.1.0 からの置き場に向けると、置き場の誤りの文だけ"
+"が英語になる。"
+msgstr ""
+"**The language is also sent to the server**: The decided language is added "
+"to every request as `Accept-Language` (including the `api` command). The "
+"store's error messages (\"Language of error messages\" under \"Common "
+"rules\" in the [API specification](api.md)) then match the language of the "
+"CLI. A CLI up to 2.0.0 sends no language, so when it is pointed at a store "
+"from 2.1.0 on, only the store's error messages are in English."
+
+#: src/cli.md
+msgid ""
+"**言語で変わらない物**: 終わりの code・`--json` の欄の名・一覧の見出し"
+"（`CREATED`・`KEY` など）・置き場から受けた値。clap が自分で出す字"
+"（`Usage:`・`Options:`・`Print help`・引数の誤りの文）は、英語のまま。"
+msgstr ""
+"**What does not change with the language**: Exit codes, the field names of "
+"`--json`, the headings of the lists (`CREATED`, `KEY`, and so on), and "
+"values received from the store. Text that clap prints by itself (`Usage:`, "
+"`Options:`, `Print help`, and argument errors) stays in English."
+
+#: src/cli.md
+msgid ""
+"**補完の script**（`completion`）に入る説明は、script を作った時の言語の "
+"help の字。"
+msgstr ""
+"The descriptions in **the completion script** (`completion`) are the help "
+"text in the language in effect when the script was generated."
+
+#: src/cli.md
+msgid "`roster` は、担当の席に `PAGETRAY_LANG=ja` を渡す。"
+msgstr "`roster` passes `PAGETRAY_LANG=ja` to the roles it starts."
 
 #: src/cli.md
 msgid "呼び方"
@@ -2234,6 +2384,43 @@ msgstr ""
 "`UnsupportedMediaTypeException` for a wrong `Content-Type`"
 
 #: src/api.md
+msgid "誤りの文の言語"
+msgstr "Language of error messages"
+
+#: src/api.md
+msgid ""
+"誤りの `message` は、頼みの `Accept-Language` の言語で返す（2.1.0 から）。言"
+"語は日本語（`ja`）と英語（`en`）。並びを前から見て、初めに当たった物を選ぶ"
+"（`ja-JP` は `ja`。重み `;q=` と `q=0` は見ない。header の行が 2 つあれば、初"
+"めの行だけを見る）。**header が無い・`*`・どちらでもない言語（`fr` など）は、"
+"英語**。日本語で受けるには `Accept-Language: ja` を付ける（[CLI](cli.md) と "
+"roster と callboard は、いつも言語を付ける）。誤りの種類（`X-Amzn-"
+"Errortype`）と状態の数は、言語で変わらない。守りの層と手の道（ページの本文・"
+"file の中身・backup・logs）が断る文も、同じ決まりで返す。生成した層が自分で返"
+"す文（定義の形の検査の 400・生成した層が読めない本文・知らない道）は、いつも"
+"英語（同じ 400 `SerializationException` でも、守りの層が本文を読み切れない時"
+"の文は、頼みの言語）。文は `crates/server/locales/{en,ja}/main.ftl` に在る"
+"（足し方は [開発](development.md) の「外に出す文」）"
+msgstr ""
+"The error `message` is returned in the language of the request's `Accept-"
+"Language` (since 2.1.0). The languages are Japanese (`ja`) and English "
+"(`en`). The list is read from the front and the first match is chosen (`ja-"
+"JP` means `ja`. The weights `;q=` and `q=0` are ignored. If there are two "
+"header lines, only the first is read). **No header, `*`, or a language that "
+"is neither (such as `fr`) gives English.** To receive Japanese, send `Accept-"
+"Language: ja` (the [CLI](cli.md), roster, and callboard always send a "
+"language). The error type (`X-Amzn-Errortype`) and the status code do not "
+"change with the language. Refusals from the guard layer and from the hand-"
+"written routes (page bodies, file contents, backup, logs) follow the same "
+"rule. Messages the generated layer returns by itself (the 400 from "
+"validating the model's shapes, a body the generated layer cannot read, an "
+"unknown route) are always in English (even for the same 400 "
+"`SerializationException`, the message for a body the guard layer cannot read "
+"to the end is in the request's language). The messages are in `crates/server/"
+"locales/{en,ja}/main.ftl` (see \"User-facing text\" in [Development]"
+"(development.md) for how to add one)"
+
+#: src/api.md
 msgid "id"
 msgstr "id"
 
@@ -2314,10 +2501,13 @@ msgstr ""
 #: src/api.md
 msgid ""
 "呼ぶ側は、知らない欄を読み飛ばし、`message` の文で分けないこと（誤りは状態の"
-"数と `X-Amzn-Errortype` で見分ける）。"
+"数と `X-Amzn-Errortype` で見分ける。`message` の字は、頼みの言語と版で変わ"
+"る: 上の表の「誤りの文の言語」）。"
 msgstr ""
 "Callers must skip fields they do not know and must not branch on the text of "
-"`message` (tell errors apart by the status code and `X-Amzn-Errortype`)."
+"`message` (tell errors apart by the status code and `X-Amzn-Errortype`. The "
+"text of `message` changes with the request's language and with the version: "
+"see \"Language of error messages\" in the table above)."
 
 #: src/api.md
 msgid "操作"
@@ -2853,11 +3043,11 @@ msgstr "Does not know the sender (no `actor`)"
 
 #: src/api.md
 msgid ""
-"400 `ValidationException`（`message` は「castlist に登録の無い送り手（…）」、"
-"`fieldList` の path は `/actorRef`）"
+"400 `ValidationException`（`message` は、日本語なら「castlist に登録の無い送"
+"り手（…）」。`fieldList` の path は `/actorRef`）"
 msgstr ""
 "400 `ValidationException` (`message` says the sender is not registered in "
-"castlist; the `fieldList` path is `/actorRef`)"
+"castlist, in the request's language; the `fieldList` path is `/actorRef`)"
 
 #: src/api.md
 msgid "何も残さない"
@@ -2869,14 +3059,24 @@ msgstr "Cannot connect, no answer within 1 second, not 2xx, or unreadable"
 
 #: src/api.md
 msgid ""
-"503 `Unavailable`（`message` は「castlist に聞けない（訳）。…」。訳は記録にも"
-"書く。記録の訳も答えと同じ粗い字（`castlist: つながらない ref=…`）で、つなぎ"
-"の誤りの細かい字（hyper の誤り）は書かない）"
+"503 `Unavailable`（`message` は、聞けない訳ごとの 1 文で、頼みの言語。日本語"
+"なら「castlist に聞けない（訳）。…」。訳は記録にも書く。記録の訳は、頼みの言"
+"語に依らない決まった英語の字（`castlist: cannot connect ref=…` の形。訳は "
+"`no answer within 1 second`・`cannot connect`・`castlist returned <status>`・"
+"`cannot read the answer`・`the answer has an unexpected shape`・`the answer "
+"lacks the sender that was asked for` の 6 つ）で、答えと同じ粗さ。つなぎの誤"
+"りの細かい字（hyper の誤り）は、答えにも記録にも書かない）"
 msgstr ""
-"503 `Unavailable` (`message` says that castlist could not be asked, with the "
-"reason; the reason is also written to the log. The log reason is as coarse "
-"as the answer (`castlist: <reason> ref=…`); the detailed connection error "
-"(the hyper error) is not written)"
+"503 `Unavailable` (`message` is one sentence per reason castlist cannot be "
+"asked, in the request's language, and tells the caller to wait a moment and "
+"send again. The reason is also written to the log. The log reason is a fixed "
+"English string that does not depend on the request's language (in the form "
+"`castlist: cannot connect ref=…`; the six reasons are `no answer within 1 "
+"second`, `cannot connect`, `castlist returned <status>`, `cannot read the "
+"answer`, `the answer has an unexpected shape`, and `the answer lacks the "
+"sender that was asked for`), as coarse as the answer. The fine detail of "
+"connection errors (hyper's errors) is written neither to the answer nor to "
+"the log)"
 
 #: src/api.md
 msgid "castlist が無い（`PAGETRAY_CASTLIST_URL` が空）"
@@ -3379,11 +3579,12 @@ msgstr ""
 
 #: src/api.md
 msgid ""
-"409 `Conflict` は何も替えない（`message` は「そのページは、on の相手の返事を"
-"待っていない（何も替えていない）」）。"
+"409 `Conflict` は何も替えない（`message` は、日本語なら「そのページは、on の"
+"相手の返事を待っていない（何も替えていない）」）。"
 msgstr ""
-"409 `Conflict` changes nothing (the `message` says the page is not waiting "
-"for the reply of the `on` party and nothing was changed)."
+"409 `Conflict` changes nothing (the `message` says, in the request's "
+"language, that the page is not waiting for the reply of the `on` party and "
+"nothing was changed)."
 
 #: src/api.md
 msgid ""
@@ -4743,9 +4944,15 @@ msgstr ""
 "([Releasing](release.md))."
 
 #: src/api.md
-msgid "引数は付けない。引数を付けると、使い方を出して 2 で終わる。"
+msgid ""
+"引数は付けない。引数を付けると、使い方を出して 2 で終わる。使い方の 1 行は、"
+"環境の言語（`LC_ALL` → `LC_MESSAGES` → `LANG` の初めの空でない値。`C`・"
+"`POSIX` は英語）で出し、無ければ英語（2.1.0 から）。"
 msgstr ""
-"It takes no arguments. Given arguments, it prints the usage and exits with 2."
+"It takes no arguments. Given any argument, it prints the usage and exits "
+"with 2. The usage line is printed in the language of the environment (the "
+"first non-empty value of `LC_ALL`, `LC_MESSAGES`, `LANG`; `C` and `POSIX` "
+"mean English), and in English if there is none (since 2.1.0)."
 
 #: src/api.md
 msgid ""
@@ -5769,6 +5976,19 @@ msgid "HTML から題と検索用の字を取り出す"
 msgstr "Extracts the title and the search text from HTML"
 
 #: src/development.md src/glossary.md
+msgid "`crates/server/locales/`・`crates/cli/locales/`"
+msgstr "`crates/server/locales/`, `crates/cli/locales/`"
+
+#: src/development.md
+msgid ""
+"外に出す文（誤りの文・CLI の help と出力）の、日本語と英語の file。引くのは "
+"`crates/server/src/i18n.rs`・`crates/cli/src/i18n.rs`（下の「外に出す文」）"
+msgstr ""
+"The Japanese and English files of the user-facing text (error messages, and "
+"the CLI's help and output). They are looked up through `crates/server/src/"
+"i18n.rs` and `crates/cli/src/i18n.rs` (\"User-facing text\" below)"
+
+#: src/development.md src/glossary.md
 msgid "`crates/server/migrations/`"
 msgstr "`crates/server/migrations/`"
 
@@ -5999,7 +6219,7 @@ msgid ""
 "runlog.rs` と `crates/server/tests/server.rs`（試験ごとに空の folder を作り、"
 "その中に DB を置く。記録が DB の隣の `logs/` にできるため）、本物の image で"
 "の確かめは `ci/smoke-image.sh`。log に出す行は、今までの行と同じく英語の `名="
-"値` の形で書く。"
+"値` の形で書く（頼みの言語の字を書かない。下の「外に出す文」）。"
 msgstr ""
 "**Logs (`crates/server/src/runlog.rs`)**: the run marks and the size-rotated "
 "log files (\"Investigating after a crash\" in [Running](run.md)). This is "
@@ -6011,7 +6231,8 @@ msgstr ""
 "`crates/server/tests/server.rs` (each test makes an empty folder and puts "
 "its DB there, because the logs go to `logs/` next to the DB); the check "
 "against the real image is `ci/smoke-image.sh`. Write log lines in English, "
-"in the same `name=value` style as the existing ones."
+"in the same `name=value` style as the existing ones (never write text in the "
+"request's language; see \"User-facing text\" below)."
 
 #: src/development.md
 msgid ""
@@ -6162,6 +6383,239 @@ msgstr ""
 "The server's tests are in `crates/server/tests/`, and the CLI's in `crates/"
 "cli/tests/`. Make a test-only commit first, see it fail, then add the "
 "implementation."
+
+#: src/development.md src/glossary.md
+msgid "外に出す文"
+msgstr "User-facing text"
+
+#: src/development.md
+msgid ""
+"サーバーの API の誤りの `message` と使い方の 1 行、CLI の help と出力の字は、"
+"コードに字で書かず、言語ごとの file（[Fluent](https://projectfluent.org/)。日"
+"本語と英語）に置き、文の鍵（[用語集](glossary.md)）で引く。file は、build の"
+"時に binary に埋める（`fluent-templates`。image にも CLI の tar にも、file は"
+"足されない）。言語の決まりは、[API の仕様](api.md) の「共通の決まり」と [CLI]"
+"(cli.md) の「言語」。"
+msgstr ""
+"The error `message` of the server's API and its usage line, and the CLI's "
+"help and output, are not written as literals in the code. They live in one "
+"file per language ([Fluent](https://projectfluent.org/); Japanese and "
+"English) and are looked up by message key ([Glossary](glossary.md)). The "
+"files are embedded into the binary at build time (`fluent-templates`; no "
+"file is added to the image or to the CLI's tar). The language rules are in "
+"\"Common rules\" in the [API specification](api.md) and \"Language\" in [CLI]"
+"(cli.md)."
+
+#: src/development.md
+msgid "サーバー"
+msgstr "Server"
+
+#: src/development.md
+msgid "文の file"
+msgstr "Message files"
+
+#: src/development.md
+msgid "`crates/server/locales/{en,ja}/main.ftl`"
+msgstr "`crates/server/locales/{en,ja}/main.ftl`"
+
+#: src/development.md
+msgid "`crates/cli/locales/{en,ja}/main.ftl`"
+msgstr "`crates/cli/locales/{en,ja}/main.ftl`"
+
+#: src/development.md
+msgid "引く所"
+msgstr "Where they are looked up"
+
+#: src/development.md
+msgid ""
+"`crates/server/src/i18n.rs` の `text(\"<key>\")`・`text_with(\"<key>\", "
+"&[(\"<name>\", &value)])`"
+msgstr ""
+"`text(\"<key>\")` and `text_with(\"<key>\", &[(\"<name>\", &value)])` in "
+"`crates/server/src/i18n.rs`"
+
+#: src/development.md
+msgid ""
+"出力の字は `crates/cli/src/i18n.rs` の `text`・`text_with`。help の字は、"
+"`crates/cli/src/help.rs` が命令の木から文の鍵を作って差し替える"
+msgstr ""
+"Output text: `text` and `text_with` in `crates/cli/src/i18n.rs`. Help text: "
+"`crates/cli/src/help.rs` builds the message keys from the command tree and "
+"swaps the text in"
+
+#: src/development.md
+msgid "文の鍵の名"
+msgstr "Names of message keys"
+
+#: src/development.md
+msgid ""
+"`<所>-<中身>`（`page-not-found`・`guard-host`。英小文字・数字・`-`）。どの操"
+"作にも共通の物（`internal`・`busy`）と使い方の行（`usage`）は、頭を付けない"
+msgstr ""
+"`<where>-<what>` (`page-not-found`, `guard-host`; lowercase letters, digits, "
+"and `-`). Messages common to every operation (`internal`, `busy`) and the "
+"usage line (`usage`) have no prefix"
+
+#: src/development.md
+msgid ""
+"help は `help-<命令の道>`・`help-<命令の道>-<引数>`、引数の値の名は `value-<"
+"引数>`、選ぶ値の説明は `choice-<値の型>-<値>`。出力は `out-<中身>`"
+msgstr ""
+"Help: `help-<command path>` and `help-<command path>-<argument>`; the value "
+"name of an argument is `value-<argument>`; the description of a choice is "
+"`choice-<value type>-<value>`. Output: `out-<what>`"
+
+#: src/development.md
+msgid "言語が決まる時"
+msgstr "When the language is decided"
+
+#: src/development.md
+msgid ""
+"頼みごと。`Accept-Language` から決めた言語が、その頼みを捌く間だけ届く"
+"（tokio の `task_local`）"
+msgstr ""
+"Per request. The language decided from `Accept-Language` is available only "
+"while that request is being handled (tokio's `task_local`)"
+
+#: src/development.md
+msgid "起こす時に 1 度（`crates/cli/src/lang.rs` の `decide`）"
+msgstr "Once, at startup (`decide` in `crates/cli/src/lang.rs`)"
+
+#: src/development.md
+msgid "日本語の字の写し"
+msgstr "Copy of the Japanese text"
+
+#: src/development.md
+msgid "`crates/server/tests/locales.rs` の `JA`"
+msgstr "`JA` in `crates/server/tests/locales.rs`"
+
+#: src/development.md
+msgid ""
+"出力は `crates/cli/src/i18n.rs` の `JA_OUTPUT`、help は `crates/cli/tests/"
+"fixtures/help/ja/`"
+msgstr ""
+"Output: `JA_OUTPUT` in `crates/cli/src/i18n.rs`. Help: `crates/cli/tests/"
+"fixtures/help/ja/`"
+
+#: src/development.md
+msgid ""
+"**文を足す**: 日本語と英語の 2 つの file に、同じ文の鍵と同じ値の名"
+"（`{ $name }`）で 1 行ずつ足し（文は 1 行に書く）、コードから `text(…)`・"
+"`text_with(…)` で引く。文の鍵は、`text(` のすぐ後ろに字でじかに書く（試験が、"
+"コードの文の鍵と file の文の鍵を突き合わせる。引かない文の鍵が file に残って"
+"も落ちる）。"
+msgstr ""
+"**Adding a message**: Add one line to each of the two files, Japanese and "
+"English, with the same message key and the same variable names (`{ $name }"
+"`); a message is written on one line. Look it up from the code with "
+"`text(…)` or `text_with(…)`. Write the message key as a literal right after "
+"`text(` (a test compares the message keys in the code with those in the "
+"files, and also fails if a message key that is never looked up remains in a "
+"file)."
+
+#: src/development.md
+msgid ""
+"**CLI の help の字を足す**: 命令・引数を足すと、文の鍵は命令の道と引数の id "
+"から機械で決まる（`page put` の `--kind` は `help-page-put-kind`。id の `_` "
+"は `-`）。コードに文の鍵は書かず、2 つの file にその名で足す（無いと、"
+"`crates/cli/src/help.rs` の試験が落ちる）。日本語の help の写し（`fixtures/"
+"help/ja/`）も足す。"
+msgstr ""
+"**Adding CLI help text**: When you add a command or an argument, its message "
+"key follows mechanically from the command path and the argument's id (`--"
+"kind` of `page put` is `help-page-put-kind`; `_` in an id becomes `-`). Do "
+"not write the message key in the code; add it under that name to the two "
+"files (if it is missing, the tests in `crates/cli/src/help.rs` fail). Add "
+"the copy of the Japanese help (`fixtures/help/ja/`) too."
+
+#: src/development.md
+msgid ""
+"**サーバーは、答えを返す前に字にする**: 言語が届くのは頼みを捌く間だけなの"
+"で、文を作る所でそのまま `text(…)` を呼び、答え（Response）に入れる。頼みの外"
+"（起こす binary の使い方の行）は、環境の言語を `i18n::from_env` で決めて "
+"`text_in` で引く。"
+msgstr ""
+"**The server turns messages into text before it returns the answer**: The "
+"language is available only while the request is being handled, so call "
+"`text(…)` right where the message is made and put the result into the answer "
+"(the Response). Outside a request (the usage line of the binary), decide the "
+"language of the environment with `i18n::from_env` and look the message up "
+"with `text_in`."
+
+#: src/development.md
+msgid ""
+"**名詞を埋めて文を組まない**: 言語で語順が違うので、「{検索}の nextToken では"
+"ない」「castlist に聞けない（{訳}）」のような文は、種類ごとに文を分ける（サー"
+"バーの `token.rs`・`castlist.rs` の `Unreachable`）。欄の名・id・URL・時刻・"
+"数は、値として埋めてよい（数も字にして入れる。桁の区切りは付けない）。"
+msgstr ""
+"**Do not build a sentence by filling in a noun**: Word order differs between "
+"languages, so messages such as \"not a nextToken of the {search}\" or "
+"\"cannot ask castlist ({reason})\" are split into one message per kind "
+"(`token.rs`, and `Unreachable` in `castlist.rs`, in the server). Field "
+"names, ids, URLs, times, and numbers may be filled in as values (numbers are "
+"inserted as text too, with no digit grouping)."
+
+#: src/development.md
+msgid ""
+"**日本語の字を替える時は、写しと CHANGELOG を一緒に直す**: roster は、誤りの"
+"文と CLI の出力を担当にそのまま出し、「castlist に登録の無い送り手」の文は字"
+"の頭で見分けている。日本語の字を替える時は、上の表の「日本語の字の写し」と "
+"`CHANGELOG.md` を一緒に直す（写しと違うと、試験が落ちる）。"
+msgstr ""
+"**When you change Japanese text, fix the copy and the CHANGELOG together**: "
+"roster shows error messages and the CLI's output to its roles as they are, "
+"and it recognises the message for a sender not registered in castlist by the "
+"beginning of its Japanese text. When you change Japanese text, also fix the "
+"\"Copy of the Japanese text\" in the table above and `CHANGELOG.md` (the "
+"tests fail if the text differs from the copy)."
+
+#: src/development.md
+msgid ""
+"**記録（log）に、頼みの言語の字を書かない**: 記録は、頼みの言語に依らない決"
+"まった英語の字で書く（castlist に聞けない訳は、答えの文 "
+"`Unreachable::message` と記録の字 `Unreachable::log` を別々に作る。訳の file "
+"の文が要る時は `text_in(Lang::En, …)`）。起こす時の誤り（DB を開けない・移行"
+"に落ちた・設定の誤り）だけは、運ぶ人が読む物として日本語のまま（訳の file を"
+"通らない）。"
+msgstr ""
+"**Do not write text in the request's language to the log**: Logs are written "
+"as fixed English strings that do not depend on the request's language (for "
+"the reasons castlist cannot be asked, the answer text `Unreachable::message` "
+"and the log text `Unreachable::log` are made separately; when a message from "
+"the files is needed, use `text_in(Lang::En, …)`). Only startup errors (the "
+"DB cannot be opened, a migration failed, a wrong setting) stay in Japanese, "
+"as text for the operator (they do not go through the message files)."
+
+#: src/development.md
+msgid ""
+"**試験**: サーバーは `crates/server/tests/locales.rs`（日英の文の鍵と値の名の"
+"そろい・英語の文にかなと漢字が無い・コードが引く文の鍵が在り使わない物が無"
+"い・日本語の字の写し）と `crates/server/tests/i18n.rs`（言語の決まり）。ほか"
+"の試験の共通の送り方（`tests/common` の `App::send`）は日本語を頼み、言語を付"
+"けない頼みを見る時は `App::send_raw` を使う。CLI は `crates/cli/src/"
+"help.rs`・`i18n.rs` の単体の試験（同じ突き合わせ）と、`crates/cli/tests/"
+"help.rs`（help の言語と写し）・`crates/cli/tests/output.rs`（出力の言語）。"
+msgstr ""
+"**Tests**: For the server, `crates/server/tests/locales.rs` (Japanese and "
+"English have the same message keys and variable names; English messages "
+"contain no kana or kanji; every message key the code looks up exists and "
+"none is unused; the copy of the Japanese text) and `crates/server/tests/"
+"i18n.rs` (the language rules). The shared sender of the other tests "
+"(`App::send` in `tests/common`) asks for Japanese; use `App::send_raw` to "
+"test a request that names no language. For the CLI, the unit tests in "
+"`crates/cli/src/help.rs` and `i18n.rs` (the same comparisons), `crates/cli/"
+"tests/help.rs` (the language of the help, and its copy), and `crates/cli/"
+"tests/output.rs` (the language of the output)."
+
+#: src/development.md
+msgid ""
+"**言語を足す**: `locales/<言語>/main.ftl` を足し、サーバーは `i18n.rs` の "
+"`Lang` と `negotiate` に、CLI は `lang.rs` の `Lang` に足す。"
+msgstr ""
+"**Adding a language**: Add `locales/<language>/main.ftl`, then add it to "
+"`Lang` and `negotiate` in `i18n.rs` for the server, and to `Lang` in "
+"`lang.rs` for the CLI."
 
 #: src/development.md
 msgid "この本を直す"
@@ -7893,6 +8347,49 @@ msgstr "A single SQLite file that is a copy of the DB as it is"
 #: src/glossary.md
 msgid "バックアップ"
 msgstr "—"
+
+#: src/glossary.md
+msgid "外に出す文（user-facing text）"
+msgstr "user-facing text"
+
+#: src/glossary.md
+msgid ""
+"呼ぶ側と人に向けて出す文: API の誤りの `message`・サーバーの使い方の行・CLI "
+"の help と出力。日本語と英語を、言語ごとの file に持つ。記録（log）の行は入ら"
+"ない"
+msgstr ""
+"Text shown to callers and people: the error `message` of the API, the "
+"server's usage line, and the CLI's help and output. Kept in Japanese and "
+"English, one file per language. Log lines are not included"
+
+#: src/glossary.md
+msgid "文の鍵（message key）"
+msgstr "message key"
+
+#: src/glossary.md
+msgid "`text(\"…\")`"
+msgstr "`text(\"…\")`"
+
+#: src/glossary.md
+msgid ""
+"外に出す文の file の中で、文 1 つを指す名（`page-not-found`・`out-more` な"
+"ど）。コードは、この名で文を引く。課題の名の Key（上の「置き場の物」）とは別"
+"の物で、秘密の鍵（token など）とも別の物。文書では、いつも「文の鍵」と書く"
+msgstr ""
+"The name that points to one message in the files of user-facing text (`page-"
+"not-found`, `out-more`, and so on). The code looks a message up by this "
+"name. It is a different thing from Key, the name of an issue (\"Things in "
+"the store\" above), and from a secret key (a token and the like). The "
+"Japanese documents always write it with a qualifier that means \"of a "
+"message\""
+
+#: src/glossary.md
+msgid ""
+"鍵（頭に何も付けない形。Key と紛れる）・メッセージの鍵（メッセージの記録と紛"
+"れる）"
+msgstr ""
+"the bare Japanese word for \"key\" (confused with Key); a wording that reads "
+"as the key of a message record"
 
 #: src/glossary.md
 msgid "API"

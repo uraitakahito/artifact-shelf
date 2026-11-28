@@ -12,6 +12,7 @@
 | `crates/server/src/hand.rs` | 手の道の DB の写し（`GET /api/backup`）と記録（`GET /api/logs`） |
 | `crates/server/src/events.rs` | 新着の push（SSE） |
 | `crates/server/src/text.rs` | HTML から題と検索用の字を取り出す |
+| `crates/server/locales/`・`crates/cli/locales/` | 外に出す文（誤りの文・CLI の help と出力）の、日本語と英語の file。引くのは `crates/server/src/i18n.rs`・`crates/cli/src/i18n.rs`（下の「外に出す文」） |
 | `crates/server/migrations/` | 表を作る SQL（起きる時に、まだ当てていない物を当てる）。できる表は [DB の作り](db.md) |
 | `crates/cli/` | 人が打つ CLI（package と binary `pagetray`。[CLI](cli.md)）。`crates/pagetray-client/` で呼ぶ。release に付く。試験は、同じ commit の server を起こして打つ |
 | `model/`・`ci/gen.sh` | API の Smithy の定義と、そこから crate を作る script（下の「定義と生成」） |
@@ -39,7 +40,7 @@ API の形（URL・引数の名・JSON の欄）を変える時は、定義（`m
 - **SQL**: SQL は動く時に組む形（`query`・`query_as`）だけを使うので、build の時の検査の file（`.sqlx/`）は要らない。
 - **当てた移行の SQL は変えない**: 動いている DB が、当てた SQL の中身を覚えている。表を変える時は `crates/server/migrations/` に次の番号の file を足し、`crates/server/tests/migrations.rs` の `UNRELEASED` に名を足す（出したら `RELEASED` に移し、SHA-256 を書く）。出した file が 1 byte でも替わるか、どちらにも名指さない file があると、試験が落ちる。
 - **表を変えたら、章も直す**: 表・列・型・空を許すか・主キーと一意と索引を変えたら、同じ PR で [DB の作り](db.md) と、表を足したなら [用語集](glossary.md) も直す。`crates/server/tests/schema_doc.rs` が、移行を当てた DB と章を突き合わせ、食い違えば落ちる。
-- **記録（`crates/server/src/runlog.rs`）**: 終わり方の印と、大きさで回す記録の file（[動かす](run.md) の「落ちた後に調べる」）。ここだけは、tokio の糸を塞ぐ同期の書き方をする（`panic = "abort"` で、落ちる直前の行を残すため）。上限（`LOG_FILE_MAX`・`LOG_FILES`・`RUNS_MAX`）を変えたら、「落ちた後に調べる」の表も直す。binary を起こして終わり方を見る試験は `crates/server/tests/runlog.rs` と `crates/server/tests/server.rs`（試験ごとに空の folder を作り、その中に DB を置く。記録が DB の隣の `logs/` にできるため）、本物の image での確かめは `ci/smoke-image.sh`。log に出す行は、今までの行と同じく英語の `名=値` の形で書く。
+- **記録（`crates/server/src/runlog.rs`）**: 終わり方の印と、大きさで回す記録の file（[動かす](run.md) の「落ちた後に調べる」）。ここだけは、tokio の糸を塞ぐ同期の書き方をする（`panic = "abort"` で、落ちる直前の行を残すため）。上限（`LOG_FILE_MAX`・`LOG_FILES`・`RUNS_MAX`）を変えたら、「落ちた後に調べる」の表も直す。binary を起こして終わり方を見る試験は `crates/server/tests/runlog.rs` と `crates/server/tests/server.rs`（試験ごとに空の folder を作り、その中に DB を置く。記録が DB の隣の `logs/` にできるため）、本物の image での確かめは `ci/smoke-image.sh`。log に出す行は、今までの行と同じく英語の `名=値` の形で書く（頼みの言語の字を書かない。下の「外に出す文」）。
 - **版を上げる**: `Cargo.toml` の `[workspace.package]` の `version` を上げ（server と CLI が同じ版になる。`Cargo.lock` も変わる）、`CHANGELOG.md` に、API の形が替わったかを書く。
 - **crate を上げる**: `.cargo/config.toml` の `global-min-publish-age` が、公開から 2 日たっていない版を選ばせない（Cargo 1.100 から）。上げる時は `cargo update` → 試験 → PR。`cargo install` はこの決まりを見ないので、道具は版を書いて入れる。
 - **弱点と license の見張り**: workflow の `advisories` が `cargo deny --workspace check advisories licenses`（設定は `deny.toml`。workspace の member をみな見る）を、PR ごとと週に 1 度流す。`deny.toml` に無い license の crate が入ると落ちる。許す一覧の外の license は、名指した crate 1 つだけに、訳と一緒に許す（今は server が引く `minicbor` の BlueOak-1.0.0 だけ）。
@@ -55,6 +56,27 @@ API は Smithy の定義から作る。server は定義から作った骨（`cra
 - 生成器の版は `model/smithy-build.json`（Maven の物）と `ci/gen.sh`（Smithy の CLI と digest）に書く。`smithy-build.json` に名指した Maven の物は、公開から 2 日たっていなければ `ci/gen.sh` が断る。
 - CI の job `model` が `ci/gen.sh --check`（取った定義が digest と合い、作り直した物が入れてある物と同じか）と `ci/gen.sh --diff`（定義の入った最新の release（rc を除く）から壊す形に変わっていないか）を流す。
 - server の試験は `crates/server/tests/`、CLI の試験は `crates/cli/tests/`。試験だけの commit を先に作り、落ちるのを見てから実装を足す。
+
+## 外に出す文
+
+サーバーの API の誤りの `message` と使い方の 1 行、CLI の help と出力の字は、コードに字で書かず、言語ごとの file（[Fluent](https://projectfluent.org/)。日本語と英語）に置き、文の鍵（[用語集](glossary.md)）で引く。file は、build の時に binary に埋める（`fluent-templates`。image にも CLI の tar にも、file は足されない）。言語の決まりは、[API の仕様](api.md) の「共通の決まり」と [CLI](cli.md) の「言語」。
+
+| 物 | サーバー | CLI |
+|---|---|---|
+| 文の file | `crates/server/locales/{en,ja}/main.ftl` | `crates/cli/locales/{en,ja}/main.ftl` |
+| 引く所 | `crates/server/src/i18n.rs` の `text("<key>")`・`text_with("<key>", &[("<name>", &value)])` | 出力の字は `crates/cli/src/i18n.rs` の `text`・`text_with`。help の字は、`crates/cli/src/help.rs` が命令の木から文の鍵を作って差し替える |
+| 文の鍵の名 | `<所>-<中身>`（`page-not-found`・`guard-host`。英小文字・数字・`-`）。どの操作にも共通の物（`internal`・`busy`）と使い方の行（`usage`）は、頭を付けない | help は `help-<命令の道>`・`help-<命令の道>-<引数>`、引数の値の名は `value-<引数>`、選ぶ値の説明は `choice-<値の型>-<値>`。出力は `out-<中身>` |
+| 言語が決まる時 | 頼みごと。`Accept-Language` から決めた言語が、その頼みを捌く間だけ届く（tokio の `task_local`） | 起こす時に 1 度（`crates/cli/src/lang.rs` の `decide`） |
+| 日本語の字の写し | `crates/server/tests/locales.rs` の `JA` | 出力は `crates/cli/src/i18n.rs` の `JA_OUTPUT`、help は `crates/cli/tests/fixtures/help/ja/` |
+
+- **文を足す**: 日本語と英語の 2 つの file に、同じ文の鍵と同じ値の名（`{ $name }`）で 1 行ずつ足し（文は 1 行に書く）、コードから `text(…)`・`text_with(…)` で引く。文の鍵は、`text(` のすぐ後ろに字でじかに書く（試験が、コードの文の鍵と file の文の鍵を突き合わせる。引かない文の鍵が file に残っても落ちる）。
+- **CLI の help の字を足す**: 命令・引数を足すと、文の鍵は命令の道と引数の id から機械で決まる（`page put` の `--kind` は `help-page-put-kind`。id の `_` は `-`）。コードに文の鍵は書かず、2 つの file にその名で足す（無いと、`crates/cli/src/help.rs` の試験が落ちる）。日本語の help の写し（`fixtures/help/ja/`）も足す。
+- **サーバーは、答えを返す前に字にする**: 言語が届くのは頼みを捌く間だけなので、文を作る所でそのまま `text(…)` を呼び、答え（Response）に入れる。頼みの外（起こす binary の使い方の行）は、環境の言語を `i18n::from_env` で決めて `text_in` で引く。
+- **名詞を埋めて文を組まない**: 言語で語順が違うので、「{検索}の nextToken ではない」「castlist に聞けない（{訳}）」のような文は、種類ごとに文を分ける（サーバーの `token.rs`・`castlist.rs` の `Unreachable`）。欄の名・id・URL・時刻・数は、値として埋めてよい（数も字にして入れる。桁の区切りは付けない）。
+- **日本語の字を替える時は、写しと CHANGELOG を一緒に直す**: roster は、誤りの文と CLI の出力を担当にそのまま出し、「castlist に登録の無い送り手」の文は字の頭で見分けている。日本語の字を替える時は、上の表の「日本語の字の写し」と `CHANGELOG.md` を一緒に直す（写しと違うと、試験が落ちる）。
+- **記録（log）に、頼みの言語の字を書かない**: 記録は、頼みの言語に依らない決まった英語の字で書く（castlist に聞けない訳は、答えの文 `Unreachable::message` と記録の字 `Unreachable::log` を別々に作る。訳の file の文が要る時は `text_in(Lang::En, …)`）。起こす時の誤り（DB を開けない・移行に落ちた・設定の誤り）だけは、運ぶ人が読む物として日本語のまま（訳の file を通らない）。
+- **試験**: サーバーは `crates/server/tests/locales.rs`（日英の文の鍵と値の名のそろい・英語の文にかなと漢字が無い・コードが引く文の鍵が在り使わない物が無い・日本語の字の写し）と `crates/server/tests/i18n.rs`（言語の決まり）。ほかの試験の共通の送り方（`tests/common` の `App::send`）は日本語を頼み、言語を付けない頼みを見る時は `App::send_raw` を使う。CLI は `crates/cli/src/help.rs`・`i18n.rs` の単体の試験（同じ突き合わせ）と、`crates/cli/tests/help.rs`（help の言語と写し）・`crates/cli/tests/output.rs`（出力の言語）。
+- **言語を足す**: `locales/<言語>/main.ftl` を足し、サーバーは `i18n.rs` の `Lang` と `negotiate` に、CLI は `lang.rs` の `Lang` に足す。
 
 ## この本を直す
 
