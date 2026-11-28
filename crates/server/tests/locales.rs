@@ -141,6 +141,162 @@ const JA: &[Copied] = &[
     ("logs-missing", &[], "記録の置き場が無い"),
     ("internal", &[], "pagetray の中で失敗した（記録を見る）"),
     ("busy", &[], "混んでいる。少し待ってから送り直す"),
+    // ここから下は、handler の文（AI-48 の段 P2 で鍵へ移した）。castlist に聞けない訳は、訳ごとに 1 文に分けた
+    // （移す前は「castlist に聞けない（{訳}）。少し待ってから送り直す」に訳を埋めていた）。
+    ("project-reserved", &[], "project に .・..・api は使えない"),
+    ("project-dots", &[], "project に . と .. は使えない"),
+    ("key-dots", &[], "key に . と .. は使えない"),
+    ("id-dots", &[], "id に . と .. は使えない"),
+    ("n-positive", &[], "n は 1 以上の数"),
+    (
+        "actor-pair",
+        &[],
+        "actorIssuer と actorRef（送り手）は、両方書くか、両方書かない",
+    ),
+    (
+        "time-milliseconds",
+        &[("name", "sentAt")],
+        "sentAt はミリ秒まで",
+    ),
+    (
+        "time-range",
+        &[("name", "createdAt")],
+        "createdAt は 0001 年から 9999 年までの時刻",
+    ),
+    // 別の repo の roster が、この日本語の字の頭（「castlist に登録の無い送り手」）で見分けている
+    // （roster の cli/src/commands/store.ts の UNREGISTERED。roster は、いつも Accept-Language: ja を付ける）。字を替えない。
+    (
+        "sender-unregistered",
+        &[("ref", "claude.session:a")],
+        "castlist に登録の無い送り手（claude.session:a）",
+    ),
+    (
+        "castlist-timeout",
+        &[],
+        "castlist に聞けない（1 秒で答えが無い）。少し待ってから送り直す",
+    ),
+    (
+        "castlist-unconnected",
+        &[],
+        "castlist に聞けない（つながらない）。少し待ってから送り直す",
+    ),
+    (
+        "castlist-status",
+        &[("status", "500")],
+        "castlist に聞けない（castlist が 500 を返した）。少し待ってから送り直す",
+    ),
+    (
+        "castlist-unreadable",
+        &[],
+        "castlist に聞けない（答えが読めない）。少し待ってから送り直す",
+    ),
+    (
+        "castlist-shape",
+        &[],
+        "castlist に聞けない（答えの形が合わない）。少し待ってから送り直す",
+    ),
+    (
+        "castlist-missing",
+        &[],
+        "castlist に聞けない（答えに、聞いた送り手が無い）。少し待ってから送り直す",
+    ),
+    ("conflict-number", &[], "その番号は、もう使われている"),
+    ("page-not-found", &[], "そのページは無い"),
+    (
+        "page-gone",
+        &[("at", "2026-11-24T00:00:00.000Z")],
+        "そのページは消した（2026-11-24T00:00:00.000Z）",
+    ),
+    (
+        "pages-n-needs-key-kind",
+        &[],
+        "n を書くときは key と kind も書く",
+    ),
+    (
+        "pages-on-needs-reply",
+        &[],
+        "on は reply と一緒に書く（返事の状態を、待ちの相手で絞る）",
+    ),
+    ("file-not-found", &[], "その file は無い"),
+    (
+        "file-gone",
+        &[("at", "2026-11-24T00:00:00.000Z")],
+        "その file は消した（2026-11-24T00:00:00.000Z）",
+    ),
+    (
+        "file-role-required",
+        &[],
+        "role が要る（英小文字で始まり、英小文字・数字・- で 32 字まで）",
+    ),
+    (
+        "file-extension",
+        &[("taken", "png・jpg")],
+        "その拡張子は受けない（受けるのは png・jpg）",
+    ),
+    ("list-separator", &[], "・"),
+    (
+        "file-content-type",
+        &[("ext", "png"), ("mime", "image/png")],
+        ".png の Content-Type は image/png",
+    ),
+    ("file-content", &[("ext", "png")], "中身が .png の形でない"),
+    (
+        "files-n-needs-key-name",
+        &[],
+        "n を書くときは key と name も書く",
+    ),
+    ("reply-state", &[], "state は waiting か answered"),
+    ("reply-on", &[], "on は pm・review・tpm のどれか"),
+    (
+        "reply-not-waiting",
+        &[],
+        "そのページは、on の相手の返事を待っていない（何も替えていない）",
+    ),
+    (
+        "review-verdict-kind",
+        &[],
+        "判定を書けるのは、kind が review のページだけ",
+    ),
+    (
+        "review-targets",
+        &[],
+        "targets は、置き場のページの path（/<project>/<key>/<kind>-<n>.html）か https の URL（2048 字まで）を、100 個まで",
+    ),
+    (
+        "review-targets-full",
+        &[],
+        "足すと、ページ 1 枚の見た物が 100 個を超える（何も替えていない）",
+    ),
+    (
+        "token-broken",
+        &[],
+        "nextToken が読めない（前の答えの nextToken を、そのまま渡す）",
+    ),
+    (
+        "token-other-pages",
+        &[],
+        "nextToken が読めない（ページの検索の nextToken ではない）",
+    ),
+    (
+        "token-other-files",
+        &[],
+        "nextToken が読めない（file の検索の nextToken ではない）",
+    ),
+    (
+        "token-other-messages",
+        &[],
+        "nextToken が読めない（メッセージの検索の nextToken ではない）",
+    ),
+    (
+        "token-other-sort",
+        &[],
+        "nextToken は、同じ sort の答えの物を渡す",
+    ),
+    (
+        "usage",
+        &[],
+        "使い方: pagetray-server（image の中では /pagetray-server。環境変数 PAGETRAY_DB・PAGETRAY_LISTEN などで起きる。引数は取らない）",
+    ),
 ];
 
 #[test]

@@ -88,9 +88,9 @@ impl Events {
                         data: data.to_string(),
                     })
                     .unwrap_or(0);
-                tracing::debug!(event = name.unwrap_or("page"), path = %path, listeners, "新着の知らせ");
+                tracing::debug!(event = name.unwrap_or("page"), path = %path, listeners, "event sent");
             }
-            Err(e) => tracing::warn!(path = %path, "新着の知らせを送れない: {e}"),
+            Err(e) => tracing::warn!(path = %path, "cannot send the event: {e}"),
         }
     }
 }
@@ -117,7 +117,7 @@ pub async fn stream(
 /// 答えの時刻の字（生成した層の答えと同じ `date-time` の形）。
 fn time(t: &DateTime) -> Result<String, String> {
     t.fmt(Format::DateTime)
-        .map_err(|e| format!("時刻を書けない: {e}"))
+        .map_err(|e| format!("cannot format the time: {e}"))
 }
 
 /// いつもある欄。

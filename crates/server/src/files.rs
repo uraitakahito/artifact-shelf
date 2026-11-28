@@ -24,6 +24,7 @@ use crate::db::{Db, FileKey, FileTarget, NewFile};
 use crate::errors::{Failure, PutFailure, internal, invalid, reply};
 use crate::events::{Events, Note};
 use crate::guard::RequestHost;
+use crate::i18n::{text, text_with};
 use crate::pages::{self, Checked, is_dot, is_segment};
 use crate::record::FileRecord;
 use crate::search::{FileQuery, LIMIT};
@@ -89,16 +90,18 @@ fn same_media_type(given: &str, want: &str) -> bool {
 fn accept(ext: &str, content_type: &str, body: &[u8]) -> Result<&'static str, String> {
     let Some((mime, kind)) = file_type(ext) else {
         let taken: Vec<&str> = FILE_TYPES.iter().map(|(ext, _, _)| *ext).collect();
-        return Err(format!(
-            "その拡張子は受けない（受けるのは {}）",
-            taken.join("・")
-        ));
+        // 並びのつなぎの字も、言語ごと（日本語は「・」、英語は ", "）。
+        let taken = taken.join(&text("list-separator"));
+        return Err(text_with("file-extension", &[("taken", &taken)]));
     };
     if !same_media_type(content_type, mime) {
-        return Err(format!(".{ext} の Content-Type は {mime}"));
+        return Err(text_with(
+            "file-content-type",
+            &[("ext", &ext), ("mime", &mime)],
+        ));
     }
     if !sniff(kind, body) {
-        return Err(format!("中身が .{ext} の形でない"));
+        return Err(text_with("file-content", &[("ext", &ext)]));
     }
     Ok(mime)
 }
@@ -141,11 +144,10 @@ pub async fn create_file(
     input: CreateFileInput,
     Extension(RequestHost(host)): Extension<RequestHost>,
 ) -> Result<CreateFileOutput, CreateFileError> {
-    let role = input.role.as_deref().ok_or_else(|| {
-        PutFailure::Invalid(
-            "role が要る（英小文字で始まり、英小文字・数字・- で 32 字まで）".to_owned(),
-        )
-    })?;
+    let role = input
+        .role
+        .as_deref()
+        .ok_or_else(|| PutFailure::Invalid(text("file-role-required")))?;
     let workspace = input.workspace.as_deref().unwrap_or("");
     let Checked {
         n,
@@ -185,7 +187,7 @@ pub async fn create_file(
             sender: sender.as_ref(),
         })
         .await
-        .map_err(|e| PutFailure::write("CreateFile", e, "その番号は、もう使われている"))?;
+        .map_err(|e| PutFailure::write("CreateFile", e, &text("conflict-number")))?;
     let record =
         FileRecord::try_from(row).map_err(|e| PutFailure::Internal(internal("CreateFile", &e)))?;
     // 答えの記録に直せてから知らせる（直せずに 500 を返す書き込みを、画面に知らせない）。
@@ -209,7 +211,7 @@ pub async fn list_files(
     let after = input
         .next_token
         .as_deref()
-        .map(|t| token::after(t, TOKEN_KIND, "file の検索", oldest).map_err(invalid))
+        .map(|t| token::after(t, TOKEN_KIND, token::Search::Files, oldest).map_err(invalid))
         .transpose()?;
     let query = FileQuery {
         project: input.project,
@@ -252,17 +254,17 @@ pub async fn delete_files(
 ) -> Result<DeleteFilesOutput, DeleteFilesError> {
     // 形は定義が見てある。. と .. と、番号だけの名指しは、ここで断る。
     if is_dot(&input.project) {
-        return Err(invalid("project に . と .. は使えない").into());
+        return Err(invalid(text("project-dots")).into());
     }
     if input.key.as_deref().is_some_and(is_dot) {
-        return Err(invalid("key に . と .. は使えない").into());
+        return Err(invalid(text("key-dots")).into());
     }
     let n = match &input.n {
         None => None,
         Some(_) if input.key.is_none() || input.name.is_none() => {
-            return Err(invalid("n を書くときは key と name も書く").into());
+            return Err(invalid(text("files-n-needs-key-name")).into());
         }
-        Some(n) => Some(n.parse().map_err(|_| invalid("n は 1 以上の数"))?),
+        Some(n) => Some(n.parse().map_err(|_| invalid(text("n-positive")))?),
     };
     let removed = db
         .remove_files(&FileTarget {
@@ -317,7 +319,7 @@ pub async fn show(
             Ok(Some(at)) => reply(
                 StatusCode::GONE,
                 "Gone",
-                &format!("その file は消した（{at}）"),
+                &text_with("file-gone", &[("at", &at)]),
             ),
             Ok(None) => not_found(),
             Err(e) => Failure::db("file", e).reply(),
@@ -327,7 +329,7 @@ pub async fn show(
 }
 
 fn not_found() -> Response {
-    reply(StatusCode::NOT_FOUND, "NotFound", "その file は無い")
+    reply(StatusCode::NOT_FOUND, "NotFound", &text("file-not-found"))
 }
 
 /// 受ける file の種類（[`FILE_TYPES`]）と、1 つの大きさの上限（[`crate::MAX_BODY`]）。
