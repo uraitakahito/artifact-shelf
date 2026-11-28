@@ -146,25 +146,29 @@ fn 英語で_消す前の確かめと_消した後() {
 
 #[test]
 fn 英語で_無いページは_置き場の文を英語の枠に入れて出す() {
-    // 本物の server: CLI の枠（何をしようとしたか・状態の数・誤りの種類）が英語。
-    // 「そのページは無い」は、サーバーがまだ鍵へ移していない字（どの言語にも日本語で返る）なので、枠だけを見る。
+    // 本物の server: CLI の枠（何をしようとしたか・状態の数・誤りの種類）も、サーバーの文も英語
+    // （CLI は `Accept-Language: en` で頼み、サーバーは頼みの言語で文を返す）。
     let s = Server::start();
     let ran = en(&s.url, &["page", "view", "p/AI-22/plan-9"]);
     assert_eq!(ran.code, 1);
-    let frame = format!(
-        "pagetray: Cannot read the page: {}/p/AI-22/plan-9.html (404 NotFound): ",
-        s.url
+    assert_eq!(
+        ran.stderr,
+        format!(
+            "pagetray: Cannot read the page: {}/p/AI-22/plan-9.html (404 NotFound): That page does not exist\n",
+            s.url
+        )
     );
-    assert!(ran.stderr.starts_with(&frame), "{}", ran.stderr);
 
     // 生成した操作の誤りも、同じ枠。
     let ran = en(&s.url, &["page", "reply", "p/AI-22/plan-9", "--waiting"]);
     assert_eq!(ran.code, 1);
-    let frame = format!(
-        "pagetray: Cannot set the reply state: {}/p/AI-22/plan-9.html (404 NotFound): ",
-        s.url
+    assert_eq!(
+        ran.stderr,
+        format!(
+            "pagetray: Cannot set the reply state: {}/p/AI-22/plan-9.html (404 NotFound): That page does not exist\n",
+            s.url
+        )
     );
-    assert!(ran.stderr.starts_with(&frame), "{}", ran.stderr);
 
     // サーバーが英語で返す誤り（CLI は `Accept-Language: en` で頼む）は、英語の枠にそのまま入る。
     let (url, heads) = canned(
