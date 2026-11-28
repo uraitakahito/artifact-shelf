@@ -2,6 +2,36 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 2.1.0
+
+API の版: 無い（API の操作・型・欄は 2.0.0 と同じ。定義（`model/`）と、定義から作った crate（`crates/pagetray-sdk/`・`crates/pagetray-client/`・`crates/castlist-client/`）は、v2.0.0 から変えていない）。変わるのは、誤りの `message` の字の言語と、CLI の出す字の言語だけ。誤りの種類（`X-Amzn-Errortype`）と状態の数は、言語で変わらない。
+
+サーバーの誤りの文と、CLI の help と出力を、日本語か英語で出す版（AI-48）。**言語を付けない頼みの誤りの文と、言語の環境の無い所で打つ CLI の字が、日本語から英語に変わる**。日本語で受けるには、API には `Accept-Language: ja` を付け、CLI には `PAGETRAY_LANG=ja` か `--lang ja` を付ける。DB の移行の SQL・image の中身・環境変数・port は 2.0.0 と同じ。
+
+- **サーバーの言語の決め方**: 頼みの `Accept-Language` の並びを前から見て、初めに当たった `ja`・`en`（`ja-JP` は `ja`。重み `;q=` と `q=0` は見ない。header の行が 2 つあれば、初めの行だけを見る）。header が無い・`*`・どちらでもない言語は、英語。守りの層（Host・Origin・時間切れ・本文の上限）と手の道（ページの本文・file の中身・backup・logs）が断る文も同じ。生成した層が自分で返す文（定義の形の検査の 400・生成した層が読めない本文・知らない道）は、今までどおり英語（同じ 400 `SerializationException` でも、守りの層が本文を読み切れない時の文は、頼みの言語）。
+- **日本語の文は、2.0.0 の字と 1 字も違わない**（試験 `crates/server/tests/locales.rs` が、2.0.0 の字の写しと突き合わせる）。roster は「castlist に登録の無い送り手（…）」の文を字の頭で見分けているが、roster はいつも `Accept-Language: ja` を付けるので、見分けは変わらない。
+- **CLI（`pagetray`）の言語の決め方**: 引数 `--lang <ja|en>`（どの命令にも付く）→ 環境変数 `PAGETRAY_LANG` → `LC_ALL` → `LC_MESSAGES` → `LANG` の順に見て、初めの空でない値で決める（`ja_JP.UTF-8` は `ja`。`C`・`POSIX`・`C.UTF-8` は英語）。どれも無い・`ja`・`en` のどちらでもなければ、英語。GNU の `LANGUAGE` は見ない。`PAGETRAY_LANG` に書くのは言語 1 つ（`ja,en` のような並びは書けない）。
+  - help も、stdout・stderr に出す字も、決めた言語で出す。日本語の字は 2.0.0 と同じ（help に `--lang` の行が増えただけ）。
+  - 決めた言語を、サーバーへのどの頼みにも `Accept-Language` で付ける（CLI に出るサーバーの誤りの文が、CLI の言語と揃う）。
+  - clap が自分で出す字（`Usage:`・`Options:`・`Print help`・引数の誤りの文）は、英語のまま。`completion` の script は、決めた言語の help の字で出る。
+  - **`--lang` は、命令の前に書く**（`pagetray --lang en page view …`）。`-` で始まる値を取れる位置の値（`page view`・`file view`・`page reply` の値）のすぐ後ろに書いた `--lang` は、help と出力の言語に効かないことがある（違うのは字の言語だけで、置く・消す物は変わらない）。
+- **受ける字が変わる呼び手**:
+
+  | 呼び手 | 前 | 今 | 日本語で受けるには |
+  |---|---|---|---|
+  | 言語を付けずに API を呼ぶ物（`curl`・自前の client） | 日本語 | 英語 | `Accept-Language: ja` を付ける |
+  | 言語の環境の無い所で CLI を打つ人・script | 日本語 | 英語 | `PAGETRAY_LANG=ja` か `--lang ja` を付ける |
+  | 2.0.0 までの CLI を、この版のサーバーに向けた時 | 日本語 | CLI の字は日本語のまま、サーバーの誤りの文だけ**英語** | CLI もこの版に上げる |
+  | roster（PR #305 から） | 日本語 | 日本語（いつも `Accept-Language: ja` を付け、担当の席に `PAGETRAY_LANG=ja` を渡す） | — |
+  | callboard（1.7.0 から） | 日本語 | 画面の言語（`ja` か `en` を付ける） | — |
+  | callboard 1.6.0 まで・roster の #305 より前 | 日本語 | **英語**（言語を付けない） | 先に callboard と roster を上げる |
+
+- **上げる順**: roster（#305）と callboard（1.7.0）を先に入れてから、この版にする。先にこの版にすると、担当の読む誤りの文と、日本語の画面の誤りの訳が、英語になる。
+- **文の置き場**: 外に出す文は、コードの中でなく、サーバーは `crates/server/locales/{en,ja}/main.ftl`、CLI は `crates/cli/locales/{en,ja}/main.ftl`（Fluent）に在る（`fluent-templates` で binary に埋める。image の中身は binary 1 つのまま、CLI の tar の中身も前と同じ）。足し方は、本の「開発」の「外に出す文」。
+- **サーバーの使い方の 1 行**（引数を付けて起こした時の stderr）は、環境の言語（`LC_ALL` → `LC_MESSAGES` → `LANG` の初めの空でない値。`C`・`POSIX` は英語）で出す。無ければ英語。
+- **記録（log）**: 日本語だった記録の字（中の失敗・本文を読めない・新着の知らせ・castlist に聞けない）を英語にした。記録の行は、頼みの言語で変わらない。castlist に聞けない時の記録は `castlist: cannot connect ref=…` の形（答えの文とは別の、決まった英語の字）。起こす時の誤り（DB を開けない・移行に落ちた・`PAGETRAY_CASTLIST_URL` の誤り）の字は、日本語のまま。
+- DB の移行の SQL は足していない（2.0.0 の volume でそのまま起き、2.0.0 の image へそのまま戻せる）。
+
 ## 2.0.0
 
 API の版: 無い（API の操作・型・欄は 1.3.0 と同じ。定義（`model/model/pagetray.smithy`）は、注だけを直した。形・欄・trait は替えていない（`ci/gen.sh --diff` は v1.3.0 から壊す変わり無し）が、file の digest は替わる）。**壊す変わり**は、画面（API の外の手の道）を外したことと、browser の画面からの書き込みの例外を無くしたこと。

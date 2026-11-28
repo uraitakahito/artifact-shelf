@@ -37,7 +37,7 @@ pagetray status
 | `pagetray api <path>` | API を直に呼ぶ（手の道）。`-X <method>`・`-f <name>=<value>`・`--input <file>`・`--content-type <type>` |
 | `pagetray completion <shell>` | shell の補完の script を出す（`bash`・`zsh`・`fish` など） |
 
-旗の一覧は、どの命令も `--help` で出る。`<page>` は、ページの URL か、`<project>/<key>/<kind>-<n>` の形で書く。`file view`・`file delete` の `<file>` は、file の URL か、`<project>/<key>/files/<語>-<n>.<拡張子>` の形で書く。
+旗の一覧は、どの命令も `--help` で出る。help と出力の字は、日本語か英語で出る（下の「言語」。この章に引く出力の字は、日本語の時の物）。`<page>` は、ページの URL か、`<project>/<key>/<kind>-<n>` の形で書く。`file view`・`file delete` の `<file>` は、file の URL か、`<project>/<key>/files/<語>-<n>.<拡張子>` の形で書く。
 
 ```sh
 pagetray page list --project . --key AI-22          # 今いる folder の project の、Key が AI-22 のページ
@@ -120,12 +120,30 @@ file は、ページから参照する画像・PDF・字の file。置ける種�
 | 旗 | 環境変数 | 既定 | 中身 |
 |---|---|---|---|
 | `--url` | `PAGETRAY_URL` | `http://127.0.0.1:8801` | 置き場の URL（`http://` だけ。`https://` は code 2） |
+| `--lang` | `PAGETRAY_LANG` | 環境の言語（無ければ英語） | help と出力の言語（`ja` か `en`）。下の「言語」 |
 | `--project` | `PAGETRAY_PROJECT` | 無し | `page list`・`page put`・`file list`・`file put` の project |
 | `--role` | `PAGETRAY_ROLE` | `human` | `page put`・`file put` で置く人の役割 |
 | — | `PAGETRAY_NO_DELETE` | 無し | 付いていれば、消す命令を止める |
 | — | `BROWSER` | macOS の `open` | `page view --web` で browser を開く命令 |
 
 環境変数の proxy（`HTTP_PROXY` など）は使わない。
+
+## 言語
+
+help と、stdout・stderr に出す字は、日本語か英語で出る（2.1.0 から）。言語は、起こす時に 1 度決める。
+
+```sh
+pagetray --lang ja page list --help
+PAGETRAY_LANG=ja pagetray status
+```
+
+- **決め方**: 旗 `--lang <ja|en>` → 環境変数 `PAGETRAY_LANG` → `LC_ALL` → `LC_MESSAGES` → `LANG` の順に見て、初めの空でない値で決める。`ja_JP.UTF-8` は `ja`、`en_US.UTF-8` は `en`。`C`・`POSIX`（`C.UTF-8` も）は英語。**どれも無い・`ja`・`en` のどちらでもなければ、英語**（2.0.0 までは、いつも日本語）。GNU の `LANGUAGE` は見ない。
+- **`PAGETRAY_LANG` に書くのは、言語 1 つ**（`ja` か `en`）。`ja,en` のような並びは書けない（どちらでもない値として、英語になる）。`--lang` に `ja`・`en` のほかを書くと code 2。
+- **`--lang` は、命令の前に書く**（`pagetray --lang en page view …`）。命令の後ろに書いても効くが、`-` で始まる値を取れる位置の値（`page view`・`file view`・`page reply` の `<page>`・`<file>`）のすぐ後ろに書いた `--lang` は、help と出力の言語に効かないことがある。違うのは字の言語だけで、置く・消す物は変わらない。
+- **サーバーへの頼みにも言語を付ける**: 決めた言語を、どの頼みにも `Accept-Language` で付ける（`api` の命令も）。置き場の誤りの文（[API の仕様](api.md) の「共通の決まり」の「誤りの文の言語」）が、CLI の言語と揃う。2.0.0 までの CLI は言語を付けないので、2.1.0 からの置き場に向けると、置き場の誤りの文だけが英語になる。
+- **言語で変わらない物**: 終わりの code・`--json` の欄の名・一覧の見出し（`CREATED`・`KEY` など）・置き場から受けた値。clap が自分で出す字（`Usage:`・`Options:`・`Print help`・引数の誤りの文）は、英語のまま。
+- **補完の script**（`completion`）に入る説明は、script を作った時の言語の help の字。
+- `roster` は、担当の席に `PAGETRAY_LANG=ja` を渡す。
 
 ## 呼び方
 
