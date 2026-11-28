@@ -74,15 +74,15 @@ impl Unreachable {
         }
     }
 
-    /// 記録に書く字（頼みの言語に依らない、決まった字）。
+    /// 記録に書く字（頼みの言語に依らない、決まった英語の字）。
     pub fn log(self) -> String {
         match self {
-            Unreachable::Timeout => "1 秒で答えが無い".to_owned(),
-            Unreachable::Unconnected => "つながらない".to_owned(),
-            Unreachable::Status(status) => format!("castlist が {status} を返した"),
-            Unreachable::Unreadable => "答えが読めない".to_owned(),
-            Unreachable::Shape => "答えの形が合わない".to_owned(),
-            Unreachable::Missing => "答えに、聞いた送り手が無い".to_owned(),
+            Unreachable::Timeout => "no answer within 1 second".to_owned(),
+            Unreachable::Unconnected => "cannot connect".to_owned(),
+            Unreachable::Status(status) => format!("castlist returned {status}"),
+            Unreachable::Unreadable => "cannot read the answer".to_owned(),
+            Unreachable::Shape => "the answer has an unexpected shape".to_owned(),
+            Unreachable::Missing => "the answer lacks the sender that was asked for".to_owned(),
         }
     }
 }
@@ -152,7 +152,7 @@ impl Castlist {
                 e => {
                     // 残りの枝（client の中の誤り）は、詳しい字を記録に書き、答えには決まった字だけを出す
                     // （中の誤りの字・endpoint の URL を外に出さない。errors.rs の決まり）。
-                    tracing::warn!(error = %castlist_client::error::DisplayErrorContext(&e), "castlist に聞けない");
+                    tracing::warn!(error = %castlist_client::error::DisplayErrorContext(&e), "cannot ask castlist");
                     Unreachable::Unreadable
                 }
             })?;

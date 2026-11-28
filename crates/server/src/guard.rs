@@ -103,7 +103,7 @@ pub async fn limit(request: Request, next: Next) -> Response {
         Ok(collected) => collected.to_bytes(),
         Err(e) if e.is::<http_body_util::LengthLimitError>() => return too_large(),
         Err(e) => {
-            tracing::warn!(error = %e, "本文が読めない");
+            tracing::warn!(error = %e, "unreadable body");
             return reply(
                 StatusCode::BAD_REQUEST,
                 "SerializationException",

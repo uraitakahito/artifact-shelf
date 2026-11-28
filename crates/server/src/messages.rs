@@ -81,7 +81,13 @@ pub async fn put_message(
             sender: sender.as_ref(),
         })
         .await
-        .map_err(|e| PutFailure::write(OPERATION, e, "同じ id の記録を、同時に置いた"))?;
+        .map_err(|e| {
+            PutFailure::write(
+                OPERATION,
+                e,
+                "a record with the same id was put at the same time",
+            )
+        })?;
     tracing::info!(
         "message {}/{} state={} created={created}",
         row.project,
