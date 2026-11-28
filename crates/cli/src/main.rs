@@ -6,12 +6,14 @@
 
 mod client;
 mod file;
+mod help;
+mod i18n;
 mod lang;
 mod names;
 mod output;
 mod page;
 
-use clap::{Args, CommandFactory, Parser, Subcommand};
+use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand};
 use client::{Failure, REFUSED, Route, Store, TIMEOUT};
 use serde_json::json;
 use std::io::{Read, Write};
@@ -21,77 +23,72 @@ use std::process::ExitCode;
 /// 置き場の URL の既定（README の「動かす」の port）。
 const DEFAULT_URL: &str = "http://127.0.0.1:8801";
 
-/// ページの置き場（pagetray）を操作する
+// help の字（命令と引数の説明・値の名）は、ここに書かない。訳の file（locales/{en,ja}/main.ftl）に置き、起こす時に
+// 鍵（help-<命令の道>・help-<命令の道>-<欄の名>・value-<欄の名>）から差し替える（help::localize）。
 #[derive(Parser)]
 #[command(name = "pagetray", version, disable_help_subcommand = true)]
 struct Cli {
-    /// 置き場の URL
     #[arg(long, global = true, env = "PAGETRAY_URL", default_value = DEFAULT_URL, value_name = "URL")]
     url: String,
+    // 読むのは lang::from_args（help を作る前に言語が要るので、clap より先に手で見る）。ここは、clap に形を教えるだけ
+    // （help に出す・`ja`・`en` のほかの値を断る）。
+    #[arg(long, global = true, value_name = "LANG", value_parser = lang::Lang::NAMES)]
+    #[allow(dead_code)]
+    lang: Option<String>,
     #[command(subcommand)]
     command: Command,
 }
 
 #[derive(Subcommand)]
 enum Command {
-    /// 置き場が生きているかと、サーバーの版を見る
     Status(StatusArgs),
-    /// ページを探す・読む・置く・消す
     #[command(subcommand)]
     Page(page::PageCommand),
-    /// file（画像・PDF・字の file）を探す・読む・置く・消す
     #[command(subcommand)]
     File(file::FileCommand),
-    /// DB の写し（SQLite の file 1 つ）を取る
     Backup(BackupArgs),
-    /// 置き場の API を直に呼ぶ（命令がまだ無い操作にも届く）
     Api(ApiArgs),
-    /// shell の補完の script を出す
     Completion {
-        /// shell の名
         shell: clap_complete::Shell,
     },
 }
 
 #[derive(Args)]
 struct StatusArgs {
-    /// JSON で出す
     #[arg(long)]
     json: bool,
 }
 
 #[derive(Args)]
 struct BackupArgs {
-    /// 写しを書く file（置かれたページの本文がみな入る。repo にも CI にも置かない）
     #[arg(short, long, value_name = "FILE")]
     output: PathBuf,
 }
 
 #[derive(Args)]
 struct ApiArgs {
-    /// 置き場の中の path（`/api/pages` など）
     path: String,
-    /// HTTP の method（既定は GET。--input があれば POST）
     #[arg(short = 'X', long, value_name = "METHOD")]
     method: Option<String>,
-    /// query の引数（`名=値`。何度でも書ける）
-    #[arg(
-        short,
-        long = "field",
-        value_name = "名=値",
-        allow_hyphen_values = true
-    )]
+    #[arg(short, long = "field", allow_hyphen_values = true)]
     fields: Vec<String>,
-    /// 要求の本文にする file（`-` は stdin）
     #[arg(long, value_name = "FILE")]
     input: Option<PathBuf>,
-    /// 本文の種類（ページを置く時は text/html、file を置く時は file の種類）
     #[arg(long, default_value = "application/json", value_name = "TYPE")]
     content_type: String,
 }
 
 fn main() -> ExitCode {
-    let cli = Cli::parse();
+    // 言語を決めてから、その言語の help を付けた命令の木で引数を読む（`--help` と使い方の誤りは、ここで出て終わる）。
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    let lang = lang::decide(&args, &Cli::command(), |name| std::env::var(name).ok());
+    i18n::choose(lang);
+    let mut command = command();
+    let mut matches = command.get_matches_mut();
+    let cli = match Cli::from_arg_matches_mut(&mut matches) {
+        Ok(cli) => cli,
+        Err(e) => e.format(&mut command).exit(),
+    };
     let runtime = match tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
@@ -111,14 +108,19 @@ fn main() -> ExitCode {
     }
 }
 
+/// 決めた言語の help を付けた命令の木。
+fn command() -> clap::Command {
+    help::localize(Cli::command(), i18n::chosen())
+}
+
 /// 命令を動かし、stdout に出す字を返す。
 async fn run(cli: Cli) -> Result<Vec<u8>, Failure> {
     if let Command::Completion { shell } = cli.command {
         let mut script = Vec::new();
-        clap_complete::generate(shell, &mut Cli::command(), "pagetray", &mut script);
+        clap_complete::generate(shell, &mut command(), "pagetray", &mut script);
         return Ok(script);
     }
-    let store = Store::new(&cli.url, lang::from_env(|name| std::env::var(name).ok()))?;
+    let store = Store::new(&cli.url, i18n::chosen())?;
     match cli.command {
         Command::Status(args) => status(&store, &args).await,
         Command::Page(command) => page::run(&store, command).await,
