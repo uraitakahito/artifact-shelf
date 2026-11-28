@@ -43,6 +43,9 @@ fn choice_key(kind: &str, value: &str) -> String {
 }
 
 /// 命令の木（derive が作った物）の help の字を、`lang` の字に差し替える。
+///
+/// 選ぶ値の説明（[`choice`]）だけは、ここで差し替えられず、`ValueEnum` の実装が process の言語（[`i18n::chosen`]）で引く。
+/// だから、本番は必ず `localize(Cli::command(), i18n::chosen())` と呼ぶ（別の言語を渡すと、選ぶ値の説明だけ言語が違う）。
 pub fn localize(root: Command, lang: Lang) -> Command {
     let about = root_key(&root);
     apply(root, &about, HELP, lang)
