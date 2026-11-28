@@ -15,14 +15,8 @@ fn it_serves_the_api_from_the_env_settings_and_no_screen() {
     let db = common::temp_db("bin");
     // 画面の link の頭は、2.0.0 で画面と一緒に無くした。形の違う値が書いてあっても、読まずに起きる。
     let server = Server::start_with(&db, &[("PAGETRAY_CASTLIST_LINK_URL", "not a url")]);
-    let get = |path: &str| {
-        server.send_text(&format!(
-            "GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nConnection: close\r\n\r\n",
-            server.port
-        ))
-    };
-    let health = get("/healthz");
-    let screen = get("/");
+    let health = server.get("/healthz");
+    let screen = server.get("/");
     drop(server);
     common::remove_db(&db);
     assert_eq!(health.status, 200, "{}", health.head);

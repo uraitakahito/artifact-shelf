@@ -83,6 +83,7 @@ impl Server {
     ///
     /// port は server が自分で取る（`127.0.0.1:0` で待ち受け、取れた番号を stdout の起きた行（listen=）に出す）。
     /// 試験が口を取って放してから渡すと、渡すまでの間に別の試験の口に取られうる（t-x36a）。
+    /// `env` に `PAGETRAY_LISTEN` は書かない（起きた行の `listen=127.0.0.1:<port>` しか読まないので、ほかの所では待ち切れない）。
     pub fn start_with(db: &Path, env: &[(&str, &str)]) -> Self {
         static SEQ: AtomicU32 = AtomicU32::new(0);
         let db = db.to_owned();
@@ -92,13 +93,16 @@ impl Server {
             SEQ.fetch_add(1, Ordering::Relaxed)
         ));
         let stdout = std::fs::File::create(&out).expect("stdout の file");
+        // 起きられずに終わった時の訳を出すため、stderr も file に受ける。
+        let err = out.with_extension("stderr.txt");
+        let stderr = std::fs::File::create(&err).expect("stderr の file");
         let mut command = command(&db, "127.0.0.1:0");
         for (name, value) in env {
             command.env(name, value);
         }
         let mut child = command
             .stdout(Stdio::from(stdout))
-            .stderr(Stdio::null())
+            .stderr(Stdio::from(stderr))
             .spawn()
             .expect("pagetray-server を起こす");
         let started = Instant::now();
@@ -107,9 +111,11 @@ impl Server {
             if let Some(port) = listening_port(&text) {
                 break port;
             }
-            if child.try_wait().expect("try_wait").is_some()
-                || started.elapsed() > Duration::from_secs(10)
-            {
+            if let Some(status) = child.try_wait().expect("try_wait") {
+                let err = std::fs::read_to_string(&err).unwrap_or_default();
+                panic!("待ち受ける前に終わった（{status}）: {text}{err}");
+            }
+            if started.elapsed() > Duration::from_secs(10) {
                 // 起こした物を残さない。
                 let _ = child.kill();
                 let _ = child.wait();
