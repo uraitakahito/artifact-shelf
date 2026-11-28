@@ -69,6 +69,13 @@ async fn serve(
     // 開けない時（移行に落ちた・外のキーの崩れた行がある）は、訳を出して起きない。
     let db = Arc::new(Db::open(path).await?);
     let listener = tokio::net::TcpListener::bind(&listen).await?;
+    // container の中では PID 1 になる。PID 1 は、受け口を作らないと止める合図を無視する。
+    // 合図が来たら新しい問い合わせを断り、新着の知らせの流れを閉じ（閉じないと、聞き手が切るまで待ち続ける）、
+    // 走っている物を終えてから閉じる。
+    // 受け口は、起きた行を出す前に作る。起きた行を見て合図を送る物（試験・container の止め方）が、受け口の無い間に
+    // 合図を送ると、合図の既定のとおり、記録を書かずに殺される（t-x36a の Linux の測りで 1800 回中 25 回）。
+    let mut term = signal(SignalKind::terminate())?;
+    let mut int = signal(SignalKind::interrupt())?;
     // 待ち受けた所を出す（port を 0 にして空いた port を取らせた時も、取れた port が読める）。
     tracing::info!(
         "pagetray {} listen={} db={}{}",
@@ -81,11 +88,6 @@ async fn serve(
     );
     tokio::spawn(runlog::keep_alive(log.clone()));
 
-    // container の中では PID 1 になる。PID 1 は、受け口を作らないと止める合図を無視する。
-    // 合図が来たら新しい問い合わせを断り、新着の知らせの流れを閉じ（閉じないと、聞き手が切るまで待ち続ける）、
-    // 走っている物を終えてから閉じる。
-    let mut term = signal(SignalKind::terminate())?;
-    let mut int = signal(SignalKind::interrupt())?;
     let closing = CancellationToken::new();
     let config = Config {
         timeout: REQUEST_TIMEOUT,
