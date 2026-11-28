@@ -147,7 +147,7 @@ out-refused = { $what } ({ $status } { $kind }): { $message }
 out-no-answer-in-time = No answer within 10 seconds
 out-request-unbuildable = Cannot build the request: { $error }
 out-request-unbuildable-uri = Cannot build the request ({ $uri }): { $error }
-out-not-api-shape = The answer from the page store ({ $url }) is not in the shape of the API (wrong page store URL?): { $error }
+out-not-api-shape = The answer from the page store ({ $url }) does not match the API (wrong page store URL?): { $error }
 out-down = The page store ({ $url }) does not respond: { $why }
 out-content-type-not-header = Cannot make a header from the type of the body (--content-type) ({ $value }): { $error }
 out-answer-unreadable-in-time = Cannot read the answer from the page store: not finished within 10 seconds
@@ -162,11 +162,11 @@ out-cannot-write-output = Cannot write the output: { $error }
 out-stdin-unreadable = Cannot read stdin: { $error }
 out-file-unreadable = Cannot read the file ({ $file }): { $error }
 out-cannot-write-file = Cannot write to the file ({ $file }): { $error }
-out-no-delete = PAGETRAY_NO_DELETE is set, so nothing is deleted (nothing has been deleted)
+out-no-delete = PAGETRAY_NO_DELETE is set, so this command does not delete (nothing has been deleted)
 out-browser-failed = { $program } could not open it ({ $status }): { $url }
 out-browser-unrunnable = Cannot run { $program } ({ $error }). URL: { $url }
 out-json-unknown-field = No such field for --json: { $field } (available: { $fields })
-out-project-here-unknown = Cannot tell the current folder: { $error }
+out-project-here-unknown = Cannot determine the current folder: { $error }
 out-project-name = A project name is letters, digits, and . _ - up to 255 characters: { $name }
 
 # status
@@ -191,7 +191,7 @@ out-api-refused = The page store returned { $status } { $kind }: { $method } { $
 
 # Both page and file (listing, the check before deleting, the separator when listing values)
 out-list-refused = The page store did not return the list
-out-more = There are more (for the next page, run the same command with --next-token { $token })
+out-more = There are more (for the next batch, run the same command with --next-token { $token })
 out-delete-confirm-hint = To delete, add --yes to the same command
 out-list-separator = {", "}
 
@@ -205,7 +205,7 @@ out-page-delete-usage = Write the URL of a page to delete, or --project <NAME> [
 out-page-delete-none = No pages to delete in the page store
 out-page-delete-confirm = Pages to delete ({ $n }; cannot be undone; nothing deleted yet):
 out-page-delete-done = Deleted pages ({ $n }):
-out-page-delete-refused = The page store did not delete the pages
+out-page-delete-refused = The page store did not delete them
 out-page-watch-refused = The page store did not stream new pages
 
 # file
@@ -218,7 +218,7 @@ out-file-put-no-extension = The file's name has no extension. Give it a name wit
 out-file-put-type = .{ $ext } cannot be put (accepted: { $types })
 out-file-put-empty = The file is empty: { $file }
 out-file-put-too-large = The file is too large ({ $size } bytes; up to { $mib } MiB each): { $file }
-out-file-put-mismatch = The content is not in the shape of .{ $ext }: { $file }
+out-file-put-mismatch = The content does not look like a .{ $ext } file: { $file }
 out-file-put-exif = Note: this JPEG has EXIF, which may include where it was taken (location information). To remove it, strip it with exiftool -all= or the like before putting: { $file }
 out-file-put-secret = Something shaped like a secret (token, key) is in the file (lines: { $lines }), so it is not put (nothing was sent). Remove it and put again. To put it on purpose, add --allow-secret: { $file }
 out-file-put-secret-allowed = Note: something shaped like a secret (token, key) is in the file (lines: { $lines }), but --allow-secret is given, so it is put: { $file }
@@ -229,4 +229,4 @@ out-file-delete-name = --name is <stem>.<ext>: { $name }
 out-file-delete-none = No files to delete in the page store
 out-file-delete-confirm = Files to delete ({ $n }; cannot be undone; nothing deleted yet):
 out-file-delete-done = Deleted files ({ $n }):
-out-file-delete-refused = The page store did not delete the files
+out-file-delete-refused = The page store did not delete them

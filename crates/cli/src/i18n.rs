@@ -485,9 +485,12 @@ mod tests {
     fn 英語の出力の文は_値を入れても_かなと漢字が無い() {
         // 値は英数字に替えて入れる（値として埋める字は、言語を問わない）。
         for (key, values, _) in JA_OUTPUT {
+            // 値ごとに違う見本を入れる（英語の文が、値を 1 つ落としていても見つけるため）。
+            let samples: Vec<String> = (0..values.len()).map(|i| format!("x7v{i}z")).collect();
             let values: Vec<(&'static str, &dyn Display)> = values
                 .iter()
-                .map(|(name, _)| (*name, &"x7" as &dyn Display))
+                .zip(&samples)
+                .map(|((name, _), sample)| (*name, sample as &dyn Display))
                 .collect();
             let text = text_in(Lang::En, key, &values);
             assert_ne!(text, *key, "英語に無い鍵");
@@ -495,8 +498,11 @@ mod tests {
                 matches!(c, '\u{3040}'..='\u{30ff}' | '\u{4e00}'..='\u{9fff}' | '\u{ff00}'..='\u{ffef}' | '\u{3000}'..='\u{303f}')
             });
             assert!(!japanese, "{key}: {text}");
-            for (name, _) in &values {
-                assert!(text.contains("x7"), "{key}: 値 {name} が入らない: {text}");
+            for ((name, _), sample) in values.iter().zip(&samples) {
+                assert!(
+                    text.contains(sample.as_str()),
+                    "{key}: 値 {name} が入らない: {text}"
+                );
             }
         }
     }

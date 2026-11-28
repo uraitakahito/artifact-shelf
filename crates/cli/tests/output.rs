@@ -76,7 +76,7 @@ fn 英語で_一覧の続きの知らせと_知らない欄の誤り() {
     assert_eq!(
         ran.stderr,
         format!(
-            "pagetray: There are more (for the next page, run the same command with --next-token {token})\n"
+            "pagetray: There are more (for the next batch, run the same command with --next-token {token})\n"
         )
     );
     no_japanese(&ran.stdout);
@@ -140,7 +140,7 @@ fn 英語で_消す前の確かめと_消した後() {
     assert_eq!(ran.code, 1);
     assert_eq!(
         ran.stderr,
-        "pagetray: PAGETRAY_NO_DELETE is set, so nothing is deleted (nothing has been deleted)\n"
+        "pagetray: PAGETRAY_NO_DELETE is set, so this command does not delete (nothing has been deleted)\n"
     );
 }
 
