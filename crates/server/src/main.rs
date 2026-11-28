@@ -73,6 +73,7 @@ async fn serve(
     // 合図の既定のとおり、記録を書かずに殺される（t-x36a の Linux の測りで 1800 回中 25 回）。行を待たずに送る物
     // （container を止める命令など）の、DB を開く間・待ち受ける間に来た合図は、待ち受けた後に受けて、すぐ閉じる
     // （受け口の無い間に来ると、PID 1 では無視されて SIGKILL まで待つ。t-q4kd）。
+    // serve に入る前（runtime と記録の置き場を用意する間）に来た合図は、まだ受けない。
     let mut term = signal(SignalKind::terminate())?;
     let mut int = signal(SignalKind::interrupt())?;
     // 開けない時（移行に落ちた・外のキーの崩れた行がある）は、訳を出して起きない。
