@@ -16,6 +16,7 @@ mod files;
 mod generated;
 mod guard;
 mod hand;
+pub mod i18n;
 mod list;
 mod marks;
 mod messages;
@@ -172,6 +173,8 @@ pub fn app_with(db: Arc<Db>, config: Config) -> Router {
             guard::timeout,
         ))
         .layer(middleware::from_fn(guard::guard))
+        // 頼みの言語を決める（守りの層が断る文も、その言語で返す。src/i18n.rs）。
+        .layer(middleware::from_fn(i18n::scope))
         // 問い合わせごとの 1 行（記録の file にだけ書く。src/runlog.rs の init）。guard が断った物も残る。
         .layer(
             TraceLayer::new_for_http()
