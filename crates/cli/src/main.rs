@@ -15,6 +15,7 @@ mod page;
 
 use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand};
 use client::{Failure, REFUSED, Route, Store, TIMEOUT};
+use i18n::{text, text_with};
 use serde_json::json;
 use std::io::{Read, Write};
 use std::path::PathBuf;
@@ -95,7 +96,10 @@ fn main() -> ExitCode {
     {
         Ok(runtime) => runtime,
         Err(e) => {
-            eprintln!("pagetray: 動かせない: {e}");
+            eprintln!(
+                "pagetray: {}",
+                text_with("out-cannot-start", &[("error", &e)])
+            );
             return ExitCode::from(1);
         }
     };
@@ -135,9 +139,10 @@ async fn run(cli: Cli) -> Result<Vec<u8>, Failure> {
 fn emit(out: &[u8]) -> Result<(), Failure> {
     let mut stdout = std::io::stdout().lock();
     match stdout.write_all(out).and_then(|()| stdout.flush()) {
-        Err(e) if e.kind() != std::io::ErrorKind::BrokenPipe => {
-            Err(Failure::new(1, format!("出力を書けない: {e}")))
-        }
+        Err(e) if e.kind() != std::io::ErrorKind::BrokenPipe => Err(Failure::new(
+            1,
+            text_with("out-cannot-write-output", &[("error", &e)]),
+        )),
         _ => Ok(()),
     }
 }
@@ -150,7 +155,7 @@ async fn status(store: &Store, args: &StatusArgs) -> Result<Vec<u8>, Failure> {
         .get_health()
         .send()
         .await
-        .map_err(|e| store.failure("置き場が生きていると答えなかった", e))?;
+        .map_err(|e| store.failure(&text("out-status-refused"), e))?;
     let cli = env!("CARGO_PKG_VERSION");
     let out = if args.json {
         output::pretty(&json!({
@@ -159,15 +164,22 @@ async fn status(store: &Store, args: &StatusArgs) -> Result<Vec<u8>, Failure> {
             "cli": cli,
         }))
     } else {
+        let state = if health.status() == "ok" {
+            text("out-status-alive")
+        } else {
+            health.status().to_owned()
+        };
         format!(
-            "置き場: {}（{}）\nサーバーの版: {}\npagetray の版: {cli}\n",
-            store.base,
-            if health.status() == "ok" {
-                "生きている"
-            } else {
-                health.status()
-            },
-            health.version()
+            "{}\n{}\n{}\n",
+            text_with(
+                "out-status-store",
+                &[("url", &store.base), ("state", &state)]
+            ),
+            text_with(
+                "out-status-server-version",
+                &[("version", &health.version())]
+            ),
+            text_with("out-status-cli-version", &[("version", &cli)]),
         )
     };
     Ok(out.into_bytes())
@@ -181,7 +193,7 @@ async fn backup(store: &Store, args: &BackupArgs) -> Result<Vec<u8>, Failure> {
     let mut reply = store
         .send(Route::Own, "GET", "/api/backup", &[], None, Some(TIMEOUT))
         .await?
-        .ok("置き場が DB の写しを返さなかった")
+        .ok(&text("out-backup-refused"))
         .await?;
     let mut partial = args.output.clone().into_os_string();
     partial.push(format!(".part-{}", std::process::id()));
@@ -191,7 +203,10 @@ async fn backup(store: &Store, args: &BackupArgs) -> Result<Vec<u8>, Failure> {
     let cannot_write = |e: std::io::Error| {
         Failure::new(
             REFUSED,
-            format!("写しを書けない（{}）: {e}", args.output.display()),
+            text_with(
+                "out-backup-cannot-write",
+                &[("file", &args.output.display()), ("error", &e)],
+            ),
         )
     };
     let written = async {
@@ -209,7 +224,9 @@ async fn backup(store: &Store, args: &BackupArgs) -> Result<Vec<u8>, Failure> {
             .is_ok()
             && &head == b"SQLite format 3\0";
         if !sqlite {
-            return Err(cannot_write(std::io::Error::other("SQLite の file でない")));
+            return Err(cannot_write(std::io::Error::other(text(
+                "out-backup-not-sqlite",
+            ))));
         }
         std::fs::rename(&partial, &args.output).map_err(cannot_write)?;
         Ok(size)
@@ -218,11 +235,21 @@ async fn backup(store: &Store, args: &BackupArgs) -> Result<Vec<u8>, Failure> {
         written = written => written,
         (name, code) = stop.received() => Err(Failure::new(
             code,
-            format!("合図（{name}）で止めた。書きかけの写しは消した（{}）", args.output.display()),
+            text_with(
+                "out-backup-stopped",
+                &[("signal", &name), ("file", &args.output.display())],
+            ),
         )),
     };
     match written {
-        Ok(size) => Ok(format!("写した: {}（{size} bytes）\n", args.output.display()).into_bytes()),
+        Ok(size) => Ok(format!(
+            "{}\n",
+            text_with(
+                "out-backup-done",
+                &[("file", &args.output.display()), ("size", &size)],
+            )
+        )
+        .into_bytes()),
         Err(failure) => {
             let _ = std::fs::remove_file(&partial);
             Err(failure)
@@ -240,8 +267,12 @@ impl Stop {
     fn listen() -> Result<Self, Failure> {
         use tokio::signal::unix::{SignalKind, signal};
         let listen = |kind| {
-            signal(kind)
-                .map_err(|e| Failure::new(REFUSED, format!("止める合図を受けられない: {e}")))
+            signal(kind).map_err(|e| {
+                Failure::new(
+                    REFUSED,
+                    text_with("out-signal-unavailable", &[("error", &e)]),
+                )
+            })
         };
         Ok(Self {
             interrupt: listen(SignalKind::interrupt())?,
@@ -260,25 +291,27 @@ impl Stop {
 /// API を直に呼び、答えの本文をそのまま出す。2xx でなければ、本文を出した上で code 1。
 async fn api(store: &Store, args: &ApiArgs) -> Result<Vec<u8>, Failure> {
     if !args.path.starts_with('/') {
-        return Err(Failure::usage(format!(
-            "path は / で始める（/api/pages など）: {}",
-            args.path
+        return Err(Failure::usage(text_with(
+            "out-api-path",
+            &[("path", &args.path)],
         )));
     }
-    let body =
-        match &args.input {
-            Some(file) if file.as_os_str() == "-" => {
-                let mut body = Vec::new();
-                std::io::stdin()
-                    .read_to_end(&mut body)
-                    .map_err(|e| Failure::usage(format!("stdin を読めない: {e}")))?;
-                Some(body)
-            }
-            Some(file) => Some(std::fs::read(file).map_err(|e| {
-                Failure::usage(format!("file を読めない（{}）: {e}", file.display()))
-            })?),
-            None => None,
-        };
+    let body = match &args.input {
+        Some(file) if file.as_os_str() == "-" => {
+            let mut body = Vec::new();
+            std::io::stdin()
+                .read_to_end(&mut body)
+                .map_err(|e| Failure::usage(text_with("out-stdin-unreadable", &[("error", &e)])))?;
+            Some(body)
+        }
+        Some(file) => Some(std::fs::read(file).map_err(|e| {
+            Failure::usage(text_with(
+                "out-file-unreadable",
+                &[("file", &file.display()), ("error", &e)],
+            ))
+        })?),
+        None => None,
+    };
     let method = match &args.method {
         Some(method) => method.to_ascii_uppercase(),
         None if body.is_some() => "POST".to_owned(),
@@ -290,8 +323,9 @@ async fn api(store: &Store, args: &ApiArgs) -> Result<Vec<u8>, Failure> {
     let mut query = Vec::new();
     for field in &args.fields {
         let Some(pair) = field.split_once('=') else {
-            return Err(Failure::usage(format!(
-                "--field は 名=値 の形で書く: {field}"
+            return Err(Failure::usage(text_with(
+                "out-api-field",
+                &[("field", &field)],
             )));
         };
         query.push(pair);
@@ -315,7 +349,15 @@ async fn api(store: &Store, args: &ApiArgs) -> Result<Vec<u8>, Failure> {
     emit(&answer)?;
     Err(Failure::new(
         REFUSED,
-        format!("置き場が {status} {kind} を返した: {method} {}", args.path),
+        text_with(
+            "out-api-refused",
+            &[
+                ("status", &status),
+                ("kind", &kind),
+                ("method", &method),
+                ("path", &args.path),
+            ],
+        ),
     ))
 }
 
@@ -323,10 +365,9 @@ async fn api(store: &Store, args: &ApiArgs) -> Result<Vec<u8>, Failure> {
 /// 何もせずに止まる。消してよい人を呼ぶ側が決める時に使う（roster は、担当を起こす時にこれを付ける）。
 pub fn refuse_delete() -> Result<(), Failure> {
     match std::env::var("PAGETRAY_NO_DELETE") {
-        Ok(value) if !value.is_empty() && value != "0" => Err(Failure::new(
-            REFUSED,
-            "PAGETRAY_NO_DELETE が付いているので、消さない（何も消していない）",
-        )),
+        Ok(value) if !value.is_empty() && value != "0" => {
+            Err(Failure::new(REFUSED, text("out-no-delete")))
+        }
         _ => Ok(()),
     }
 }
@@ -348,11 +389,17 @@ fn open_in_browser(url: &str) -> Result<(), Failure> {
         Ok(status) if status.success() => Ok(()),
         Ok(status) => Err(Failure::new(
             1,
-            format!("{program} が開けなかった（{status}）: {url}"),
+            text_with(
+                "out-browser-failed",
+                &[("program", &program), ("status", &status), ("url", &url)],
+            ),
         )),
         Err(e) => Err(Failure::new(
             1,
-            format!("{program} を動かせない（{e}）。URL: {url}"),
+            text_with(
+                "out-browser-unrunnable",
+                &[("program", &program), ("error", &e), ("url", &url)],
+            ),
         )),
     }
 }

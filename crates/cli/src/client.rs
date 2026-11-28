@@ -28,6 +28,7 @@ use pagetray_client::config::timeout::TimeoutConfig;
 use pagetray_client::config::{BehaviorVersion, Config};
 use std::time::Duration;
 
+use crate::i18n::{text, text_with};
 use crate::lang::Lang;
 
 /// 終わりの code: 置き場が断った（4xx・5xx。無い・消したページを含む）。
@@ -102,8 +103,9 @@ impl Store {
     pub fn new(url: &str, lang: Lang) -> Result<Self, Failure> {
         let base = url.trim_end_matches('/').to_owned();
         if !base.starts_with("http://") {
-            return Err(Failure::usage(format!(
-                "置き場の URL は http:// で始める（相手は、この Mac の中の置き場だけ）: {url}"
+            return Err(Failure::usage(text_with(
+                "out-url-not-http",
+                &[("url", &url)],
             )));
         }
         let host = host_of(&base);
@@ -132,7 +134,7 @@ impl Store {
         })
     }
 
-    /// 生成した操作の誤りを、終わりの code と訳にする。`what` は、何をしようとしたか。
+    /// 生成した操作の誤りを、終わりの code と訳にする。`what` は、何をしようとしたか（決めた言語の文。`…-refused` の鍵で引いた字）。
     pub fn failure<E>(&self, what: &str, error: SdkError<E, HttpResponse>) -> Failure
     where
         E: ProvideErrorMetadata + std::error::Error + 'static,
@@ -145,27 +147,32 @@ impl Store {
                     return unknown_operation(&self.base);
                 }
                 let message = e.err().message().unwrap_or_default();
-                Failure::new(REFUSED, format!("{what}（{status} {kind}）: {message}"))
+                refused(what, status, kind, message)
             }
-            SdkError::TimeoutError(_) => self.down("10 秒で答えが無い"),
-            SdkError::DispatchFailure(e) if e.is_timeout() => self.down("10 秒で答えが無い"),
+            SdkError::TimeoutError(_) => self.down(&text("out-no-answer-in-time")),
+            SdkError::DispatchFailure(e) if e.is_timeout() => {
+                self.down(&text("out-no-answer-in-time"))
+            }
             SdkError::DispatchFailure(_) => self.down(&DisplayErrorContext(&error).to_string()),
-            SdkError::ConstructionFailure(_) => {
-                Failure::usage(format!("要求を組めない: {}", DisplayErrorContext(&error)))
-            }
+            SdkError::ConstructionFailure(_) => Failure::usage(text_with(
+                "out-request-unbuildable",
+                &[("error", &DisplayErrorContext(&error))],
+            )),
             _ => Failure::new(
                 DOWN,
-                format!(
-                    "置き場（{}）の答えが、API の形でない（置き場の URL が違う？）: {}",
-                    self.base,
-                    DisplayErrorContext(&error)
+                text_with(
+                    "out-not-api-shape",
+                    &[("url", &self.base), ("error", &DisplayErrorContext(&error))],
                 ),
             ),
         }
     }
 
     fn down(&self, why: &str) -> Failure {
-        Failure::new(DOWN, format!("置き場（{}）が応えない: {why}", self.base))
+        Failure::new(
+            DOWN,
+            text_with("out-down", &[("url", &self.base), ("why", &why)]),
+        )
     }
 
     /// 手の道を呼ぶ。`path` は `/` で始まる、置き場の中の path。`body` は、本文と `Content-Type`。
@@ -188,8 +195,12 @@ impl Store {
             uri.push_str(&encode(value));
             separator = '&';
         }
-        let bad =
-            |e: &dyn std::fmt::Display| Failure::usage(format!("要求を組めない（{uri}）: {e}"));
+        let bad = |e: &dyn std::fmt::Display| {
+            Failure::usage(text_with(
+                "out-request-unbuildable-uri",
+                &[("uri", &uri), ("error", &e)],
+            ))
+        };
         let mut request = match body {
             Some((bytes, content_type)) => {
                 let mut request = Request::new(SdkBody::from(bytes));
@@ -198,8 +209,9 @@ impl Store {
                     .headers_mut()
                     .try_insert("content-type", content_type.to_owned())
                     .map_err(|e| {
-                        Failure::usage(format!(
-                            "本文の種類（--content-type）を header にできない（{content_type:?}）: {e}"
+                        Failure::usage(text_with(
+                            "out-content-type-not-header",
+                            &[("value", &format!("{content_type:?}")), ("error", &e)],
                         ))
                     })?;
                 request
@@ -217,7 +229,7 @@ impl Store {
         let response = match deadline {
             Some(at) => tokio::time::timeout_at(at, call)
                 .await
-                .map_err(|_| self.down("10 秒で答えが無い"))?,
+                .map_err(|_| self.down(&text("out-no-answer-in-time")))?,
             None => call.await,
         }
         .map_err(|e| self.down(&DisplayErrorContext(&e).to_string()))?;
@@ -240,6 +252,7 @@ impl Reply {
     }
 
     /// 2xx ならそのまま返す。違えば、置き場の言う訳（restJson1 の `message`）を付けて止まる。
+    /// `what` は、何をしようとしたか（決めた言語の文）。
     pub async fn ok(self, what: &str) -> Result<Self, Failure> {
         if self.is_success() {
             return Ok(self);
@@ -251,10 +264,7 @@ impl Reply {
             .ok()
             .and_then(|v| v["message"].as_str().map(str::to_owned))
             .unwrap_or_else(|| String::from_utf8_lossy(&body).trim().to_owned());
-        Err(Failure::new(
-            REFUSED,
-            format!("{what}（{status} {kind}）: {reason}"),
-        ))
+        Err(refused(what, status, &kind, &reason))
     }
 
     /// 本文を読み終える（[`MAX_REPLY`] まで。頼んだ時の期限まで）。
@@ -263,12 +273,12 @@ impl Reply {
         let collected = match self.deadline {
             Some(at) => tokio::time::timeout_at(at, collect)
                 .await
-                .map_err(|_| Failure::new(DOWN, "置き場の答えを読めない: 10 秒で読み終えない"))?,
+                .map_err(|_| Failure::new(DOWN, text("out-answer-unreadable-in-time")))?,
             None => collect.await,
         };
         collected
             .map(|c| c.to_bytes().to_vec())
-            .map_err(|e| Failure::new(DOWN, format!("置き場の答えを読めない: {e}")))
+            .map_err(|e| Failure::new(DOWN, text_with("out-answer-unreadable", &[("error", &e)])))
     }
 
     /// 本文を、届いた分ずつ読む。`idle` のあいだ何も届かなければ、止まった置き場として code 3。終われば `None`。
@@ -281,14 +291,15 @@ impl Reply {
                 .map_err(|_| {
                     Failure::new(
                         DOWN,
-                        format!("置き場の答えが {seconds} 秒届かない（途中で止まった）"),
+                        text_with("out-answer-stalled", &[("seconds", &seconds)]),
                     )
                 })?;
             let Some(frame) = frame else {
                 return Ok(None);
             };
-            let frame =
-                frame.map_err(|e| Failure::new(DOWN, format!("置き場の答えを読めない: {e}")))?;
+            let frame = frame.map_err(|e| {
+                Failure::new(DOWN, text_with("out-answer-unreadable", &[("error", &e)]))
+            })?;
             if let Ok(data) = frame.into_data() {
                 return Ok(Some(data.to_vec()));
             }
@@ -303,7 +314,7 @@ impl Reply {
                 return Ok(None);
             };
             let frame = frame
-                .map_err(|e| Failure::new(DOWN, format!("置き場の答えが途中で切れた: {e}")))?;
+                .map_err(|e| Failure::new(DOWN, text_with("out-answer-cut", &[("error", &e)])))?;
             if let Ok(data) = frame.into_data() {
                 return Ok(Some(data.to_vec()));
             }
@@ -339,9 +350,26 @@ impl Intercept for Wire {
 fn unknown_operation(base: &str) -> Failure {
     Failure::new(
         API,
-        format!(
-            "置き場（{base}）が、この CLI（pagetray {}）の呼ぶ操作を知らない（置き場の版が古い）。置き場を上げて、版を合わせる",
-            env!("CARGO_PKG_VERSION")
+        text_with(
+            "out-unknown-operation",
+            &[("url", &base), ("version", &env!("CARGO_PKG_VERSION"))],
+        ),
+    )
+}
+
+/// 置き場が断った時の訳: 何をしようとしたか（`what`）に、状態の数・誤りの種類・置き場の言う訳を添える。
+/// 置き場の言う訳は、そのまま入れる（CLI は自分の言語を `Accept-Language` で頼むので、同じ言語で来る）。
+fn refused(what: &str, status: u16, kind: &str, message: &str) -> Failure {
+    Failure::new(
+        REFUSED,
+        text_with(
+            "out-refused",
+            &[
+                ("what", &what),
+                ("status", &status),
+                ("kind", &kind),
+                ("message", &message),
+            ],
         ),
     )
 }

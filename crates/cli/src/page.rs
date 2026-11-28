@@ -2,6 +2,7 @@
 
 use crate::client::{Failure, Route, Store, TIMEOUT};
 use crate::help;
+use crate::i18n;
 use crate::names::{is_page_path, is_segment, parse_page_path};
 use crate::output::{self, page_record, page_state};
 use aws_smithy_types::Blob;
@@ -259,7 +260,7 @@ async fn page_of(
         .set_next_token(next_token)
         .send()
         .await
-        .map_err(|e| store.failure("置き場が一覧を返さなかった", e))?;
+        .map_err(|e| store.failure(&i18n::text("out-list-refused"), e))?;
     let records = listed
         .pages()
         .iter()
@@ -296,14 +297,17 @@ async fn list(store: &Store, args: ListArgs) -> Result<String, Failure> {
     };
     let (pages, next) = page_of(store, &filter, args.limit, args.next_token).await?;
     if let Some(next) = next {
-        eprintln!("pagetray: 続きがある（次の頁は、同じ命令に --next-token {next} を付けて打つ）");
+        eprintln!(
+            "pagetray: {}",
+            i18n::text_with("out-more", &[("token", &next)])
+        );
     }
     if let Some(wanted) = wanted {
         return Ok(output::records(pages, &wanted));
     }
     let tty = std::io::stdout().is_terminal();
     if pages.is_empty() && tty {
-        return Ok("合うページは無い\n".to_owned());
+        return Ok(i18n::text("out-page-list-empty") + "\n");
     }
     // project で絞った時は、どの行も同じになる project の欄を出さない。
     let with_project = project.is_none();
@@ -337,9 +341,9 @@ async fn list(store: &Store, args: ListArgs) -> Result<String, Failure> {
 async fn reply(store: &Store, args: ReplyArgs) -> Result<String, Failure> {
     let path = page_path_of(&args.page)?;
     let Some((project, key, kind, n)) = parse_page_path(&path) else {
-        return Err(Failure::usage(format!(
-            "ページの URL か <project>/<key>/<種類>-<番号> を書く: {}",
-            args.page
+        return Err(Failure::usage(i18n::text_with(
+            "out-page-name-usage",
+            &[("page", &args.page)],
         )));
     };
     let state = if args.answered {
@@ -358,7 +362,13 @@ async fn reply(store: &Store, args: ReplyArgs) -> Result<String, Failure> {
         .set_on(args.on.map(|on| on.name().to_owned()))
         .send()
         .await
-        .map_err(|e| store.failure(&format!("返事の状態を書けない: {}{path}", store.base), e))?;
+        .map_err(|e| {
+            let url = format!("{}{path}", store.base);
+            store.failure(
+                &i18n::text_with("out-page-reply-refused", &[("url", &url)]),
+                e,
+            )
+        })?;
     let mut record = page_record!(&page, store.base);
     page_state!(record, &page);
     if args.json {
@@ -381,14 +391,23 @@ async fn view(store: &Store, args: ViewArgs) -> Result<Vec<u8>, Failure> {
     let body = store
         .send(Route::Own, "GET", &path, &[], None, Some(TIMEOUT))
         .await?
-        .ok(&format!("ページを読めない: {}{path}", store.base))
+        .ok(&i18n::text_with(
+            "out-page-view-refused",
+            &[("url", &format!("{}{path}", store.base))],
+        ))
         .await?
         .bytes()
         .await?;
     match args.output {
         Some(file) => {
             std::fs::write(&file, &body).map_err(|e| {
-                Failure::new(1, format!("file に書けない（{}）: {e}", file.display()))
+                Failure::new(
+                    1,
+                    i18n::text_with(
+                        "out-cannot-write-file",
+                        &[("file", &file.display()), ("error", &e)],
+                    ),
+                )
             })?;
             Ok(Vec::new())
         }
@@ -400,13 +419,16 @@ async fn put(store: &Store, args: PutArgs) -> Result<String, Failure> {
     let project = project_name(&args.project)?;
     let body = if args.file.as_os_str() == "-" {
         let mut body = Vec::new();
-        std::io::stdin()
-            .read_to_end(&mut body)
-            .map_err(|e| Failure::usage(format!("stdin を読めない: {e}")))?;
+        std::io::stdin().read_to_end(&mut body).map_err(|e| {
+            Failure::usage(i18n::text_with("out-stdin-unreadable", &[("error", &e)]))
+        })?;
         body
     } else {
         std::fs::read(&args.file).map_err(|e| {
-            Failure::usage(format!("file を読めない（{}）: {e}", args.file.display()))
+            Failure::usage(i18n::text_with(
+                "out-file-unreadable",
+                &[("file", &args.file.display()), ("error", &e)],
+            ))
         })?
     };
     let placed = store
@@ -420,7 +442,7 @@ async fn put(store: &Store, args: PutArgs) -> Result<String, Failure> {
         .body(Blob::new(body))
         .send()
         .await
-        .map_err(|e| store.failure("置き場がページを受け取らなかった", e))?;
+        .map_err(|e| store.failure(&i18n::text("out-page-put-refused"), e))?;
     // 答えの url は、一覧と同じく、頼んだ先（--url）で組む（置き場の組む url は Host が 127.0.0.1 なので、--url が外の名だと違う）。
     let record = page_record!(&placed, store.base);
     if args.json {
@@ -455,9 +477,7 @@ async fn delete(store: &Store, args: DeleteArgs) -> Result<String, Failure> {
     }
     if targets.is_empty() {
         let Some(project) = &args.project else {
-            return Err(Failure::usage(
-                "消すページの URL か、--project <名> [--key <KEY> [--kind <種類>]] を書く",
-            ));
+            return Err(Failure::usage(i18n::text("out-page-delete-usage")));
         };
         targets.push(Target {
             project: project_name(project)?,
@@ -493,7 +513,7 @@ async fn delete(store: &Store, args: DeleteArgs) -> Result<String, Failure> {
         }
     }
     if listed.is_empty() {
-        return Ok("置き場に、消すページは無い\n".to_owned());
+        return Ok(i18n::text("out-page-delete-none") + "\n");
     }
     let lines: String = listed
         .iter()
@@ -507,8 +527,9 @@ async fn delete(store: &Store, args: DeleteArgs) -> Result<String, Failure> {
         .collect();
     if !args.yes {
         return Ok(format!(
-            "消すページ（{} 枚。戻せない。まだ消していない）:\n{lines}消すには、同じ命令に --yes を付ける\n",
-            listed.len()
+            "{}\n{lines}{}\n",
+            i18n::text_with("out-page-delete-confirm", &[("n", &listed.len())]),
+            i18n::text("out-delete-confirm-hint")
         ));
     }
     let mut removed: Vec<String> = Vec::new();
@@ -531,9 +552,12 @@ async fn delete(store: &Store, args: DeleteArgs) -> Result<String, Failure> {
                         .iter()
                         .map(|path| format!("{}{path}\n", store.base))
                         .collect();
-                    eprint!("pagetray: 消した（{} 枚）:\n{lines}", removed.len());
+                    eprint!(
+                        "pagetray: {}\n{lines}",
+                        i18n::text_with("out-page-delete-done", &[("n", &removed.len())])
+                    );
                 }
-                return Err(store.failure("置き場がページを消さなかった", e));
+                return Err(store.failure(&i18n::text("out-page-delete-refused"), e));
             }
         }
     }
@@ -541,7 +565,10 @@ async fn delete(store: &Store, args: DeleteArgs) -> Result<String, Failure> {
         .iter()
         .map(|path| format!("{}{path}\n", store.base))
         .collect();
-    Ok(format!("消した（{} 枚）:\n{lines}", removed.len()))
+    Ok(format!(
+        "{}\n{lines}",
+        i18n::text_with("out-page-delete-done", &[("n", &removed.len())])
+    ))
 }
 
 /// `GET /api/events`（SSE）を読み、ページを置いた知らせ（event の名の無い物）の記録を 1 件ずつ出す。
@@ -550,7 +577,7 @@ async fn watch(store: &Store, args: WatchArgs) -> Result<(), Failure> {
     let mut reply = store
         .send(Route::Own, "GET", "/api/events", &[], None, None)
         .await?
-        .ok("置き場が新着を流さなかった")
+        .ok(&i18n::text("out-page-watch-refused"))
         .await?;
     let mut stdout = std::io::stdout().lock();
     let mut events = Events::default();
@@ -635,8 +662,12 @@ fn field<'a>(line: &'a str, name: &str) -> Option<&'a str> {
 /// （roster が project の名を作る形と同じ）。
 pub fn project_name(value: &str) -> Result<String, Failure> {
     let name = if value == "." {
-        let here = std::env::current_dir()
-            .map_err(|e| Failure::usage(format!("今いる folder がわからない: {e}")))?;
+        let here = std::env::current_dir().map_err(|e| {
+            Failure::usage(i18n::text_with(
+                "out-project-here-unknown",
+                &[("error", &e)],
+            ))
+        })?;
         folder_name(&here.to_string_lossy())
     } else {
         value.to_owned()
@@ -644,8 +675,9 @@ pub fn project_name(value: &str) -> Result<String, Failure> {
     if is_segment(&name) {
         Ok(name)
     } else {
-        Err(Failure::usage(format!(
-            "project の名は、英数字と . _ - で 255 字まで: {name}"
+        Err(Failure::usage(i18n::text_with(
+            "out-project-name",
+            &[("name", &name)],
         )))
     }
 }
@@ -682,8 +714,9 @@ pub fn page_path_of(page: &str) -> Result<String, Failure> {
     if is_page_path(&path) {
         Ok(path)
     } else {
-        Err(Failure::usage(format!(
-            "ページの URL か <project>/<key>/<種類>-<番号> を書く: {page}"
+        Err(Failure::usage(i18n::text_with(
+            "out-page-name-usage",
+            &[("page", &page)],
         )))
     }
 }

@@ -3,6 +3,7 @@
 //! 手元で見る所（名の作り方・EXIF・秘密の形）は、0.8.x までの CLI と同じ（1.0.0 で、その CLI を消した時に写して残した物）。
 
 use crate::client::{Failure, REFUSED, Route, Store, TIMEOUT};
+use crate::i18n;
 use crate::names::{
     FILE_TYPES, MAX_FILE, Sniff, file_type, is_segment, parse_file_name, sniff, split_file_name,
 };
@@ -131,7 +132,7 @@ async fn page_of(
         .set_next_token(next_token)
         .send()
         .await
-        .map_err(|e| store.failure("置き場が一覧を返さなかった", e))?;
+        .map_err(|e| store.failure(&i18n::text("out-list-refused"), e))?;
     let records = listed
         .files()
         .iter()
@@ -160,14 +161,17 @@ async fn list(store: &Store, args: ListArgs) -> Result<String, Failure> {
     };
     let (files, next) = page_of(store, &filter, args.limit, args.next_token).await?;
     if let Some(next) = next {
-        eprintln!("pagetray: 続きがある（次の頁は、同じ命令に --next-token {next} を付けて打つ）");
+        eprintln!(
+            "pagetray: {}",
+            i18n::text_with("out-more", &[("token", &next)])
+        );
     }
     if let Some(wanted) = wanted {
         return Ok(output::records(files, &wanted));
     }
     let tty = std::io::stdout().is_terminal();
     if files.is_empty() && tty {
-        return Ok("合う file は無い\n".to_owned());
+        return Ok(i18n::text("out-file-list-empty") + "\n");
     }
     // project で絞った時は、どの行も同じになる project の欄を出さない。
     let with_project = project.is_none();
@@ -200,21 +204,28 @@ async fn view(store: &Store, args: ViewArgs) -> Result<Vec<u8>, Failure> {
     let path = file_path_of(&args.file)?;
     // 画像と PDF の byte を端末に流すと、画面が崩れる。頼む前に止める。
     if args.output.is_none() && !is_text(&path) && std::io::stdout().is_terminal() {
-        return Err(Failure::usage(
-            "画像と PDF の中身は端末に出さない。-o <file> で file に書くか、pipe でつなぐ",
-        ));
+        return Err(Failure::usage(i18n::text("out-file-view-binary")));
     }
     let body = store
         .send(Route::Own, "GET", &path, &[], None, Some(TIMEOUT))
         .await?
-        .ok(&format!("file を読めない: {}{path}", store.base))
+        .ok(&i18n::text_with(
+            "out-file-view-refused",
+            &[("url", &format!("{}{path}", store.base))],
+        ))
         .await?
         .bytes()
         .await?;
     match args.output {
         Some(file) => {
             std::fs::write(&file, &body).map_err(|e| {
-                Failure::new(1, format!("file に書けない（{}）: {e}", file.display()))
+                Failure::new(
+                    1,
+                    i18n::text_with(
+                        "out-cannot-write-file",
+                        &[("file", &file.display()), ("error", &e)],
+                    ),
+                )
             })?;
             Ok(Vec::new())
         }
@@ -234,39 +245,51 @@ async fn put(store: &Store, args: PutArgs) -> Result<String, Failure> {
     let (stem, ext) = match &args.name {
         Some(name) => {
             let (stem, ext) = split_file_name(name).ok_or_else(|| {
-                Failure::usage(format!(
-                    "--name は <語>.<拡張子>。語は英小文字・数字・- _ で 64 字まで（英小文字か数字で始まる）: {name}"
-                ))
+                Failure::usage(i18n::text_with("out-file-put-name", &[("name", name)]))
             })?;
             (stem.to_owned(), ext.to_owned())
         }
         None => name_from(&args.file)?,
     };
     let Some((mime, kind)) = file_type(&ext) else {
-        return Err(Failure::usage(format!(
-            ".{ext} は置けない（置けるのは {}）",
-            accepted()
+        return Err(Failure::usage(i18n::text_with(
+            "out-file-put-type",
+            &[("ext", &ext), ("types", &accepted())],
         )));
     };
-    let body = std::fs::read(&args.file)
-        .map_err(|e| Failure::usage(format!("file を読めない（{}）: {e}", args.file.display())))?;
+    let body = std::fs::read(&args.file).map_err(|e| {
+        Failure::usage(i18n::text_with(
+            "out-file-unreadable",
+            &[("file", &args.file.display()), ("error", &e)],
+        ))
+    })?;
     let shown = args.file.display();
     if body.is_empty() {
-        return Err(Failure::usage(format!("file が空: {shown}")));
+        return Err(Failure::usage(i18n::text_with(
+            "out-file-put-empty",
+            &[("file", &shown)],
+        )));
     }
     if body.len() > MAX_FILE {
-        return Err(Failure::usage(format!(
-            "file が大きすぎる（{} bytes。1 つ {} MiB まで）: {shown}",
-            body.len(),
-            MAX_FILE / 1024 / 1024
+        return Err(Failure::usage(i18n::text_with(
+            "out-file-put-too-large",
+            &[
+                ("size", &body.len()),
+                ("mib", &(MAX_FILE / 1024 / 1024)),
+                ("file", &shown),
+            ],
         )));
     }
     if !sniff(kind, &body) {
-        return Err(Failure::usage(format!("中身が .{ext} の形でない: {shown}")));
+        return Err(Failure::usage(i18n::text_with(
+            "out-file-put-mismatch",
+            &[("ext", &ext), ("file", &shown)],
+        )));
     }
     if kind == Sniff::Jpeg && has_exif(&body) {
         eprintln!(
-            "pagetray: 注意: この JPEG には EXIF があり、写した場所（位置情報）が入っているかもしれない。消すなら、exiftool -all= などで消してから置く: {shown}"
+            "pagetray: {}",
+            i18n::text_with("out-file-put-exif", &[("file", &shown)])
         );
     }
     if kind == Sniff::Text {
@@ -276,25 +299,25 @@ async fn put(store: &Store, args: PutArgs) -> Result<String, Failure> {
                 .iter()
                 .map(ToString::to_string)
                 .collect::<Vec<_>>()
-                .join("・");
+                .join(&i18n::text("out-list-separator"));
             if !args.allow_secret {
                 return Err(Failure::new(
                     REFUSED,
-                    format!(
-                        "秘密（token・鍵）の形の字が {at} 行目にあるので、置かない（何も送っていない）。消してから置き直す。わざと置くなら --allow-secret を付ける: {shown}"
-                    ),
+                    i18n::text_with("out-file-put-secret", &[("lines", &at), ("file", &shown)]),
                 ));
             }
             eprintln!(
-                "pagetray: 注意: 秘密（token・鍵）の形の字が {at} 行目にあるが、--allow-secret が付いているので置く: {shown}"
+                "pagetray: {}",
+                i18n::text_with(
+                    "out-file-put-secret-allowed",
+                    &[("lines", &at), ("file", &shown)]
+                )
             );
         }
     } else if !args.reviewed {
         return Err(Failure::new(
             REFUSED,
-            format!(
-                "画像と PDF は、置く前に人が中身を見る（何も送っていない）。その file を開いて（担当なら Read tool で）、token・鍵・個人の情報・ほかの人の画面・この Mac の path（home の folder の名など）が写っていないかを確かめ、--reviewed を付けて打ち直す: {shown}"
-            ),
+            i18n::text_with("out-file-put-unreviewed", &[("file", &shown)]),
         ));
     }
 
@@ -310,7 +333,7 @@ async fn put(store: &Store, args: PutArgs) -> Result<String, Failure> {
         .body(Blob::new(body))
         .send()
         .await
-        .map_err(|e| store.failure("置き場が file を受け取らなかった", e))?;
+        .map_err(|e| store.failure(&i18n::text("out-file-put-refused"), e))?;
     // 答えの url は、一覧と同じく、頼んだ先（--url）で組む（置き場の組む url は Host が 127.0.0.1 なので、--url が外の名だと違う）。
     let record = file_record!(&placed, store.base);
     if args.json {
@@ -331,7 +354,7 @@ fn accepted() -> String {
         .iter()
         .map(|(ext, _, _)| *ext)
         .collect::<Vec<_>>()
-        .join("・")
+        .join(&i18n::text("out-list-separator"))
 }
 
 /// file の名から、置く名の語と拡張子を作る。
@@ -342,9 +365,9 @@ fn name_from(file: &Path) -> Result<(String, String), Failure> {
         .unwrap_or_default();
     match base.rsplit_once('.') {
         Some((stem, ext)) if !ext.is_empty() => Ok((stem_from(stem), ext.to_ascii_lowercase())),
-        _ => Err(Failure::usage(format!(
-            "file の名に拡張子が無い。--name <語>.<拡張子> で名を付ける: {}",
-            file.display()
+        _ => Err(Failure::usage(i18n::text_with(
+            "out-file-put-no-extension",
+            &[("file", &file.display())],
         ))),
     }
 }
@@ -566,13 +589,12 @@ async fn delete(store: &Store, args: DeleteArgs) -> Result<String, Failure> {
     }
     if targets.is_empty() {
         let Some(project) = &args.project else {
-            return Err(Failure::usage(
-                "消す file の URL か、--project <名> [--key <KEY> [--name <語>.<拡張子>]] を書く",
-            ));
+            return Err(Failure::usage(i18n::text("out-file-delete-usage")));
         };
         if let Some(full) = &args.name {
-            split_file_name(full)
-                .ok_or_else(|| Failure::usage(format!("--name は <語>.<拡張子>: {full}")))?;
+            split_file_name(full).ok_or_else(|| {
+                Failure::usage(i18n::text_with("out-file-delete-name", &[("name", full)]))
+            })?;
         }
         targets.push(Target {
             project: project_name(project)?,
@@ -602,7 +624,7 @@ async fn delete(store: &Store, args: DeleteArgs) -> Result<String, Failure> {
         }
     }
     if listed.is_empty() {
-        return Ok("置き場に、消す file は無い\n".to_owned());
+        return Ok(i18n::text("out-file-delete-none") + "\n");
     }
     let lines: String = listed
         .iter()
@@ -616,8 +638,9 @@ async fn delete(store: &Store, args: DeleteArgs) -> Result<String, Failure> {
         .collect();
     if !args.yes {
         return Ok(format!(
-            "消す file（{} 個。戻せない。まだ消していない）:\n{lines}消すには、同じ命令に --yes を付ける\n",
-            listed.len()
+            "{}\n{lines}{}\n",
+            i18n::text_with("out-file-delete-confirm", &[("n", &listed.len())]),
+            i18n::text("out-delete-confirm-hint")
         ));
     }
     let mut removed: Vec<String> = Vec::new();
@@ -640,9 +663,12 @@ async fn delete(store: &Store, args: DeleteArgs) -> Result<String, Failure> {
                         .iter()
                         .map(|path| format!("{}{path}\n", store.base))
                         .collect();
-                    eprint!("pagetray: 消した（{} 個）:\n{lines}", removed.len());
+                    eprint!(
+                        "pagetray: {}\n{lines}",
+                        i18n::text_with("out-file-delete-done", &[("n", &removed.len())])
+                    );
                 }
-                return Err(store.failure("置き場が file を消さなかった", e));
+                return Err(store.failure(&i18n::text("out-file-delete-refused"), e));
             }
         }
     }
@@ -650,7 +676,10 @@ async fn delete(store: &Store, args: DeleteArgs) -> Result<String, Failure> {
         .iter()
         .map(|path| format!("{}{path}\n", store.base))
         .collect();
-    Ok(format!("消した（{} 個）:\n{lines}", removed.len()))
+    Ok(format!(
+        "{}\n{lines}",
+        i18n::text_with("out-file-delete-done", &[("n", &removed.len())])
+    ))
 }
 
 /// file の名指し（URL か `<project>/<key>/files/<語>-<番号>.<拡張子>`）を、置き場の中の path にする。
@@ -672,8 +701,9 @@ fn file_path_of(file: &str) -> Result<String, Failure> {
     if ok {
         Ok(path)
     } else {
-        Err(Failure::usage(format!(
-            "file の URL か <project>/<key>/files/<語>-<番号>.<拡張子> を書く: {file}"
+        Err(Failure::usage(i18n::text_with(
+            "out-file-name-usage",
+            &[("file", &file)],
         )))
     }
 }

@@ -136,4 +136,97 @@ choice-verdict-concerns = Has concerns
 choice-verdict-reject = Must be fixed
 choice-verdict-not-assessed = Could not be assessed
 
-## Output text (messages printed to stdout and stderr). None yet (still Japanese in the code; the next stage of AI-48 moves them here).
+## Output text (messages printed to stdout and stderr; out-<what the message says>). The code names these keys literally (src/i18n.rs text and text_with).
+## The code adds the leading "pagetray: " and the newline at the end of a line. Output that spans lines is split into one key per line.
+## A message is not reused by filling in the name of a thing or its counter (word order differs by language, so pages and files have their own messages).
+## Counts are written so that they read the same for one and for many ("Pages to delete (1; …)").
+
+# Asking the page store (src/client.rs). In out-refused, what is the message that says what was attempted (the …-refused keys), and message is the reason the page store gives.
+out-url-not-http = The page store URL must start with http:// (only a page store on this Mac is supported): { $url }
+out-refused = { $what } ({ $status } { $kind }): { $message }
+out-no-answer-in-time = No answer within 10 seconds
+out-request-unbuildable = Cannot build the request: { $error }
+out-request-unbuildable-uri = Cannot build the request ({ $uri }): { $error }
+out-not-api-shape = The answer from the page store ({ $url }) does not match the API (wrong page store URL?): { $error }
+out-down = The page store ({ $url }) does not respond: { $why }
+out-content-type-not-header = Cannot make a header from the type of the body (--content-type) ({ $value }): { $error }
+out-answer-unreadable-in-time = Cannot read the answer from the page store: not finished within 10 seconds
+out-answer-unreadable = Cannot read the answer from the page store: { $error }
+out-answer-stalled = Nothing arrived from the page store for { $seconds } seconds (it stopped midway)
+out-answer-cut = The answer from the page store was cut off midway: { $error }
+out-unknown-operation = The page store ({ $url }) does not know an operation that this CLI (pagetray { $version }) calls (the page store is an older version). Upgrade the page store so that the versions match
+
+# Every command (src/main.rs, src/output.rs)
+out-cannot-start = Cannot start: { $error }
+out-cannot-write-output = Cannot write the output: { $error }
+out-stdin-unreadable = Cannot read stdin: { $error }
+out-file-unreadable = Cannot read the file ({ $file }): { $error }
+out-cannot-write-file = Cannot write to the file ({ $file }): { $error }
+out-no-delete = PAGETRAY_NO_DELETE is set, so this command does not delete (nothing has been deleted)
+out-browser-failed = { $program } could not open it ({ $status }): { $url }
+out-browser-unrunnable = Cannot run { $program } ({ $error }). URL: { $url }
+out-json-unknown-field = No such field for --json: { $field } (available: { $fields })
+out-project-here-unknown = Cannot determine the current folder: { $error }
+out-project-name = A project name is letters, digits, and . _ - up to 255 characters: { $name }
+
+# status
+out-status-refused = The page store did not answer that it is alive
+out-status-store = Page store: { $url } ({ $state })
+out-status-alive = alive
+out-status-server-version = Server version: { $version }
+out-status-cli-version = pagetray version: { $version }
+
+# backup
+out-backup-refused = The page store did not return a copy of the DB
+out-backup-cannot-write = Cannot write the copy ({ $file }): { $error }
+out-backup-not-sqlite = Not a SQLite file
+out-backup-stopped = Stopped by a signal ({ $signal }). The partly written copy was deleted ({ $file })
+out-backup-done = Copied: { $file } ({ $size } bytes)
+out-signal-unavailable = Cannot listen for the stop signals: { $error }
+
+# api
+out-api-path = The path must start with / (such as /api/pages): { $path }
+out-api-field = Write --field as NAME=VALUE: { $field }
+out-api-refused = The page store returned { $status } { $kind }: { $method } { $path }
+
+# Both page and file (listing, the check before deleting, the separator when listing values)
+out-list-refused = The page store did not return the list
+out-more = There are more (for the next batch, run the same command with --next-token { $token })
+out-delete-confirm-hint = To delete, add --yes to the same command
+out-list-separator = {", "}
+
+# page
+out-page-list-empty = No matching pages
+out-page-name-usage = Write a page URL or <project>/<key>/<kind>-<number>: { $page }
+out-page-reply-refused = Cannot set the reply state: { $url }
+out-page-view-refused = Cannot read the page: { $url }
+out-page-put-refused = The page store did not accept the page
+out-page-delete-usage = Write the URL of a page to delete, or --project <NAME> [--key <KEY> [--kind <KIND>]]
+out-page-delete-none = No pages to delete in the page store
+out-page-delete-confirm = Pages to delete ({ $n }; cannot be undone; nothing deleted yet):
+out-page-delete-done = Deleted pages ({ $n }):
+out-page-delete-refused = The page store did not delete them
+out-page-watch-refused = The page store did not stream new pages
+
+# file
+out-file-list-empty = No matching files
+out-file-name-usage = Write a file URL or <project>/<key>/files/<stem>-<number>.<ext>: { $file }
+out-file-view-binary = The content of images and PDFs is not printed to a terminal. Write it to a file with -o <file>, or use a pipe
+out-file-view-refused = Cannot read the file: { $url }
+out-file-put-name = --name is <stem>.<ext>. The stem is lowercase letters, digits, and - _ up to 64 characters (starting with a lowercase letter or a digit): { $name }
+out-file-put-no-extension = The file's name has no extension. Give it a name with --name <stem>.<ext>: { $file }
+out-file-put-type = .{ $ext } cannot be put (accepted: { $types })
+out-file-put-empty = The file is empty: { $file }
+out-file-put-too-large = The file is too large ({ $size } bytes; up to { $mib } MiB each): { $file }
+out-file-put-mismatch = The content does not look like a .{ $ext } file: { $file }
+out-file-put-exif = Note: this JPEG has EXIF, which may include where it was taken (location information). To remove it, strip it with exiftool -all= or the like before putting: { $file }
+out-file-put-secret = Something shaped like a secret (token, key) is in the file (lines: { $lines }), so it is not put (nothing was sent). Remove it and put again. To put it on purpose, add --allow-secret: { $file }
+out-file-put-secret-allowed = Note: something shaped like a secret (token, key) is in the file (lines: { $lines }), but --allow-secret is given, so it is put: { $file }
+out-file-put-unreviewed = A person must look at images and PDFs before they are put (nothing was sent). Open the file (with the Read tool if you are an agent), check that no tokens, keys, personal information, other people's screens, or paths of this Mac (such as the name of the home folder) show in it, and run again with --reviewed: { $file }
+out-file-put-refused = The page store did not accept the file
+out-file-delete-usage = Write the URL of a file to delete, or --project <NAME> [--key <KEY> [--name <stem>.<ext>]]
+out-file-delete-name = --name is <stem>.<ext>: { $name }
+out-file-delete-none = No files to delete in the page store
+out-file-delete-confirm = Files to delete ({ $n }; cannot be undone; nothing deleted yet):
+out-file-delete-done = Deleted files ({ $n }):
+out-file-delete-refused = The page store did not delete them
