@@ -2,6 +2,17 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 2.1.1
+
+API の版: 無い（API の操作・型・欄は 2.1.0 と同じ。定義（`model/`）は変えていない）。image と CLI の tar に、配る時に添える許しの文を置き、起きた行と止める合図を直した版。
+
+- **image に `/licenses` を足す**（t-p9jg）: binary に入る第三者の crate の一覧と許しの文（`pagetray-server.third-party.txt`。image の build の段で cargo-about が `Cargo.lock` から作る）・Rust の std とその依存（`rust-std-COPYRIGHT.html`）・static に入る musl libc（`musl-COPYRIGHT`）・LICENSE の file も authors も持たない crate の著作権の行（`third-party-holders.txt`）・pagetray 自身の MIT（`pagetray-LICENSE`）。前は、MIT・BSD-3-Clause・BlueOak-1.0.0（minicbor）などの crate が求める許しの文を、image に添えていなかった。image の layer は 2 枚から 3 枚になる。
+- **release の CLI の tar にも許しの文を足す**（t-p9jg）: `pagetray.third-party.txt`・`rust-std-COPYRIGHT.html`・`third-party-holders.txt`（macOS の binary は musl を入れないので、musl の COPYRIGHT は無い）。tar の中身は `pagetray`・`LICENSE` と、この 3 つになる。`tar -xzf … pagetray` で binary だけを出す使い方は、そのまま使える。
+- **起きた行の `listen=` に、待ち受けた所を出す**（前は、設定 `PAGETRAY_LISTEN` の字）。port を 0 にして起こすと、OS が取った port が出る。
+- **止める合図の受け口を、DB を開く前に作る**（前は、起きた行を出した後）。起きた行を見てすぐ送った合図で、記録を書かずに殺されることが無くなった（t-x36a の Linux の測りで 1800 回中 25 回）。DB を開く間・待ち受ける間に来た合図は、待ち受けた後に受けて、すぐ閉じる（t-q4kd）。
+- 生成した client（`crates/castlist-client/`・`crates/pagetray-client/`）の使わない TLS の features を消し、古い rustls 0.21 を `Cargo.lock` から外した（t-x5y5。binary に入っていなかった物で、振る舞いは変わらない）。
+- DB の移行の SQL は足していない（2.1.0 の volume でそのまま起き、2.1.0 の image へそのまま戻せる）。
+
 ## 2.1.0
 
 API の版: 無い（API の操作・型・欄は 2.0.0 と同じ。定義（`model/`）と、定義から作った crate（`crates/pagetray-sdk/`・`crates/pagetray-client/`・`crates/castlist-client/`）は、v2.0.0 から変えていない）。変わるのは、誤りの `message` の字の言語と、CLI の出す字の言語だけ。誤りの種類（`X-Amzn-Errortype`）と状態の数は、言語で変わらない。

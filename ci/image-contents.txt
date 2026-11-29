@@ -1,2 +1,8 @@
 d ./data
+d ./licenses
+f ./licenses/musl-COPYRIGHT
+f ./licenses/pagetray-LICENSE
+f ./licenses/pagetray-server.third-party.txt
+f ./licenses/rust-std-COPYRIGHT.html
+f ./licenses/third-party-holders.txt
 f ./pagetray-server

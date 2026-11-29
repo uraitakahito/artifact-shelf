@@ -1,2 +1,5 @@
 LICENSE
 pagetray
+pagetray.third-party.txt
+rust-std-COPYRIGHT.html
+third-party-holders.txt
