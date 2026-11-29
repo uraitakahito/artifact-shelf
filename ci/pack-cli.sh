@@ -21,7 +21,8 @@ cp "$binary" "$stage/pagetray"
 cp "$here/../LICENSE" "$stage/LICENSE"
 (cd "$here/.." && cargo fetch --locked && cargo about generate --frozen --fail -m crates/cli/Cargo.toml \
   --target aarch64-apple-darwin -o "$stage/pagetray.third-party.txt" about.hbs)
-cp "$(rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html" "$stage/rust-std-COPYRIGHT.html"
+# rust-toolchain.toml の toolchain の物を取るため、repo の folder で rustc を引く（打った所の toolchain でなく）。
+cp "$(cd "$here/.." && rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html" "$stage/rust-std-COPYRIGHT.html"
 cp "$here/../licenses/third-party-holders.txt" "$stage/third-party-holders.txt"
 "$here/check-licenses.sh" "$stage"
 chmod 755 "$stage/pagetray"
