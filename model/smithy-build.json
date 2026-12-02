@@ -13,11 +13,11 @@
   },
   "plugins": {
     "rust-server-codegen": {
-      "service": "ai.pagetray#Pagetray",
-      "module": "pagetray_sdk",
+      "service": "ai.artifactshelf#ArtifactShelf",
+      "module": "artifact_shelf_sdk",
       "moduleVersion": "0.0.0",
-      "moduleDescription": "pagetray の定義（model/）から smithy-rs が作った server の骨。ci/gen.sh で作り直す。手で直さない。",
-      "moduleAuthors": ["pagetray"],
+      "moduleDescription": "artifact-shelf の定義（model/）から smithy-rs が作った server の骨。ci/gen.sh で作り直す。手で直さない。",
+      "moduleAuthors": ["artifact-shelf"],
       "license": "MIT",
       "codegen": {"http-1x": true, "publicConstrainedTypes": false}
     },
@@ -26,15 +26,15 @@
       "module": "castlist_client",
       "moduleVersion": "0.0.0",
       "moduleDescription": "castlist の定義（model/castlist/。castlist の release の tag から取った物）から smithy-rs が作った呼ぶ側の crate。ci/gen.sh で作り直す。手で直さない。",
-      "moduleAuthors": ["pagetray"],
+      "moduleAuthors": ["artifact-shelf"],
       "license": "MIT"
     },
-    "rust-client-codegen::pagetray-client": {
-      "service": "ai.pagetray#Pagetray",
-      "module": "pagetray_client",
+    "rust-client-codegen::artifact-shelf-client": {
+      "service": "ai.artifactshelf#ArtifactShelf",
+      "module": "artifact_shelf_client",
       "moduleVersion": "0.0.0",
-      "moduleDescription": "pagetray の定義（model/）から smithy-rs が作った呼ぶ側の crate（人が打つ CLI が使う）。ci/gen.sh で作り直す。手で直さない。",
-      "moduleAuthors": ["pagetray"],
+      "moduleDescription": "artifact-shelf の定義（model/）から smithy-rs が作った呼ぶ側の crate（人が打つ CLI が使う）。ci/gen.sh で作り直す。手で直さない。",
+      "moduleAuthors": ["artifact-shelf"],
       "license": "MIT"
     }
   }

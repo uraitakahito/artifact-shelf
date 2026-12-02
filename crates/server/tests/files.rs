@@ -848,7 +848,7 @@ async fn a_db_error_is_internal_and_a_busy_db_is_unavailable() {
     assert_eq!(error_type(&headers), "Unavailable");
     drop(held);
     let mut held = Vec::new();
-    for _ in 0..pagetray_server::db::READS {
+    for _ in 0..artifact_shelf_server::db::READS {
         held.push(app.db.read().acquire().await.expect("読む接続"));
     }
     let (status, headers, json) = app.json("/api/files").await;
@@ -1174,13 +1174,13 @@ async fn files_are_recorded_with_the_role_that_was_given() {
 
 // --- 索引 ---
 
-/// file を探す SQL（`pagetray_server::search::file_plans()`）が、files を索引なしに端から読まない。
+/// file を探す SQL（`artifact_shelf_server::search::file_plans()`）が、files を索引なしに端から読まない。
 /// 条件の無い一覧と nextToken は時刻の索引（files_created）の順に読み、並べ替えの一時の表を作らない。
 /// project（と key）は一意の索引で、送り手は files_sender で引く。
 #[tokio::test]
 async fn the_file_list_sql_reads_files_by_an_index() {
     let app = App::start().await;
-    let plans = pagetray_server::search::file_plans();
+    let plans = artifact_shelf_server::search::file_plans();
     let names: Vec<&str> = plans.iter().map(|(name, _)| *name).collect();
     let searched = ["project", "project_key", "actor", "after", "after_oldest"];
     let ordered = ["plain", "oldest", "after", "after_oldest"];

@@ -1,6 +1,6 @@
 ページの返事の状態（返事待ち・答えた）を書く
 
-Usage: pagetray page reply [OPTIONS] <--waiting|--answered> <PAGE>
+Usage: artifact-shelf page reply [OPTIONS] <--waiting|--answered> <PAGE>
 
 Arguments:
   <PAGE>
@@ -10,7 +10,7 @@ Options:
       --url <URL>
           置き場の URL
           
-          [env: PAGETRAY_URL=http://127.0.0.1:8801]
+          [env: ARTIFACT_SHELF_URL=http://127.0.0.1:8801]
           [default: http://127.0.0.1:8801]
 
       --waiting
@@ -20,7 +20,7 @@ Options:
           答えたにする
 
       --lang <LANG>
-          言語（無ければ、環境変数 PAGETRAY_LANG・LC_ALL・LC_MESSAGES・LANG から決める。どれも無ければ英語）
+          言語（無ければ、環境変数 ARTIFACT_SHELF_LANG・LC_ALL・LC_MESSAGES・LANG から決める。どれも無ければ英語）
           
           [possible values: ja, en]
 

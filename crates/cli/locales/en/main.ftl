@@ -1,14 +1,14 @@
-# Text the CLI (pagetray) prints (English). Japanese lives in ../ja/main.ftl (same keys and the same variable names; a test checks both).
+# Text the CLI (artifact-shelf) prints (English). Japanese lives in ../ja/main.ftl (same keys and the same variable names; a test checks both).
 # One message per line (key = text). Wording follows the server's locales/en/main.ftl and the glossary of the docs (docs/po/en.po).
 # Two big parts: the help text (the first three sections; the code builds those keys from the command tree, src/help.rs) and
 # the output text (the last section; the code names those keys literally, src/i18n.rs text and text_with).
 
 ## Help: command descriptions (help-<command path>) and argument descriptions (help-<command path>-<argument id>).
-## The top command is help-pagetray, and its arguments (available on every command) are help-<argument id>. `_` in an argument id becomes `-`.
+## The top command is help-artifact-shelf, and its arguments (available on every command) are help-<argument id>. `_` in an argument id becomes `-`.
 
-help-pagetray = Work with the page store (pagetray)
+help-artifact-shelf = Work with the page store (artifact-shelf)
 help-url = URL of the page store
-help-lang = Language (when omitted, decided from the environment variables PAGETRAY_LANG, LC_ALL, LC_MESSAGES, LANG; English if none is set)
+help-lang = Language (when omitted, decided from the environment variables ARTIFACT_SHELF_LANG, LC_ALL, LC_MESSAGES, LANG; English if none is set)
 
 help-status = Check that the page store is alive and show the server version
 help-status-json = Print as JSON
@@ -137,7 +137,7 @@ choice-verdict-reject = Must be fixed
 choice-verdict-not-assessed = Could not be assessed
 
 ## Output text (messages printed to stdout and stderr; out-<what the message says>). The code names these keys literally (src/i18n.rs text and text_with).
-## The code adds the leading "pagetray: " and the newline at the end of a line. Output that spans lines is split into one key per line.
+## The code adds the leading "artifact-shelf: " and the newline at the end of a line. Output that spans lines is split into one key per line.
 ## A message is not reused by filling in the name of a thing or its counter (word order differs by language, so pages and files have their own messages).
 ## Counts are written so that they read the same for one and for many ("Pages to delete (1; …)").
 
@@ -154,7 +154,7 @@ out-answer-unreadable-in-time = Cannot read the answer from the page store: not 
 out-answer-unreadable = Cannot read the answer from the page store: { $error }
 out-answer-stalled = Nothing arrived from the page store for { $seconds } seconds (it stopped midway)
 out-answer-cut = The answer from the page store was cut off midway: { $error }
-out-unknown-operation = The page store ({ $url }) does not know an operation that this CLI (pagetray { $version }) calls (the page store is an older version). Upgrade the page store so that the versions match
+out-unknown-operation = The page store ({ $url }) does not know an operation that this CLI (artifact-shelf { $version }) calls (the page store is an older version). Upgrade the page store so that the versions match
 
 # Every command (src/main.rs, src/output.rs)
 out-cannot-start = Cannot start: { $error }
@@ -162,7 +162,7 @@ out-cannot-write-output = Cannot write the output: { $error }
 out-stdin-unreadable = Cannot read stdin: { $error }
 out-file-unreadable = Cannot read the file ({ $file }): { $error }
 out-cannot-write-file = Cannot write to the file ({ $file }): { $error }
-out-no-delete = PAGETRAY_NO_DELETE is set, so this command does not delete (nothing has been deleted)
+out-no-delete = ARTIFACT_SHELF_NO_DELETE is set, so this command does not delete (nothing has been deleted)
 out-browser-failed = { $program } could not open it ({ $status }): { $url }
 out-browser-unrunnable = Cannot run { $program } ({ $error }). URL: { $url }
 out-json-unknown-field = No such field for --json: { $field } (available: { $fields })
@@ -174,7 +174,7 @@ out-status-refused = The page store did not answer that it is alive
 out-status-store = Page store: { $url } ({ $state })
 out-status-alive = alive
 out-status-server-version = Server version: { $version }
-out-status-cli-version = pagetray version: { $version }
+out-status-cli-version = artifact-shelf version: { $version }
 
 # backup
 out-backup-refused = The page store did not return a copy of the DB

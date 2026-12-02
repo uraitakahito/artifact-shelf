@@ -13,7 +13,6 @@ pub fn broken() -> String {
 pub enum Search {
     Pages,
     Files,
-    Messages,
 }
 
 impl Search {
@@ -22,7 +21,6 @@ impl Search {
         match self {
             Search::Pages => text("token-other-pages"),
             Search::Files => text("token-other-files"),
-            Search::Messages => text("token-other-messages"),
         }
     }
 }
@@ -73,7 +71,7 @@ pub fn sort_name(oldest: bool) -> &'static str {
 
 /// 一覧の次の頁の印: 検索の種類・並べ方・前の頁の最後の行の、置いた時刻（残す字）と id。
 pub fn next(kind: &str, oldest: bool, created_at: &str, id: i64) -> String {
-    next_by(kind, sort_name(oldest), created_at, id)
+    encode(&[kind, sort_name(oldest), created_at, &id.to_string()])
 }
 
 /// 一覧の頁の印を読む（前の頁の最後の行の、置いた時刻と id）。崩れた物・ほかの検索の物・sort の違う物は、その訳。
@@ -84,26 +82,11 @@ pub fn after(
     search: Search,
     oldest: bool,
 ) -> Result<(String, i64), String> {
-    after_by(token, kind, search, sort_name(oldest))
-}
-
-/// 並べ方の名（`sort`）を名指す [`next`]（置いた時刻のほかの時刻で並べる一覧。メッセージは送った時刻）。
-pub fn next_by(kind: &str, sort: &str, at: &str, id: i64) -> String {
-    encode(&[kind, sort, at, &id.to_string()])
-}
-
-/// 並べ方の名（`sort`）を名指す [`after`]。
-pub fn after_by(
-    token: &str,
-    kind: &str,
-    search: Search,
-    sort: &str,
-) -> Result<(String, i64), String> {
     let parts = read(token, kind, 4, search)?;
     let [_, token_sort, at, id] = &parts[..] else {
         return Err(broken());
     };
-    if token_sort != sort {
+    if token_sort != sort_name(oldest) {
         return Err(text("token-other-sort"));
     }
     let id = id.parse().map_err(|_| broken())?;
@@ -133,10 +116,6 @@ mod tests {
             assert_eq!(
                 read(&token, "files", 4, Search::Files),
                 Err("nextToken が読めない（file の検索の nextToken ではない）".to_owned())
-            );
-            assert_eq!(
-                read(&token, "messages", 4, Search::Messages),
-                Err("nextToken が読めない（メッセージの検索の nextToken ではない）".to_owned())
             );
             assert_eq!(
                 read(&encode(&["files", "x"]), "pages", 4, Search::Pages),

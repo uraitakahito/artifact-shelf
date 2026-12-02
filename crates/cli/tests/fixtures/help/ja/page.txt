@@ -1,6 +1,6 @@
 ページを探す・読む・置く・消す
 
-Usage: pagetray page [OPTIONS] <COMMAND>
+Usage: artifact-shelf page [OPTIONS] <COMMAND>
 
 Commands:
   list    ページを絞って探す（新しい順）
@@ -11,6 +11,6 @@ Commands:
   watch   ページが置かれるたびに 1 行出す（止めるまで待ち続ける）
 
 Options:
-      --url <URL>    置き場の URL [env: PAGETRAY_URL=http://127.0.0.1:8801] [default: http://127.0.0.1:8801]
-      --lang <LANG>  言語（無ければ、環境変数 PAGETRAY_LANG・LC_ALL・LC_MESSAGES・LANG から決める。どれも無ければ英語） [possible values: ja, en]
+      --url <URL>    置き場の URL [env: ARTIFACT_SHELF_URL=http://127.0.0.1:8801] [default: http://127.0.0.1:8801]
+      --lang <LANG>  言語（無ければ、環境変数 ARTIFACT_SHELF_LANG・LC_ALL・LC_MESSAGES・LANG から決める。どれも無ければ英語） [possible values: ja, en]
   -h, --help         Print help

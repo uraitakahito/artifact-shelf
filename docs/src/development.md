@@ -2,26 +2,25 @@
 
 | ファイル | 中身 |
 |---|---|
-| `crates/server/` | server（package と binary `pagetray-server`）。image（`Containerfile`）に `/pagetray-server` の名で入る |
+| `crates/server/` | server（package と binary `artifact-shelf-server`）。image（`Containerfile`）に `/artifact-shelf-server` の名で入る |
 | `crates/server/src/main.rs` | 起こす binary。設定を読む・起こす・止める |
 | `crates/server/src/lib.rs`・`guard.rs` | 道筋（生成した骨と手の道を 1 つの Router に並べる）と、この Mac の中からの要求だけを受ける守りの層 |
 | `crates/server/src/db.rs` | 接続・移行・SQL。ほかの版の server の DB を断る所も |
 | `crates/server/src/pages.rs`・`files.rs`・`list.rs`・`search.rs`・`marks.rs`・`remove.rs`・`facets.rs` | ページと file を置く・探す・印を書く・消す・絞り込みの候補を数える・ページを見たレビューを探す・受ける file の種類を返す（生成した操作の handler）と、ページの本文・file の中身を返す道 |
-| `crates/server/src/messages.rs` | メッセージの記録を置く・書き足す・探す・絞り込みの候補を数える（生成した操作の handler） |
 | `crates/server/src/castlist.rs` | 置かれる時に、送り手を castlist に聞く（castlist の定義から作った client で。1 秒まで待つ）。聞く先の設定を読む |
 | `crates/server/src/hand.rs` | 手の道の DB の写し（`GET /api/backup`）と記録（`GET /api/logs`） |
 | `crates/server/src/events.rs` | 新着の push（SSE） |
 | `crates/server/src/text.rs` | HTML から題と検索用の字を取り出す |
 | `crates/server/locales/`・`crates/cli/locales/` | 外に出す文（誤りの文・CLI の help と出力）の、日本語と英語の file。引くのは `crates/server/src/i18n.rs`・`crates/cli/src/i18n.rs`（下の「外に出す文」） |
 | `crates/server/migrations/` | 表を作る SQL（起きる時に、まだ当てていない物を当てる）。できる表は [DB の作り](db.md) |
-| `crates/cli/` | 人が打つ CLI（package と binary `pagetray`。[CLI](cli.md)）。`crates/pagetray-client/` で呼ぶ。release に付く。試験は、同じ commit の server を起こして打つ |
+| `crates/cli/` | 人が打つ CLI（package と binary `artifact-shelf`。[CLI](cli.md)）。`crates/artifact-shelf-client/` で呼ぶ。release に付く。試験は、同じ commit の server を起こして打つ |
 | `model/`・`ci/gen.sh` | API の Smithy の定義と、そこから crate を作る script（下の「定義と生成」） |
-| `crates/pagetray-sdk/`・`crates/castlist-client/`・`crates/pagetray-client/` | 定義から作った server の骨と、castlist を呼ぶ crate と、pagetray を呼ぶ crate（CLI が使う）。手で直さない |
+| `crates/artifact-shelf-sdk/`・`crates/castlist-client/`・`crates/artifact-shelf-client/` | 定義から作った server の骨と、castlist を呼ぶ crate と、artifact-shelf を呼ぶ crate（CLI が使う）。手で直さない |
 | `e2e/` | この本を、本物の browser で見る試験（Playwright・TypeScript）。image にも CLI にも入らない。流し方は下の「この本を直す」の「本の試験」 |
 | `Containerfile`・`.dockerignore` | image の作り方（静的な binary を、空の image に 1 つだけ置く）と、build の中に入れる物 |
 | `ci/` | 出す image と、release に付ける CLI に、入ってよい物だけが入っているか・動くかを見る script と、その決まり。この本を build する script（`ci/docs-build.sh`）もここ |
 | `docs/` | この本（mdBook）。原文は `docs/src/` の日本語で、`docs/src/api.md` が、呼ぶ側との API の仕様。直し方は下の「この本を直す」 |
-| `.claude/roles/config.jsonc` | `roster` に向けた、環境 `pagetray` の宣言 |
+| `.claude/roles/config.jsonc` | `roster` に向けた、環境 `artifact-shelf` の宣言 |
 
 Rust は `rustup` で入れる（Homebrew の `rust` は `rust-toolchain.toml` を読まない）。版は `rust-toolchain.toml` が決め、この repo の中で `cargo` を打つと、その版が入って使われる。
 
@@ -30,12 +29,12 @@ brew install rustup                              # keg-only。PATH に /opt/home
 cargo fmt --all --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
-PAGETRAY_DB=/tmp/pages.db PAGETRAY_LISTEN=127.0.0.1:18801 cargo run --bin pagetray-server   # 手元で起こす
+ARTIFACT_SHELF_DB=/tmp/pages.db ARTIFACT_SHELF_LISTEN=127.0.0.1:18801 cargo run --bin artifact-shelf-server   # 手元で起こす
 ```
 
 GitHub Actions でも同じ順に流す（`.github/workflows/ci.yml`）。試験は、試験ごとに一時の DB を作る。workflow の `image` は、`Containerfile` を arm64 の runner で build し、[image に入る物](release.md#image-に入る物) を確かめ（`ci/check-image.sh`）、空の image の中で起きて API で置いて読めること・断る答えが restJson1 の形であること・止める合図で終わること・起こし直しても残ることを見る（`ci/smoke-image.sh <image>`）。終わりに、出した v1.0.0 の image（digest で固める）が書いた volume を、この image で開いて読めるかも見る。release の workflow も、同じ 2 つを push の前に流す。workflow の `cli` は、release に付ける CLI を macOS（arm64）の runner で、出す時と同じ script（`ci/build-cli.sh`）で作り、binary の形・つながる library・版・秘密の走査を確かめ（`ci/check-cli.sh`）、その binary を同じ commit のサーバーに向けて打つ。
 
-API の形（URL・引数の名・JSON の欄）を変える時は、定義（`model/model/pagetray.smithy`）を直す。壊す変わり（前からある呼ぶ側が困る変わり）は、CI の `ci/gen.sh --diff` が落とす（下の「定義と生成」と、[API の仕様](api.md) の「共通の決まり」の「版」）。変えたら、`roster page`（roster の `cli/src/commands/page.ts`）と、その偽の置き場（`cli/test/helpers.ts` の `FakeStore`）も合わせて直す。roster の CI が、この repo の決めた版に向けて、つなぎの試験を流す。
+API の形（URL・引数の名・JSON の欄）を変える時は、定義（`model/model/artifact-shelf.smithy`）を直す。壊す変わり（前からある呼ぶ側が困る変わり）は、CI の `ci/gen.sh --diff` が落とす（下の「定義と生成」と、[API の仕様](api.md) の「共通の決まり」の「版」）。変えたら、`roster page`（roster の `cli/src/commands/page.ts`）と、その偽の置き場（`cli/test/helpers.ts` の `FakeStore`）も合わせて直す。roster の CI が、この repo の決めた版に向けて、つなぎの試験を流す。
 
 - **SQL**: SQL は動く時に組む形（`query`・`query_as`）だけを使うので、build の時の検査の file（`.sqlx/`）は要らない。
 - **当てた移行の SQL は変えない**: 動いている DB が、当てた SQL の中身を覚えている。表を変える時は `crates/server/migrations/` に次の番号の file を足し、`crates/server/tests/migrations.rs` の `UNRELEASED` に名を足す（出したら `RELEASED` に移し、SHA-256 を書く）。出した file が 1 byte でも替わるか、どちらにも名指さない file があると、試験が落ちる。
@@ -49,10 +48,10 @@ API の形（URL・引数の名・JSON の欄）を変える時は、定義（`m
 
 ## 定義と生成
 
-API は Smithy の定義から作る。server は定義から作った骨（`crates/pagetray-sdk/`）に処理を入れた物で、image（`Containerfile` は `-p pagetray-server` だけを作る）に入る（[release を出す](release.md)）。形の決まりは [API の仕様](api.md)。
+API は Smithy の定義から作る。server は定義から作った骨（`crates/artifact-shelf-sdk/`）に処理を入れた物で、image（`Containerfile` は `-p artifact-shelf-server` だけを作る）に入る（[release を出す](release.md)）。形の決まりは [API の仕様](api.md)。
 
-- 定義は `model/model/pagetray.smithy`。共通の形 `ai.common` と castlist の定義は、castlist の release の tag から取った `model/castlist/`（tag と digest は `ci/gen.sh` の 1 か所。手で直さない）。
-- 生成した crate（`crates/pagetray-sdk/`・`crates/castlist-client/`・`crates/pagetray-client/`）は `ci/gen.sh` が作る。**手で直さない**。定義を替えたら `ci/gen.sh` を流し、作り直した物も同じ commit に入れる。workspace の member だが、既定の命令（`default-members`）の外。中の protocol の試験は `cargo test --locked -p pagetray_sdk`・`-p castlist_client`・`-p pagetray_client` で流す。定義の例の引数の値は、呼ぶ側が逃がす字（`:` など）を `%3A` と逃がして書く（逃がさずに書くと、呼ぶ側の crate の試験が合わずに落ちる。server の骨の試験は、逃がしを戻してから比べるので、どちらでも通る）。
+- 定義は `model/model/artifact-shelf.smithy`。共通の形 `ai.common` と castlist の定義は、castlist の release の tag から取った `model/castlist/`（tag と digest は `ci/gen.sh` の 1 か所。手で直さない）。
+- 生成した crate（`crates/artifact-shelf-sdk/`・`crates/castlist-client/`・`crates/artifact-shelf-client/`）は `ci/gen.sh` が作る。**手で直さない**。定義を替えたら `ci/gen.sh` を流し、作り直した物も同じ commit に入れる。workspace の member だが、既定の命令（`default-members`）の外。中の protocol の試験は `cargo test --locked -p artifact_shelf_sdk`・`-p castlist_client`・`-p artifact_shelf_client` で流す。定義の例の引数の値は、呼ぶ側が逃がす字（`:` など）を `%3A` と逃がして書く（逃がさずに書くと、呼ぶ側の crate の試験が合わずに落ちる。server の骨の試験は、逃がしを戻してから比べるので、どちらでも通る）。
 - 生成器の版は `model/smithy-build.json`（Maven の物）と `ci/gen.sh`（Smithy の CLI と digest）に書く。`smithy-build.json` に名指した Maven の物は、公開から 2 日たっていなければ `ci/gen.sh` が断る。
 - CI の job `model` が `ci/gen.sh --check`（取った定義が digest と合い、作り直した物が入れてある物と同じか）と `ci/gen.sh --diff`（定義の入った最新の release（rc を除く）から壊す形に変わっていないか）を流す。
 - server の試験は `crates/server/tests/`、CLI の試験は `crates/cli/tests/`。試験だけの commit を先に作り、落ちるのを見てから実装を足す。
@@ -65,7 +64,7 @@ API は Smithy の定義から作る。server は定義から作った骨（`cra
 |---|---|---|
 | 文の file | `crates/server/locales/{en,ja}/main.ftl` | `crates/cli/locales/{en,ja}/main.ftl` |
 | 引く所 | `crates/server/src/i18n.rs` の `text("<key>")`・`text_with("<key>", &[("<name>", &value)])` | 出力の字は `crates/cli/src/i18n.rs` の `text`・`text_with`。help の字は、`crates/cli/src/help.rs` が命令の木から文の鍵を作って差し替える |
-| 文の鍵の名 | `<所>-<中身>`（`page-not-found`・`guard-host`。英小文字・数字・`-`）。どの操作にも共通の物（`internal`・`busy`）と使い方の行（`usage`）は、頭を付けない | help は `help-<命令の道>`・`help-<命令の道>-<引数>`（いちばん上の命令の説明は `help-pagetray`、その引数は `help-<引数>`: `help-url`・`help-lang`）、引数の値の名は `value-<引数>`、選ぶ値の説明は `choice-<値の型>-<値>`。出力は `out-<中身>` |
+| 文の鍵の名 | `<所>-<中身>`（`page-not-found`・`guard-host`。英小文字・数字・`-`）。どの操作にも共通の物（`internal`・`busy`）と使い方の行（`usage`）は、頭を付けない | help は `help-<命令の道>`・`help-<命令の道>-<引数>`（いちばん上の命令の説明は `help-artifact-shelf`、その引数は `help-<引数>`: `help-url`・`help-lang`）、引数の値の名は `value-<引数>`、選ぶ値の説明は `choice-<値の型>-<値>`。出力は `out-<中身>` |
 | 言語が決まる時 | 頼みごと。`Accept-Language` から決めた言語が、その頼みを捌く間だけ届く（tokio の `task_local`） | 起こす時に 1 度（`crates/cli/src/lang.rs` の `decide`） |
 | 日本語の字の写し | `crates/server/tests/locales.rs` の `JA` | 出力は `crates/cli/src/i18n.rs` の `JA_OUTPUT`、help は `crates/cli/tests/fixtures/help/ja/` |
 
@@ -122,7 +121,7 @@ python3 -m http.server -d docs/book
   pnpm exec playwright install chromium
   pnpm test:docs
   # この機械の Chrome を使う（Chromium を入れなくてよい）
-  PAGETRAY_E2E_CHANNEL=chrome pnpm test:docs
+  ARTIFACT_SHELF_E2E_CHANNEL=chrome pnpm test:docs
   ```
 
 - **Node の依存**: 依存は `@playwright/test` の 1 つで、版は `e2e/package.json` にそのまま書く（`^` を付けない）。`pnpm-lock.yaml` を commit し、CI は `--frozen-lockfile` で入れる。`pnpm-workspace.yaml` の `minimumReleaseAge` が、公開から 2 日たっていない版を入れさせない。弱点は、workflow の `advisories` が `pnpm audit` で、PR ごとと週に 1 度見る。版は手で上げる（Playwright を上げると browser も替わるので、試験が通るのを見る）。`package.json` の版を書き替え、`pnpm install` → 試験 → PR。

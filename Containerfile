@@ -1,6 +1,6 @@
-# pagetray の image。build の段で静的な binary と許しの文の一覧を作り、動かす段は空の image に
+# artifact-shelf の image。build の段で静的な binary と許しの文の一覧を作り、動かす段は空の image に
 # binary 1 つ・空の /data・/licenses（配る時に添える許しの文）だけを置く。
-# 入れるのは server（crates/server の pagetray-server）。image の中の path は /pagetray-server（ci/check-image.sh と
+# 入れるのは server（crates/server の artifact-shelf-server）。image の中の path は /artifact-shelf-server（ci/check-image.sh と
 # ci/image-contents.txt が見る）。
 # build の段の Rust の版は rust-toolchain.toml と合わせる（合わないと、build の中で別の版を取りに行く）。
 FROM docker.io/library/rust:1.100.0-alpine@sha256:8d0e82abfdf9a38071e07cabc5afba4ddbe077631a80e4e742a760c38beadc33 AS build
@@ -22,23 +22,23 @@ RUN set -eu; arch="$(uname -m)"; \
 WORKDIR /src
 COPY . .
 # 作るのは server だけ（CLI は workspace の member なので build の中に要るが、作らず、image にも入らない）。
-RUN cargo build --release --locked -p pagetray-server && mkdir /data
+RUN cargo build --release --locked -p artifact-shelf-server && mkdir /data
 # 許しの文: 第三者の crate の一覧（cargo-about。about.toml・about.hbs）・Rust の std とその依存（toolchain が持つ
 # COPYRIGHT-library.html）・static に入る musl libc（licenses/musl-COPYRIGHT）・LICENSE も authors も持たない
-# crate の著作権の行（licenses/third-party-holders.txt）・pagetray 自身の LICENSE。
+# crate の著作権の行（licenses/third-party-holders.txt）・artifact-shelf 自身の LICENSE。
 # --frozen（offline）にするため、先に cargo fetch で全ての target の crate を取る。
 RUN cargo fetch --locked && mkdir /licenses \
  && cargo about generate --frozen --fail -m crates/server/Cargo.toml \
-      -o /licenses/pagetray-server.third-party.txt about.hbs \
+      -o /licenses/artifact-shelf-server.third-party.txt about.hbs \
  && cp "$(rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html" /licenses/rust-std-COPYRIGHT.html \
  && cp licenses/musl-COPYRIGHT licenses/third-party-holders.txt /licenses/ \
- && cp LICENSE /licenses/pagetray-LICENSE
+ && cp LICENSE /licenses/artifact-shelf-LICENSE
 
 FROM scratch
-COPY --from=build /src/target/release/pagetray-server /pagetray-server
+COPY --from=build /src/target/release/artifact-shelf-server /artifact-shelf-server
 # DB の置き場。動かす時に volume を付ける。
 COPY --from=build /data /data
 COPY --from=build /licenses /licenses
-ENV PAGETRAY_DB=/data/pages.db PAGETRAY_LISTEN=0.0.0.0:8080
+ENV ARTIFACT_SHELF_DB=/data/pages.db ARTIFACT_SHELF_LISTEN=0.0.0.0:8080
 EXPOSE 8080
-ENTRYPOINT ["/pagetray-server"]
+ENTRYPOINT ["/artifact-shelf-server"]

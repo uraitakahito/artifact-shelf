@@ -96,7 +96,7 @@ mod tests {
         &'static str,
     );
 
-    /// 鍵へ移す前（pagetray 2.0.0）の、出力の日本語の字の写し: 鍵・見本の値・その値を入れた字。
+    /// 鍵へ移す前（pagetray 2.0.0）の、出力の日本語の字の写し: 鍵・見本の値・その値を入れた字（名は artifact-shelf 1.0.0 で替えた）。
     /// 字は、移す前のコード（client.rs・file.rs・main.rs・output.rs・page.rs）から写した（訳の file からは写さない）。
     /// 字を替える時は、ここも一緒に直す（roster と担当は、この日本語を読む）。
     /// 改行をまたぐ出力（status・消す前の確かめ）は、行ごとの鍵に分けてある（行の並びは tests/output.rs が見る）。
@@ -169,7 +169,7 @@ mod tests {
         (
             "out-unknown-operation",
             &[("url", "http://127.0.0.1:8801"), ("version", "2.0.0")],
-            "置き場（http://127.0.0.1:8801）が、この CLI（pagetray 2.0.0）の呼ぶ操作を知らない（置き場の版が古い）。置き場を上げて、版を合わせる",
+            "置き場（http://127.0.0.1:8801）が、この CLI（artifact-shelf 2.0.0）の呼ぶ操作を知らない（置き場の版が古い）。置き場を上げて、版を合わせる",
         ),
         // main.rs
         ("out-cannot-start", &[("error", "E")], "動かせない: E"),
@@ -197,7 +197,7 @@ mod tests {
         (
             "out-status-cli-version",
             &[("version", "2.0.0")],
-            "pagetray の版: 2.0.0",
+            "artifact-shelf の版: 2.0.0",
         ),
         (
             "out-backup-refused",
@@ -258,7 +258,7 @@ mod tests {
         (
             "out-no-delete",
             &[],
-            "PAGETRAY_NO_DELETE が付いているので、消さない（何も消していない）",
+            "ARTIFACT_SHELF_NO_DELETE が付いているので、消さない（何も消していない）",
         ),
         (
             "out-browser-failed",

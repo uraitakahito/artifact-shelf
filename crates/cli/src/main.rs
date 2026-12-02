@@ -1,4 +1,4 @@
-//! pagetray: 置き場（pagetray の server）を、端末から操作する CLI。
+//! artifact-shelf: 置き場（artifact-shelf の server）を、端末から操作する CLI。
 //! 形の決まりは docs/src/cli.md。置き場に認証は無く、相手はこの Mac の中の置き場だけ。
 //!
 //! 終わりの code: 0 できた・1 置き場が断った・2 使い方の誤り・3 置き場が応えない・
@@ -27,9 +27,9 @@ const DEFAULT_URL: &str = "http://127.0.0.1:8801";
 // help の字（命令と引数の説明・値の名）は、ここに書かない。訳の file（locales/{en,ja}/main.ftl）に置き、起こす時に
 // 鍵（help-<命令の道>・help-<命令の道>-<欄の名>・value-<欄の名>）から差し替える（help::localize）。
 #[derive(Parser)]
-#[command(name = "pagetray", version, disable_help_subcommand = true)]
+#[command(name = "artifact-shelf", version, disable_help_subcommand = true)]
 struct Cli {
-    #[arg(long, global = true, env = "PAGETRAY_URL", default_value = DEFAULT_URL, value_name = "URL")]
+    #[arg(long, global = true, env = "ARTIFACT_SHELF_URL", default_value = DEFAULT_URL, value_name = "URL")]
     url: String,
     // 読むのは lang::from_args（help を作る前に言語が要るので、clap より先に手で見る）。ここは、clap に形を教えるだけ
     // （help に出す・`ja`・`en` のほかの値を断る）。
@@ -79,7 +79,31 @@ struct ApiArgs {
     content_type: String,
 }
 
+/// pagetray（2.1.1 まで）の時の名で渡された環境変数を、新しい名に読み替える（1.x の間だけ）。
+/// 今の roster は担当に `PAGETRAY_NO_DELETE`・`PAGETRAY_ROLE`・`PAGETRAY_PROJECT`・`PAGETRAY_LANG` を渡すので、
+/// 読み替えないと、roster が新しい名を渡すようになる前に入れた CLI で、消す守りが抜け、役割が human になる（AI-59 の review-2）。
+/// 新しい名が付いていれば、そちらを先にする。`PAGETRAY_URL` は読み替えない（分けた後は pagetray の口を指しうるため）。
+const LEGACY_ENV: [(&str, &str); 4] = [
+    ("PAGETRAY_NO_DELETE", "ARTIFACT_SHELF_NO_DELETE"),
+    ("PAGETRAY_ROLE", "ARTIFACT_SHELF_ROLE"),
+    ("PAGETRAY_PROJECT", "ARTIFACT_SHELF_PROJECT"),
+    ("PAGETRAY_LANG", "ARTIFACT_SHELF_LANG"),
+];
+
+fn adopt_legacy_env() {
+    for (old, new) in LEGACY_ENV {
+        if std::env::var_os(new).is_some() {
+            continue;
+        }
+        if let Some(value) = std::env::var_os(old) {
+            // SAFETY: main の初めで、runtime も thread もまだ作っていない（環境を読み書きする者はほかに居ない）。
+            unsafe { std::env::set_var(new, value) };
+        }
+    }
+}
+
 fn main() -> ExitCode {
+    adopt_legacy_env();
     // 言語を決めてから、その言語の help を付けた命令の木で引数を読む（`--help` と使い方の誤りは、ここで出て終わる）。
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     let lang = lang::decide(&args, &Cli::command(), |name| std::env::var(name).ok());
@@ -97,7 +121,7 @@ fn main() -> ExitCode {
         Ok(runtime) => runtime,
         Err(e) => {
             eprintln!(
-                "pagetray: {}",
+                "artifact-shelf: {}",
                 text_with("out-cannot-start", &[("error", &e)])
             );
             return ExitCode::from(1);
@@ -106,7 +130,7 @@ fn main() -> ExitCode {
     match runtime.block_on(run(cli)).and_then(|out| emit(&out)) {
         Ok(()) => ExitCode::SUCCESS,
         Err(failure) => {
-            eprintln!("pagetray: {}", failure.message);
+            eprintln!("artifact-shelf: {}", failure.message);
             ExitCode::from(failure.code)
         }
     }
@@ -121,7 +145,7 @@ fn command() -> clap::Command {
 async fn run(cli: Cli) -> Result<Vec<u8>, Failure> {
     if let Command::Completion { shell } = cli.command {
         let mut script = Vec::new();
-        clap_complete::generate(shell, &mut command(), "pagetray", &mut script);
+        clap_complete::generate(shell, &mut command(), "artifact-shelf", &mut script);
         return Ok(script);
     }
     let store = Store::new(&cli.url, i18n::chosen())?;
@@ -361,10 +385,10 @@ async fn api(store: &Store, args: &ApiArgs) -> Result<Vec<u8>, Failure> {
     ))
 }
 
-/// `PAGETRAY_NO_DELETE` が付いていれば（空と `0` のほか）、消す命令（page delete・file delete・api の DELETE）は
+/// `ARTIFACT_SHELF_NO_DELETE` が付いていれば（空と `0` のほか）、消す命令（page delete・file delete・api の DELETE）は
 /// 何もせずに止まる。消してよい人を呼ぶ側が決める時に使う（roster は、担当を起こす時にこれを付ける）。
 pub fn refuse_delete() -> Result<(), Failure> {
-    match std::env::var("PAGETRAY_NO_DELETE") {
+    match std::env::var("ARTIFACT_SHELF_NO_DELETE") {
         Ok(value) if !value.is_empty() && value != "0" => {
             Err(Failure::new(REFUSED, text("out-no-delete")))
         }

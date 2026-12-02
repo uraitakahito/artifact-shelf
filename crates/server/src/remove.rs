@@ -3,9 +3,9 @@
 //! 消してよいのは TPM 担当だけという決まりは、呼ぶ側（roster）と守りの層（Origin）が持つ。ここでは人を見分けない。
 use std::sync::Arc;
 
-use pagetray_sdk::error::DeletePagesError;
-use pagetray_sdk::input::DeletePagesInput;
-use pagetray_sdk::output::DeletePagesOutput;
+use artifact_shelf_sdk::error::DeletePagesError;
+use artifact_shelf_sdk::input::DeletePagesInput;
+use artifact_shelf_sdk::output::DeletePagesOutput;
 
 use crate::db::{Db, Target};
 use crate::errors::{Failure, invalid};

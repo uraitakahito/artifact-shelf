@@ -3,9 +3,9 @@
 //! だれが書いてよいかは、呼ぶ側（roster）が持つ。ここでは人を見分けない。browser の中のページからは書けない（守りの層）。
 use std::sync::Arc;
 
-use pagetray_sdk::error::{AddReviewMarksError, Conflict, NotFound, SetReplyStateError};
-use pagetray_sdk::input::{AddReviewMarksInput, SetReplyStateInput};
-use pagetray_sdk::output::{AddReviewMarksOutput, SetReplyStateOutput};
+use artifact_shelf_sdk::error::{AddReviewMarksError, Conflict, NotFound, SetReplyStateError};
+use artifact_shelf_sdk::input::{AddReviewMarksInput, SetReplyStateInput};
+use artifact_shelf_sdk::output::{AddReviewMarksOutput, SetReplyStateOutput};
 
 use crate::db::{Db, Marked, PageKey, PageRow, Party, Reply};
 use crate::errors::{Failure, invalid};

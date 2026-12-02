@@ -1,4 +1,4 @@
-//! castlist（送り手の本当の id と名を持つ、pagetray を動かす機械の中の別のサーバー）に、送り手を聞く。
+//! castlist（送り手の本当の id と名を持つ、artifact-shelf を動かす機械の中の別のサーバー）に、送り手を聞く。
 //!
 //! - 聞くのは `ResolveActors`（`POST /api/resolve`）の 1 つ。castlist の定義から作った client（crates/castlist-client/）で呼ぶ。
 //! - HTTP の client は、TLS の無い HTTP/1.1（`aws-smithy-http-client` の hyper の作りの `build_http`）。castlist は同じ機械の中の
@@ -19,7 +19,7 @@ use crate::i18n::{text, text_with};
 /// 1 度に待つ長さ（つなぐ・送る・答えを読み終えるまでの全部）。過ぎれば聞けなかったとする。
 pub const TIMEOUT: Duration = Duration::from_secs(1);
 
-/// castlist の居場所と、聞く client（聞く先は `PAGETRAY_CASTLIST_URL`）。
+/// castlist の居場所と、聞く client（聞く先は `ARTIFACT_SHELF_CASTLIST_URL`）。
 #[derive(Clone, Debug)]
 pub struct Castlist {
     /// 聞く先の `http://<host>:<port>`。
@@ -88,19 +88,20 @@ impl Unreachable {
 }
 
 impl Castlist {
-    /// 環境変数（`PAGETRAY_CASTLIST_URL`）から作る（[`Castlist::configure`]）。画面の link の頭（`PAGETRAY_CASTLIST_LINK_URL`）は、
+    /// 環境変数（`ARTIFACT_SHELF_CASTLIST_URL`）から作る（[`Castlist::configure`]）。画面の link の頭（`ARTIFACT_SHELF_CASTLIST_LINK_URL`）は、
     /// 2.0.0 で画面と一緒に無くした（書いてあっても読まない）。
     pub fn from_env() -> Result<Option<Self>, String> {
-        Self::configure(std::env::var("PAGETRAY_CASTLIST_URL").ok().as_deref())
+        Self::configure(std::env::var("ARTIFACT_SHELF_CASTLIST_URL").ok().as_deref())
     }
 
-    /// 環境変数の値から作る。`api`（`PAGETRAY_CASTLIST_URL`）が無い・空なら、castlist に聞かない（`None`）。
+    /// 環境変数の値から作る。`api`（`ARTIFACT_SHELF_CASTLIST_URL`）が無い・空なら、castlist に聞かない（`None`）。
     /// `http://<host>:<port>` の形でなければ断る。
     pub fn configure(api: Option<&str>) -> Result<Option<Self>, String> {
         let Some(api) = api.filter(|v| !v.is_empty()) else {
             return Ok(None);
         };
-        let addr = parse_base(api).map_err(|rule| format!("PAGETRAY_CASTLIST_URL は {rule}"))?;
+        let addr =
+            parse_base(api).map_err(|rule| format!("ARTIFACT_SHELF_CASTLIST_URL は {rule}"))?;
         let api = format!("http://{addr}");
         let http = aws_smithy_http_client::Builder::new()
             .pool_max_idle_per_host(0)

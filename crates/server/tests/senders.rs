@@ -5,6 +5,7 @@ mod common;
 
 use std::time::{Duration, Instant};
 
+use artifact_shelf_server::castlist::Castlist;
 use axum::body::Body;
 use axum::http::StatusCode;
 use common::castlist::{
@@ -12,7 +13,6 @@ use common::castlist::{
 };
 use common::{App, PNG, error_type, html, pages_uri, put_page, scalar};
 use http_body_util::BodyExt;
-use pagetray_server::castlist::Castlist;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
@@ -62,7 +62,7 @@ async fn a_page_from_a_known_sender_keeps_the_answer() {
             "resolvedAt": AS_OF,
         })
     );
-    // 答えた時刻（asOf）は、pagetray の残す字（24 字）で残す。
+    // 答えた時刻（asOf）は、artifact-shelf の残す字（24 字）で残す。
     assert_eq!(
         app.senders().await,
         [(
@@ -477,7 +477,7 @@ async fn a_file_from_a_known_sender_keeps_the_answer() {
     assert_eq!(listed["files"][0]["sender"], json["sender"]);
 }
 
-/// castlist の無い pagetray は、聞かずに付随する id だけを残す。付随する id が無ければ送り手の行を作らない。
+/// castlist の無い artifact-shelf は、聞かずに付随する id だけを残す。付随する id が無ければ送り手の行を作らない。
 #[tokio::test]
 async fn a_file_without_castlist_keeps_only_the_attached_ids() {
     let app = App::start().await;
@@ -661,7 +661,7 @@ async fn removing_a_file_keeps_its_sender() {
     assert_eq!(app.foreign_key_violations().await, 0);
 }
 
-// --- castlist の居場所（PAGETRAY_CASTLIST_URL）---
+// --- castlist の居場所（ARTIFACT_SHELF_CASTLIST_URL）---
 
 const API: &str = "http://castlist.box:8080";
 
@@ -695,7 +695,7 @@ fn only_http_host_and_port_is_taken() {
         let api = Castlist::configure(Some(ng)).map(|_| ());
         assert!(
             api.as_ref()
-                .is_err_and(|e| e.contains("PAGETRAY_CASTLIST_URL") && e.contains(ng)),
+                .is_err_and(|e| e.contains("ARTIFACT_SHELF_CASTLIST_URL") && e.contains(ng)),
             "{ng}: {api:?}"
         );
     }

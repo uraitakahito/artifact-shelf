@@ -1,5 +1,5 @@
 {
-  "name": "pagetray-e2e",
+  "name": "artifact-shelf-e2e",
   "private": true,
   "description": "この本（docs/book）を、本物の browser で見る試験（Playwright）。image にも CLI にも入らない。",
   "type": "module",

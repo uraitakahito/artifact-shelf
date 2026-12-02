@@ -1,10 +1,10 @@
-//! pagetray の server を起こす binary（`pagetray-server`）。release の image（Containerfile）に /pagetray-server の名で入る。
+//! artifact-shelf の server を起こす binary（`artifact-shelf-server`）。release の image（Containerfile）に /artifact-shelf-server の名で入る。
 //! 手で動かして見るのにも使う（本物の binary を起こす試験は tests/server.rs など）。
 //!
-//! - `PAGETRAY_DB`（既定 `/data/pages.db`）を開き、`PAGETRAY_LISTEN`（既定 `0.0.0.0:8080`）で待ち受ける。
-//! - castlist の設定（`PAGETRAY_CASTLIST_URL`）の形が違う時は、記録の置き場も DB も作らずに、
+//! - `ARTIFACT_SHELF_DB`（既定 `/data/pages.db`）を開き、`ARTIFACT_SHELF_LISTEN`（既定 `0.0.0.0:8080`）で待ち受ける。
+//! - castlist の設定（`ARTIFACT_SHELF_CASTLIST_URL`）の形が違う時は、記録の置き場も DB も作らずに、
 //!   stderr に訳を書いて 1 で終わる。
-//! - 記録の置き場は DB の隣の `logs/`（[`pagetray_server::runlog`]）。起きたら初めに、前の回の終わり方の行（`previous: …`）を出す。
+//! - 記録の置き場は DB の隣の `logs/`（[`artifact_shelf_server::runlog`]）。起きたら初めに、前の回の終わり方の行（`previous: …`）を出す。
 //! - 止める合図（SIGTERM・SIGINT）で新しい問い合わせを断り、新着の知らせの流れを閉じ、走っている物を終えてから閉じる
 //!   （待つのは [`SHUTDOWN_WAIT`] まで）。
 use std::future::IntoFuture;
@@ -13,10 +13,10 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
 
-use pagetray_server::castlist::Castlist;
-use pagetray_server::db::Db;
-use pagetray_server::runlog::{self, RunLog};
-use pagetray_server::{Config, REQUEST_TIMEOUT, app_with};
+use artifact_shelf_server::castlist::Castlist;
+use artifact_shelf_server::db::Db;
+use artifact_shelf_server::runlog::{self, RunLog};
+use artifact_shelf_server::{Config, REQUEST_TIMEOUT, app_with};
 use tokio::signal::unix::{SignalKind, signal};
 use tokio_util::sync::CancellationToken;
 
@@ -24,15 +24,15 @@ use tokio_util::sync::CancellationToken;
 async fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if !args.is_empty() {
-        eprintln!("{}", pagetray_server::usage());
+        eprintln!("{}", artifact_shelf_server::usage());
         return ExitCode::from(2);
     }
-    let path = PathBuf::from(env_or("PAGETRAY_DB", "/data/pages.db"));
+    let path = PathBuf::from(env_or("ARTIFACT_SHELF_DB", "/data/pages.db"));
     // 形の違う castlist の設定は、記録の置き場も DB も作らずに断る（castlist の URL が無ければ、付随する id だけを残す）。
     let castlist = match Castlist::from_env() {
         Ok(castlist) => castlist,
         Err(e) => {
-            eprintln!("pagetray: {e}");
+            eprintln!("artifact-shelf: {e}");
             return ExitCode::FAILURE;
         }
     };
@@ -47,13 +47,13 @@ async fn main() -> ExitCode {
     match serve(&path, castlist, &log).await {
         Ok(()) => {
             log.stopped();
-            tracing::info!("pagetray stopped");
+            tracing::info!("artifact-shelf stopped");
             ExitCode::SUCCESS
         }
         Err(e) => {
             // 誤りで終わった印を残す。残さないと、次の起動で SIGKILL と見分けられない。
             log.failed(&e.to_string());
-            tracing::error!("pagetray: {e}");
+            tracing::error!("artifact-shelf: {e}");
             ExitCode::FAILURE
         }
     }
@@ -65,7 +65,7 @@ async fn serve(
     castlist: Option<Castlist>,
     log: &RunLog,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let listen = env_or("PAGETRAY_LISTEN", "0.0.0.0:8080");
+    let listen = env_or("ARTIFACT_SHELF_LISTEN", "0.0.0.0:8080");
     // container の中では PID 1 になる。PID 1 は、受け口を作らないと止める合図を無視する。
     // 合図が来たら新しい問い合わせを断り、新着の知らせの流れを閉じ（閉じないと、聞き手が切るまで待ち続ける）、
     // 走っている物を終えてから閉じる。
@@ -81,7 +81,7 @@ async fn serve(
     let listener = tokio::net::TcpListener::bind(&listen).await?;
     // 待ち受けた所を出す（port を 0 にして空いた port を取らせた時も、取れた port が読める）。
     tracing::info!(
-        "pagetray {} listen={} db={}{}",
+        "artifact-shelf {} listen={} db={}{}",
         env!("CARGO_PKG_VERSION"),
         listener.local_addr()?,
         path.display(),

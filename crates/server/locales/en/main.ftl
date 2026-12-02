@@ -1,4 +1,4 @@
-# Messages the pagetray server returns to callers (English). Keys are `<where>-<what>`. Japanese lives in ../ja/main.ftl
+# Messages the artifact-shelf server returns to callers (English). Keys are `<where>-<what>`. Japanese lives in ../ja/main.ftl
 # (same keys and the same variable names; a test checks both). Wording follows callboard's glossary (its docs/src/ui.md).
 
 ## Guard layer (src/guard.rs)
@@ -16,15 +16,14 @@ logs-missing = There is no log directory
 
 ## Errors common to every operation (src/errors.rs)
 
-internal = pagetray failed internally (see the log)
+internal = artifact-shelf failed internally (see the log)
 busy = Busy. Wait a moment and send again
 
-## Put arguments (shared by pages, files and messages; src/pages.rs) and the project, key and number of a route (src/marks.rs, remove.rs, files.rs, messages.rs)
+## Put arguments (shared by pages and files; src/pages.rs) and the project, key and number of a route (src/marks.rs, remove.rs, files.rs)
 
 project-reserved = project cannot be ., .. or api
 project-dots = project cannot be . or ..
 key-dots = key cannot be . or ..
-id-dots = id cannot be . or ..
 n-positive = n must be a number 1 or greater
 actor-pair = Give both actorIssuer and actorRef (the sender), or neither
 time-milliseconds = { $name } must not be finer than milliseconds
@@ -75,9 +74,8 @@ review-targets-full = Adding these would put more than 100 targets on one page (
 token-broken = Cannot read nextToken (pass the nextToken from the previous answer unchanged)
 token-other-pages = Cannot read nextToken (it is not a nextToken of the page search)
 token-other-files = Cannot read nextToken (it is not a nextToken of the file search)
-token-other-messages = Cannot read nextToken (it is not a nextToken of the message search)
 token-other-sort = Pass a nextToken from an answer with the same sort
 
 ## The binary (src/main.rs). There is no request, so it follows the environment (LC_ALL, then LC_MESSAGES, then LANG)
 
-usage = Usage: pagetray-server (/pagetray-server inside the image; starts from environment variables such as PAGETRAY_DB and PAGETRAY_LISTEN; takes no arguments)
+usage = Usage: artifact-shelf-server (/artifact-shelf-server inside the image; starts from environment variables such as ARTIFACT_SHELF_DB and ARTIFACT_SHELF_LISTEN; takes no arguments)

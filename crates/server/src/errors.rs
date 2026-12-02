@@ -1,14 +1,13 @@
 //! 操作に共通の誤りの作り方（castlist の server の crates/server/src/errors.rs と同じ形）。
+use artifact_shelf_sdk::error::{
+    AddReviewMarksError, Conflict, CreateFileError, CreatePageError, DeleteFilesError,
+    DeletePagesError, GetPageFacetsError, InternalError, ListFilesError, ListPagesError,
+    ListReviewsError, SetReplyStateError, Unavailable, ValidationException,
+};
 use axum::http::{HeaderName, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use pagetray_sdk::error::{
-    AddReviewMarksError, Conflict, CreateFileError, CreatePageError, DeleteFilesError,
-    DeletePagesError, GetMessageFacetsError, GetPageFacetsError, InternalError, ListFilesError,
-    ListMessagesError, ListPagesError, ListReviewsError, PutMessageError, SetReplyStateError,
-    Unavailable, ValidationException,
-};
 
-use pagetray_sdk::model::ValidationExceptionField;
+use artifact_shelf_sdk::model::ValidationExceptionField;
 
 use crate::db::WriteError;
 use crate::i18n::text;
@@ -117,8 +116,6 @@ from_failure!(
     DeletePagesError,
     ListFilesError,
     DeleteFilesError,
-    ListMessagesError,
-    GetMessageFacetsError,
     GetPageFacetsError,
     ListReviewsError
 );
@@ -179,18 +176,3 @@ macro_rules! from_put_failure {
 }
 
 from_put_failure!(CreatePageError, CreateFileError);
-
-/// PutMessage は、番号を取り合わない（同じ id は書き足す）ので、409 の型を持たない。来るはずの無い [`PutFailure::Conflict`]
-/// （一意の決まりに当たった）は、中の失敗にする。
-impl From<PutFailure> for PutMessageError {
-    fn from(failure: PutFailure) -> Self {
-        match failure {
-            PutFailure::Invalid(message) => PutFailure::validation(message, false).into(),
-            PutFailure::UnknownSender(message) => PutFailure::validation(message, true).into(),
-            PutFailure::Conflict(message) => internal("PutMessage", &message).into(),
-            PutFailure::Busy => busy().into(),
-            PutFailure::Unreachable(message) => Unavailable { message }.into(),
-            PutFailure::Internal(e) => e.into(),
-        }
-    }
-}

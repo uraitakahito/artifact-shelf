@@ -1,4 +1,4 @@
-//! 画面は pagetray に無い（2.0.0 で外した。画面は callboard が持つ）。前の画面の道は、どれも 404。
+//! 画面は artifact-shelf に無い（2.0.0 で外した。画面は callboard が持つ）。前の画面の道は、どれも 404。
 //! 置いたページの本文・file の中身・API（`/api/` の下と `/healthz`）・新着の知らせ・手の道（backup・logs）は、今までどおり。
 //! 画面の form からの file の上げ（`Origin` の付いた POST を通す、ただ 1 つの例外）も、画面と一緒に無くした。
 mod common;
@@ -80,11 +80,35 @@ async fn pages_files_and_the_api_still_answer() {
         "/api/reviews?target=%2Fp%2FA-1%2Fplan-1.html",
         "/api/files?project=p",
         "/api/files/rules",
-        "/api/messages",
-        "/api/messages/facets",
     ] {
         let (status, _, json) = app.json(path).await;
         assert_eq!(status, StatusCode::OK, "{path}: {json}");
+    }
+}
+
+/// メッセージの記録の API（PutMessage・ListMessages・GetMessageFacets）は、ここに無い（pagetray に残す）。どれも生成した層の 404。
+#[tokio::test]
+async fn the_message_record_api_is_not_here() {
+    let app = App::start().await;
+    for (method, path) in [
+        ("GET", "/api/messages"),
+        ("GET", "/api/messages/facets"),
+        ("PUT", "/api/projects/p/messages/m-1"),
+    ] {
+        let request = Request::builder()
+            .method(method)
+            .uri(path)
+            .header(header::HOST, HOST)
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(json!({}).to_string()))
+            .unwrap();
+        let (status, headers, _) = app.send(request).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{method} {path}");
+        assert_eq!(
+            error_type(&headers),
+            "UnknownOperationException",
+            "{method} {path}"
+        );
     }
 }
 

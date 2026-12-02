@@ -466,7 +466,7 @@ async fn the_actor_filter_keeps_only_that_senders_pages() {
     assert!(json["pages"][0].get("sender").is_none(), "{json}");
 }
 
-/// castlist の無い pagetray が置いたページ（送り手の答えが無い）は、送り手で絞っても当たらない。
+/// castlist の無い artifact-shelf が置いたページ（送り手の答えが無い）は、送り手で絞っても当たらない。
 #[tokio::test]
 async fn a_sender_without_an_answer_is_not_found_by_actor() {
     let app = App::start().await;
@@ -506,7 +506,7 @@ async fn a_db_error_is_an_internal_error() {
 async fn a_list_waits_for_a_read_connection_and_then_is_unavailable() {
     let app = App::start().await;
     let mut held = Vec::new();
-    for _ in 0..pagetray_server::db::READS {
+    for _ in 0..artifact_shelf_server::db::READS {
         held.push(app.db.read().acquire().await.expect("読む接続"));
     }
     let (status, headers, json) = app.json("/api/pages").await;
@@ -518,7 +518,7 @@ async fn a_list_waits_for_a_read_connection_and_then_is_unavailable() {
 
 // --- 索引 ---
 
-/// 探す SQL（`pagetray_server::search::plans()`。条件を 1 つずつと、重ねた物）が、pages を索引なしに端から読まない。
+/// 探す SQL（`artifact_shelf_server::search::plans()`。条件を 1 つずつと、重ねた物）が、pages を索引なしに端から読まない。
 /// 絞る列に索引のある条件（project・key・送り手・返事待ち・nextToken）は、pages を索引で引く（SEARCH。返事待ちは、
 /// 返事待ちだけの部分の索引で引いた id から）。
 /// ほかの条件と、条件の無い一覧は、時刻の索引（pages_created）の順に読み、1 頁で止まる。条件の無い一覧と nextToken は、
@@ -527,7 +527,7 @@ async fn a_list_waits_for_a_read_connection_and_then_is_unavailable() {
 #[tokio::test]
 async fn the_list_sql_reads_pages_by_an_index() {
     let app = App::start().await;
-    let plans = pagetray_server::search::plans();
+    let plans = artifact_shelf_server::search::plans();
     let names: Vec<&str> = plans.iter().map(|(name, _)| *name).collect();
     let searched = [
         "project",

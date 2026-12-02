@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # image が、空の image の中で起き、ページと file を置いて読めて、browser から来た書く要求を断り、画面の道は 404 で、
-# 止める合図で終わり、起こし直しても残るか、前回の終わり方を次の起動で出すかを見る。終わりに、出した版（v1.0.0）が書いた
-# volume を開いて読めるかも見る（ghcr.io の v1.0.0 の image を digest で取る）。
+# 止める合図で終わり、起こし直しても残るか、前回の終わり方を次の起動で出すかを見る。終わりに、分ける前の pagetray の
+# 出した版（v1.0.0）が書いた volume を開いて読めるかも見る（ghcr.io の pagetray の v1.0.0 の image を digest で取る）。
 # 使い方: ci/smoke-image.sh <image>
 #   置く道は `POST /api/projects/{project}/keys/{key}/…`、一覧の並べ方は `createdAt`、版は `GET /healthz` の JSON、
 #   断る答えは restJson1 の形（X-Amzn-Errortype）。
@@ -15,7 +15,7 @@ fi
 image=$1
 put_page="api/projects/ci/keys/K-1/kinds/result/pages?role=tpm"
 put_file="api/projects/ci/keys/K-1/files?"
-name=pagetray-smoke
+name=artifact-shelf-smoke
 url=http://127.0.0.1:8801
 tmp=${RUNNER_TEMP:-/tmp}
 
@@ -108,7 +108,7 @@ curl -fsS "$url/api/pages?q=image" | jq -e '[.pages[].path] == ["/ci/K-1/result-
 rm -f "$tmp/got.png"
 curl -fsS -o "$tmp/got.png" "$url/ci/K-1/files/dot-1.png"
 cmp "$tmp/dot.png" "$tmp/got.png"
-# 出した版（v1.0.0。digest で固める）が書いた volume を、この image が開いて読めるか（移行の file を替えると、ここで断られる）。
+# pagetray の出した版（v1.0.0。digest で固める）が書いた volume を、この image が開いて読めるか（移行の file を替えると、ここで断られる）。
 # port は同じ物を使うので、先の container は止める。送り手は書かない（castlist の設定が要らない）。
 docker stop "$name" >/dev/null
 prev_image=ghcr.io/uraitakahito/pagetray@sha256:612ba0d335e67ca2c91765c58e573b30ab76ace6c844e936099f32cea87ec8cd

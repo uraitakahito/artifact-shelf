@@ -2,7 +2,22 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
-## 2.1.1
+## 1.0.0
+
+API の版: 無い。pagetray 2.1.1 から、ページと file の置き場を artifact-shelf として分けた初めの版（AI-59。2026-12）。ページ・file・返事の状態・レビューの印・絞り込みの候補・レビュー・file の決まり・消す・backup・logs・`/healthz`・新着の知らせ（ページ・file・返事・レビュー）の道と形は、pagetray 2.1.1 と同じ（今までの呼び手は、同じ port で、この置き場をそのまま呼べる）。版は 1.0.0 から数え直す。
+
+- **メッセージの記録を外す**: 操作 `PutMessage`・`ListMessages`・`GetMessageFacets` と、新着の知らせの `message-record` を外した。メッセージの記録は pagetray に残す。その道（`/api/messages`・`/api/messages/facets`・`/api/projects/{project}/messages/{id}`）は、知らない道の 404 `UnknownOperationException` になる。
+- **DB の移行 0003 を足す**: 表 `messages` と索引 `messages_sent` を外す（中の行も消える）。pagetray 2.1.1 までの DB でそのまま起きる。当てた後は、pagetray の image へ戻せない（先に DB の写しを取る）。送り手の行（`senders`）は消さない。
+- **名を替える**: 定義の名前空間 `ai.pagetray` → `ai.artifactshelf`、service `Pagetray` → `ArtifactShelf`（定義の file は `model/model/artifact-shelf.smithy`。例の id の頭も `ArtifactShelf`）。生成した crate は `crates/artifact-shelf-sdk/`・`crates/artifact-shelf-client/`。server の package と binary は `artifact-shelf-server`（image の中では `/artifact-shelf-server`）、CLI の package と binary は `artifact-shelf`。
+- **環境変数の名を替える**: `PAGETRAY_*` → `ARTIFACT_SHELF_*`（`ARTIFACT_SHELF_DB`・`ARTIFACT_SHELF_LISTEN`・`ARTIFACT_SHELF_CASTLIST_URL`・CLI の `ARTIFACT_SHELF_URL`・`ARTIFACT_SHELF_LANG`・`ARTIFACT_SHELF_PROJECT`・`ARTIFACT_SHELF_ROLE`・`ARTIFACT_SHELF_NO_DELETE` など）。前の名は読まない。
+- **出す物の名を替える**: image は `ghcr.io/uraitakahito/artifact-shelf`、CLI の tar は `artifact-shelf-v<版>-aarch64-apple-darwin.tar.gz`、許しの文は `artifact-shelf-server.third-party.txt`・`artifact-shelf-LICENSE`（tar の中は `artifact-shelf.third-party.txt`）。docs の site は <https://uraitakahito.github.io/artifact-shelf/>。動かす container は `artifact-shelf.box`、volume は `artifact-shelf-data-v1`。DB の path の既定（`/data/pages.db`）と port（`127.0.0.1:8801`・`127.0.0.1:8800` → 中の 8080）は替えない。
+- **外に出す字の中の名**: 誤りの文・使い方の行・CLI の help と出力の中の `pagetray` は `artifact-shelf` になる（`artifact-shelf の中で失敗した（記録を見る）`・行の頭の `artifact-shelf: ` など。日本語の字の写し `crates/server/tests/locales.rs`・`crates/cli/src/i18n.rs` も一緒に直した）。roster が字の頭で見分ける「castlist に登録の無い送り手（…）」の文は替わらない。
+
+## pagetray の版（分ける前）
+
+下は、分ける前の pagetray（<https://github.com/uraitakahito/pagetray>）の記録。名と環境変数は、その時の物（`pagetray`・`PAGETRAY_*`）。
+
+### 2.1.1
 
 API の版: 無い（API の操作・型・欄は 2.1.0 と同じ。定義（`model/`）は変えていない）。image と CLI の tar に、配る時に添える許しの文を置き、起きた行と止める合図を直した版。
 
@@ -13,7 +28,7 @@ API の版: 無い（API の操作・型・欄は 2.1.0 と同じ。定義（`mo
 - 生成した client（`crates/castlist-client/`・`crates/pagetray-client/`）の使わない TLS の features を消し、古い rustls 0.21 を `Cargo.lock` から外した（t-x5y5。binary に入っていなかった物で、振る舞いは変わらない）。
 - DB の移行の SQL は足していない（2.1.0 の volume でそのまま起き、2.1.0 の image へそのまま戻せる）。
 
-## 2.1.0
+### 2.1.0
 
 API の版: 無い（API の操作・型・欄は 2.0.0 と同じ。定義（`model/`）と、定義から作った crate（`crates/pagetray-sdk/`・`crates/pagetray-client/`・`crates/castlist-client/`）は、v2.0.0 から変えていない）。変わるのは、誤りの `message` の字の言語と、CLI の出す字の言語だけ。誤りの種類（`X-Amzn-Errortype`）と状態の数は、言語で変わらない。
 
@@ -43,7 +58,7 @@ API の版: 無い（API の操作・型・欄は 2.0.0 と同じ。定義（`mo
 - **記録（log）**: 日本語だった記録の字（中の失敗・本文を読めない・新着の知らせ・castlist に聞けない）を英語にした。記録の行は、頼みの言語で変わらない。castlist に聞けない時の記録は `castlist: cannot connect ref=…` の形（答えの文とは別の、決まった英語の字）。起こす時の誤り（DB を開けない・移行に落ちた・`PAGETRAY_CASTLIST_URL` の誤り）の字は、日本語のまま。
 - DB の移行の SQL は足していない（2.0.0 の volume でそのまま起き、2.0.0 の image へそのまま戻せる）。
 
-## 2.0.0
+### 2.0.0
 
 API の版: 無い（API の操作・型・欄は 1.3.0 と同じ。定義（`model/model/pagetray.smithy`）は、注だけを直した。形・欄・trait は替えていない（`ci/gen.sh --diff` は v1.3.0 から壊す変わり無し）が、file の digest は替わる）。**壊す変わり**は、画面（API の外の手の道）を外したことと、browser の画面からの書き込みの例外を無くしたこと。
 
@@ -61,7 +76,7 @@ API の版: 無い（API の操作・型・欄は 1.3.0 と同じ。定義（`mo
   - 8801 の一覧を開いていた browser の tab と bookmark を、callboard の `http://127.0.0.1:8803/pages/`・`/messages` に替える。
 - 一覧の UI の template の、file を上げる script が `json.error` を受けていた所（roster の t-4gt4 の残り）は、template ごと無くなった。
 
-## 1.3.0
+### 1.3.0
 
 API の版: 無い（1.2.0 に、操作を 3 つと、任意の欄を 1 つ足した。前からある操作・型・欄は替えていない。定義の release の tag との `smithy diff`（`ci/gen.sh --diff`）は、壊す変わり無しで通る）
 
@@ -75,7 +90,7 @@ API の版: 無い（1.2.0 に、操作を 3 つと、任意の欄を 1 つ足�
 - どれも、画面（`/`）と同じ SQL・同じ表を読む。
 - CLI（`pagetray`）: 命令は足していない（版の字だけが 1.3.0 になる）。
 
-## 1.2.0
+### 1.2.0
 
 API の版: 無い（1.1.x に、操作を 1 つ足した。前からある操作・型・欄は替えていない。定義の release の tag との `smithy diff`（`ci/gen.sh --diff`）は、壊す変わり無しで通る）
 
@@ -86,7 +101,7 @@ API の版: 無い（1.1.x に、操作を 1 つ足した。前からある操�
 - docs: 一覧の UI の送り手の名の link の頭（`PAGETRAY_CASTLIST_LINK_URL`）の本番の値を、callboard の `http://127.0.0.1:8803` にした（castlist は 2.0.0 から画面を持たないので、既定の `http://127.0.0.1:8802` の先は 404 になる）。「起こす」の行に足す `-e` を 2 つ書いた。既定の値そのものは替えていない。
 - CLI（`pagetray`）: 命令は足していない（版の字だけが 1.2.0 になる）。
 
-## 1.1.1
+### 1.1.1
 
 API の版: 無い（1.1.0 と同じ。操作・型・欄は替えていない）
 
@@ -95,7 +110,7 @@ API の版: 無い（1.1.0 と同じ。操作・型・欄は替えていない�
 - 画面（`/messages`）: 「渡した時」を、呼ぶ側が書いた名（`via`）のままでなく、画面の字で出す（#73）。`gate` は「検査が止めた後」、`wake` は「起こした」、`prompt` は「人の入力の時」、`max-deliveries` は「渡し直しの上限を超えた」、`ttl` は「期限で消えた」、`closed` は「席を閉じた」。ほかの名は、書かれた字のまま出す。`ListMessages` の答えと DB の `via` は、書かれた名のまま（替えていない）。
 - CLI（`pagetray`）: 命令は替えていない（版の字だけが 1.1.1 になる）。
 
-## 1.1.0
+### 1.1.0
 
 API の版: 無い（1.0.0 に、操作を 2 つ足した。前からある操作・型・欄は替えていない。定義の release の tag との `smithy diff`（`ci/gen.sh --diff`）は、壊す変わり無しで通る）
 
@@ -111,7 +126,7 @@ API の版: 無い（1.0.0 に、操作を 2 つ足した。前からある操�
 - CLI（`pagetray`）: 命令は足していない（版の字だけが 1.1.0 になる）。image の中身・環境変数・port は 1.0.2 と同じ。
 - 定義（`model/model/pagetray.smithy`）の頭の注が、無い file（`docs/src/next.md`）を指していたのを、`docs/src/api.md` に直した。
 
-## 1.0.2
+### 1.0.2
 
 API の版: 無い（1.0.0 と同じ）
 
@@ -122,7 +137,7 @@ API の版: 無い（1.0.0 と同じ）
 - CLI（`pagetray`）: header `Pagetray-Api` で 0.8.x の置き場を見分ける所を消した。定義より古い置き場（生成した層の 404 `UnknownOperationException`）の code 4 は残す。
 - docs: [release を出す](https://uraitakahito.github.io/pagetray/release.html)・[動かす](https://uraitakahito.github.io/pagetray/run.html)・[CLI](https://uraitakahito.github.io/pagetray/cli.html) から、0.8.x へ戻す道と、戻した後にまた切り替える道を消した。
 
-## 1.0.1
+### 1.0.1
 
 API の版: 無い（1.0.0 と同じ。定義 `model/` の pagetray の形は替えていない）
 
@@ -135,7 +150,7 @@ API の版: 無い（1.0.0 と同じ。定義 `model/` の pagetray の形は替
 - castlist の定義を v1.0.0 に上げた（替わったのは定義の例の引数の字だけで、送り手を引く `ResolveActors` の形は替わらない）。
 - docs: 新しい API の形のページ（`next.html`）を [API の仕様](https://uraitakahito.github.io/pagetray/api.html) に入れ、[動かす](https://uraitakahito.github.io/pagetray/run.html)・[CLI](https://uraitakahito.github.io/pagetray/cli.html)・[release を出す](https://uraitakahito.github.io/pagetray/release.html) を 1.0.0 の形にした。
 
-## 1.0.0
+### 1.0.0
 
 API の版: 無い（1.0.0-rc.1 と同じ。0.8.x の API の版 1 との互換は無い。形の替わりは定義の release の tag との `smithy diff`（`ci/gen.sh --diff`）が守る）
 
@@ -147,7 +162,7 @@ AI-36 の作り直しの新しい server（`crates/server`）を、ふつうの 
 - smoke の予行（1.0.0-rc.1 の後に足した）: image の smoke の終わりに、今の版（v0.8.0。digest で固める）に今の API でページ・file を置き、ページと file を 1 つずつ足して消し、返事の状態とレビューの印を付けて写しを取る。この image の migrate で新しい volume に移し、照らしの行がみな ok で、新しい API で同じ物が読め、消した URL が 410 で、次に置くページが消した番号を使わないかを見る。予行の途中の container は消さずに止め、落ちた時に log を出す。
 - docs: [動かす](https://uraitakahito.github.io/pagetray/run.html) の起こす行と確かめを、切り替えの後の形（volume `pagetray-data-v1`・`/healthz` の JSON の版）にした。[release を出す](https://uraitakahito.github.io/pagetray/release.html) の rc の節を切り替えの手順にし、今の server（0.8.x）を直して出す道を消した（1.0.0 の後は出さない。戻す時は v0.8.0 の image と今の volume で起こす）。[CLI](https://uraitakahito.github.io/pagetray/cli.html) の章を新しい CLI の形にした（新しい API の形のページ（1.0.1 で [API の仕様](https://uraitakahito.github.io/pagetray/api.html) に入れた）の「CLI」の節の中身を移した）。
 
-## 1.0.0-rc.1
+### 1.0.0-rc.1
 
 API の版: 無くなった（今の API の版 1 との互換は無い。新しい API に版の数は無く、形の替わりは定義の release の tag との `smithy diff`（`ci/gen.sh --diff`）が守る）
 
@@ -166,7 +181,7 @@ AI-36 の作り直しの初めの候補（pre-release）。この版の image �
 - 止める合図では、走っている問い合わせを 3 秒まで待ってから閉じる（今の server は待たずに閉じていた）。
 - image の中身・環境変数・port は今と同じ（binary は `/pagetray-server`）。起こし方は、volume のほかは今と同じ（volume は新しい物にする）。
 
-## 0.8.0
+### 0.8.0
 
 API の版: 1（変わらない。引数・エンドポイント・答えの欄・code を足しただけなので、呼ぶ側は変えなくてよい）
 
@@ -179,7 +194,7 @@ API の版: 1（変わらない。引数・エンドポイント・答えの欄�
   - CLI: `pagetray page reply --on review|tpm`、`pagetray page list --on … --verdict …`。`page list` の表の返事の状態の欄は、Product Manager のほかを待つ物に `waiting:review` のように相手を添える。`--json` の欄に `waits_on`・`verdict`・`targets` を足した。
 - **0.8.0 より前の置き場は、知らない `on` を黙って捨てる**（Product Manager の返事待ちにしてしまう）。`on` を書く呼ぶ側は、先に `GET /api/version` で版を見る。
 
-## 0.7.0
+### 0.7.0
 
 API の版: 1（変わらない。エンドポイントを 1 つ足しただけなので、呼ぶ側は変えなくてよい）
 
@@ -194,7 +209,7 @@ API の版: 1（変わらない。エンドポイントを 1 つ足しただけ�
 - 止める合図で終わる時、止まる前に `signal SIGTERM`（か `SIGINT`）の行を出す。起きられずに終わる時の code は、前と同じ 1。
 - CLI は変えていない。
 
-## 0.6.0
+### 0.6.0
 
 API の版: 1（変わらない。引数と答えの欄と code を足しただけなので、呼ぶ側は変えなくてよい）
 
@@ -209,7 +224,7 @@ API の版: 1（変わらない。引数と答えの欄と code を足しただ�
   - 一覧の UI: 送り手を記録したページと file の行に、castlist の名（castlist の URL があれば、`PAGETRAY_CASTLIST_LINK_URL` を頭にした、castlist のアクターの画面への link）と、その下に小さく付随する id。castlist に聞かなかった送り手は「未確認」。絞り込みの列に「送り手」。
 - CLI は変えていない（付随する id を書く道は、まだ無い）。
 
-## 0.5.0
+### 0.5.0
 
 API の版: 1（変わらない。足しただけなので、呼ぶ側は変えなくてよい）
 
@@ -222,7 +237,7 @@ API の版: 1（変わらない。足しただけなので、呼ぶ側は変え�
   - CLI: `pagetray page reply <page> --waiting|--answered` と、`pagetray page list --reply waiting|answered`。`page list` の表に、返事の状態の欄（役割の後ろ）を足した。**tab 区切りの出力を欄の位置で読んでいる script は、URL と題が 1 つ後ろへずれる**（`--json` は変わらない）。
 - 状態を書くのは呼ぶ側（roster の `tpm ask pm`・`tpm answer`）。置き場は、だれが書いてよいかを見ない。browser の中のページからは書けない。
 
-## 0.4.2
+### 0.4.2
 
 API の版: 1（変わらない。呼ぶ側は変えなくてよい）
 
@@ -235,7 +250,7 @@ API の版: 1（変わらない。呼ぶ側は変えなくてよい）
 - `ci/docs-build.sh`: pagefind が無い時に、正しい誤りの文を出す。
 - サーバーの API の動きは 0.4.1 と同じ。移行の SQL は足していない（0.4.1 に戻しても、同じ DB で起きる）。
 
-## 0.4.1
+### 0.4.1
 
 API の版: 1（変わらない。呼ぶ側は変えなくてよい）
 
@@ -244,7 +259,7 @@ API の版: 1（変わらない。呼ぶ側は変えなくてよい）
 - 用語集に、file（`files`）・消した番号（`removed`・`files_removed`）・全文の索引（`pages_fts`）・移行の行を足した。本の概要の章の表に、CLI と用語集の章を足した。
 - サーバーの API の動きは 0.4.0 と同じ。移行の SQL は足していない（0.4.0 に戻しても、同じ DB で起きる）。
 
-## 0.4.0
+### 0.4.0
 
 API の版: 1（変わらない。エンドポイントを足しただけ。呼ぶ側は変えなくてよい）
 
@@ -263,7 +278,7 @@ API の版: 1（変わらない。エンドポイントを足しただけ。呼�
   - `POST /api/files` の `role` が無い時の答えが、axum の字から JSON の `400`（`{"error":…}`）に替わった（code は前と同じ `400`）。
 - 文書の本を、本物の browser で見る試験（`e2e/docs-tests/`）を足した。検索・言葉の切り替え・図が動くかを、CI の job `docs` が見る。
 
-## 0.3.2
+### 0.3.2
 
 API の版: 1（変わらない。呼ぶ側は変えなくてよい）
 
@@ -276,7 +291,7 @@ API の版: 1（変わらない。呼ぶ側は変えなくてよい）
   - 動いている置き場に向けて流せる、読むだけの試験も足した。版を上げた後の「確かめる」で、browser で一覧を見る代わりに使う（[動かす](https://uraitakahito.github.io/pagetray/run.html)）。
 - サーバーの API の動きは 0.3.1 と同じ。移行の SQL は足していない（0.3.1 に戻しても、同じ DB で起きる）。
 
-## 0.3.1
+### 0.3.1
 
 API の版: 1（変わらない。呼ぶ側は変えなくてよい）
 
@@ -286,7 +301,7 @@ API の版: 1（変わらない。呼ぶ側は変えなくてよい）
 - 文書の本の冒頭から、もとの repo から分けた経緯の 1 文を消した。
 - サーバーの動きは 0.3.0 と同じ。移行の SQL は足していない（0.3.0 に戻しても、同じ DB で起きる）。
 
-## 0.3.0
+### 0.3.0
 
 API の版: 1（変わらない。呼ぶ側は変えなくてよい）
 
@@ -298,7 +313,7 @@ API の版: 1（変わらない。呼ぶ側は変えなくてよい）
   - API・環境変数（`PAGETRAY_DB`・`PAGETRAY_LISTEN`）・起きた時の 1 行（`pagetray <版> listen=… db=…`）は変わらない。
 - 移行の SQL は足していない。
 
-## 0.2.0
+### 0.2.0
 
 API の版: 1（前の 0.1.0 と同じ形。呼ぶ側は変えなくてよい）
 
@@ -310,6 +325,6 @@ API の版: 1（前の 0.1.0 と同じ形。呼ぶ側は変えなくてよい）
 - 移行の SQL は足していない（0.1.0 の DB が、そのまま使える。0.1.0 に戻しても、同じ DB で起きる）。
 - 当てた移行の SQL が変わっていないかを見る試験を足した。
 
-## 0.1.0
+### 0.1.0
 
 skills の repo の `pagestore/` として作った物（API・一覧の UI・新着の push・消すエンドポイント・DB の写し）。この repo には、その履歴ごと移した。

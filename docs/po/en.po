@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: pagetray\n"
-"POT-Creation-Date: 2026-11-29T09:29:21+09:00\n"
-"Last-Translator: pagetray contributors\n"
+"Project-Id-Version: artifact-shelf\n"
+"POT-Creation-Date: 2026-12-03T07:58:57+09:00\n"
+"Last-Translator: artifact-shelf contributors\n"
 "Language-Team: none\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -55,24 +55,34 @@ msgid "用語集"
 msgstr "Glossary"
 
 #: src/index.md
-msgid "pagetray"
-msgstr "pagetray"
+msgid "artifact-shelf"
+msgstr "artifact-shelf"
 
 #: src/index.md
 msgid ""
 "ページ（HTML）の置き場のサーバー。置かれたページを DB（SQLite）に持ち、番号を"
-"付け、API で絞って探せるようにする。一覧の画面は、callboard（castlist と "
-"pagetray の画面を出すサーバー）が出す（2.0.0 から。pagetray は画面を持たな"
-"い）。 この Mac の中（`127.0.0.1`）だけで使う物で、`roster page` の命令"
-"（[roster](https://github.com/uraitakahito/roster)）が、ここの API を呼ぶ。"
+"付け、API で絞って探せるようにする。artifact-shelf は画面を持たず、一覧の画面"
+"は callboard（castlist と artifact-shelf の画面を出すサーバー）が出す。 この "
+"Mac の中（`127.0.0.1`）だけで使う物で、`roster page` の命令（[roster]"
+"(https://github.com/uraitakahito/roster)）が、ここの API を呼ぶ。 AI の担当ど"
+"うしのメッセージの記録は、ここには無く、[pagetray](https://github.com/"
+"uraitakahito/pagetray) が持つ。画面は callboard が出す。 artifact-shelf は、"
+"2026-12 に pagetray 2.1.1 から分けた（AI-59）。この本の「（2.1.0 から）」のよ"
+"うな版の注は、分ける前の pagetray の版（[CHANGELOG.md](https://github.com/"
+"uraitakahito/artifact-shelf/blob/main/CHANGELOG.md) の「pagetray の版」）。"
 msgstr ""
 "A page store server for pages (HTML). It keeps the pages put into it in a DB "
 "(SQLite), assigns them numbers, and makes them filterable and searchable "
-"through its API. The list screens are served by callboard (the server that "
-"serves the screens of castlist and pagetray; since 2.0.0, pagetray has no "
-"screens). It is used only from this Mac (`127.0.0.1`), and the `roster page` "
+"through its API. artifact-shelf has no screens; the list screens are served "
+"by callboard (the server that serves the screens of castlist and artifact-"
+"shelf). It is used only from this Mac (`127.0.0.1`), and the `roster page` "
 "command of [roster](https://github.com/uraitakahito/roster) calls its "
-"endpoints."
+"endpoints. The message records between AI agents are not here; [pagetray]"
+"(https://github.com/uraitakahito/pagetray) holds them. The screens are "
+"served by callboard. artifact-shelf was split from pagetray 2.1.1 in 2026-12 "
+"(AI-59). Version notes in this book such as \"(since 2.1.0)\" refer to "
+"pagetray's versions before the split (\"pagetray versions\" in [CHANGELOG.md]"
+"(https://github.com/uraitakahito/artifact-shelf/blob/main/CHANGELOG.md))."
 
 #: src/index.md
 msgid ""
@@ -82,8 +92,8 @@ msgid ""
 "  callboard[\"callboard<br>（画面）\"] -->|\"/api/…\"| srv\n"
 "  browser[\"browser\"] -->|\"ページの本文・file の中身\"| srv\n"
 "  subgraph mac[\"この Mac（127.0.0.1 だけ）\"]\n"
-"    srv[\"pagetray<br>（container）\"] --> db[(\"SQLite<br>volume pagetray-"
-"data-v1\")]\n"
+"    srv[\"artifact-shelf<br>（container）\"] --> db[(\"SQLite<br>volume "
+"artifact-shelf-data-v1\")]\n"
 "  end\n"
 "```"
 msgstr ""
@@ -93,8 +103,8 @@ msgstr ""
 "  callboard[\"callboard<br>(screens)\"] -->|\"/api/…\"| srv\n"
 "  browser[\"browser\"] -->|\"page bodies, file contents\"| srv\n"
 "  subgraph mac[\"This Mac (127.0.0.1 only)\"]\n"
-"    srv[\"pagetray<br>(container)\"] --> db[(\"SQLite<br>volume pagetray-"
-"data-v1\")]\n"
+"    srv[\"artifact-shelf<br>(container)\"] --> db[(\"SQLite<br>volume "
+"artifact-shelf-data-v1\")]\n"
 "  end\n"
 "```"
 
@@ -305,44 +315,16 @@ msgid "file の中身。無ければ `404`、消した file は `410`"
 msgstr "The file contents. `404` if missing, `410` if the file was deleted"
 
 #: src/index.md
-msgid "`PUT /api/projects/<project>/messages/<id>`"
-msgstr "`PUT /api/projects/<project>/messages/<id>`"
-
-#: src/index.md
-msgid ""
-"メッセージの記録を置く・書き足す（`PutMessage`）。本文は JSON。初めての id "
-"は `201`、もうある id は書き足して `200`。置き場は見せるだけ（配らない・状態"
-"を決めない）"
-msgstr ""
-"Puts or appends to a message record (`PutMessage`). The body is JSON. A new "
-"id is `201`; an existing id is appended to and is `200`. The store only "
-"shows the records (it does not deliver messages or decide states)"
-
-#: src/index.md
-msgid "`GET /api/messages`"
-msgstr "`GET /api/messages`"
-
-#: src/index.md
-msgid ""
-"メッセージの記録を探す（`ListMessages`）。`project`・`key`・`to`・`from`・"
-"`state`・`heading`・`q`・`sort` で絞る。`{\"messages\":[…]}`"
-msgstr ""
-"Searches message records (`ListMessages`). Filter with `project`, `key`, "
-"`to`, `from`, `state`, `heading`, `q`, and `sort`. `{\"messages\":[…]}`"
-
-#: src/index.md
 msgid "`GET /api/events`"
 msgstr "`GET /api/events`"
 
 #: src/index.md
 msgid ""
 "置かれるたび・書かれるたびに 1 件を push（SSE。file は `event: file`、返事は "
-"`event: reply`、印は `event: review`、メッセージの記録は `event: message-"
-"record`）"
+"`event: reply`、印は `event: review`）"
 msgstr ""
 "Pushes one record each time something is placed or written (SSE; files use "
-"`event: file`, replies `event: reply`, marks `event: review`, and message "
-"records `event: message-record`)"
+"`event: file`, replies `event: reply`, and marks `event: review`)"
 
 #: src/index.md
 msgid "`GET /api/backup`"
@@ -386,15 +368,17 @@ msgstr ""
 msgid ""
 "**誤りの文の言語**: 誤りの `message` は、頼みの `Accept-Language` の言語"
 "（`ja` か `en`）で返す（2.1.0 から）。言語を付けない頼みには、英語。CLI"
-"（`pagetray`）の help と出力は、`--lang` か環境変数 `PAGETRAY_LANG` の言語で"
-"出て、無ければ環境の言語、それも無ければ英語（[CLI](cli.md) の「言語」）。"
+"（`artifact-shelf`）の help と出力は、`--lang` か環境変数 "
+"`ARTIFACT_SHELF_LANG` の言語で出て、無ければ環境の言語、それも無ければ英語"
+"（[CLI](cli.md) の「言語」）。"
 msgstr ""
 "**Language of error messages**: The error `message` is returned in the "
 "language of the request's `Accept-Language` (`ja` or `en`; since 2.1.0). A "
-"request that names no language gets English. The CLI (`pagetray`) prints its "
-"help and output in the language given by `--lang` or the `PAGETRAY_LANG` "
-"environment variable; without them it follows the language of the "
-"environment, and falls back to English (\"Language\" in [CLI](cli.md))."
+"request that names no language gets English. The CLI (`artifact-shelf`) "
+"prints its help and output in the language given by `--lang` or the "
+"`ARTIFACT_SHELF_LANG` environment variable; without them it follows the "
+"language of the environment, and falls back to English (\"Language\" in [CLI]"
+"(cli.md))."
 
 #: src/index.md
 msgid ""
@@ -407,15 +391,14 @@ msgstr ""
 
 #: src/index.md
 msgid ""
-"**画面**: pagetray は画面を持たない（2.0.0 から）。ページの一覧とメッセージの"
-"一覧は callboard の `http://127.0.0.1:8803/pages/`・`/messages` にあり、前の"
-"画面の道（`/`・`/<project>/`・`/<project>/<key>/`・`/messages`）は `404` を返"
-"す。"
+"**画面**: artifact-shelf は画面を持たない（画面は callboard が出す）。ページ"
+"の一覧は callboard の `http://127.0.0.1:8803/pages/` にあり、前の画面の道（`/"
+"`・`/<project>/`・`/<project>/<key>/`・`/messages`）は `404` を返す。"
 msgstr ""
-"**Screens**: pagetray has no screens (since 2.0.0). The page list and the "
-"message list are in callboard at `http://127.0.0.1:8803/pages/` and `/"
-"messages`, and the former screen paths (`/`, `/<project>/`, `/<project>/"
-"<key>/`, `/messages`) return `404`."
+"**Screens**: artifact-shelf has no screens (callboard serves them). The page "
+"list is in callboard at `http://127.0.0.1:8803/pages/`, and the former "
+"screen paths (`/`, `/<project>/`, `/<project>/<key>/`, `/messages`) return "
+"`404`."
 
 #: src/index.md
 msgid ""
@@ -462,11 +445,11 @@ msgstr "image"
 
 #: src/run.md
 msgid ""
-"`ghcr.io/uraitakahito/pagetray:v<version>`（[release](https://github.com/"
-"uraitakahito/pagetray/releases) に digest がある。arm64）"
+"`ghcr.io/uraitakahito/artifact-shelf:v<version>`（[release](https://"
+"github.com/uraitakahito/artifact-shelf/releases) に digest がある。arm64）"
 msgstr ""
-"`ghcr.io/uraitakahito/pagetray:v<version>` (the digest is in the [release]"
-"(https://github.com/uraitakahito/pagetray/releases); arm64)"
+"`ghcr.io/uraitakahito/artifact-shelf:v<version>` (the digest is in the "
+"[release](https://github.com/uraitakahito/artifact-shelf/releases); arm64)"
 
 #: src/run.md
 msgid "container"
@@ -474,13 +457,11 @@ msgstr "container"
 
 #: src/run.md
 msgid ""
-"`pagetray.box`（1.2.0 から。前の名は `pagetray`。`127.0.0.1:8801` と "
-"`127.0.0.1:8800` → 中の 8080。メモリは Apple Container の下限の 200 MiB、CPU "
-"は 1）"
+"`artifact-shelf.box`（`127.0.0.1:8801` と `127.0.0.1:8800` → 中の 8080。メモ"
+"リは Apple Container の下限の 200 MiB、CPU は 1）"
 msgstr ""
-"`pagetray.box` (since 1.2.0; the previous name was `pagetray`. "
-"`127.0.0.1:8801` and `127.0.0.1:8800` → 8080 inside. Memory is 200 MiB, the "
-"Apple Container minimum; CPU is 1)"
+"`artifact-shelf.box` (`127.0.0.1:8801` and `127.0.0.1:8800` → 8080 inside. "
+"Memory is 200 MiB, the Apple Container minimum; CPU is 1)"
 
 #: src/run.md
 msgid "URL"
@@ -503,15 +484,15 @@ msgstr "DB"
 
 #: src/run.md
 msgid ""
-"名前つきの volume `pagetray-data-v1`（中の `/data/pages.db`。1.0.0 から。"
-"0.8.x の DB は、切り替えの時に移した: [release を出す](release.md) の「切り替"
-"え（済み）」）。Mac の folder は mount しない"
+"名前つきの volume `artifact-shelf-data-v1`（中の `/data/pages.db`。pagetray "
+"の DB からは、下の「pagetray の DB から移る」で移す）。Mac の folder は "
+"mount しない"
 msgstr ""
-"The named volume `pagetray-data-v1` (`/data/pages.db` inside; since 1.0.0. "
-"The 0.8.x database was moved at the switch-over: see \"Switch-over (done)\" "
-"in [Releasing](release.md)). No Mac folder is mounted"
+"The named volume `artifact-shelf-data-v1` (`/data/pages.db` inside; a "
+"pagetray database is moved in with \"Moving from the pagetray DB\" below). "
+"No Mac folder is mounted"
 
-#: src/run.md src/api.md
+#: src/run.md
 msgid "記録"
 msgstr "Logs"
 
@@ -529,57 +510,58 @@ msgstr "Settings"
 
 #: src/run.md
 msgid ""
-"環境変数 `PAGETRAY_DB`（既定 `/data/pages.db`）・`PAGETRAY_LISTEN`（既定 "
-"`0.0.0.0:8080`）。image の既定のままでよい。`PAGETRAY_CASTLIST_URL`（0.6.0 か"
-"ら。既定は無し）は下の「送り手を castlist に聞く」"
+"環境変数 `ARTIFACT_SHELF_DB`（既定 `/data/pages.db`）・"
+"`ARTIFACT_SHELF_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい。"
+"`ARTIFACT_SHELF_CASTLIST_URL`（0.6.0 から。既定は無し）は下の「送り手を "
+"castlist に聞く」"
 msgstr ""
-"Environment variables `PAGETRAY_DB` (default `/data/pages.db`) and "
-"`PAGETRAY_LISTEN` (default `0.0.0.0:8080`). The image defaults are fine as "
-"is. For `PAGETRAY_CASTLIST_URL` (since 0.6.0; no default), see \"Asking "
-"castlist for the sender\" below"
+"Environment variables `ARTIFACT_SHELF_DB` (default `/data/pages.db`) and "
+"`ARTIFACT_SHELF_LISTEN` (default `0.0.0.0:8080`). The image defaults are "
+"fine as is. For `ARTIFACT_SHELF_CASTLIST_URL` (since 0.6.0; no default), see "
+"\"Asking castlist for the sender\" below"
 
 #: src/run.md
 msgid ""
 "誤りの文（`message`）は、頼みの `Accept-Language` の言語（日本語か英語）で返"
 "る（2.1.0 から）。言語を付けない頼み（素の `curl` など）には英語で返るので、"
-"日本語で読むには `-H 'Accept-Language: ja'` を付ける。CLI（`pagetray`）の字"
-"は、`PAGETRAY_LANG=ja` か `--lang ja` で日本語になる（[CLI](cli.md) の「言"
-"語」）。記録（log）の行は英語（起こす時の誤りの字は、日本語のまま）。"
+"日本語で読むには `-H 'Accept-Language: ja'` を付ける。CLI（`artifact-shelf`）"
+"の字は、`ARTIFACT_SHELF_LANG=ja` か `--lang ja` で日本語になる（[CLI]"
+"(cli.md) の「言語」）。記録（log）の行は英語（起こす時の誤りの字は、日本語の"
+"まま）。"
 msgstr ""
 "Error messages (`message`) come back in the language of the request's "
 "`Accept-Language` (Japanese or English; since 2.1.0). A request that names "
 "no language (a plain `curl`, for example) gets English, so add `-H 'Accept-"
-"Language: ja'` to read them in Japanese. The CLI (`pagetray`) prints in "
-"Japanese with `PAGETRAY_LANG=ja` or `--lang ja` (\"Language\" in [CLI]"
-"(cli.md)). Log lines are in English (the text of startup errors stays "
+"Language: ja'` to read them in Japanese. The CLI (`artifact-shelf`) prints "
+"in Japanese with `ARTIFACT_SHELF_LANG=ja` or `--lang ja` (\"Language\" in "
+"[CLI](cli.md)). Log lines are in English (the text of startup errors stays "
 "Japanese)."
 
 #: src/run.md
 msgid ""
-"画面（ページの一覧とメッセージの一覧）は、2.0.0 から callboard の `http://"
-"127.0.0.1:8803/pages/`・`/messages` にある（前の画面の道 `http://"
-"127.0.0.1:8801/` などは `404`）。Product Manager が file を上げるのも、"
-"callboard のページの一覧の Key の画面から。"
+"画面（ページの一覧）は、2.0.0 から callboard の `http://127.0.0.1:8803/pages/"
+"` にある（前の画面の道 `http://127.0.0.1:8801/` などは `404`）。Product "
+"Manager が file を上げるのも、callboard のページの一覧の Key の画面から。"
 msgstr ""
-"The screens (the page list and the message list) are in callboard at `http://"
-"127.0.0.1:8803/pages/` and `/messages` since 2.0.0 (the former screen paths "
-"such as `http://127.0.0.1:8801/` return `404`). The Product Manager also "
-"uploads files from the Key view of callboard's page list."
+"The screens (the page list) are in callboard at `http://127.0.0.1:8803/pages/"
+"` since 2.0.0 (the former screen paths such as `http://127.0.0.1:8801/` "
+"return `404`). The Product Manager also uploads files from the Key view of "
+"callboard's page list."
 
 #: src/run.md
 msgid ""
 "`roster` を使う Mac では、container と volume に触る命令を `roster infra run "
-"pagetray -- <命令>` で打つ（この repo の `.claude/roles/config.jsonc` と、"
-"roster の設定が、環境 `pagetray` を「TPM に相談」の手続きで宣言している）。下"
-"の命令は、その頭を省いて書いてある。使う版は、roster の `.pagetray-version`"
-"（roster の cli と合わせてある版）。"
+"artifact-shelf -- <命令>` で打つ（この repo の `.claude/roles/config.jsonc` "
+"と、roster の設定が、環境 `artifact-shelf` を「TPM に相談」の手続きで宣言して"
+"いる）。下の命令は、その頭を省いて書いてある。使う版は、roster の `.artifact-"
+"shelf-version`（roster の cli と合わせてある版）。"
 msgstr ""
 "On a Mac that uses `roster`, run commands that touch the container and the "
-"volume as `roster infra run pagetray -- <command>` (this repo's `.claude/"
-"roles/config.jsonc` and the roster settings declare the environment "
-"`pagetray` with the \"consult the TPM\" procedure). The commands below are "
-"written without that prefix. The version to use is the one in the roster "
-"`.pagetray-version` (the version matched to the roster cli)."
+"volume as `roster infra run artifact-shelf -- <command>` (this repo's "
+"`.claude/roles/config.jsonc` and the roster settings declare the environment "
+"`artifact-shelf` with the \"consult the TPM\" procedure). The commands below "
+"are written without that prefix. The version to use is the one in the roster "
+"`.artifact-shelf-version` (the version matched to the roster cli)."
 
 #: src/run.md
 msgid "送り手を castlist に聞く"
@@ -587,13 +569,14 @@ msgstr "Asking castlist for the sender"
 
 #: src/run.md
 msgid ""
-"castlist の居場所は、環境変数 `PAGETRAY_CASTLIST_URL` で書く（`http://<host>:"
-"<port>` の形だけ。後ろの `/` は無くてよい）。pagetray は、container の中から "
-"castlist に聞く。"
+"castlist の居場所は、環境変数 `ARTIFACT_SHELF_CASTLIST_URL` で書く（`http://"
+"<host>:<port>` の形だけ。後ろの `/` は無くてよい）。artifact-shelf は、"
+"container の中から castlist に聞く。"
 msgstr ""
 "castlist's location is written in the environment variable "
-"`PAGETRAY_CASTLIST_URL` (only the form `http://<host>:<port>`; a trailing `/"
-"` is optional). pagetray asks castlist from inside the container."
+"`ARTIFACT_SHELF_CASTLIST_URL` (only the form `http://<host>:<port>`; a "
+"trailing `/` is optional). artifact-shelf asks castlist from inside the "
+"container."
 
 #: src/run.md src/cli.md
 msgid "環境変数"
@@ -608,17 +591,17 @@ msgid "本番の値"
 msgstr "Production value"
 
 #: src/run.md src/glossary.md
-msgid "`PAGETRAY_CASTLIST_URL`"
-msgstr "`PAGETRAY_CASTLIST_URL`"
+msgid "`ARTIFACT_SHELF_CASTLIST_URL`"
+msgstr "`ARTIFACT_SHELF_CASTLIST_URL`"
 
 #: src/run.md
 msgid ""
-"pagetray が、container の中から castlist に送り手を聞く先。container の中の "
-"`127.0.0.1` は container 自身なので、host の port には届かない"
+"artifact-shelf が、container の中から castlist に送り手を聞く先。container の"
+"中の `127.0.0.1` は container 自身なので、host の port には届かない"
 msgstr ""
-"Where pagetray asks castlist for senders, from inside the container. Inside "
-"the container, `127.0.0.1` is the container itself, so it does not reach "
-"ports on the host"
+"Where artifact-shelf asks castlist for senders, from inside the container. "
+"Inside the container, `127.0.0.1` is the container itself, so it does not "
+"reach ports on the host"
 
 #: src/run.md
 msgid ""
@@ -632,15 +615,15 @@ msgstr ""
 
 #: src/run.md
 msgid ""
-"`PAGETRAY_CASTLIST_URL` を書くと、付随する id を付けて置かれたページと file "
-"の送り手を、受けたその時に castlist に聞いて残す（[API の仕様](api.md) の「送"
-"り手」）。本番では、下の「起こす」の `container run` に `-e "
-"PAGETRAY_CASTLIST_URL=http://castlist.box:8080` を足す。"
+"`ARTIFACT_SHELF_CASTLIST_URL` を書くと、付随する id を付けて置かれたページと "
+"file の送り手を、受けたその時に castlist に聞いて残す（[API の仕様](api.md) "
+"の「送り手」）。本番では、下の「起こす」の `container run` に `-e "
+"ARTIFACT_SHELF_CASTLIST_URL=http://castlist.box:8080` を足す。"
 msgstr ""
-"When `PAGETRAY_CASTLIST_URL` is set, the store asks castlist for the sender "
-"of each page and file put with an attached id at the moment it receives "
-"them, and records the answer (\"Senders\" in the [API specification]"
-"(api.md)). In production, add `-e PAGETRAY_CASTLIST_URL=http://"
+"When `ARTIFACT_SHELF_CASTLIST_URL` is set, the store asks castlist for the "
+"sender of each page and file put with an attached id at the moment it "
+"receives them, and records the answer (\"Senders\" in the [API specification]"
+"(api.md)). In production, add `-e ARTIFACT_SHELF_CASTLIST_URL=http://"
 "castlist.box:8080` to the `container run` in \"Start\" below."
 
 #: src/run.md
@@ -671,12 +654,12 @@ msgstr ""
 
 #: src/run.md
 msgid ""
-"1.x で足していた `-e PAGETRAY_CASTLIST_LINK_URL=…` は、2.0.0 から読まない（残"
-"しても、形の違う値でも起きる）。起こす命令から外してよい。"
+"画面の link の頭 `ARTIFACT_SHELF_CASTLIST_LINK_URL` は読まない（書いても、形"
+"の違う値でも起きる）。起こす命令に書かない。"
 msgstr ""
-"The `-e PAGETRAY_CASTLIST_LINK_URL=…` added in 1.x is no longer read from "
-"2.0.0 (the server starts even if it is left in, even with a malformed "
-"value). It can be removed from the start command."
+"The link base for the screens, `ARTIFACT_SHELF_CASTLIST_LINK_URL`, is not "
+"read (the server starts even if it is set, even with a malformed value). Do "
+"not put it in the start command."
 
 #: src/run.md
 msgid ""
@@ -706,22 +689,17 @@ msgstr "# first time only\n"
 
 #: src/run.md
 msgid ""
-"container の名は `pagetray.box`（1.2.0 から、この本はこの名で書く）。同じ "
-"network の container（画面を出す callboard）が、名 `pagetray.box` で "
-"pagetray に届く（Apple Container の DNS は、domain `box` の付いた名だけを答え"
-"る。`pagetray` の名では引けない）。host からの URL（`http://127.0.0.1:8801`）"
-"は変わらない。前の名 `pagetray` で動かしている container は、下の「版を上げ"
-"る」の時に、前の名で止めて消してから、この名で起こす（volume はそのまま付"
-"く）。"
+"container の名は `artifact-shelf.box`。同じ network の container（画面を出す "
+"callboard）が、名 `artifact-shelf.box` で artifact-shelf に届く（Apple "
+"Container の DNS は、domain `box` の付いた名だけを答える。`artifact-shelf` の"
+"名では引けない）。host からの URL（`http://127.0.0.1:8801`）は、pagetray の時"
+"と変わらない。"
 msgstr ""
-"The container is named `pagetray.box` (this book uses this name from 1.2.0). "
-"A container on the same network (callboard, which serves the screens) "
-"reaches pagetray by the name `pagetray.box` (the DNS of Apple Container "
-"answers only names that carry the domain `box`; the name `pagetray` does not "
-"resolve). The URL from the host (`http://127.0.0.1:8801`) does not change. "
-"If a container is running under the previous name `pagetray`, stop and "
-"delete it under the previous name during \"Upgrading\" below, then start it "
-"under this name (the volume attaches as is)."
+"The container is named `artifact-shelf.box`. A container on the same network "
+"(callboard, which serves the screens) reaches artifact-shelf by the name "
+"`artifact-shelf.box` (the DNS of Apple Container answers only names that "
+"carry the domain `box`; the name `artifact-shelf` does not resolve). The URL "
+"from the host (`http://127.0.0.1:8801`) is the same as with pagetray."
 
 #: src/run.md
 msgid ""
@@ -760,8 +738,8 @@ msgid "確かめる"
 msgstr "Verify"
 
 #: src/run.md
-msgid "`container list` で `pagetray.box` が `running`。"
-msgstr "`container list` shows `pagetray.box` as `running`."
+msgid "`container list` で `artifact-shelf.box` が `running`。"
+msgstr "`container list` shows `artifact-shelf.box` as `running`."
 
 #: src/run.md
 msgid ""
@@ -783,27 +761,29 @@ msgstr ""
 
 #: src/run.md
 msgid ""
-"`container logs pagetray.box` の頭の 2 行が、前回の終わり方（`previous: …`。"
-"下の「落ちた後に調べる」）と、`pagetray <version> listen=0.0.0.0:8080 db=/"
-"data/pages.db` で終わる行（0.7.0 から、どの行も頭に時刻と `INFO` などの重さが"
-"付く。castlist に聞く時は、後ろに ` castlist=http://castlist.box:8080`）。"
+"`container logs artifact-shelf.box` の頭の 2 行が、前回の終わり方"
+"（`previous: …`。下の「落ちた後に調べる」）と、`artifact-shelf <version> "
+"listen=0.0.0.0:8080 db=/data/pages.db` で終わる行（0.7.0 から、どの行も頭に時"
+"刻と `INFO` などの重さが付く。castlist に聞く時は、後ろに ` castlist=http://"
+"castlist.box:8080`）。"
 msgstr ""
-"The first two lines of `container logs pagetray.box` are how the previous "
-"run ended (`previous: …`; see \"Investigating after a crash\" below) and a "
-"line ending with `pagetray <version> listen=0.0.0.0:8080 db=/data/pages.db` "
-"(since 0.7.0 every line starts with a timestamp and a level such as `INFO`; "
-"when asking castlist, followed by ` castlist=http://castlist.box:8080`)."
+"The first two lines of `container logs artifact-shelf.box` are how the "
+"previous run ended (`previous: …`; see \"Investigating after a crash\" "
+"below) and a line ending with `artifact-shelf <version> listen=0.0.0.0:8080 "
+"db=/data/pages.db` (since 0.7.0 every line starts with a timestamp and a "
+"level such as `INFO`; when asking castlist, followed by ` castlist=http://"
+"castlist.box:8080`)."
 
 #: src/run.md
 msgid ""
-"`container stats --no-stream pagetray.box` のメモリが数 MiB〜20 MiB ほど（初"
-"めて起こした直後と、たくさん置いた直後は、OS が file を覚えている分で 50 MiB "
-"を超えることがある。起こし直すと戻る）。"
+"`container stats --no-stream artifact-shelf.box` のメモリが数 MiB〜20 MiB ほ"
+"ど（初めて起こした直後と、たくさん置いた直後は、OS が file を覚えている分で "
+"50 MiB を超えることがある。起こし直すと戻る）。"
 msgstr ""
-"Memory in `container stats --no-stream pagetray.box` is around a few MiB to "
-"20 MiB (right after the first start, and right after many pages are put, it "
-"can exceed 50 MiB because of files the OS keeps cached. Restarting brings it "
-"back down)."
+"Memory in `container stats --no-stream artifact-shelf.box` is around a few "
+"MiB to 20 MiB (right after the first start, and right after many pages are "
+"put, it can exceed 50 MiB because of files the OS keeps cached. Restarting "
+"brings it back down)."
 
 #: src/run.md
 msgid "DB の写しを取る"
@@ -843,14 +823,14 @@ msgid ""
 "秘密（token・鍵・個人の情報など）が写った file を上げてしまったら、TPM 担当"
 "に URL を送って消してもらう（`roster file delete <URL> --yes`）。消しても、**"
 "消す前に取った写しには残る**。消した後に写しを取り直し、それより前の写し（`~/"
-"pagetray-*.db`）を消す。秘密そのもの（token・鍵）は、すぐ替える。"
+"artifact-shelf-*.db`）を消す。秘密そのもの（token・鍵）は、すぐ替える。"
 msgstr ""
 "If you uploaded a file that shows a secret (a token, a key, personal "
 "information, and so on), send its URL to the TPM and have it deleted "
 "(`roster file delete <URL> --yes`). Even after deletion, **it stays in any "
 "backup taken before the deletion**. After deleting, take a new backup and "
-"delete the older backups (`~/pagetray-*.db`). Replace the secret itself "
-"(token or key) right away."
+"delete the older backups (`~/artifact-shelf-*.db`). Replace the secret "
+"itself (token or key) right away."
 
 #: src/run.md
 msgid "写しから戻す"
@@ -895,13 +875,13 @@ msgstr "Investigating after a crash"
 
 #: src/run.md
 msgid ""
-"0.7.0 から、pagetray は自分の終わり方と、時刻つきの記録を volume の `/data/"
-"logs/` に残す。`container logs` は container を起こし直すと頭から書き直される"
-"が、こちらは起こし直しても、版を上げても残る。"
+"0.7.0 から、artifact-shelf は自分の終わり方と、時刻つきの記録を volume の `/"
+"data/logs/` に残す。`container logs` は container を起こし直すと頭から書き直"
+"されるが、こちらは起こし直しても、版を上げても残る。"
 msgstr ""
-"Since 0.7.0, pagetray keeps a record of how it ended, and timestamped logs, "
-"in `/data/logs/` on the volume. `container logs` starts over whenever the "
-"container is restarted; these files survive restarts and upgrades."
+"Since 0.7.0, artifact-shelf keeps a record of how it ended, and timestamped "
+"logs, in `/data/logs/` on the volume. `container logs` starts over whenever "
+"the container is restarted; these files survive restarts and upgrades."
 
 #: src/run.md src/glossary.md
 msgid "file"
@@ -960,23 +940,24 @@ msgstr "A few dozen bytes"
 #: src/run.md
 msgid ""
 "読むのは `curl -s http://127.0.0.1:8801/api/logs`（止めなくてよい。印と記録"
-"を、古い順の字で返す）。pagetray が起きない時は、止めたまま volume を別の "
-"container に付けて読む（volume は、動いている container と同時には付けられな"
-"い）:"
+"を、古い順の字で返す）。artifact-shelf が起きない時は、止めたまま volume を別"
+"の container に付けて読む（volume は、動いている container と同時には付けられ"
+"ない）:"
 msgstr ""
 "Read them with `curl -s http://127.0.0.1:8801/api/logs` (no need to stop; it "
-"returns the marks and the logs as text, oldest first). If pagetray does not "
-"start, keep it stopped and attach the volume to another container to read "
-"them (a volume cannot be attached to a second container while one is running "
-"with it):"
+"returns the marks and the logs as text, oldest first). If artifact-shelf "
+"does not start, keep it stopped and attach the volume to another container "
+"to read them (a volume cannot be attached to a second container while one is "
+"running with it):"
 
 #: src/run.md
 msgid ""
-"起きるたびに、前回の終わり方を 1 行で出す（`container logs pagetray.box` の頭"
-"と、`server.log`）。"
+"起きるたびに、前回の終わり方を 1 行で出す（`container logs artifact-"
+"shelf.box` の頭と、`server.log`）。"
 msgstr ""
-"On every start, pagetray prints one line about how the previous run ended "
-"(at the top of `container logs pagetray.box`, and in `server.log`)."
+"On every start, artifact-shelf prints one line about how the previous run "
+"ended (at the top of `container logs artifact-shelf.box`, and in "
+"`server.log`)."
 
 #: src/run.md
 msgid "行"
@@ -1011,8 +992,8 @@ msgid "止める合図（`container stop` など）を受けて、閉じ終え�
 msgstr "Got a stop signal (`container stop` and the like) and finished closing"
 
 #: src/run.md
-msgid "誰が止めたかは、pagetray からは見えない。機械の側の記録を見る"
-msgstr "pagetray cannot see who stopped it. Check the host's own logs"
+msgid "誰が止めたかは、artifact-shelf からは見えない。機械の側の記録を見る"
+msgstr "artifact-shelf cannot see who stopped it. Check the host's own logs"
 
 #: src/run.md
 msgid "`previous: got a stop signal but did not finish (…)`"
@@ -1031,10 +1012,10 @@ msgid "`previous: panicked (…)`"
 msgstr "`previous: panicked (…)`"
 
 #: src/run.md
-msgid "pagetray の中の誤り。行に、場所（file と行の番号）と文が入る"
+msgid "artifact-shelf の中の誤り。行に、場所（file と行の番号）と文が入る"
 msgstr ""
-"A bug inside pagetray. The line carries the location (file and line number) "
-"and the message"
+"A bug inside artifact-shelf. The line carries the location (file and line "
+"number) and the message"
 
 #: src/run.md
 msgid "その場所と、`server.log` のその時刻の前の行"
@@ -1080,12 +1061,12 @@ msgstr "4 MiB holds roughly 20,000 request lines."
 
 #: src/run.md
 msgid ""
-"記録を書けない時（volume が満ちた、など）も pagetray は動く。行は捨て、"
+"記録を書けない時（volume が満ちた、など）も artifact-shelf は動く。行は捨て、"
 "`container logs` には、書けなくなった時と戻った時に 1 行ずつ出る。"
 msgstr ""
-"pagetray keeps running even when it cannot write the logs (a full volume, "
-"for example). The lines are dropped, and `container logs` shows one line "
-"when writing stops working and one when it works again."
+"artifact-shelf keeps running even when it cannot write the logs (a full "
+"volume, for example). The lines are dropped, and `container logs` shows one "
+"line when writing stops working and one when it works again."
 
 #: src/run.md
 msgid "「DB の写しを取る」の写しに、記録は入らない。"
@@ -1098,23 +1079,23 @@ msgstr "Stopping, and after restarting the Mac"
 #: src/run.md
 msgid ""
 "止めている間、ページは置けず（番号をサーバーが決めるため）、本文も開けない。"
-"止めるのは `container stop pagetray.box`。DB は volume に残る。"
+"止めるのは `container stop artifact-shelf.box`。DB は volume に残る。"
 msgstr ""
 "While it is stopped, pages cannot be put (because the server assigns the "
 "numbers) and bodies cannot be opened. To stop it, run `container stop "
-"pagetray.box`. The DB remains in the volume."
+"artifact-shelf.box`. The DB remains in the volume."
 
 #: src/run.md
 msgid ""
 "Mac を起こし直すと止まったままになる。`container system start` の後に "
-"`container start pagetray.box` を打ち、「確かめる」をする。"
+"`container start artifact-shelf.box` を打ち、「確かめる」をする。"
 msgstr ""
 "After the Mac is restarted, it stays stopped. Run `container system start`, "
-"then `container start pagetray.box`, and do \"Verify\"."
+"then `container start artifact-shelf.box`, and do \"Verify\"."
 
 #: src/run.md
-msgid "volume（`pagetray-data-v1`）は消さない。"
-msgstr "Do not delete the volume (`pagetray-data-v1`)."
+msgid "volume（`artifact-shelf-data-v1`）は消さない。"
+msgstr "Do not delete the volume (`artifact-shelf-data-v1`)."
 
 #: src/run.md
 msgid "版を上げる"
@@ -1122,20 +1103,21 @@ msgstr "Upgrading"
 
 #: src/run.md
 msgid ""
-"[CHANGELOG.md](https://github.com/uraitakahito/pagetray/blob/main/"
+"[CHANGELOG.md](https://github.com/uraitakahito/artifact-shelf/blob/main/"
 "CHANGELOG.md) で、API の形が替わるか・移行の SQL が足されるか・先に上げておく"
 "呼び手があるかを見る（2.1.0 は、言語を付けない頼みの誤りの文が英語に変わるの"
 "で、roster と callboard を先に上げる。移行が足された版は、当てた後に前の版へ"
 "戻せない。1.0.0 から後の server は、自分より新しい版が移行を足した DB では起"
 "きない）。"
 msgstr ""
-"Check [CHANGELOG.md](https://github.com/uraitakahito/pagetray/blob/main/"
-"CHANGELOG.md) to see whether the API shape changes, whether migration SQL is "
-"added, and whether any caller must be upgraded first (in 2.1.0 the error "
-"messages for requests that name no language change to English, so upgrade "
-"roster and callboard first. A version that adds migrations cannot be rolled "
-"back to the previous version once they are applied. Servers from 1.0.0 on do "
-"not start on a database to which a newer version has added migrations)."
+"Check [CHANGELOG.md](https://github.com/uraitakahito/artifact-shelf/blob/"
+"main/CHANGELOG.md) to see whether the API shape changes, whether migration "
+"SQL is added, and whether any caller must be upgraded first (in 2.1.0 the "
+"error messages for requests that name no language change to English, so "
+"upgrade roster and callboard first. A version that adds migrations cannot be "
+"rolled back to the previous version once they are applied. Servers from "
+"1.0.0 on do not start on a database to which a newer version has added "
+"migrations)."
 
 #: src/run.md
 msgid "新しい版の image を pull し、digest を release の値と見比べる。"
@@ -1149,40 +1131,100 @@ msgstr "Do \"Back up the DB\"."
 
 #: src/run.md
 msgid ""
-"`container stop pagetray.box`・`container delete pagetray.box` の後、新しい版"
-"で「起こす」の `container run` を打ち、「確かめる」をする（volume はそのまま"
-"付く）。前の名 `pagetray` で動かしている時は、止める・消すを前の名で打つ（起"
-"こすのは、新しい名 `pagetray.box`）。"
+"`container stop artifact-shelf.box`・`container delete artifact-shelf.box` の"
+"後、新しい版で「起こす」の `container run` を打ち、「確かめる」をする"
+"（volume はそのまま付く）。"
 msgstr ""
-"After `container stop pagetray.box` and `container delete pagetray.box`, run "
-"the `container run` from \"Start\" with the new version and do \"Verify\" "
-"(the volume attaches as is). If it is running under the previous name "
-"`pagetray`, stop and delete it under the previous name (and start it under "
-"the new name `pagetray.box`)."
+"After `container stop artifact-shelf.box` and `container delete artifact-"
+"shelf.box`, run the `container run` from \"Start\" with the new version and "
+"do \"Verify\" (the volume attaches as is)."
 
 #: src/run.md
 msgid ""
-"駄目なら、`container delete pagetray.box` の後、前の版で `container run` を打"
-"つ（移行が足されていなければ、同じ volume で起きる。足されていたら、3 の写し"
-"から戻す）。"
+"駄目なら、`container delete artifact-shelf.box` の後、前の版で `container "
+"run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、"
+"3 の写しから戻す）。"
 msgstr ""
-"If it fails, run `container delete pagetray.box` and then `container run` "
-"with the previous version (if no migrations were added, it starts with the "
-"same volume. If they were, restore from the backup taken in step 3)."
+"If it fails, run `container delete artifact-shelf.box` and then `container "
+"run` with the previous version (if no migrations were added, it starts with "
+"the same volume. If they were, restore from the backup taken in step 3)."
 
 #: src/run.md
 msgid "古い image は `container image delete` で消す。"
 msgstr "Delete old images with `container image delete`."
 
+#: src/run.md
+msgid "pagetray の DB から移る"
+msgstr "Moving from the pagetray DB"
+
+#: src/run.md
+msgid ""
+"pagetray（2.1.1 まで）が置いたページと file を、artifact-shelf に移す時（1 度"
+"だけ）。メッセージの記録は移さない（pagetray に残す）。"
+msgstr ""
+"When moving the pages and files that pagetray (up to 2.1.1) holds into "
+"artifact-shelf (only once). Message records are not moved (they stay in "
+"pagetray)."
+
+#: src/run.md
+msgid ""
+"戻すための控えに、pagetray で「DB の写しを取る」をする（同じ `GET /api/"
+"backup`）。動いている間の写しなので、移すのには使わない（止めるまでに置かれた"
+"物が入らない）。"
+msgstr ""
+"As a copy to roll back to, do \"Take a copy of the DB\" on pagetray (the same "
+"`GET /api/backup`). It is a copy taken while the server runs, so do not use it "
+"for the move (anything placed before the stop would be missing)."
+
+#: src/run.md
+msgid ""
+"pagetray の container を止めて消す（volume は残す。pagetray の動かし方は、"
+"pagetray の docs）。ここから、ページは置けない。"
+msgstr ""
+"Stop and delete the pagetray container (keep its volume; how to run pagetray "
+"is in pagetray's docs). From here on, pages cannot be placed."
+
+#: src/run.md
+msgid ""
+"`container volume create artifact-shelf-data-v1` の後、shell のある image を"
+"借りて、pagetray の volume を読むだけ（`:ro`）で付け、`pages.db`（と `-wal`・"
+"`-shm` があれば一緒に）を写す:"
+msgstr ""
+"After `container volume create artifact-shelf-data-v1`, borrow an image with "
+"a shell, attach pagetray's volume read-only (`:ro`), and copy `pages.db` "
+"(together with `-wal` and `-shm` if they exist):"
+
+#: src/run.md
+msgid "'cp /old/pages.db* /new/'"
+msgstr "'cp /old/pages.db* /new/'"
+
+#: src/run.md
+msgid ""
+"「起こす」の `container run` で起こし、「確かめる」をする。起きる時に、移行 "
+"0003 が表 `messages` を外す（ページ・file・送り手の行は残る。[DB の作り]"
+"(db.md)）。"
+msgstr ""
+"Start it with the `container run` from \"Start\" and do \"Verify\". On "
+"start, migration 0003 drops the table `messages` (the page, file, and sender "
+"rows remain; see [DB schema](db.md))."
+
+#: src/run.md
+msgid ""
+"pagetray は、新しい口（`127.0.0.1:8806`）で、自分の volume の写しから起こし直"
+"す（pagetray の docs）。"
+msgstr ""
+"Restart pagetray on its new port (`127.0.0.1:8806`) from a copy of its own "
+"volume (pagetray's docs)."
+
 #: src/cli.md
 msgid ""
-"`pagetray` は、置き場を端末から操作する命令。置き場の API（[API の仕様]"
+"`artifact-shelf` は、置き場を端末から操作する命令。置き場の API（[API の仕様]"
 "(api.md)）を HTTP で呼ぶ。相手は、この Mac の中（`127.0.0.1`）の置き場だけ"
 "で、認証も設定の file も無い。"
 msgstr ""
-"`pagetray` is a command for operating the store from a terminal. It calls "
-"the store's API ([API specification](api.md)) over HTTP. It only talks to a "
-"store on this Mac (`127.0.0.1`); there is no authentication and no "
+"`artifact-shelf` is a command for operating the store from a terminal. It "
+"calls the store's API ([API specification](api.md)) over HTTP. It only talks "
+"to a store on this Mac (`127.0.0.1`); there is no authentication and no "
 "configuration file."
 
 #: src/cli.md
@@ -1202,8 +1244,8 @@ msgid "\"$(mktemp -d)\""
 msgstr "\"$(mktemp -d)\""
 
 #: src/cli.md
-msgid "'pagetray-v<version>-aarch64-apple-darwin.tar.gz*'"
-msgstr "'pagetray-v<version>-aarch64-apple-darwin.tar.gz*'"
+msgid "'artifact-shelf-v<version>-aarch64-apple-darwin.tar.gz*'"
+msgstr "'artifact-shelf-v<version>-aarch64-apple-darwin.tar.gz*'"
 
 #: src/cli.md
 msgid ""
@@ -1216,17 +1258,18 @@ msgstr ""
 #: src/cli.md
 msgid ""
 "Rust があれば、source からも入る: `cargo install --git https://github.com/"
-"uraitakahito/pagetray --tag v<version> --locked pagetray`（package の名。入る"
-"命令も `pagetray`）。"
+"uraitakahito/artifact-shelf --tag v<version> --locked artifact-shelf`"
+"（package の名。入る命令も `artifact-shelf`）。"
 msgstr ""
 "If you have Rust, you can also install from source: `cargo install --git "
-"https://github.com/uraitakahito/pagetray --tag v<version> --locked pagetray` "
-"(the package name; the installed command is also `pagetray`)."
+"https://github.com/uraitakahito/artifact-shelf --tag v<version> --locked "
+"artifact-shelf` (the package name; the installed command is also `artifact-"
+"shelf`)."
 
 #: src/cli.md
-msgid "消す時は `rm ~/.local/bin/pagetray`。ほかに置く file は無い。"
+msgid "消す時は `rm ~/.local/bin/artifact-shelf`。ほかに置く file は無い。"
 msgstr ""
-"To remove it, run `rm ~/.local/bin/pagetray`. It places no other files."
+"To remove it, run `rm ~/.local/bin/artifact-shelf`. It places no other files."
 
 #: src/cli.md
 msgid "命令"
@@ -1237,8 +1280,8 @@ msgid "すること"
 msgstr "What it does"
 
 #: src/cli.md
-msgid "`pagetray status`"
-msgstr "`pagetray status`"
+msgid "`artifact-shelf status`"
+msgstr "`artifact-shelf status`"
 
 #: src/cli.md
 msgid ""
@@ -1249,16 +1292,16 @@ msgstr ""
 "(`GetHealth`; `--json` gives `url`, `server`, and `cli`)"
 
 #: src/cli.md
-msgid "`pagetray page list`"
-msgstr "`pagetray page list`"
+msgid "`artifact-shelf page list`"
+msgstr "`artifact-shelf page list`"
 
 #: src/cli.md
 msgid "ページを絞って探す（`ListPages`。新しい順）"
 msgstr "Finds pages with filters (`ListPages`; newest first)"
 
 #: src/cli.md
-msgid "`pagetray page view <page>`"
-msgstr "`pagetray page view <page>`"
+msgid "`artifact-shelf page view <page>`"
+msgstr "`artifact-shelf page view <page>`"
 
 #: src/cli.md
 msgid ""
@@ -1268,8 +1311,8 @@ msgstr ""
 "browser, `-o <file>` writes it to a file"
 
 #: src/cli.md
-msgid "`pagetray page put <file>`"
-msgstr "`pagetray page put <file>`"
+msgid "`artifact-shelf page put <file>`"
+msgstr "`artifact-shelf page put <file>`"
 
 #: src/cli.md
 msgid "ページを置く（`CreatePage`。`-` は stdin）。置いたページの URL を出す"
@@ -1278,16 +1321,16 @@ msgstr ""
 "page"
 
 #: src/cli.md
-msgid "`pagetray page delete <page>…`"
-msgstr "`pagetray page delete <page>…`"
+msgid "`artifact-shelf page delete <page>…`"
+msgstr "`artifact-shelf page delete <page>…`"
 
 #: src/cli.md
 msgid "ページを消す（`DeletePages`。戻せない。`--yes` の時だけ）"
 msgstr "Deletes pages (`DeletePages`; cannot be undone; only with `--yes`)"
 
 #: src/cli.md
-msgid "`pagetray page reply <page>`"
-msgstr "`pagetray page reply <page>`"
+msgid "`artifact-shelf page reply <page>`"
+msgstr "`artifact-shelf page reply <page>`"
 
 #: src/cli.md
 msgid ""
@@ -1298,16 +1341,16 @@ msgstr ""
 "answered`, `--on`"
 
 #: src/cli.md
-msgid "`pagetray page watch`"
-msgstr "`pagetray page watch`"
+msgid "`artifact-shelf page watch`"
+msgstr "`artifact-shelf page watch`"
 
 #: src/cli.md
 msgid "ページが置かれるたびに 1 行出す（`GET /api/events`）"
 msgstr "Prints one line each time a page is stored (`GET /api/events`)"
 
 #: src/cli.md
-msgid "`pagetray file list`"
-msgstr "`pagetray file list`"
+msgid "`artifact-shelf file list`"
+msgstr "`artifact-shelf file list`"
 
 #: src/cli.md
 msgid "file（画像・PDF・字の file）を絞って探す（`ListFiles`。新しい順）"
@@ -1316,8 +1359,8 @@ msgstr ""
 "first)"
 
 #: src/cli.md
-msgid "`pagetray file view <file>`"
-msgstr "`pagetray file view <file>`"
+msgid "`artifact-shelf file view <file>`"
+msgstr "`artifact-shelf file view <file>`"
 
 #: src/cli.md
 msgid "file の中身を出す（手の道）。`-o <file>` で file に"
@@ -1326,8 +1369,8 @@ msgstr ""
 "a file"
 
 #: src/cli.md
-msgid "`pagetray file put <file>`"
-msgstr "`pagetray file put <file>`"
+msgid "`artifact-shelf file put <file>`"
+msgstr "`artifact-shelf file put <file>`"
 
 #: src/cli.md
 msgid ""
@@ -1337,16 +1380,16 @@ msgstr ""
 "reference to use from a page"
 
 #: src/cli.md
-msgid "`pagetray file delete <file>…`"
-msgstr "`pagetray file delete <file>…`"
+msgid "`artifact-shelf file delete <file>…`"
+msgstr "`artifact-shelf file delete <file>…`"
 
 #: src/cli.md
 msgid "file を消す（`DeleteFiles`。戻せない。`--yes` の時だけ）"
 msgstr "Deletes files (`DeleteFiles`; cannot be undone; only with `--yes`)"
 
 #: src/cli.md
-msgid "`pagetray backup -o <file>`"
-msgstr "`pagetray backup -o <file>`"
+msgid "`artifact-shelf backup -o <file>`"
+msgstr "`artifact-shelf backup -o <file>`"
 
 #: src/cli.md
 msgid "DB の写し（SQLite の file 1 つ）を取る（`GET /api/backup`。手の道）"
@@ -1355,8 +1398,8 @@ msgstr ""
 "written route)"
 
 #: src/cli.md
-msgid "`pagetray api <path>`"
-msgstr "`pagetray api <path>`"
+msgid "`artifact-shelf api <path>`"
+msgstr "`artifact-shelf api <path>`"
 
 #: src/cli.md
 msgid ""
@@ -1367,8 +1410,8 @@ msgstr ""
 "<name>=<value>`, `--input <file>`, `--content-type <type>`"
 
 #: src/cli.md
-msgid "`pagetray completion <shell>`"
-msgstr "`pagetray completion <shell>`"
+msgid "`artifact-shelf completion <shell>`"
+msgstr "`artifact-shelf completion <shell>`"
 
 #: src/cli.md
 msgid "shell の補完の script を出す（`bash`・`zsh`・`fish` など）"
@@ -1463,12 +1506,13 @@ msgstr "Storing (`page put`)"
 
 #: src/cli.md
 msgid ""
-"`--project`（か環境変数 `PAGETRAY_PROJECT`）・`--key`・`--kind` が要る。"
-"project を今いる folder から勝手に決めることは無い（置き間違いを防ぐため）。"
+"`--project`（か環境変数 `ARTIFACT_SHELF_PROJECT`）・`--key`・`--kind` が要"
+"る。project を今いる folder から勝手に決めることは無い（置き間違いを防ぐた"
+"め）。"
 msgstr ""
-"`--project` (or the environment variable `PAGETRAY_PROJECT`), `--key`, and "
-"`--kind` are required. The project is never decided from the current folder "
-"on its own (to prevent storing into the wrong place)."
+"`--project` (or the environment variable `ARTIFACT_SHELF_PROJECT`), `--key`, "
+"and `--kind` are required. The project is never decided from the current "
+"folder on its own (to prevent storing into the wrong place)."
 
 #: src/cli.md
 msgid ""
@@ -1480,11 +1524,11 @@ msgstr ""
 
 #: src/cli.md
 msgid ""
-"置く人の役割は `--role`（か `PAGETRAY_ROLE`。既定は `human`）、居場所は `--"
-"workspace`。"
+"置く人の役割は `--role`（か `ARTIFACT_SHELF_ROLE`。既定は `human`）、居場所"
+"は `--workspace`。"
 msgstr ""
-"The role of the person storing is `--role` (or `PAGETRAY_ROLE`; default "
-"`human`), and their workspace is `--workspace`."
+"The role of the person storing is `--role` (or `ARTIFACT_SHELF_ROLE`; "
+"default `human`), and their workspace is `--workspace`."
 
 #: src/cli.md
 msgid ""
@@ -1586,10 +1630,11 @@ msgstr ""
 #: src/cli.md
 msgid ""
 "`-` で始まる project の名（`roster` の project の名）は、URL で書くか、`--` "
-"の後ろに書く: `pagetray page delete --yes -- -Users-me-x/AI-22/plan-1`。"
+"の後ろに書く: `artifact-shelf page delete --yes -- -Users-me-x/AI-22/"
+"plan-1`。"
 msgstr ""
 "Write a project name that starts with `-` (the project names of `roster`) as "
-"a URL, or after `--`: `pagetray page delete --yes -- -Users-me-x/AI-22/"
+"a URL, or after `--`: `artifact-shelf page delete --yes -- -Users-me-x/AI-22/"
 "plan-1`."
 
 #: src/cli.md
@@ -1600,16 +1645,16 @@ msgstr ""
 
 #: src/cli.md
 msgid ""
-"**`PAGETRAY_NO_DELETE`**: この環境変数が付いていると（空と `0` のほか）、"
-"`page delete`・`file delete` と `api` の `DELETE` は、何もせずに code 1 で止"
-"まる。置き場は、だれが消してよいかを見ない。消してよい人を呼ぶ側が決める時"
-"に、これを使う（`roster` は、担当を起こす時に付ける）。"
+"**`ARTIFACT_SHELF_NO_DELETE`**: この環境変数が付いていると（空と `0` のほ"
+"か）、`page delete`・`file delete` と `api` の `DELETE` は、何もせずに code "
+"1 で止まる。置き場は、だれが消してよいかを見ない。消してよい人を呼ぶ側が決め"
+"る時に、これを使う（`roster` は、担当を起こす時に付ける）。"
 msgstr ""
-"**`PAGETRAY_NO_DELETE`**: When this environment variable is set (to anything "
-"other than empty or `0`), `page delete`, `file delete`, and `DELETE` through "
-"`api` stop with exit code 1 without doing anything. The store does not check "
-"who may delete. Use this when the caller decides who may delete (`roster` "
-"sets it when it starts a role)."
+"**`ARTIFACT_SHELF_NO_DELETE`**: When this environment variable is set (to "
+"anything other than empty or `0`), `page delete`, `file delete`, and "
+"`DELETE` through `api` stop with exit code 1 without doing anything. The "
+"store does not check who may delete. Use this when the caller decides who "
+"may delete (`roster` sets it when it starts a role)."
 
 #: src/cli.md
 msgid "新着を待つ（`page watch`）"
@@ -1674,11 +1719,11 @@ msgstr ""
 
 #: src/cli.md
 msgid ""
-"**置く**（`file put <file>`）: `--project`（か `PAGETRAY_PROJECT`）と `--"
-"key` が要る。役割と居場所は `page put` と同じ。"
+"**置く**（`file put <file>`）: `--project`（か `ARTIFACT_SHELF_PROJECT`）と "
+"`--key` が要る。役割と居場所は `page put` と同じ。"
 msgstr ""
-"**Store** (`file put <file>`): `--project` (or `PAGETRAY_PROJECT`) and `--"
-"key` are required. The role and workspace work as in `page put`."
+"**Store** (`file put <file>`): `--project` (or `ARTIFACT_SHELF_PROJECT`) and "
+"`--key` are required. The role and workspace work as in `page put`."
 
 #: src/cli.md
 msgid ""
@@ -1775,14 +1820,14 @@ msgid ""
 "し、`--yes` を付けた時だけ消す。消す先は、file の名指し（いくつでも）か、`--"
 "project <name> [--key <key> [--name <語>.<拡張子>]]`（`--name` は、その名のど"
 "の番号も）。ページを消しても file は消えず、file を消してもページは消えない。"
-"`PAGETRAY_NO_DELETE` が付いていれば、何もせずに code 1 で止まる。"
+"`ARTIFACT_SHELF_NO_DELETE` が付いていれば、何もせずに code 1 で止まる。"
 msgstr ""
 "**Delete** (`file delete`): As with `page delete`, it first lists the files "
 "to delete, and deletes only with `--yes`. The target is either files named "
 "on the command line (any number) or `--project <name> [--key <key> [--name "
 "<stem>.<ext>]]` (`--name` matches every number of that name). Deleting a "
 "page does not delete files, and deleting a file does not delete pages. If "
-"`PAGETRAY_NO_DELETE` is set, it stops with exit code 1 without doing "
+"`ARTIFACT_SHELF_NO_DELETE` is set, it stops with exit code 1 without doing "
 "anything."
 
 #: src/cli.md
@@ -1868,8 +1913,8 @@ msgid "`--url`"
 msgstr "`--url`"
 
 #: src/cli.md
-msgid "`PAGETRAY_URL`"
-msgstr "`PAGETRAY_URL`"
+msgid "`ARTIFACT_SHELF_URL`"
+msgstr "`ARTIFACT_SHELF_URL`"
 
 #: src/cli.md
 msgid "`http://127.0.0.1:8801`"
@@ -1884,8 +1929,8 @@ msgid "`--lang`"
 msgstr "`--lang`"
 
 #: src/cli.md
-msgid "`PAGETRAY_LANG`"
-msgstr "`PAGETRAY_LANG`"
+msgid "`ARTIFACT_SHELF_LANG`"
+msgstr "`ARTIFACT_SHELF_LANG`"
 
 #: src/cli.md
 msgid "環境の言語（無ければ英語）"
@@ -1902,8 +1947,8 @@ msgid "`--project`"
 msgstr "`--project`"
 
 #: src/cli.md
-msgid "`PAGETRAY_PROJECT`"
-msgstr "`PAGETRAY_PROJECT`"
+msgid "`ARTIFACT_SHELF_PROJECT`"
+msgstr "`ARTIFACT_SHELF_PROJECT`"
 
 #: src/cli.md
 msgid "無し"
@@ -1918,8 +1963,8 @@ msgid "`--role`"
 msgstr "`--role`"
 
 #: src/cli.md
-msgid "`PAGETRAY_ROLE`"
-msgstr "`PAGETRAY_ROLE`"
+msgid "`ARTIFACT_SHELF_ROLE`"
+msgstr "`ARTIFACT_SHELF_ROLE`"
 
 #: src/cli.md
 msgid "`human`"
@@ -1930,8 +1975,8 @@ msgid "`page put`・`file put` で置く人の役割"
 msgstr "Role of the person storing with `page put` and `file put`"
 
 #: src/cli.md
-msgid "`PAGETRAY_NO_DELETE`"
-msgstr "`PAGETRAY_NO_DELETE`"
+msgid "`ARTIFACT_SHELF_NO_DELETE`"
+msgstr "`ARTIFACT_SHELF_NO_DELETE`"
 
 #: src/cli.md
 msgid "付いていれば、消す命令を止める"
@@ -1971,41 +2016,41 @@ msgstr "ja"
 
 #: src/cli.md
 msgid ""
-"**決め方**: 旗 `--lang <ja|en>` → 環境変数 `PAGETRAY_LANG` → `LC_ALL` → "
-"`LC_MESSAGES` → `LANG` の順に見て、初めの空でない値で決める。`ja_JP.UTF-8` "
+"**決め方**: 旗 `--lang <ja|en>` → 環境変数 `ARTIFACT_SHELF_LANG` → `LC_ALL` "
+"→ `LC_MESSAGES` → `LANG` の順に見て、初めの空でない値で決める。`ja_JP.UTF-8` "
 "は `ja`、`en_US.UTF-8` は `en`。`C`・`POSIX`（`C.UTF-8` も）は英語。**どれも"
 "無い・`ja`・`en` のどちらでもなければ、英語**（2.0.0 までは、いつも日本語）。"
 "GNU の `LANGUAGE` は見ない。"
 msgstr ""
 "**How it is decided**: The flag `--lang <ja|en>`, then the environment "
-"variables `PAGETRAY_LANG`, `LC_ALL`, `LC_MESSAGES`, and `LANG` are looked at "
-"in this order, and the first non-empty value decides. `ja_JP.UTF-8` means "
-"`ja`, and `en_US.UTF-8` means `en`. `C` and `POSIX` (and `C.UTF-8`) mean "
-"English. **If none is set, or the value is neither `ja` nor `en`, the "
-"language is English** (up to 2.0.0 it was always Japanese). GNU's `LANGUAGE` "
-"is not looked at."
+"variables `ARTIFACT_SHELF_LANG`, `LC_ALL`, `LC_MESSAGES`, and `LANG` are "
+"looked at in this order, and the first non-empty value decides. "
+"`ja_JP.UTF-8` means `ja`, and `en_US.UTF-8` means `en`. `C` and `POSIX` (and "
+"`C.UTF-8`) mean English. **If none is set, or the value is neither `ja` nor "
+"`en`, the language is English** (up to 2.0.0 it was always Japanese). GNU's "
+"`LANGUAGE` is not looked at."
 
 #: src/cli.md
 msgid ""
-"**`PAGETRAY_LANG` に書くのは、言語 1 つ**（`ja` か `en`）。`ja,en` のような並"
-"びは書けない（どちらでもない値として、英語になる）。`--lang` に `ja`・`en` の"
-"ほかを書くと code 2。"
+"**`ARTIFACT_SHELF_LANG` に書くのは、言語 1 つ**（`ja` か `en`）。`ja,en` のよ"
+"うな並びは書けない（どちらでもない値として、英語になる）。`--lang` に `ja`・"
+"`en` のほかを書くと code 2。"
 msgstr ""
-"**`PAGETRAY_LANG` takes a single language** (`ja` or `en`). A list such as "
-"`ja,en` cannot be written (it counts as a value that is neither, so the "
-"language is English). Any value other than `ja` or `en` for `--lang` is exit "
-"code 2."
+"**`ARTIFACT_SHELF_LANG` takes a single language** (`ja` or `en`). A list "
+"such as `ja,en` cannot be written (it counts as a value that is neither, so "
+"the language is English). Any value other than `ja` or `en` for `--lang` is "
+"exit code 2."
 
 #: src/cli.md
 msgid ""
-"**`--lang` は、命令の前に書く**（`pagetray --lang en page view …`）。命令の後"
-"ろに書いても効くが、`-` で始まる値を取れる位置の値（`page view`・`file "
+"**`--lang` は、命令の前に書く**（`artifact-shelf --lang en page view …`）。命"
+"令の後ろに書いても効くが、`-` で始まる値を取れる位置の値（`page view`・`file "
 "view`・`page reply` の `<page>`・`<file>`）のすぐ後ろに書いた `--lang` は、"
 "help と出力の言語に効かないことがある。違うのは字の言語だけで、置く・消す物は"
 "変わらない。"
 msgstr ""
-"**Write `--lang` before the command** (`pagetray --lang en page view …`). It "
-"also works after the command, but a `--lang` written right after a "
+"**Write `--lang` before the command** (`artifact-shelf --lang en page view …"
+"`). It also works after the command, but a `--lang` written right after a "
 "positional value that may start with `-` (the `<page>` or `<file>` of `page "
 "view`, `file view`, and `page reply`) may not take effect on the language of "
 "the help and the output. Only the language of the text differs; what is "
@@ -2046,8 +2091,8 @@ msgstr ""
 "text in the language in effect when the script was generated."
 
 #: src/cli.md
-msgid "`roster` は、担当の席に `PAGETRAY_LANG=ja` を渡す。"
-msgstr "`roster` passes `PAGETRAY_LANG=ja` to the roles it starts."
+msgid "`roster` は、担当の席に `ARTIFACT_SHELF_LANG=ja` を渡す。"
+msgstr "`roster` passes `ARTIFACT_SHELF_LANG=ja` to the roles it starts."
 
 #: src/cli.md
 msgid "呼び方"
@@ -2056,11 +2101,11 @@ msgstr "How it calls the store"
 #: src/cli.md
 msgid ""
 "生成した操作（`GetHealth`・`ListPages` などの定義の道）は、定義から作った "
-"client（`crates/pagetray-client/`）で呼ぶ。"
+"client（`crates/artifact-shelf-client/`）で呼ぶ。"
 msgstr ""
 "Generated operations (the modeled routes such as `GetHealth` and "
 "`ListPages`) are called with the client generated from the model (`crates/"
-"pagetray-client/`)."
+"artifact-shelf-client/`)."
 
 #: src/cli.md
 msgid ""
@@ -2154,13 +2199,13 @@ msgstr "`1`"
 #: src/cli.md
 msgid ""
 "置き場が断った（`4xx`・`5xx`。無いページ `404`・消したページ `410` を含む）。"
-"file に書けない時・`PAGETRAY_NO_DELETE` で止めた時・`file put` が置く前に止め"
-"た時（`--reviewed` が無い・秘密の形がある）も"
+"file に書けない時・`ARTIFACT_SHELF_NO_DELETE` で止めた時・`file put` が置く前"
+"に止めた時（`--reviewed` が無い・秘密の形がある）も"
 msgstr ""
 "The store refused (`4xx`, `5xx`; including `404` for a missing page and "
 "`410` for a deleted page). Also when a file cannot be written, when "
-"`PAGETRAY_NO_DELETE` stopped the command, and when `file put` stopped before "
-"storing (no `--reviewed`, or a secret pattern was found)"
+"`ARTIFACT_SHELF_NO_DELETE` stopped the command, and when `file put` stopped "
+"before storing (no `--reviewed`, or a secret pattern was found)"
 
 #: src/cli.md
 msgid "`2`"
@@ -2243,40 +2288,42 @@ msgstr "Relation to `roster page`"
 msgid ""
 "`roster` を使う project では、担当は `roster page`（put・path・list・delete）"
 "を使う。`roster page` は、project・Key・役割・控えの folder・消してよい人とい"
-"う `roster` の決まりを持ち、同じ API を呼ぶ。`pagetray` は、その決まりを持た"
-"ない道具で、`roster` を通さない場面（人の手元・`roster` の project でない "
-"folder）で使う。どちらで置いたページも、同じ置き場に入り、どちらからも探せ"
+"う `roster` の決まりを持ち、同じ API を呼ぶ。`artifact-shelf` は、その決まり"
+"を持たない道具で、`roster` を通さない場面（人の手元・`roster` の project でな"
+"い folder）で使う。どちらで置いたページも、同じ置き場に入り、どちらからも探せ"
 "る。"
 msgstr ""
 "In a project that uses `roster`, roles use `roster page` (put, path, list, "
 "delete). `roster page` carries the rules of `roster` (project, Key, role, "
-"the local copy folder, and who may delete) and calls the same API. "
-"`pagetray` is a tool without those rules, used where `roster` is not "
-"involved (at a person's terminal, or in a folder that is not a `roster` "
-"project). Pages stored with either one go into the same store and can be "
-"found from both."
+"the local copy folder, and who may delete) and calls the same API. `artifact-"
+"shelf` is a tool without those rules, used where `roster` is not involved "
+"(at a person's terminal, or in a folder that is not a `roster` project). "
+"Pages stored with either one go into the same store and can be found from "
+"both."
 
 #: src/api.md
 msgid ""
-"pagetray を呼ぶ側（`roster page`・[CLI](cli.md) の `pagetray` など）が頼って"
-"よい形を書く。API は Smithy の定義（`model/model/pagetray.smithy`。名前空間 "
-"`ai.pagetray`）から作る。protocol は `aws.protocols#restJson1`。"
+"artifact-shelf を呼ぶ側（`roster page`・[CLI](cli.md) の `artifact-shelf` な"
+"ど）が頼ってよい形を書く。API は Smithy の定義（`model/model/artifact-"
+"shelf.smithy`。名前空間 `ai.artifactshelf`）から作る。protocol は "
+"`aws.protocols#restJson1`。"
 msgstr ""
-"This chapter describes the shapes that callers of pagetray (`roster page`, "
-"the `pagetray` command of the [CLI](cli.md), and so on) may rely on. The API "
-"is built from the Smithy model (`model/model/pagetray.smithy`; namespace "
-"`ai.pagetray`). The protocol is `aws.protocols#restJson1`."
+"This chapter describes the shapes that callers of artifact-shelf (`roster "
+"page`, the `artifact-shelf` command of the [CLI](cli.md), and so on) may "
+"rely on. The API is built from the Smithy model (`model/model/artifact-"
+"shelf.smithy`; namespace `ai.artifactshelf`). The protocol is "
+"`aws.protocols#restJson1`."
 
 #: src/api.md
 msgid ""
-"守るのは、データ（ページと file の行・番号・消した番号・メッセージの記録）"
-"と、そこから決まる振る舞い（番号は 2 度使わない・消したページは 410・本文は置"
-"いたままの byte で返す など）と、ページと file の URL の形。"
+"守るのは、データ（ページと file の行・番号・消した番号）と、そこから決まる振"
+"る舞い（番号は 2 度使わない・消したページは 410・本文は置いたままの byte で返"
+"す など）と、ページと file の URL の形。"
 msgstr ""
-"What is kept is the data (the rows of pages and files, their numbers, the "
-"removed numbers, and the message records), the behavior that follows from it "
-"(a number is never used twice, a removed page is 410, a body comes back byte "
-"for byte as it was put, and so on), and the shape of the page and file URLs."
+"What is kept is the data (the rows of pages and files, their numbers, and "
+"the removed numbers), the behavior that follows from it (a number is never "
+"used twice, a removed page is 410, a body comes back byte for byte as it was "
+"put, and so on), and the shape of the page and file URLs."
 
 #: src/api.md
 msgid "共通の決まり"
@@ -2289,7 +2336,7 @@ msgid ""
 "castlist の定義の `ai.common` を、castlist の release の tag で固めて取る（下"
 "の「定義の取り方」）。"
 msgstr ""
-"pagetray follows the same rules as \"[Common rules](https://"
+"artifact-shelf follows the same rules as \"[Common rules](https://"
 "uraitakahito.github.io/castlist/api.html)\" in castlist's API. The common "
 "shapes (errors, time, paging) are castlist's `ai.common`, fetched and pinned "
 "at a castlist release tag (see \"How the model is fetched\" below)."
@@ -2331,10 +2378,10 @@ msgstr "Names of fields and parameters"
 #: src/api.md
 msgid ""
 "camelCase（`createdAt`・`askedAt`・`answeredAt`・`waitsOn`・`actorIssuer`・"
-"`actorRef`・`sentAt`・`deliveredAt`・`replyTo`・`maxResults`・`nextToken`）"
+"`actorRef`・`maxResults`・`nextToken`）"
 msgstr ""
 "camelCase (`createdAt`, `askedAt`, `answeredAt`, `waitsOn`, `actorIssuer`, "
-"`actorRef`, `sentAt`, `deliveredAt`, `replyTo`, `maxResults`, `nextToken`)"
+"`actorRef`, `maxResults`, `nextToken`)"
 
 #: src/api.md
 msgid "時刻"
@@ -2358,9 +2405,9 @@ msgstr "Errors"
 #: src/api.md
 msgid ""
 "定義に書いた型だけ: 400 `ValidationException`・404 `NotFound`・409 "
-"`Conflict`・410 `Gone`・415 `UnsupportedMediaType`（`ai.pagetray` の型。file "
-"の種類を受けない。下の「file を置く」）・500 `InternalError`（server の中の失"
-"敗。訳は記録に書き、答えは決まった字。`@retryable` は付けない）・503 "
+"`Conflict`・410 `Gone`・415 `UnsupportedMediaType`（`ai.artifactshelf` の型。"
+"file の種類を受けない。下の「file を置く」）・500 `InternalError`（server の"
+"中の失敗。訳は記録に書き、答えは決まった字。`@retryable` は付けない）・503 "
 "`Unavailable`（混んでいる・時間切れ・呼ぶ先の castlist が答えない。"
 "`@retryable`）。守りの層が断る 403 `Forbidden`・413 `PayloadTooLarge`・503 "
 "`Unavailable` は、service の `errors` に置き、どの操作の誤りにも入る。生成し"
@@ -2371,7 +2418,7 @@ msgid ""
 msgstr ""
 "Only the types written in the model: 400 `ValidationException`, 404 "
 "`NotFound`, 409 `Conflict`, 410 `Gone`, 415 `UnsupportedMediaType` (a type "
-"of `ai.pagetray`; the file type is not accepted; see \"Putting a file\" "
+"of `ai.artifactshelf`; the file type is not accepted; see \"Putting a file\" "
 "below), 500 `InternalError` (a failure inside the server; the reason goes to "
 "the log and the response is a fixed message; no `@retryable`), 503 "
 "`Unavailable` (busy, timed out, or castlist not answering; `@retryable`). "
@@ -2450,13 +2497,8 @@ msgid "状態の数"
 msgstr "Status codes"
 
 #: src/api.md
-msgid ""
-"決まっている物は `@http` の `code`（置けば 201）。答えで替わる物だけ "
-"`@httpResponseCode`（`PutMessage` の 201・200）"
-msgstr ""
-"A fixed one is the `code` of `@http` (201 on a put). Only a code that "
-"depends on the outcome uses `@httpResponseCode` (the 201 and 200 of "
-"`PutMessage`)"
+msgid "`@http` の `code`（置けば 201）"
+msgstr "The `code` of `@http` (201 for a put)"
 
 #: src/api.md
 msgid "決まった字の欄"
@@ -2464,14 +2506,14 @@ msgstr "Fields with fixed values"
 
 #: src/api.md
 msgid ""
-"`waitsOn`・`verdict`・`reply`・メッセージの記録の `state` などは、enum でな"
-"く `@pattern` の字で書く（castlist と同じ訳: codegen-server 0.1.40 の作る "
-"protocol の試験が、要る enum を空の字から作って落ちる）"
+"`waitsOn`・`verdict`・`reply` などは、enum でなく `@pattern` の字で書く"
+"（castlist と同じ訳: codegen-server 0.1.40 の作る protocol の試験が、要る "
+"enum を空の字から作って落ちる）"
 msgstr ""
-"`waitsOn`, `verdict`, `reply`, the `state` of a message record and the like "
-"are written as `@pattern` strings, not enums (for the same reason as "
-"castlist: the protocol tests that codegen-server 0.1.40 generates build a "
-"required enum from an empty string and fail)"
+"`waitsOn`, `verdict`, `reply` and the like are written as `@pattern` "
+"strings, not enums (for the same reason as castlist: the protocol tests that "
+"codegen-server 0.1.40 generates build a required enum from an empty string "
+"and fail)"
 
 #: src/api.md
 msgid "知らない欄と引数"
@@ -2611,39 +2653,6 @@ msgstr "`DeleteFiles`"
 #: src/api.md
 msgid "`DELETE /api/files?project&key&name&n`"
 msgstr "`DELETE /api/files?project&key&name&n`"
-
-#: src/api.md
-msgid "`PutMessage`"
-msgstr "`PutMessage`"
-
-#: src/api.md
-msgid ""
-"`PUT /api/projects/{project}/messages/{id}`（本文は JSON。引数 "
-"`actorIssuer`・`actorRef`）"
-msgstr ""
-"`PUT /api/projects/{project}/messages/{id}` (the body is JSON; parameters "
-"`actorIssuer`, `actorRef`)"
-
-#: src/api.md
-msgid "`ListMessages`"
-msgstr "`ListMessages`"
-
-#: src/api.md
-msgid ""
-"`GET /api/messages`（引数 `project`・`key`・`to`・`from`・`state`・"
-"`heading`・`q`・`sort`・`maxResults`・`nextToken`）"
-msgstr ""
-"`GET /api/messages` (parameters `project`, `key`, `to`, `from`, `state`, "
-"`heading`, `q`, `sort`, `maxResults`, `nextToken`)"
-
-#: src/api.md
-msgid "`GetMessageFacets`"
-msgstr "`GetMessageFacets`"
-
-#: src/api.md
-msgid "`GET /api/messages/facets`（引数 `to`・`from`・`key`。1.2.0 から）"
-msgstr ""
-"`GET /api/messages/facets` (parameters `to`, `from`, `key`; since 1.2.0)"
 
 #: src/api.md
 msgid "`GetPageFacets`"
@@ -2911,35 +2920,35 @@ msgstr "Senders"
 #: src/api.md
 msgid ""
 "付随する id（`actorIssuer`・`actorRef`）を書いて置けば、[castlist]"
-"(glossary.md)（アクターの本当の id と名を持つ、pagetray を動かす機械の別の "
-"container のサーバー）に送り手を聞き、答えと一緒に残す。後から castlist の答"
-"えが変わっても、残した物は変えない。"
+"(glossary.md)（アクターの本当の id と名を持つ、artifact-shelf を動かす機械の"
+"別の container のサーバー）に送り手を聞き、答えと一緒に残す。後から castlist "
+"の答えが変わっても、残した物は変えない。"
 msgstr ""
 "When a page is put with an attached id (`actorIssuer`, `actorRef`), the "
 "store asks [castlist](glossary.md) (a server in another container on the "
-"machine that runs pagetray, holding the true id and name of each actor) for "
-"the sender and records the answer with it. Even if castlist's answer changes "
-"later, what was recorded is not changed."
+"machine that runs artifact-shelf, holding the true id and name of each "
+"actor) for the sender and records the answer with it. Even if castlist's "
+"answer changes later, what was recorded is not changed."
 
 #: src/api.md
 msgid ""
-"castlist の居場所は `PAGETRAY_CASTLIST_URL`（聞く先）。`http://<host>:"
+"castlist の居場所は `ARTIFACT_SHELF_CASTLIST_URL`（聞く先）。`http://<host>:"
 "<port>` の形だけ（後ろの `/` はよい。path・利用者の名・`https://`・port の無"
 "い物・port 0 は、起きる前に断る）。空か無ければ castlist は無い。起こす "
-"binary（`pagetray-server`。下の「起こし方」）が、DB を開く前に "
+"binary（`artifact-shelf-server`。下の「起こし方」）が、DB を開く前に "
 "`Castlist::from_env` で見て、形が違えば止まる。画面の link の頭 "
-"`PAGETRAY_CASTLIST_LINK_URL` は、2.0.0 で画面と一緒に無くした（書いてあっても"
-"読まない。形の違う値でも起きる）。"
+"`ARTIFACT_SHELF_CASTLIST_LINK_URL` は読まない（画面と一緒に無くした。書いて"
+"あっても、形の違う値でも起きる）。"
 msgstr ""
-"castlist's location is `PAGETRAY_CASTLIST_URL` (where to ask). Only the "
-"shape `http://<host>:<port>` is accepted (a trailing `/` is fine; a path, a "
-"user name, `https://`, a missing port, or port 0 is refused before "
+"castlist's location is `ARTIFACT_SHELF_CASTLIST_URL` (where to ask). Only "
+"the shape `http://<host>:<port>` is accepted (a trailing `/` is fine; a "
+"path, a user name, `https://`, a missing port, or port 0 is refused before "
 "starting). If it is empty or absent, there is no castlist. The startup "
-"binary (`pagetray-server`; see \"Starting it\" below) checks it with "
+"binary (`artifact-shelf-server`; see \"Starting it\" below) checks it with "
 "`Castlist::from_env` before opening the DB and stops if the shape is wrong. "
-"The link base for the screens, `PAGETRAY_CASTLIST_LINK_URL`, was removed in "
-"2.0.0 together with the screens (it is not read even if set; the server "
-"starts even with a malformed value)."
+"The link base for the screens, `ARTIFACT_SHELF_CASTLIST_LINK_URL`, is not "
+"read (it went away with the screens; the server starts even if it is set, "
+"even with a malformed value)."
 
 #: src/api.md
 msgid ""
@@ -2947,10 +2956,11 @@ msgid ""
 "[…]}`）を 1 度。castlist の定義から作った client（`crates/castlist-client/`）"
 "で呼ぶ。書く取引を始める前に聞く（castlist を待つ間、書く接続を握らない）。"
 msgstr ""
-"pagetray calls `ResolveActors` (`POST /api/resolve`, body `{\"issuer\":…,"
-"\"refs\":[…]}`) once, with the client generated from castlist's model "
-"(`crates/castlist-client/`). It asks before starting the write transaction "
-"(the write connection is not held while waiting for castlist)."
+"artifact-shelf calls `ResolveActors` (`POST /api/resolve`, body "
+"`{\"issuer\":…,\"refs\":[…]}`) once, with the client generated from "
+"castlist's model (`crates/castlist-client/`). It asks before starting the "
+"write transaction (the write connection is not held while waiting for "
+"castlist)."
 
 #: src/api.md
 msgid ""
@@ -2973,13 +2983,13 @@ msgstr ""
 msgid ""
 "待つのは 1 度に 1 秒（つなぐ・送る・答えを読み終えるまでの全部。client の "
 "`operation_timeout`）。送り直さない（`RetryConfig::disabled()`。castlist の "
-"`Unavailable` は `@retryable` だが、送り直すかは pagetray の呼び手が決め"
-"る）。"
+"`Unavailable` は `@retryable` だが、送り直すかは artifact-shelf の呼び手が決"
+"める）。"
 msgstr ""
 "Each call waits at most 1 second (connecting, sending, and reading the whole "
 "answer; the client's `operation_timeout`). There are no retries "
 "(`RetryConfig::disabled()`; castlist's `Unavailable` is `@retryable`, but "
-"whether to resend is up to pagetray's caller)."
+"whether to resend is up to artifact-shelf's caller)."
 
 #: src/api.md
 msgid ""
@@ -2988,8 +2998,8 @@ msgid ""
 "けない。"
 msgstr ""
 "castlist refuses requests whose `Host` is not 127.0.0.1 or localhost and "
-"write requests with an `Origin`, so pagetray always sends `Host: 127.0.0.1`, "
-"wherever it connects, and never sends `Origin`."
+"write requests with an `Origin`, so artifact-shelf always sends `Host: "
+"127.0.0.1`, wherever it connects, and never sends `Origin`."
 
 #: src/api.md
 msgid ""
@@ -3013,8 +3023,8 @@ msgid "castlist の答え"
 msgstr "castlist's answer"
 
 #: src/api.md
-msgid "pagetray の答え"
-msgstr "pagetray's response"
+msgid "artifact-shelf の答え"
+msgstr "artifact-shelf's response"
 
 #: src/api.md
 msgid "残す物"
@@ -3079,8 +3089,8 @@ msgstr ""
 "the log)"
 
 #: src/api.md
-msgid "castlist が無い（`PAGETRAY_CASTLIST_URL` が空）"
-msgstr "No castlist (`PAGETRAY_CASTLIST_URL` is empty)"
+msgid "castlist が無い（`ARTIFACT_SHELF_CASTLIST_URL` が空）"
+msgstr "No castlist (`ARTIFACT_SHELF_CASTLIST_URL` is empty)"
 
 #: src/api.md
 msgid "201。`sender` は `issuer`・`ref` だけ"
@@ -3122,14 +3132,14 @@ msgstr ""
 
 #: src/api.md
 msgid ""
-"`sender` は `ai.pagetray#Sender`（`actor` は castlist と同じ "
+"`sender` は `ai.artifactshelf#Sender`（`actor` は castlist と同じ "
 "`ai.common#ActorSummary`）。server の骨は、答えにだけ使う形の決まり"
 "（`ActorSummary` の `id`・`kind` の `@pattern`）にも使わない検査の関数を作る"
 "ので、`ci/gen.sh` が骨の `lib.rs` の頭に `#![allow(dead_code)]` を足す。"
 msgstr ""
-"`sender` is `ai.pagetray#Sender` (`actor` is `ai.common#ActorSummary`, the "
-"same as castlist). The server skeleton generates unused validation functions "
-"even for constraints used only in responses (the `@pattern` of "
+"`sender` is `ai.artifactshelf#Sender` (`actor` is `ai.common#ActorSummary`, "
+"the same as castlist). The server skeleton generates unused validation "
+"functions even for constraints used only in responses (the `@pattern` of "
 "`ActorSummary`'s `id` and `kind`), so `ci/gen.sh` adds `#!"
 "[allow(dead_code)]` at the top of the skeleton's `lib.rs`."
 
@@ -3140,13 +3150,13 @@ msgstr "Page record"
 #: src/api.md
 msgid ""
 "`ListPages` の行と、`SetReplyState`・`AddReviewMarks` の答えは、同じページの"
-"記録（`ai.pagetray#Page`。本文と `url` は入らない）。`CreatePage` の答えの欄"
-"（`url`・`Location` のほか）に、返事と印の欄（`PageState`）を足した物。"
+"記録（`ai.artifactshelf#Page`。本文と `url` は入らない）。`CreatePage` の答え"
+"の欄（`url`・`Location` のほか）に、返事と印の欄（`PageState`）を足した物。"
 msgstr ""
 "The rows of `ListPages` and the answers of `SetReplyState` and "
-"`AddReviewMarks` are the same page record (`ai.pagetray#Page`; no body and "
-"no `url`). It is the fields of the `CreatePage` answer (other than `url` and "
-"`Location`) plus the reply and mark fields (`PageState`)."
+"`AddReviewMarks` are the same page record (`ai.artifactshelf#Page`; no body "
+"and no `url`). It is the fields of the `CreatePage` answer (other than `url` "
+"and `Location`) plus the reply and mark fields (`PageState`)."
 
 #: src/api.md
 msgid ""
@@ -3162,10 +3172,10 @@ msgstr ""
 #: src/api.md
 msgid ""
 "送り手は、castlist の答えがあれば `actor` と `resolvedAt` も。castlist の無"
-"い pagetray が置いたページは `issuer`・`ref` だけ。"
+"い artifact-shelf が置いたページは `issuer`・`ref` だけ。"
 msgstr ""
 "The sender also has `actor` and `resolvedAt` when castlist answered. A page "
-"put by a pagetray without castlist has only `issuer` and `ref`."
+"put by a artifact-shelf without castlist has only `issuer` and `ref`."
 
 #: src/api.md
 msgid ""
@@ -3424,12 +3434,11 @@ msgstr "The count per Key. Up to 100, most recently put first"
 #: src/api.md
 msgid ""
 "並びの 1 つは `{\"value\":…,\"count\":…}` で、添える字のある並び（`senders`・"
-"`workspaces`）だけ `note` が付く（無ければ欄ごと無い）。`GetMessageFacets` の"
-"並びと同じ型。"
+"`workspaces`）だけ `note` が付く（無ければ欄ごと無い）。"
 msgstr ""
 "An entry is `{\"value\":…,\"count\":…}`, and only the lists that carry a "
 "note (`senders`, `workspaces`) have `note` (the field is absent when there "
-"is none). It is the same type as the lists of `GetMessageFacets`."
+"is none)."
 
 #: src/api.md
 msgid ""
@@ -4017,16 +4026,17 @@ msgstr ""
 msgid ""
 "415 の型: 生成した層の `UnsupportedMediaTypeException`（操作の決めた "
 "`Content-Type` でない要求。ページの本文が `text/html` でない時など）とは別"
-"に、`ai.pagetray#UnsupportedMediaType`（`@httpError(415)`）を CreateFile の誤"
-"りに置く。呼び手は header `X-Amzn-Errortype` で見分ける（`ai.common` には足さ"
-"ない。file の種類は pagetray だけの決まり）。"
+"に、`ai.artifactshelf#UnsupportedMediaType`（`@httpError(415)`）を "
+"CreateFile の誤りに置く。呼び手は header `X-Amzn-Errortype` で見分ける"
+"（`ai.common` には足さない。file の種類は artifact-shelf だけの決まり）。"
 msgstr ""
 "The 415 type: apart from the generated layer's "
 "`UnsupportedMediaTypeException` (a request whose `Content-Type` is not the "
 "one the operation expects, such as a page body that is not `text/html`), "
-"`ai.pagetray#UnsupportedMediaType` (`@httpError(415)`) is among CreateFile's "
-"errors. Callers tell them apart by the `X-Amzn-Errortype` header (it is not "
-"added to `ai.common`; file types are a pagetray-only rule)."
+"`ai.artifactshelf#UnsupportedMediaType` (`@httpError(415)`) is among "
+"CreateFile's errors. Callers tell them apart by the `X-Amzn-Errortype` "
+"header (it is not added to `ai.common`; file types are a artifact-shelf-only "
+"rule)."
 
 #: src/api.md
 msgid "file を探す（ListFiles）"
@@ -4071,13 +4081,13 @@ msgstr ""
 
 #: src/api.md
 msgid ""
-"行は file の記録（`ai.pagetray#File`。中身と `url` は入らない）。送り手の欄"
-"は、付随する id を書いて置いた時だけ。置いた答えと一覧の行は、`url` のほかは"
-"同じ欄・同じ値。"
+"行は file の記録（`ai.artifactshelf#File`。中身と `url` は入らない）。送り手"
+"の欄は、付随する id を書いて置いた時だけ。置いた答えと一覧の行は、`url` のほ"
+"かは同じ欄・同じ値。"
 msgstr ""
-"Rows are file records (`ai.pagetray#File`; no contents and no `url`). The "
-"sender field only when attached ids were given at put time. The put answer "
-"and the listed row have the same fields and values except `url`."
+"Rows are file records (`ai.artifactshelf#File`; no contents and no `url`). "
+"The sender field only when attached ids were given at put time. The put "
+"answer and the listed row have the same fields and values except `url`."
 
 #: src/api.md
 msgid ""
@@ -4186,566 +4196,23 @@ msgstr ""
 "No notice is sent on removal."
 
 #: src/api.md
-msgid "メッセージの記録（PutMessage・ListMessages）"
-msgstr "Message records (PutMessage, ListMessages)"
+msgid "メッセージの記録"
+msgstr "Message records"
 
 #: src/api.md
 msgid ""
-"ほかの道具（roster。AI の担当どうしのメッセージを配る）が、「誰が誰に何を送"
-"り、いつ届いたか」の記録を置き場に写す（1.1.0 から）。置き場は**見せるだけ"
-"**: メッセージを配らず、時刻を比べて状態を決めず、期限を持たない。状態は、呼"
-"ぶ側が書いた字を、そのまま残して返す。消す操作は無い。"
+"メッセージの記録の操作（`PutMessage`・`ListMessages`・`GetMessageFacets`）"
+"と、新着の知らせの `message-record` は無い（pagetray の 1.1.0〜2.1.1 が持った"
+"物。メッセージの記録は pagetray に残す）。その道（`/api/messages`・`/api/"
+"messages/facets`・`/api/projects/{project}/messages/{id}`）は、知らない道の "
+"404 `UnknownOperationException`。"
 msgstr ""
-"Another tool (roster, which delivers messages between AI roles) copies into "
-"the store the record of \"who sent what to whom, and when it arrived\" "
-"(since 1.1.0). The store **only shows** the records: it does not deliver "
-"messages, does not compare times to decide a state, and has no expiry. The "
-"state is the string the caller wrote, kept and returned as it is. There is "
-"no operation to delete a record."
-
-#: src/api.md
-msgid "置く・書き足す（PutMessage）"
-msgstr "Putting and appending (PutMessage)"
-
-#: src/api.md
-msgid ""
-"`PUT /api/projects/{project}/messages/{id}`。同じ project と id に、何度打っ"
-"てもよい。初めての id なら作って 201、もうある id なら書き足して 200。答え"
-"は、書いた後の記録（下の「記録」）。"
-msgstr ""
-"`PUT /api/projects/{project}/messages/{id}`. It may be sent any number of "
-"times for the same project and id. A new id is created and answered with "
-"201; an existing id is appended to and answered with 200. The response is "
-"the record after the write (\"The record\" below)."
-
-#: src/api.md
-msgid "`project`（道）"
-msgstr "`project` (path)"
-
-#: src/api.md
-msgid "ページと同じ（`.`・`..`・`api` は 400）"
-msgstr "Same as for pages (`.`, `..`, and `api` are 400)"
-
-#: src/api.md
-msgid "`id`（道）"
-msgstr "`id` (path)"
-
-#: src/api.md
-msgid ""
-"英数字と `.` `_` `-` で 1〜128 字。呼ぶ側が付ける（project の中で 1 つ）。"
-"`.`・`..` は 400（server）"
-msgstr ""
-"Alphanumerics and `.` `_` `-`, 1 to 128 characters. The caller assigns it "
-"(unique within the project). `.` and `..` are 400 (server)"
-
-#: src/api.md
-msgid "`actorIssuer`・`actorRef`（引数）"
-msgstr "`actorIssuer`, `actorRef` (parameters)"
-
-#: src/api.md
-msgid ""
-"形はページを置く時と同じ（上の「送り手」）。両方書くか、両方書かない（片方だ"
-"けは 400）。castlist に聞いて残すのは、「送った側」の書き込みの時だけ（下の"
-"「書き足しの決まり」）"
-msgstr ""
-"The shapes are the same as when putting a page (\"Sender\" above). Write "
-"both or neither (only one is 400). castlist is asked and the sender is kept "
-"only for a write from the sending side (\"Rules for appending\" below)"
-
-#: src/api.md src/db.md src/glossary.md
-msgid "`key`"
-msgstr "`key`"
-
-#: src/api.md
-msgid "任意。ページの Key と同じ形（`.`・`..` は 400）"
-msgstr "Optional. The same shape as the Key of a page (`.` and `..` are 400)"
-
-#: src/api.md src/db.md
-msgid "`heading`"
-msgstr "`heading`"
-
-#: src/api.md
-msgid ""
-"要る。メッセージの見出しの名。英小文字で始まり、英小文字・数字・`-` で 1〜32 "
-"字（名の一覧は server が持たない）"
-msgstr ""
-"Required. The name of the message heading. Starts with a lowercase letter, "
-"then lowercase letters, digits, and `-`, 1 to 32 characters (the server "
-"holds no list of names)"
-
-#: src/api.md
-msgid "`from`・`to`"
-msgstr "`from`, `to`"
-
-#: src/api.md
-msgid "要る。送り手・受け手の名。1〜200 字"
-msgstr ""
-"Required. The names of the sender and the recipient. 1 to 200 characters"
-
-#: src/api.md src/db.md
-msgid "`text`"
-msgstr "`text`"
-
-#: src/api.md
-msgid "要る。本文。1〜8000 字。字のまま持つ（HTML として解釈しない）"
-msgstr ""
-"Required. The body text. 1 to 8000 characters. Kept as plain text (not "
-"interpreted as HTML)"
-
-#: src/api.md
-msgid "`sentAt`"
-msgstr "`sentAt`"
-
-#: src/api.md
-msgid "要る。送った時刻。UTC の RFC 3339 で、ミリ秒まで（細かい時刻は 400）"
-msgstr ""
-"Required. The time it was sent. RFC 3339 in UTC, down to milliseconds (a "
-"finer time is 400)"
-
-#: src/api.md src/db.md src/glossary.md
-msgid "`state`"
-msgstr "`state`"
-
-#: src/api.md
-msgid "要る。下の「状態」のどれか"
-msgstr "Required. One of the states in \"States\" below"
-
-#: src/api.md
-msgid "`deliveredAt`"
-msgstr "`deliveredAt`"
-
-#: src/api.md
-msgid "任意。届いた時刻（`sentAt` と同じ形）"
-msgstr "Optional. The time it arrived (the same shape as `sentAt`)"
-
-#: src/api.md src/db.md
-msgid "`via`"
-msgstr "`via`"
-
-#: src/api.md
-msgid "任意。どの時に渡したかの名（`heading` と同じ形）"
-msgstr ""
-"Optional. The name of the moment at which it was handed over (the same shape "
-"as `heading`)"
-
-#: src/api.md src/db.md
-msgid "`deliveries`"
-msgstr "`deliveries`"
-
-#: src/api.md
-msgid "任意。受け手に本文を出した回数（呼ぶ側が数えて書く）。1 以上"
-msgstr ""
-"Optional. The number of times the body text was shown to the recipient "
-"(counted and written by the caller). 1 or more"
-
-#: src/api.md
-msgid "`replyTo`"
-msgstr "`replyTo`"
-
-#: src/api.md
-msgid ""
-"任意。返事の先のメッセージの id（`id` と同じ形。その記録が在るかは見ない）"
-msgstr ""
-"Optional. The id of the message this one replies to (the same shape as `id`; "
-"whether that record exists is not checked)"
-
-#: src/api.md
-msgid ""
-"字の長さは、byte でなく字（Unicode の符号位置）で数える。長さと形の違いは、生"
-"成した層が 400 `ValidationException`（`fieldList` に欄の path）。読めない時刻"
-"（時差の付いた物・数）と JSON でない本文は 400 `SerializationException`。"
-msgstr ""
-"Lengths are counted in characters (Unicode code points), not bytes. A wrong "
-"length or shape gets 400 `ValidationException` from the generated layer "
-"(with the field path in `fieldList`). An unreadable time (one with an "
-"offset, or a number) and a body that is not JSON get 400 "
-"`SerializationException`."
-
-#: src/api.md
-msgid ""
-"検査の順: 引数と本文の形（400）→ `.`・`..`・`api`・時刻の細かさ・付随する id "
-"の組（400）→ castlist（400・503。「送った側」の書き込みの時だけ）→ DB（503・"
-"500）。前で断れば、後は見ない（castlist に聞かない・何も替えない）。"
-msgstr ""
-"Order of checks: the shapes of the parameters and the body (400) → `.`, "
-"`..`, `api`, the precision of the times, and the attached id pair (400) → "
-"castlist (400, 503; only for a write from the sending side) → DB (503, 500). "
-"A refusal at an earlier step skips the later ones (castlist is not asked and "
-"nothing changes)."
-
-#: src/api.md
-msgid ""
-"混んでいて書く接続を 2 秒待っても取れなければ 503 `Unavailable`。409 は無い"
-"（同じ id は書き足す）。"
-msgstr ""
-"If the store is busy and the write connection cannot be taken within 2 "
-"seconds, the response is 503 `Unavailable`. There is no 409 (the same id is "
-"appended to)."
-
-#: src/api.md
-msgid ""
-"だれが置いてよいかは、呼ぶ側が持つ。browser の中のページからは書けない（守り"
-"の層が `Origin` の付いた要求を 403）。"
-msgstr ""
-"Who may put a record is decided by the caller. A page inside a browser "
-"cannot write (the guard layer answers 403 to requests with an `Origin`)."
-
-#: src/api.md
-msgid "状態"
-msgstr "States"
-
-#: src/api.md src/db.md src/glossary.md
-msgid "意味"
-msgstr "Meaning"
-
-#: src/api.md
-msgid "`waiting`"
-msgstr "`waiting`"
-
-#: src/api.md
-msgid "まだ届いていない"
-msgstr "Not delivered yet"
-
-#: src/api.md
-msgid "`delivered`"
-msgstr "`delivered`"
-
-#: src/api.md
-msgid "届いた"
-msgstr "Delivered"
-
-#: src/api.md
-msgid "`undeliverable`"
-msgstr "`undeliverable`"
-
-#: src/api.md
-msgid "渡せない"
-msgstr "Cannot be delivered"
-
-#: src/api.md
-msgid "`expired`"
-msgstr "`expired`"
-
-#: src/api.md
-msgid "期限切れ"
-msgstr "Expired"
-
-#: src/api.md
-msgid "`carried`"
-msgstr "`carried`"
-
-#: src/api.md
-msgid "ほかの道具で運んだ"
-msgstr "Carried by another tool"
-
-#: src/api.md
-msgid ""
-"置き場は、時刻を比べて状態を決めない。ただし、書き足しでは、状態は前へだけ進"
-"む（下の「書き足しの決まり」）。"
-msgstr ""
-"The store does not compare times to decide a state. On an append, however, "
-"the state only moves forward (\"Rules for appending\" below)."
-
-#: src/api.md
-msgid "書き足しの決まり"
-msgstr "Rules for appending"
-
-#: src/api.md
-msgid ""
-"「送った」の記録は送り手の process が、「渡した」の記録は受け手の process "
-"が、別々に・後からまとめて写すことがある。だから「渡した」が「送った」より先"
-"に届くことが、ふつうにある。書き足しは、届く順に依らず、同じ記録になるように"
-"する。"
-msgstr ""
-"The record of the send may be copied by the sender's process and the record "
-"of the delivery by the recipient's process, separately and in batches later. "
-"So it is normal for the delivery to arrive before the send. Appending gives "
-"the same record regardless of the order of arrival."
-
-#: src/api.md
-msgid "もうある id に打った時"
-msgstr "When sent for an existing id"
-
-#: src/api.md
-msgid ""
-"前へだけ進む。強さは `waiting`＝`carried`（0）＜ `expired`＝`undeliverable`"
-"（1）＜ `delivered`（2）で、今より強い時だけ替える（同じ強さ・弱い時は今のま"
-"ま）。初めて置く時は、来た `state` のまま"
-msgstr ""
-"Only moves forward. The strengths are `waiting` = `carried` (0) < `expired` "
-"= `undeliverable` (1) < `delivered` (2), and it changes only when the new "
-"state is stronger than the current one (the same strength or weaker leaves "
-"it as it is). On the first put, the `state` is taken as it comes"
-
-#: src/api.md
-msgid "大きい方を保つ。書かなければ前のまま"
-msgstr "Keeps the larger value. When not written, it stays as it was"
-
-#: src/api.md
-msgid ""
-"`state` を替えた時か、今が空の時だけ入れる。書かなければ前のまま（消す道は無"
-"い）"
-msgstr ""
-"Set only when the `state` changed or while it is still empty. When not "
-"written, it stays as it was (there is no way to clear it)"
-
-#: src/api.md
-msgid ""
-"まだ無い時だけ入れる。もうあれば、違う時刻が来ても初めの時刻を保つ（返事の状"
-"態の `askedAt`・`answeredAt` と同じ考え）"
-msgstr ""
-"Set only while it is still empty. Once set, the first time is kept even when "
-"a different time arrives (the same idea as `askedAt` and `answeredAt` of the "
-"reply state)"
-
-#: src/api.md
-msgid "`key`・`heading`・`from`・`to`・`text`・`sentAt`・`replyTo`"
-msgstr "`key`, `heading`, `from`, `to`, `text`, `sentAt`, `replyTo`"
-
-#: src/api.md
-msgid ""
-"初めに置いた値を保つ。違う値が来ても変えず、誤りにもしない（形は、書き足す時"
-"も見る）。初めに書かなかった `key`・`replyTo` を、後から入れることもしない"
-msgstr ""
-"Keep the values first put. A different value changes nothing and is not an "
-"error (the shapes are still checked when appending). A `key` or `replyTo` "
-"that was not written at first is not filled in later either"
-
-#: src/api.md
-msgid "`sender`"
-msgstr "`sender`"
-
-#: src/api.md
-msgid ""
-"「送った側」の書き込み（`state` が `waiting` か `carried` の書き込み）の送り"
-"手だけを残す。まだ空なら入れ、もう入っていれば替えない"
-msgstr ""
-"Only the sender of a write from the sending side (a write whose `state` is "
-"`waiting` or `carried`) is kept. It is set while still empty and is not "
-"replaced once set"
-
-#: src/api.md
-msgid "`createdAt`・`updatedAt`"
-msgstr "`createdAt`, `updatedAt`"
-
-#: src/api.md
-msgid ""
-"`createdAt` は初めて受けた時刻のまま。`updatedAt` は、書き足すたびに今にする"
-"（値が替わらなくても）"
-msgstr ""
-"`createdAt` stays the time the record was first received. `updatedAt` "
-"becomes the current time on every append (even when no value changes)"
-
-#: src/api.md
-msgid ""
-"**送り手と castlist**: castlist に聞くのは、「送った側」の書き込み"
-"（`waiting`・`carried`）に付随する id を書いた時だけ（置く時も書き足す時も。"
-"登録の無い送り手は 400、聞けなければ 503 で、何も替えない）。ほかの `state` "
-"の書き込みは、付随する id が付いていても castlist に聞かず、送り手として残さ"
-"ない（castlist が止まっていても、渡した時刻の書き足しは通る）。初めて行を作っ"
-"た書き込みが「渡した側」なら、送り手は空のままで、後から来た「送った側」の書"
-"き込みの送り手で埋まる。送り手の行（`senders`）を足すのは、記録の送り手を入れ"
-"る時だけ。"
-msgstr ""
-"**Sender and castlist**: castlist is asked only when a write from the "
-"sending side (`waiting`, `carried`) has an attached id (on a put and on an "
-"append alike; an unregistered sender is 400 and an unreachable castlist is "
-"503, and nothing changes). A write with any other `state` does not ask "
-"castlist and is not kept as the sender, even with an attached id (appending "
-"a delivered time works even while castlist is down). When the write that "
-"first made the row came from the delivering side, the sender stays empty and "
-"is filled by a later write from the sending side. A sender row (`senders`) "
-"is added only when the record's sender is set."
-
-#: src/api.md
-msgid "見る・書く・答えの記録を読むは、書く接続の 1 つの取引。"
-msgstr ""
-"Checking, writing, and reading the answer record happen in one transaction "
-"on the write connection."
-
-#: src/api.md
-msgid ""
-"`PutMessage` の答えと、`ListMessages` の行と、新着の知らせ（`message-"
-"record`）の data は、同じメッセージの記録（`ai.pagetray#Message`）。"
-msgstr ""
-"The response of `PutMessage`, a row of `ListMessages`, and the data of the "
-"new-arrival notice (`message-record`) are the same message record "
-"(`ai.pagetray#Message`)."
-
-#: src/api.md
-msgid ""
-"いつもある欄: `project`・`id`・`heading`・`from`・`to`・`text`・`sentAt`・"
-"`state`・`createdAt`（置き場が初めて受けた時刻）・`updatedAt`（最後に書き足さ"
-"れた時刻）。"
-msgstr ""
-"Fields that are always present: `project`, `id`, `heading`, `from`, `to`, "
-"`text`, `sentAt`, `state`, `createdAt` (the time the store first received "
-"it), `updatedAt` (the time of the last append)."
-
-#: src/api.md
-msgid ""
-"値のある時だけ: `key`・`deliveredAt`・`via`・`deliveries`・`replyTo`・"
-"`sender`（`ai.pagetray#Sender`。ページの送り手と同じ形）。"
-msgstr ""
-"Only when they have a value: `key`, `deliveredAt`, `via`, `deliveries`, "
-"`replyTo`, `sender` (`ai.pagetray#Sender`; the same shape as the sender of a "
-"page)."
-
-#: src/api.md
-msgid ""
-"本文（`text`）は、置いたままの字。`url`・`path` は無い（メッセージの記録に、"
-"開く URL は無い）。"
-msgstr ""
-"The body text (`text`) is the text as it was put. There is no `url` or "
-"`path` (a message record has no URL to open)."
-
-#: src/api.md
-msgid "探す（ListMessages）"
-msgstr "Searching (ListMessages)"
-
-#: src/api.md
-msgid "`project`・`key`・`to`・`from`・`state`・`heading`"
-msgstr "`project`, `key`, `to`, `from`, `state`, `heading`"
-
-#: src/api.md
-msgid "同じ値の物。形は置く時と同じ（違えば 400）"
-msgstr ""
-"Records with the same value. The shapes are the same as when putting "
-"(otherwise 400)"
-
-#: src/api.md
-msgid ""
-"前後の空白を落とし、空なら絞らない。本文か `from` か `to` に `q` を含む物"
-"（`instr`。大小を分ける。全文の索引は使わない）"
-msgstr ""
-"Leading and trailing spaces are dropped; empty means no filter. Records "
-"whose body text, `from`, or `to` contains `q` (`instr`; case-sensitive; the "
-"full-text index is not used)"
-
-#: src/api.md
-msgid ""
-"`-sentAt`（送った時刻の新しい順。既定）か `sentAt`（古い順）。同じ時刻は置い"
-"た順（新しい順なら、後に置いた物が先）"
-msgstr ""
-"`-sentAt` (newest sent time first; default) or `sentAt` (oldest first). "
-"Equal times follow the order they were put (newest first puts the later one "
-"first)"
-
-#: src/api.md
-msgid ""
-"`ListPages` と同じ（keyset。印の頭は `messages` で、前の頁の最後の行の "
-"`sentAt` と行の id。ほかの検索の印・`sort` の違う印は 400）"
-msgstr ""
-"Same as `ListPages` (keyset; the token starts with `messages` and holds the "
-"`sentAt` and the row id of the last row of the previous page; a token of "
-"another search or of a different `sort` is 400)"
-
-#: src/api.md
-msgid ""
-"並びも頁の続きも、置き場が受けた時刻でなく、呼ぶ側が書いた `sentAt` で決め"
-"る。辿る間に、前の頁より新しい `sentAt` の記録が置かれても、新しい順の続きに"
-"は出ない。"
-msgstr ""
-"Both the order and the continuation use the `sentAt` the caller wrote, not "
-"the time the store received the record. A record put while walking, with a "
-"`sentAt` newer than the previous page, does not appear in the rest of a "
-"newest-first walk."
-
-#: src/api.md
-msgid ""
-"読む接続・誤りは `ListPages` と同じ。`explain query plan` の試験（`crates/"
-"server/tests/messages.rs`）が、messages を索引なしに端から読まないこと、条件"
-"の無い一覧と `nextToken` は送った時刻の索引（`messages_sent`）の順に読むこと"
-"を見る。"
-msgstr ""
-"Read connections and errors are the same as for `ListPages`. The `explain "
-"query plan` test (`crates/server/tests/messages.rs`) checks that messages "
-"are never read end to end without an index, and that a list without "
-"conditions and `nextToken` read in the order of the sent-time index "
-"(`messages_sent`)."
-
-#: src/api.md
-msgid "絞り込みの候補と件数（GetMessageFacets）"
-msgstr "Filter choices and counts (GetMessageFacets)"
-
-#: src/api.md
-msgid ""
-"callboard のメッセージの一覧の画面が、絞り込みの列と「まだ届いていない n 件」"
-"に使う数（1.2.0 から）。`GET /api/messages/facets` の答えは、5 つの並び。どの"
-"並びも `{\"value\":…,\"count\":…}` の並びで、**置き場の全部を数える**（引数で"
-"は絞らない）。件数が 0 の値は出さない。"
-msgstr ""
-"The numbers callboard's message list screen uses for its filter column and "
-"for \"n not delivered yet\" (since 1.2.0). The answer of `GET /api/messages/"
-"facets` is five lists. Each is a list of `{\"value\":…,\"count\":…}` and "
-"**counts the whole store** (the parameters do not narrow it). Values with a "
-"count of 0 are not listed."
-
-#: src/api.md
-msgid "`states`"
-msgstr "`states`"
-
-#: src/api.md
-msgid ""
-"状態ごとの数。`waiting`・`delivered`・`undeliverable`・`expired`・`carried` "
-"の順"
-msgstr ""
-"The count per state, in the order `waiting`, `delivered`, `undeliverable`, "
-"`expired`, `carried`"
-
-#: src/api.md
-msgid "`to`・`from`"
-msgstr "`to`, `from`"
-
-#: src/api.md
-msgid "受け手・送り手の名ごとの数。件数の多い順（同じなら名の順）に 100 まで"
-msgstr ""
-"The count per recipient name and per sender name. Up to 100, most records "
-"first (by name when equal)"
-
-#: src/api.md
-msgid ""
-"Key ごとの数。新しく送られた順に 100 まで（Key を書かずに置いた記録は数えな"
-"い）"
-msgstr ""
-"The count per Key. Up to 100, most recently sent first (records put without "
-"a Key are not counted)"
-
-#: src/api.md
-msgid "`projects`"
-msgstr "`projects`"
-
-#: src/api.md
-msgid "project ごとの数。件数の多い順（同じなら名の順）"
-msgstr "The count per project, most records first (by name when equal)"
-
-#: src/api.md
-msgid ""
-"引数 `to`・`from`・`key` は、画面が今絞っている値。絞らない。書いた値が、その"
-"並びの 100 件に入っていなければ、その値と件数（置き場に無ければ 0）を並びの後"
-"ろに足す（画面が、その値を候補に出して、押して外せるように）。形は "
-"`ListMessages` の同じ名の引数と同じ（違えば 400）。"
-msgstr ""
-"The parameters `to`, `from`, and `key` are the values the screen is "
-"currently filtering by. They do not narrow the counts. If a given value is "
-"not among the 100 entries of its list, the value and its count (0 if the "
-"store has none) are appended to the list (so that the screen can show the "
-"value as a choice that can be clicked to clear). Their shapes are the same "
-"as the parameters of the same names in `ListMessages` (400 otherwise)."
-
-#: src/api.md
-msgid ""
-"5 つの並びは、読む接続の 1 つの取引で読む（同じ時点の数）。`ListMessages` の"
-"答えとは別の時点なので、間に記録が置かれると、数と行が 1 件ずれることがある。"
-msgstr ""
-"The five lists are read in one transaction on the read connection (counts at "
-"the same instant). That instant differs from the answer of `ListMessages`, "
-"so when a record is put in between, the counts and the rows can differ by "
-"one."
-
-#: src/api.md
-msgid "誤りは `ListMessages` と同じ。"
-msgstr "Errors are the same as `ListMessages`."
+"There are no message record operations (`PutMessage`, `ListMessages`, "
+"`GetMessageFacets`) and no `message-record` event in the new-arrival notices "
+"(pagetray 1.1.0 to 2.1.1 had them; message records stay in pagetray). Their "
+"paths (`/api/messages`, `/api/messages/facets`, `/api/projects/{project}/"
+"messages/{id}`) answer 404 `UnknownOperationException`, like any unknown "
+"path."
 
 #: src/api.md
 msgid "新着の知らせ（SSE）"
@@ -4821,23 +4288,6 @@ msgstr "`review`"
 
 #: src/api.md
 msgid ""
-"メッセージの記録を置いた・書き足した（`PutMessage`。替わらなかった時も）"
-msgstr ""
-"A message record was put or appended to (`PutMessage`; also when nothing "
-"changed)"
-
-#: src/api.md
-msgid "`message-record`"
-msgstr "`message-record`"
-
-#: src/api.md
-msgid "書いた後のメッセージの記録（答えと同じ。`ListMessages` の行と同じ）"
-msgstr ""
-"The message record after the write (the same as the response, and the same "
-"as a row of `ListMessages`)"
-
-#: src/api.md
-msgid ""
 "断った書き込み（400・404・409 など）と、消した時（`DeletePages`・"
 "`DeleteFiles`）は送らない。答えの記録に直せてから送る（直せずに 500 を返す書"
 "き込みは知らせない）。"
@@ -4855,26 +4305,6 @@ msgstr ""
 "The records have the same camelCase shape as the API responses (`createdAt`, "
 "`askedAt`, `waitsOn`, `sender.resolvedAt`, and so on; times are the same "
 "text as in the responses)."
-
-#: src/api.md
-msgid ""
-"メッセージの記録の event の名は `message-record`（`message` は、"
-"`EventSource` の既定の event の型と同じ名なので使わない）。"
-msgstr ""
-"The event name for message records is `message-record` (`message` is not "
-"used, because it is the same name as the default event type of "
-"`EventSource`)."
-
-#: src/api.md
-msgid ""
-"メッセージの記録の知らせは、ページの知らせと同じ流れ（聞き手ごとに 64 件）を"
-"使う（channel は分けない）。記録をまとめて写し直した時は、遅い聞き手が、ペー"
-"ジの新着の知らせを落としうる（画面は、一覧を読み直せば出る）。"
-msgstr ""
-"Notices of message records use the same stream as page notices (64 per "
-"listener; the channel is not split). When records are copied again in bulk, "
-"a slow listener may drop new-arrival notices of pages (the screen shows them "
-"once the list is reloaded)."
 
 #: src/api.md
 msgid ""
@@ -4902,14 +4332,15 @@ msgstr "Screens"
 
 #: src/api.md
 msgid ""
-"pagetray は画面を持たない（2.0.0 で外した）。ページの一覧とメッセージの一覧"
-"は、callboard（castlist と pagetray の画面を出すサーバー。0.4.0 から）が、こ"
-"の API を通して出す（`http://127.0.0.1:8803/pages/`・`/messages`）。"
+"artifact-shelf は画面を持たない（pagetray が 2.0.0 で外し、callboard に移し"
+"た）。ページの一覧は、callboard（castlist と artifact-shelf の画面を出すサー"
+"バー。0.4.0 から）が、この API を通して出す（`http://127.0.0.1:8803/pages/"
+"`）。"
 msgstr ""
-"pagetray has no screens (removed in 2.0.0). The page list and the message "
-"list are served by callboard (the server that serves the screens of castlist "
-"and pagetray; since 0.4.0) through this API (`http://127.0.0.1:8803/pages/` "
-"and `/messages`)."
+"artifact-shelf has no screens (pagetray removed them in 2.0.0 and moved them "
+"to callboard). The page list is served by callboard (the server that serves "
+"the screens of castlist and artifact-shelf; since 0.4.0) through this API "
+"(`http://127.0.0.1:8803/pages/`)."
 
 #: src/api.md
 msgid ""
@@ -4935,13 +4366,13 @@ msgstr "Starting it"
 
 #: src/api.md
 msgid ""
-"起こす binary は `pagetray-server`（`crates/server/src/main.rs`）。image"
-"（`Containerfile`）に `/pagetray-server` の名で入る（[release を出す]"
-"(release.md)）。"
+"起こす binary は `artifact-shelf-server`（`crates/server/src/main.rs`）。"
+"image（`Containerfile`）に `/artifact-shelf-server` の名で入る（[release を出"
+"す](release.md)）。"
 msgstr ""
-"The startup binary is `pagetray-server` (`crates/server/src/main.rs`). It "
-"goes into the image (`Containerfile`) under the name `/pagetray-server` "
-"([Releasing](release.md))."
+"The startup binary is `artifact-shelf-server` (`crates/server/src/main.rs`). "
+"It goes into the image (`Containerfile`) under the name `/artifact-shelf-"
+"server` ([Releasing](release.md))."
 
 #: src/api.md
 msgid ""
@@ -4956,12 +4387,13 @@ msgstr ""
 
 #: src/api.md
 msgid ""
-"環境変数: `PAGETRAY_DB`（既定 `/data/pages.db`）・`PAGETRAY_LISTEN`（既定 "
-"`0.0.0.0:8080`）・`PAGETRAY_CASTLIST_URL`（上の「送り手」）。"
+"環境変数: `ARTIFACT_SHELF_DB`（既定 `/data/pages.db`）・"
+"`ARTIFACT_SHELF_LISTEN`（既定 `0.0.0.0:8080`）・`ARTIFACT_SHELF_CASTLIST_URL`"
+"（上の「送り手」）。"
 msgstr ""
-"Environment variables: `PAGETRAY_DB` (default `/data/pages.db`), "
-"`PAGETRAY_LISTEN` (default `0.0.0.0:8080`), and `PAGETRAY_CASTLIST_URL` (see "
-"\"Senders\" above)."
+"Environment variables: `ARTIFACT_SHELF_DB` (default `/data/pages.db`), "
+"`ARTIFACT_SHELF_LISTEN` (default `0.0.0.0:8080`), and "
+"`ARTIFACT_SHELF_CASTLIST_URL` (see \"Senders\" above)."
 
 #: src/api.md
 msgid ""
@@ -4978,14 +4410,14 @@ msgstr ""
 msgid ""
 "記録の置き場は DB の隣の `logs/`（大きさで回す記録の file・終わり方の印・生き"
 "ている印。[動かす](run.md) の「落ちた後に調べる」）。起きて初めに前の回の終わ"
-"り方の行（`previous: …`）、待ち受けたら起きた行（`pagetray <版> listen=… db=…"
-"`。castlist を設定すれば後ろに ` castlist=…`）。"
+"り方の行（`previous: …`）、待ち受けたら起きた行（`artifact-shelf <版> "
+"listen=… db=…`。castlist を設定すれば後ろに ` castlist=…`）。"
 msgstr ""
 "The log place is `logs/` next to the DB (size-rotated log files, run marks, "
 "and the alive mark; \"Investigating after a crash\" in [Running](run.md)). "
 "On start, the first line is how the previous run ended (`previous: …`), and "
-"once listening, the start line (`pagetray <version> listen=… db=…`, followed "
-"by ` castlist=…` when castlist is set)."
+"once listening, the start line (`artifact-shelf <version> listen=… db=…`, "
+"followed by ` castlist=…` when castlist is set)."
 
 #: src/api.md
 msgid ""
@@ -5294,13 +4726,12 @@ msgstr ""
 
 #: src/api.md
 msgid ""
-"0.8.x の DB は、v1.0.0 の image の `migrate` で新しい volume へ移した（AI-36 "
-"の切り替え。手順と照らしは [release を出す](release.md) の「切り替え（済"
-"み）」）。"
+"pagetray の DB（2.1.1 まで）は、そのまま開ける。開く時に移行 0003 がメッセー"
+"ジの記録の表を外す（[動かす](run.md) の「pagetray の DB から移る」）。"
 msgstr ""
-"The 0.8.x database was moved to a new volume with the v1.0.0 image's "
-"`migrate` (the AI-36 switch-over; the steps and checks are in \"Switch-over "
-"(done)\" in [Releasing](release.md))."
+"A pagetray database (up to 2.1.1) opens as is. On opening, migration 0003 "
+"drops the message record table (\"Moving from the pagetray DB\" in [Running]"
+"(run.md))."
 
 #: src/api.md
 msgid ""
@@ -5331,12 +4762,13 @@ msgstr "How the model is fetched"
 
 #: src/api.md
 msgid ""
-"pagetray の定義は `model/model/pagetray.smithy`（名前空間 `ai.pagetray`）。共"
-"通の形 `ai.common` は castlist の `model/model/common.smithy` を使う。"
+"artifact-shelf の定義は `model/model/artifact-shelf.smithy`（名前空間 "
+"`ai.artifactshelf`）。共通の形 `ai.common` は castlist の `model/model/"
+"common.smithy` を使う。"
 msgstr ""
-"The pagetray model is `model/model/pagetray.smithy` (namespace "
-"`ai.pagetray`). The common shapes `ai.common` come from castlist's `model/"
-"model/common.smithy`."
+"The artifact-shelf model is `model/model/artifact-shelf.smithy` (namespace "
+"`ai.artifactshelf`). The common shapes `ai.common` come from castlist's "
+"`model/model/common.smithy`."
 
 #: src/api.md
 msgid ""
@@ -5355,54 +4787,55 @@ msgstr ""
 
 #: src/api.md
 msgid ""
-"1 つの Smithy の build から、3 つの crate を作る: pagetray の server の骨"
-"（`crates/pagetray-sdk/`。smithy-rs の codegen-server 0.1.40・`http-1x`・"
-"`publicConstrainedTypes: false`）と、castlist を呼ぶ crate（`crates/castlist-"
-"client/`。codegen-client 0.1.40 の `rust-client-codegen`。http 1 の形）と、"
-"pagetray を呼ぶ crate（`crates/pagetray-client/`。同じ `rust-client-codegen` "
-"を、`model/smithy-build.json` の `rust-client-codegen::pagetray-client`"
-"（`<plugin>::<名>`）の名でもう 1 度使う）。castlist を呼ぶ crate は送り手を "
-"castlist に聞く処理（上の「送り手」）で、pagetray を呼ぶ crate は人が打つ CLI"
-"（[CLI](cli.md)）で使う。"
+"1 つの Smithy の build から、3 つの crate を作る: artifact-shelf の server の"
+"骨（`crates/artifact-shelf-sdk/`。smithy-rs の codegen-server 0.1.40・"
+"`http-1x`・`publicConstrainedTypes: false`）と、castlist を呼ぶ crate"
+"（`crates/castlist-client/`。codegen-client 0.1.40 の `rust-client-codegen`。"
+"http 1 の形）と、artifact-shelf を呼ぶ crate（`crates/artifact-shelf-client/"
+"`。同じ `rust-client-codegen` を、`model/smithy-build.json` の `rust-client-"
+"codegen::artifact-shelf-client`（`<plugin>::<名>`）の名でもう 1 度使う）。"
+"castlist を呼ぶ crate は送り手を castlist に聞く処理（上の「送り手」）で、"
+"artifact-shelf を呼ぶ crate は人が打つ CLI（[CLI](cli.md)）で使う。"
 msgstr ""
-"One Smithy build makes three crates: pagetray's server skeleton (`crates/"
-"pagetray-sdk/`; smithy-rs codegen-server 0.1.40, `http-1x`, "
+"One Smithy build makes three crates: artifact-shelf's server skeleton "
+"(`crates/artifact-shelf-sdk/`; smithy-rs codegen-server 0.1.40, `http-1x`, "
 "`publicConstrainedTypes: false`), the crate that calls castlist (`crates/"
 "castlist-client/`; `rust-client-codegen` from codegen-client 0.1.40, in the "
-"http 1 shape), and the crate that calls pagetray (`crates/pagetray-client/`; "
-"the same `rust-client-codegen` used a second time under the name `rust-"
-"client-codegen::pagetray-client` (`<plugin>::<name>`) in `model/smithy-"
-"build.json`). The castlist crate is used when asking castlist for the sender "
-"(\"Senders\" above), and the pagetray crate is used by the CLI that people "
-"type ([CLI](cli.md))."
+"http 1 shape), and the crate that calls artifact-shelf (`crates/artifact-"
+"shelf-client/`; the same `rust-client-codegen` used a second time under the "
+"name `rust-client-codegen::artifact-shelf-client` (`<plugin>::<name>`) in "
+"`model/smithy-build.json`). The castlist crate is used when asking castlist "
+"for the sender (\"Senders\" above), and the artifact-shelf crate is used by "
+"the CLI that people type ([CLI](cli.md))."
 
 #: src/api.md
 msgid ""
 "呼ぶ側の 2 つの crate の既定の features から、https の client（rustls・aws-"
-"lc）を外す（`ci/gen.sh` が `Cargo.toml` の 1 行を替える）。pagetray が "
-"castlist を呼ぶのも、CLI が pagetray を呼ぶのも同じ機械の中の `http://` だけ"
-"なので、TLS の crate を build しない。HTTP の client は、使う側が設定で渡す"
-"（TLS の無い HTTP/1.1。上の「送り手」）。castlist を 1 度呼べること・1 秒の時"
-"間切れ・送り直さないことは、`crates/server/tests/senders.rs` が偽の castlist "
-"で止める。"
+"lc）を外す（`ci/gen.sh` が `Cargo.toml` の 1 行を替える）。artifact-shelf が "
+"castlist を呼ぶのも、CLI が artifact-shelf を呼ぶのも同じ機械の中の `http://"
+"` だけなので、TLS の crate を build しない。HTTP の client は、使う側が設定で"
+"渡す（TLS の無い HTTP/1.1。上の「送り手」）。castlist を 1 度呼べること・1 秒"
+"の時間切れ・送り直さないことは、`crates/server/tests/senders.rs` が偽の "
+"castlist で止める。"
 msgstr ""
 "The https client (rustls, aws-lc) is removed from the default features of "
 "both calling crates (`ci/gen.sh` replaces one line of `Cargo.toml`). "
-"pagetray calls castlist, and the CLI calls pagetray, only over `http://` "
-"within the same machine, so no TLS crate is built. The HTTP client is passed "
-"in by the user through configuration (HTTP/1.1 without TLS; \"Senders\" "
-"above). That castlist is called once, the 1-second timeout, and that "
-"requests are not retried are pinned by `crates/server/tests/senders.rs` with "
-"a fake castlist."
+"artifact-shelf calls castlist, and the CLI calls artifact-shelf, only over "
+"`http://` within the same machine, so no TLS crate is built. The HTTP client "
+"is passed in by the user through configuration (HTTP/1.1 without TLS; "
+"\"Senders\" above). That castlist is called once, the 1-second timeout, and "
+"that requests are not retried are pinned by `crates/server/tests/senders.rs` "
+"with a fake castlist."
 
 #: src/api.md
 msgid ""
 "例（`@httpRequestTests`・`@httpResponseTests`）の id は、castlist の定義と 1 "
-"つの model に入るので重なれない。pagetray の物は頭に `Pagetray` を付ける。"
+"つの model に入るので重なれない。artifact-shelf の物は頭に `ArtifactShelf` を"
+"付ける。"
 msgstr ""
 "The ids of the examples (`@httpRequestTests`, `@httpResponseTests`) share "
-"one model with castlist's, so they must not collide. pagetray's start with "
-"`Pagetray`."
+"one model with castlist's, so they must not collide. artifact-shelf's start "
+"with `ArtifactShelf`."
 
 #: src/release.md
 msgid ""
@@ -5459,36 +4892,36 @@ msgstr ""
 #: src/release.md
 msgid ""
 "`push` が、確かめたその image（作り直さない）を `ghcr.io/uraitakahito/"
-"pagetray:v<version>` に置き、release に digest と中身の一覧を書き、確かめたそ"
-"の CLI の tar と checksum を付ける。同じ tag がもうあれば置かない。"
+"artifact-shelf:v<version>` に置き、release に digest と中身の一覧を書き、確か"
+"めたその CLI の tar と checksum を付ける。同じ tag がもうあれば置かない。"
 msgstr ""
 "`push` pushes that verified image (without rebuilding it) to `ghcr.io/"
-"uraitakahito/pagetray:v<version>`, writes the digest and the contents list "
-"to the release, and attaches that verified CLI tar and its checksum. If the "
-"same tag already exists, it does not push."
+"uraitakahito/artifact-shelf:v<version>`, writes the digest and the contents "
+"list to the release, and attaches that verified CLI tar and its checksum. If "
+"the same tag already exists, it does not push."
 
 #: src/release.md
 msgid ""
-"release の中身の一覧が「`pagetray-server`・空の `data`・`licenses`（file 5 "
-"つ。下の「image に入る物」）だけ」であることと、付いた file が `pagetray-"
-"v<version>-aarch64-apple-darwin.tar.gz` とその `.sha256` の 2 つだけであるこ"
-"とを見る（この時、image も CLI ももう public。違っていたら、すぐ下の「機微な"
-"物が出てしまった時」をする）。"
+"release の中身の一覧が「`artifact-shelf-server`・空の `data`・`licenses`"
+"（file 5 つ。下の「image に入る物」）だけ」であることと、付いた file が "
+"`artifact-shelf-v<version>-aarch64-apple-darwin.tar.gz` とその `.sha256` の "
+"2 つだけであることを見る（この時、image も CLI ももう public。違っていたら、"
+"すぐ下の「機微な物が出てしまった時」をする）。"
 msgstr ""
-"Check that the contents list in the release is \"only `pagetray-server`, an "
-"empty `data`, and `licenses` (5 files; see \"What goes into the image\" "
-"below)\", and that the attached files are only `pagetray-v<version>-aarch64-"
-"apple-darwin.tar.gz` and its `.sha256` (at this point the image and the CLI "
-"are already public; if anything differs, do \"If something sensitive got "
-"out\" just below)."
+"Check that the contents list in the release is \"only `artifact-shelf-"
+"server`, an empty `data`, and `licenses` (5 files; see \"What goes into the "
+"image\" below)\", and that the attached files are only `artifact-shelf-"
+"v<version>-aarch64-apple-darwin.tar.gz` and its `.sha256` (at this point the "
+"image and the CLI are already public; if anything differs, do \"If something "
+"sensitive got out\" just below)."
 
 #: src/release.md
 msgid ""
-"roster の `.pagetray-version` を上げる PR を出す（つなぎの試験が、その image "
-"に向けて通る）。"
+"roster の `.artifact-shelf-version` を上げる PR を出す（つなぎの試験が、その "
+"image に向けて通る）。"
 msgstr ""
-"Open a PR that bumps `.pagetray-version` in roster (the integration tests "
-"run against that image and pass)."
+"Open a PR that bumps `.artifact-shelf-version` in roster (the integration "
+"tests run against that image and pass)."
 
 #: src/release.md
 msgid ""
@@ -5511,42 +4944,31 @@ msgstr ""
 #: src/release.md
 msgid ""
 "image は `Containerfile` で作る（server の crate `crates/server`（package "
-"`pagetray-server`）の binary `pagetray-server` を `/pagetray-server` に置"
-"く）。確かめは `ci/smoke-image.sh <image>`。smoke の終わりに、出した v1.0.0 "
-"の image（`ci/smoke-image.sh` に digest で固める）が書いた volume を、確かめ"
-"る image で開いて読めるかも見る（出した移行の SQL を替えると、ここで断られ"
-"る）。だから release の確かめは、ghcr.io の v1.0.0 の image に頼る（下の「機"
-"微な物が出てしまった時」で v1.0.0 を消すなら、先に smoke を替える PR を出"
-"す）。"
+"`artifact-shelf-server`）の binary `artifact-shelf-server` を `/artifact-"
+"shelf-server` に置く）。確かめは `ci/smoke-image.sh <image>`。smoke の終わり"
+"に、分ける前の pagetray の v1.0.0 の image（`ci/smoke-image.sh` に digest で"
+"固める）が書いた volume を、確かめる image で開いて読めるかも見る（出した移行"
+"の SQL を替えると、ここで断られる）。だから release の確かめは、ghcr.io の "
+"pagetray の v1.0.0 の image に頼る（それが消されるなら、先に smoke を替える "
+"PR を出す）。"
 msgstr ""
-"The image is built with the `Containerfile` (it puts the binary `pagetray-"
-"server` of the server crate `crates/server` (package `pagetray-server`) at `/"
-"pagetray-server`). It is verified with `ci/smoke-image.sh <image>`. At the "
-"end, the smoke test also checks that the image being verified can open and "
-"read a volume written by the released v1.0.0 image (pinned by digest in `ci/"
-"smoke-image.sh`; changing released migration SQL is refused here). So "
-"release verification depends on the v1.0.0 image on ghcr.io (if you delete "
-"v1.0.0 under \"If something sensitive got out\" below, first open a PR that "
-"changes the smoke test)."
+"The image is built with the `Containerfile` (it puts the binary `artifact-"
+"shelf-server` of the server crate `crates/server` (package `artifact-shelf-"
+"server`) at `/artifact-shelf-server`). It is verified with `ci/smoke-"
+"image.sh <image>`. At the end, the smoke test also checks that the image "
+"being verified can open and read a volume written by the released v1.0.0 "
+"image of pagetray before the split (pinned by digest in `ci/smoke-image.sh`; "
+"changing released migration SQL is refused here). So release verification "
+"depends on pagetray's v1.0.0 image on ghcr.io (if it is deleted, first open "
+"a PR that changes the smoke test)."
 
 #: src/release.md
 msgid ""
-"release に付ける CLI は `crates/cli`（package `pagetray`・binary "
-"`pagetray`）。"
+"release に付ける CLI は `crates/cli`（package `artifact-shelf`・binary "
+"`artifact-shelf`）。"
 msgstr ""
-"The CLI attached to a release is `crates/cli` (package `pagetray`, binary "
-"`pagetray`)."
-
-#: src/release.md
-msgid ""
-"**0.8.x は、もう出さない**: 0.8.x の server と、0.8.x の API に向けた CLI の "
-"code は消したので、直して出す道は無い。直しが要れば、`crates/server`・"
-"`crates/cli` で直して次の版を出す。"
-msgstr ""
-"**0.8.x is no longer released**: the code of the 0.8.x server and of the CLI "
-"for the 0.8.x API has been removed, so there is no way to fix and release "
-"it. If a fix is needed, make it in `crates/server` and `crates/cli` and "
-"release the next version."
+"The CLI attached to a release is `crates/cli` (package `artifact-shelf`, "
+"binary `artifact-shelf`)."
 
 #: src/release.md
 msgid ""
@@ -5565,61 +4987,57 @@ msgstr ""
 #: src/release.md
 msgid ""
 "**置いた時から public**: この repo は public で、image に repo を指す label "
-"を付けて置くので、package は初めの release から、だれでも pull できる"
-"（v0.2.0 で確かめた。private の間に人が見る、という段は無い）。人が見られるの"
-"は、tag を打つ前だけ。だから、3 の確かめを push の前に置いてあり、決まりを緩"
-"める PR（`ci/` の file・`.dockerignore`・`Containerfile`）は、よく見てから "
-"merge する。CLI の binary も、release に付いた時から public。"
+"を付けて置くので、package は初めの release から、だれでも pull できる（分ける"
+"前の pagetray の v0.2.0 で確かめた。private の間に人が見る、という段は無"
+"い）。人が見られるのは、tag を打つ前だけ。だから、3 の確かめを push の前に置"
+"いてあり、決まりを緩める PR（`ci/` の file・`.dockerignore`・"
+"`Containerfile`）は、よく見てから merge する。CLI の binary も、release に付"
+"いた時から public。"
 msgstr ""
 "**Public from the moment it is pushed**: This repo is public, and the image "
 "is pushed with a label pointing to the repo, so the package can be pulled by "
-"anyone from the very first release (verified with v0.2.0; there is no stage "
-"where a person reviews it while it is still private). A person can review it "
-"only before the tag is created. That is why the checks in step 3 are placed "
-"before the push, and why PRs that loosen the rules (files in `ci/`, "
-"`.dockerignore`, `Containerfile`) are reviewed carefully before merging. The "
-"CLI binary is also public from the moment it is attached to a release."
+"anyone from the very first release (verified with v0.2.0 of pagetray before "
+"the split; there is no stage where a person reviews it while it is still "
+"private). A person can review it only before the tag is created. That is why "
+"the checks in step 3 are placed before the push, and why PRs that loosen the "
+"rules (files in `ci/`, `.dockerignore`, `Containerfile`) are reviewed "
+"carefully before merging. The CLI binary is also public from the moment it "
+"is attached to a release."
 
 #: src/release.md
-msgid "切り替え（済み）"
-msgstr "Switch-over (done)"
-
-#: src/release.md
-msgid ""
-"1.0.0 で、0.8.x の server から、Smithy の定義から作る server（`crates/"
-"server`。API も DB の移行の SQL もみな替わった）に切り替えた（AI-36）。"
-"castlist を先に 1.0.0 に替えてから、pagetray を替えた（1.0.0 の置き場は、送り"
-"手を castlist の新しい API で聞く）。"
-msgstr ""
-"In 1.0.0, pagetray switched from the 0.8.x server to the server built from "
-"the Smithy model (`crates/server`; the API and the DB migration SQL all "
-"changed) (AI-36). castlist was switched to 1.0.0 first, then pagetray (the "
-"1.0.0 store asks castlist for senders through castlist's new API)."
+msgid "pagetray から分けた時（1.0.0）"
+msgstr "The split from pagetray (1.0.0)"
 
 #: src/release.md
 msgid ""
-"0.8.x の server の `GET /api/backup` で写しを取り、v1.0.0 の image の "
-"`migrate` で新しい volume `pagetray-data-v1` に移し、その volume で 1.0.0 を"
-"起こした（`-e PAGETRAY_CASTLIST_URL=http://castlist.box:8080` を付けて）。"
-"`migrate` は、写した後に表ごとの行の数と中身の digest・本文の SHA-256・索引・"
-"時刻・外のキー・新しい API の形を照らし、1 つでも合わなければ何も足さずに 1 "
-"で終わる。"
+"artifact-shelf 1.0.0 は、pagetray 2.1.1 から、ページと file の置き場を分けた"
+"版（AI-59。2026-12）。メッセージの記録の操作と表を外し（メッセージの記録は "
+"pagetray に残す）、binary・crate・環境変数・image・container・volume の名を替"
+"えた。ページと file の API の道は替えていない。"
 msgstr ""
-"A copy was taken with the 0.8.x server's `GET /api/backup`, moved into the "
-"new volume `pagetray-data-v1` with the v1.0.0 image's `migrate`, and 1.0.0 "
-"was started on that volume (with `-e PAGETRAY_CASTLIST_URL=http://"
-"castlist.box:8080`). After copying, `migrate` checks the row counts and "
-"content digests of each table, the SHA-256 of the bodies, the index, the "
-"times, the foreign keys, and the shape of the new API, and if even one does "
-"not match, it adds nothing and exits with 1."
+"artifact-shelf 1.0.0 is the version that split the page and file store out "
+"of pagetray 2.1.1 (AI-59, 2026-12). It removed the message record operations "
+"and table (message records stay in pagetray) and renamed the binaries, "
+"crates, environment variables, image, container, and volume. The API paths "
+"for pages and files did not change."
 
 #: src/release.md
 msgid ""
-"切り替えの前の volume `pagetray-data` は 2026-11-26 に消した。1.0.0 より前に"
-"戻す道は無い。"
+"動いている置き場の DB は、[動かす](run.md) の「pagetray の DB から移る」で、"
+"新しい volume `artifact-shelf-data-v1` に移す。"
 msgstr ""
-"The volume from before the switch-over, `pagetray-data`, was deleted on "
-"2026-11-26. There is no way back to a version before 1.0.0."
+"The database of the running store is moved into the new volume `artifact-"
+"shelf-data-v1` with \"Moving from the pagetray DB\" in [Running](run.md)."
+
+#: src/release.md
+msgid ""
+"それより前の切り替え（0.8.x の server から 1.0.0 の server へ。AI-36）は、"
+"pagetray の記録（[CHANGELOG.md](https://github.com/uraitakahito/artifact-"
+"shelf/blob/main/CHANGELOG.md) の「pagetray の版」）にある。"
+msgstr ""
+"The earlier switch-over (from the 0.8.x server to the 1.0.0 server; AI-36) "
+"is in pagetray's records (\"pagetray versions\" in [CHANGELOG.md](https://"
+"github.com/uraitakahito/artifact-shelf/blob/main/CHANGELOG.md))."
 
 #: src/release.md
 msgid "image に入る物"
@@ -5663,10 +5081,10 @@ msgstr "Files in the image"
 
 #: src/release.md
 msgid ""
-"binary 1 つ（`pagetray-server`）・空の `/data`・許しの文の `/licenses`（file "
-"5 つ）だけ。layer は 3 枚"
+"binary 1 つ（`artifact-shelf-server`）・空の `/data`・許しの文の `/licenses`"
+"（file 5 つ）だけ。layer は 3 枚"
 msgstr ""
-"Only one binary (`pagetray-server`), an empty `/data`, and the license "
+"Only one binary (`artifact-shelf-server`), an empty `/data`, and the license "
 "notices in `/licenses` (5 files). Three layers"
 
 #: src/release.md
@@ -5679,20 +5097,21 @@ msgstr "License notices (`/licenses`)"
 
 #: src/release.md
 msgid ""
-"第三者の crate の一覧 `pagetray-server.third-party.txt`（cargo-about が "
-"build の段で `Cargo.lock` から作る）・Rust の std とその依存の `rust-std-"
+"第三者の crate の一覧 `artifact-shelf-server.third-party.txt`（cargo-about "
+"が build の段で `Cargo.lock` から作る）・Rust の std とその依存の `rust-std-"
 "COPYRIGHT.html`（toolchain の `COPYRIGHT-library.html`）・static に入る musl "
 "libc の `musl-COPYRIGHT`・LICENSE の file も authors も持たない crate の著作"
-"権の行の `third-party-holders.txt`・pagetray の `pagetray-LICENSE`。型どおり"
-"の文の crate が、みな authors か著作権の行を持つ"
+"権の行の `third-party-holders.txt`・artifact-shelf の `artifact-shelf-"
+"LICENSE`。型どおりの文の crate が、みな authors か著作権の行を持つ"
 msgstr ""
-"The list of third-party crates `pagetray-server.third-party.txt` (made by "
-"cargo-about from `Cargo.lock` in the build stage), the Rust standard library "
-"and its dependencies in `rust-std-COPYRIGHT.html` (the toolchain's "
+"The list of third-party crates `artifact-shelf-server.third-party.txt` (made "
+"by cargo-about from `Cargo.lock` in the build stage), the Rust standard "
+"library and its dependencies in `rust-std-COPYRIGHT.html` (the toolchain's "
 "`COPYRIGHT-library.html`), the statically linked musl libc in `musl-"
 "COPYRIGHT`, the copyright lines of crates with neither a license file nor "
-"authors in `third-party-holders.txt`, and pagetray's own `pagetray-LICENSE`. "
-"Every crate with the generic license text has authors or a copyright line"
+"authors in `third-party-holders.txt`, and artifact-shelf's own `artifact-"
+"shelf-LICENSE`. Every crate with the generic license text has authors or a "
+"copyright line"
 
 #: src/release.md
 msgid "`about.toml`・`about.hbs`・`licenses/`・`ci/check-licenses.sh`"
@@ -5819,14 +5238,14 @@ msgstr "What goes into the CLI attached to a release"
 
 #: src/release.md
 msgid ""
-"CLI（`pagetray`。macOS の arm64 用）も外に出す物なので、image と同じに、入っ"
-"てよい物を決めてある。CI の job `cli` が PR ごとに、release の `check-cli` が"
-"出す前に、同じ script で確かめる。1 つでも違えば落ちる。"
+"CLI（`artifact-shelf`。macOS の arm64 用）も外に出す物なので、image と同じ"
+"に、入ってよい物を決めてある。CI の job `cli` が PR ごとに、release の "
+"`check-cli` が出す前に、同じ script で確かめる。1 つでも違えば落ちる。"
 msgstr ""
-"The CLI (`pagetray`, for macOS arm64) is also something that goes out, so, "
-"as with the image, what may go into it is fixed. The CI job `cli` verifies "
-"it on every PR, and the release's `check-cli` verifies it before publishing, "
-"with the same scripts. If even one thing differs, it fails."
+"The CLI (`artifact-shelf`, for macOS arm64) is also something that goes out, "
+"so, as with the image, what may go into it is fixed. The CI job `cli` "
+"verifies it on every PR, and the release's `check-cli` verifies it before "
+"publishing, with the same scripts. If even one thing differs, it fails."
 
 #: src/release.md
 msgid "build"
@@ -5881,17 +5300,17 @@ msgstr "Contents of the tar"
 
 #: src/release.md
 msgid ""
-"`pagetray`・`LICENSE`・許しの文（第三者の crate の一覧 `pagetray.third-"
-"party.txt`・`rust-std-COPYRIGHT.html`・`third-party-holders.txt`。image と同"
-"じ作り方。macOS の binary は musl を入れないので、musl の COPYRIGHT は無い）"
-"だけ。持ち主は `root`/`wheel` に固定し、macOS が足す付け足しの file を入れな"
-"い"
+"`artifact-shelf`・`LICENSE`・許しの文（第三者の crate の一覧 `artifact-"
+"shelf.third-party.txt`・`rust-std-COPYRIGHT.html`・`third-party-"
+"holders.txt`。image と同じ作り方。macOS の binary は musl を入れないので、"
+"musl の COPYRIGHT は無い）だけ。持ち主は `root`/`wheel` に固定し、macOS が足"
+"す付け足しの file を入れない"
 msgstr ""
-"Only `pagetray`, `LICENSE`, and the license notices (the list of third-party "
-"crates `pagetray.third-party.txt`, `rust-std-COPYRIGHT.html`, and `third-"
-"party-holders.txt`, made the same way as for the image; the macOS binary "
-"does not include musl, so there is no musl COPYRIGHT). The owner is fixed to "
-"`root`/`wheel`, and the extra files macOS adds are left out"
+"Only `artifact-shelf`, `LICENSE`, and the license notices (the list of third-"
+"party crates `artifact-shelf.third-party.txt`, `rust-std-COPYRIGHT.html`, "
+"and `third-party-holders.txt`, made the same way as for the image; the macOS "
+"binary does not include musl, so there is no musl COPYRIGHT). The owner is "
+"fixed to `root`/`wheel`, and the extra files macOS adds are left out"
 
 #: src/release.md
 msgid "`ci/pack-cli.sh`・`ci/cli-contents.txt`"
@@ -5904,10 +5323,10 @@ msgstr "Whether it runs"
 #: src/release.md
 msgid ""
 "その binary を、同じ commit の新しい server に向けて打つ（CLI の試験。"
-"`PAGETRAY_TEST_BIN` に出す binary を渡す）"
+"`ARTIFACT_SHELF_TEST_BIN` に出す binary を渡す）"
 msgstr ""
 "That binary is run against the new server from the same commit (the CLI "
-"tests; the published binary is passed in `PAGETRAY_TEST_BIN`)"
+"tests; the published binary is passed in `ARTIFACT_SHELF_TEST_BIN`)"
 
 #: src/release.md
 msgid "`crates/cli/tests/`"
@@ -5948,11 +5367,11 @@ msgstr "`crates/server/`"
 
 #: src/development.md
 msgid ""
-"server（package と binary `pagetray-server`）。image（`Containerfile`）に `/"
-"pagetray-server` の名で入る"
+"server（package と binary `artifact-shelf-server`）。image（`Containerfile`）"
+"に `/artifact-shelf-server` の名で入る"
 msgstr ""
-"The server (package and binary `pagetray-server`). Goes into the image "
-"(`Containerfile`) under the name `/pagetray-server`"
+"The server (package and binary `artifact-shelf-server`). Goes into the image "
+"(`Containerfile`) under the name `/artifact-shelf-server`"
 
 #: src/development.md
 msgid "`crates/server/src/main.rs`"
@@ -6002,18 +5421,6 @@ msgstr ""
 "filter choices, listing the reviews of pages, and returning the accepted "
 "file types (the handlers of the generated operations), plus the routes that "
 "return a page body and a file's content"
-
-#: src/development.md
-msgid "`crates/server/src/messages.rs`"
-msgstr "`crates/server/src/messages.rs`"
-
-#: src/development.md
-msgid ""
-"メッセージの記録を置く・書き足す・探す・絞り込みの候補を数える（生成した操作"
-"の handler）"
-msgstr ""
-"Putting, appending to, and searching message records, and counting the "
-"filter choices (the handlers of the generated operations)"
 
 #: src/development.md
 msgid "`crates/server/src/castlist.rs`"
@@ -6085,13 +5492,14 @@ msgstr "`crates/cli/`"
 
 #: src/development.md
 msgid ""
-"人が打つ CLI（package と binary `pagetray`。[CLI](cli.md)）。`crates/"
-"pagetray-client/` で呼ぶ。release に付く。試験は、同じ commit の server を起"
-"こして打つ"
+"人が打つ CLI（package と binary `artifact-shelf`。[CLI](cli.md)）。`crates/"
+"artifact-shelf-client/` で呼ぶ。release に付く。試験は、同じ commit の "
+"server を起こして打つ"
 msgstr ""
-"The CLI that people type (package and binary `pagetray`; [CLI](cli.md)). It "
-"calls through `crates/pagetray-client/`. Attached to releases. Its tests "
-"start the server from the same commit and run the CLI against it"
+"The CLI that people type (package and binary `artifact-shelf`; [CLI]"
+"(cli.md)). It calls through `crates/artifact-shelf-client/`. Attached to "
+"releases. Its tests start the server from the same commit and run the CLI "
+"against it"
 
 #: src/development.md
 msgid "`model/`・`ci/gen.sh`"
@@ -6106,17 +5514,19 @@ msgstr ""
 
 #: src/development.md
 msgid ""
-"`crates/pagetray-sdk/`・`crates/castlist-client/`・`crates/pagetray-client/`"
+"`crates/artifact-shelf-sdk/`・`crates/castlist-client/`・`crates/artifact-"
+"shelf-client/`"
 msgstr ""
-"`crates/pagetray-sdk/`, `crates/castlist-client/`, `crates/pagetray-client/`"
+"`crates/artifact-shelf-sdk/`, `crates/castlist-client/`, `crates/artifact-"
+"shelf-client/`"
 
 #: src/development.md
 msgid ""
-"定義から作った server の骨と、castlist を呼ぶ crate と、pagetray を呼ぶ crate"
-"（CLI が使う）。手で直さない"
+"定義から作った server の骨と、castlist を呼ぶ crate と、artifact-shelf を呼"
+"ぶ crate（CLI が使う）。手で直さない"
 msgstr ""
 "The server skeleton generated from the model, the crate that calls castlist, "
-"and the crate that calls pagetray (used by the CLI). Not edited by hand"
+"and the crate that calls artifact-shelf (used by the CLI). Not edited by hand"
 
 #: src/development.md
 msgid "`e2e/`"
@@ -6175,8 +5585,8 @@ msgid "`.claude/roles/config.jsonc`"
 msgstr "`.claude/roles/config.jsonc`"
 
 #: src/development.md
-msgid "`roster` に向けた、環境 `pagetray` の宣言"
-msgstr "Declaration of the `pagetray` environment for `roster`"
+msgid "`roster` に向けた、環境 `artifact-shelf` の宣言"
+msgstr "Declaration of the `artifact-shelf` environment for `roster`"
 
 #: src/development.md
 msgid ""
@@ -6236,21 +5646,21 @@ msgstr ""
 #: src/development.md
 msgid ""
 "API の形（URL・引数の名・JSON の欄）を変える時は、定義（`model/model/"
-"pagetray.smithy`）を直す。壊す変わり（前からある呼ぶ側が困る変わり）は、CI "
-"の `ci/gen.sh --diff` が落とす（下の「定義と生成」と、[API の仕様](api.md) の"
-"「共通の決まり」の「版」）。変えたら、`roster page`（roster の `cli/src/"
-"commands/page.ts`）と、その偽の置き場（`cli/test/helpers.ts` の `FakeStore`）"
-"も合わせて直す。roster の CI が、この repo の決めた版に向けて、つなぎの試験を"
-"流す。"
+"artifact-shelf.smithy`）を直す。壊す変わり（前からある呼ぶ側が困る変わり）"
+"は、CI の `ci/gen.sh --diff` が落とす（下の「定義と生成」と、[API の仕様]"
+"(api.md) の「共通の決まり」の「版」）。変えたら、`roster page`（roster の "
+"`cli/src/commands/page.ts`）と、その偽の置き場（`cli/test/helpers.ts` の "
+"`FakeStore`）も合わせて直す。roster の CI が、この repo の決めた版に向けて、"
+"つなぎの試験を流す。"
 msgstr ""
 "To change the API's shape (URLs, parameter names, JSON fields), change the "
-"model (`model/model/pagetray.smithy`). A breaking change (one that troubles "
-"existing callers) is failed by `ci/gen.sh --diff` in CI (see \"Model and "
-"generation\" below, and \"Versions\" under \"Common rules\" in the [API "
-"specification](api.md)). After changing it, also update `roster page` (`cli/"
-"src/commands/page.ts` in roster) and its fake page store (`FakeStore` in "
-"`cli/test/helpers.ts`) to match. The CI in roster runs the integration tests "
-"against the version this repo specifies."
+"model (`model/model/artifact-shelf.smithy`). A breaking change (one that "
+"troubles existing callers) is failed by `ci/gen.sh --diff` in CI (see "
+"\"Model and generation\" below, and \"Versions\" under \"Common rules\" in "
+"the [API specification](api.md)). After changing it, also update `roster "
+"page` (`cli/src/commands/page.ts` in roster) and its fake page store "
+"(`FakeStore` in `cli/test/helpers.ts`) to match. The CI in roster runs the "
+"integration tests against the version this repo specifies."
 
 #: src/development.md
 msgid ""
@@ -6388,49 +5798,50 @@ msgstr "Model and generation"
 
 #: src/development.md
 msgid ""
-"API は Smithy の定義から作る。server は定義から作った骨（`crates/pagetray-"
-"sdk/`）に処理を入れた物で、image（`Containerfile` は `-p pagetray-server` だ"
-"けを作る）に入る（[release を出す](release.md)）。形の決まりは [API の仕様]"
-"(api.md)。"
+"API は Smithy の定義から作る。server は定義から作った骨（`crates/artifact-"
+"shelf-sdk/`）に処理を入れた物で、image（`Containerfile` は `-p artifact-"
+"shelf-server` だけを作る）に入る（[release を出す](release.md)）。形の決まり"
+"は [API の仕様](api.md)。"
 msgstr ""
 "The API is built from the Smithy model. The server is the skeleton generated "
-"from the model (`crates/pagetray-sdk/`) with the handlers added, and it goes "
-"into the image (`Containerfile` builds only `-p pagetray-server`) "
-"([Releasing](release.md)). The rules for the shape are in the [API "
+"from the model (`crates/artifact-shelf-sdk/`) with the handlers added, and "
+"it goes into the image (`Containerfile` builds only `-p artifact-shelf-"
+"server`) ([Releasing](release.md)). The rules for the shape are in the [API "
 "specification](api.md)."
 
 #: src/development.md
 msgid ""
-"定義は `model/model/pagetray.smithy`。共通の形 `ai.common` と castlist の定義"
-"は、castlist の release の tag から取った `model/castlist/`（tag と digest "
-"は `ci/gen.sh` の 1 か所。手で直さない）。"
+"定義は `model/model/artifact-shelf.smithy`。共通の形 `ai.common` と castlist "
+"の定義は、castlist の release の tag から取った `model/castlist/`（tag と "
+"digest は `ci/gen.sh` の 1 か所。手で直さない）。"
 msgstr ""
-"The model is `model/model/pagetray.smithy`. The common shapes `ai.common` "
-"and the castlist model are in `model/castlist/`, fetched from a castlist "
-"release tag (the tag and digests are in one place in `ci/gen.sh`; never "
-"edited by hand)."
+"The model is `model/model/artifact-shelf.smithy`. The common shapes "
+"`ai.common` and the castlist model are in `model/castlist/`, fetched from a "
+"castlist release tag (the tag and digests are in one place in `ci/gen.sh`; "
+"never edited by hand)."
 
 #: src/development.md
 msgid ""
-"生成した crate（`crates/pagetray-sdk/`・`crates/castlist-client/`・`crates/"
-"pagetray-client/`）は `ci/gen.sh` が作る。**手で直さない**。定義を替えたら "
-"`ci/gen.sh` を流し、作り直した物も同じ commit に入れる。workspace の member "
-"だが、既定の命令（`default-members`）の外。中の protocol の試験は `cargo "
-"test --locked -p pagetray_sdk`・`-p castlist_client`・`-p pagetray_client` で"
-"流す。定義の例の引数の値は、呼ぶ側が逃がす字（`:` など）を `%3A` と逃がして書"
-"く（逃がさずに書くと、呼ぶ側の crate の試験が合わずに落ちる。server の骨の試"
-"験は、逃がしを戻してから比べるので、どちらでも通る）。"
+"生成した crate（`crates/artifact-shelf-sdk/`・`crates/castlist-client/`・"
+"`crates/artifact-shelf-client/`）は `ci/gen.sh` が作る。**手で直さない**。定"
+"義を替えたら `ci/gen.sh` を流し、作り直した物も同じ commit に入れる。"
+"workspace の member だが、既定の命令（`default-members`）の外。中の protocol "
+"の試験は `cargo test --locked -p artifact_shelf_sdk`・`-p castlist_client`・"
+"`-p artifact_shelf_client` で流す。定義の例の引数の値は、呼ぶ側が逃がす字"
+"（`:` など）を `%3A` と逃がして書く（逃がさずに書くと、呼ぶ側の crate の試験"
+"が合わずに落ちる。server の骨の試験は、逃がしを戻してから比べるので、どちらで"
+"も通る）。"
 msgstr ""
-"The generated crates (`crates/pagetray-sdk/`, `crates/castlist-client/`, "
-"`crates/pagetray-client/`) are made by `ci/gen.sh`. **Do not edit them by "
-"hand**. When you change the model, run `ci/gen.sh` and put the regenerated "
-"code in the same commit. They are workspace members but outside the default "
-"commands (`default-members`). The protocol tests inside them run with `cargo "
-"test --locked -p pagetray_sdk`, `-p castlist_client`, and `-p "
-"pagetray_client`. In the model's examples, write parameter values with the "
-"characters a caller escapes (such as `:`) already escaped as `%3A` (written "
-"unescaped, the calling crate's tests do not match and fail; the server "
-"skeleton's tests unescape before comparing, so they pass either way)."
+"The generated crates (`crates/artifact-shelf-sdk/`, `crates/castlist-client/"
+"`, `crates/artifact-shelf-client/`) are made by `ci/gen.sh`. **Do not edit "
+"them by hand**. When you change the model, run `ci/gen.sh` and put the "
+"regenerated code in the same commit. They are workspace members but outside "
+"the default commands (`default-members`). The protocol tests inside them run "
+"with `cargo test --locked -p artifact_shelf_sdk`, `-p castlist_client`, and "
+"`-p artifact_shelf_client`. In the model's examples, write parameter values "
+"with the characters a caller escapes (such as `:`) already escaped as `%3A` "
+"(written unescaped, the calling crate's tests do not match and fail; the "
+"server skeleton's tests unescape before comparing, so they pass either way)."
 
 #: src/development.md
 msgid ""
@@ -6538,14 +5949,14 @@ msgstr ""
 #: src/development.md
 msgid ""
 "help は `help-<命令の道>`・`help-<命令の道>-<引数>`（いちばん上の命令の説明"
-"は `help-pagetray`、その引数は `help-<引数>`: `help-url`・`help-lang`）、引数"
-"の値の名は `value-<引数>`、選ぶ値の説明は `choice-<値の型>-<値>`。出力は "
-"`out-<中身>`"
+"は `help-artifact-shelf`、その引数は `help-<引数>`: `help-url`・`help-"
+"lang`）、引数の値の名は `value-<引数>`、選ぶ値の説明は `choice-<値の型>-<値"
+">`。出力は `out-<中身>`"
 msgstr ""
 "Help: `help-<command path>` and `help-<command path>-<argument>` (the "
-"description of the top-level command is `help-pagetray`, and its arguments "
-"are `help-<argument>`: `help-url`, `help-lang`); the value name of an "
-"argument is `value-<argument>`; the description of a choice is `choice-"
+"description of the top-level command is `help-artifact-shelf`, and its "
+"arguments are `help-<argument>`: `help-url`, `help-lang`); the value name of "
+"an argument is `value-<argument>`; the description of a choice is `choice-"
 "<value type>-<value>`. Output: `out-<what>`"
 
 #: src/development.md
@@ -6979,17 +6390,16 @@ msgstr ""
 
 #: src/db.md
 msgid ""
-"置き場は、ページと file とメッセージの記録を SQLite の file 1 つに持つ（置き"
-"場所は [動かす](run.md) の表の「DB」）。この章は、その中の表・列・一意と索引"
-"と、表どうしの結びを書く。読む人は、SQL を直す人と、[写し](run.md#db-の写しを"
-"取る) を `sqlite3` で開いて調べる人。"
+"置き場は、ページと file を SQLite の file 1 つに持つ（置き場所は [動かす]"
+"(run.md) の表の「DB」）。この章は、その中の表・列・一意と索引と、表どうしの結"
+"びを書く。読む人は、SQL を直す人と、[写し](run.md#db-の写しを取る) を "
+"`sqlite3` で開いて調べる人。"
 msgstr ""
-"The store keeps pages, files, and message records in a single SQLite file "
-"(where it lives is in the \"DB\" row of the table in [Running](run.md)). "
-"This chapter describes its tables, columns, unique constraints and indexes, "
-"and how the tables relate. It is for people who change the SQL and for "
-"people who open a [backup](run.md#back-up-the-db) with `sqlite3` to look "
-"into it."
+"The store keeps pages and files in a single SQLite file (where it lives is "
+"in the \"DB\" row of the table in [Running](run.md)). This chapter describes "
+"its tables, columns, unique constraints and indexes, and how the tables "
+"relate. It is for people who change the SQL and for people who open a "
+"[backup](run.md#back-up-the-db) with `sqlite3` to look into it."
 
 #: src/db.md
 msgid ""
@@ -7042,7 +6452,6 @@ msgid ""
 "  senders |o--o{ pages : \"pages.sender_id = id\"\n"
 "  senders |o--o{ files : \"files.sender_id = id\"\n"
 "  pages ||--o{ page_targets : \"page_targets.page_id = id\"\n"
-"  senders |o--o{ messages : \"messages.sender_id = id\"\n"
 "```"
 msgstr ""
 "```mermaid\n"
@@ -7055,26 +6464,23 @@ msgstr ""
 "  senders |o--o{ pages : \"pages.sender_id = id\"\n"
 "  senders |o--o{ files : \"files.sender_id = id\"\n"
 "  pages ||--o{ page_targets : \"page_targets.page_id = id\"\n"
-"  senders |o--o{ messages : \"messages.sender_id = id\"\n"
 "```"
 
 #: src/db.md
 msgid ""
-"**外部キーは 4 つだけ**: `pages.sender_id` と `files.sender_id` と "
-"`messages.sender_id` が `senders.id` を指す（`on delete restrict on update "
-"restrict`。ページと file は 0.6.0 から、メッセージの記録は 1.1.0 から）。"
+"**外部キーは 3 つだけ**: `pages.sender_id` と `files.sender_id` が "
+"`senders.id` を指す（`on delete restrict on update restrict`。0.6.0 から）。"
 "`page_targets.page_id` が `pages.id` を指す（`on delete cascade on update "
 "restrict`。ページを消すと、見た物の行も消える。0.8.0 から）。ほかの表どうし"
 "は、同じ値（project・Key など）で結ぶだけで、結びは `crates/server/src/"
 "db.rs` の SQL が守る。"
 msgstr ""
-"**There are only four foreign keys**: `pages.sender_id`, `files.sender_id`, "
-"and `messages.sender_id` reference `senders.id` (`on delete restrict on "
-"update restrict`; pages and files since 0.6.0, message records since 1.1.0). "
-"`page_targets.page_id` references `pages.id` (`on delete cascade on update "
-"restrict`: deleting a page deletes its target rows too; since 0.8.0). Other "
-"tables relate only by sharing values (project, Key, and so on), and the SQL "
-"in `crates/server/src/db.rs` keeps them consistent."
+"**There are only three foreign keys**: `pages.sender_id` and "
+"`files.sender_id` reference `senders.id` (`on delete restrict on update "
+"restrict`; since 0.6.0). `page_targets.page_id` references `pages.id` (`on "
+"delete cascade on update restrict`: deleting a page deletes its target rows "
+"too; since 0.8.0). Other tables relate only by sharing values (project, Key, "
+"and so on), and the SQL in `crates/server/src/db.rs` keeps them consistent."
 
 #: src/db.md
 msgid ""
@@ -7091,13 +6497,12 @@ msgstr ""
 
 #: src/db.md
 msgid ""
-"**送り手**: ページや file を置く時・メッセージの記録の送り手を入れる時"
-"（「送った側」の書き込み）に、呼ぶ側が付随する id を書けば、`senders` に 1 行"
-"足し、その行から指す（同じ取引）。`senders` は足すだけの表で、書き換えも消し"
-"も trigger が断る。ページや file を消しても、送り手の行は残る。"
+"**送り手**: ページや file を置く時に、呼ぶ側が付随する id を書けば、"
+"`senders` に 1 行足し、その行から指す（同じ取引）。`senders` は足すだけの表"
+"で、書き換えも消しも trigger が断る。ページや file を消しても、送り手の行は残"
+"る。"
 msgstr ""
-"**Senders**: when a page or a file is put, or the sender of a message record "
-"is set (a write from the sending side), and the caller writes an attached "
+"**Senders**: when a page or a file is put and the caller writes an attached "
 "id, one row is added to `senders` and that row points to it (in the same "
 "transaction). `senders` is an append-only table; triggers reject both "
 "updates and deletes. Deleting a page or a file leaves its sender row."
@@ -7135,11 +6540,14 @@ msgstr ""
 
 #: src/db.md
 msgid ""
-"**メッセージの記録**: ページとも file とも結ばない（project と Key の値が同じ"
-"だけ）。消す道は無い。"
+"**メッセージの記録の表は無い**: pagetray の 1.1.0〜2.1.1 が持った表 "
+"`messages`（移行 0002）は、移行 0003 が外す（中の行も消える。メッセージの記録"
+"は pagetray に残す）。記録が指していた `senders` の行は残る。"
 msgstr ""
-"**Message records**: They are linked to neither pages nor files (they only "
-"share the project and Key values). There is no way to delete them."
+"**There is no message record table**: the table `messages` that pagetray "
+"1.1.0 to 2.1.1 had (migration 0002) is dropped by migration 0003 (its rows "
+"go with it; message records stay in pagetray). The `senders` rows the "
+"records pointed to remain."
 
 #: src/db.md
 msgid "`pages` — ページ"
@@ -7168,6 +6576,10 @@ msgstr "Type"
 msgid "空"
 msgstr "Null"
 
+#: src/db.md src/glossary.md
+msgid "意味"
+msgstr "Meaning"
+
 #: src/db.md
 msgid "`id`"
 msgstr "`id`"
@@ -7195,6 +6607,10 @@ msgstr "text"
 #: src/db.md
 msgid "project の名（URL の 1 段目）"
 msgstr "Project name (the first level of the URL)"
+
+#: src/db.md src/glossary.md
+msgid "`key`"
+msgstr "`key`"
 
 #: src/db.md
 msgid "Key（URL の 2 段目）"
@@ -7379,6 +6795,10 @@ msgid "`pages.title` の写し"
 msgstr "Copy of `pages.title`"
 
 #: src/db.md
+msgid "`text`"
+msgstr "`text`"
+
+#: src/db.md
 msgid ""
 "本文から tag・script・style を除いた字（`crates/server/src/text.rs`）。本文そ"
 "のものは持たない"
@@ -7521,11 +6941,11 @@ msgstr "The contents exactly as put"
 
 #: src/db.md
 msgid ""
-"送り手（`senders.id`）。付随する id を書かずに置いた file・2.0.0 より前に "
-"pagetray の画面から上げた file・0.6.0 より前に置かれた file は空"
+"送り手（`senders.id`）。付随する id を書かずに置いた file・pagetray の 2.0.0 "
+"より前に、その画面から上げた file・0.6.0 より前に置かれた file は空"
 msgstr ""
 "Sender (`senders.id`). Null for files put without an attached id, files "
-"uploaded from pagetray's screens before 2.0.0, and files put before 0.6.0"
+"uploaded from pagetray's screens before its 2.0.0, and files put before 0.6.0"
 
 #: src/db.md
 msgid "一意: `(project, key, name, ext, n)`"
@@ -7594,24 +7014,20 @@ msgstr "`senders` — senders"
 
 #: src/db.md
 msgid ""
-"ページか file を置いた時・メッセージの記録に送り手を入れた時の送り手 1 つが "
-"1 行（0.6.0 から）。置く時に、呼ぶ側が付随する id（`actor_issuer`・"
-"`actor_ref`）を書けば、置くたびに 1 行足す。置き場に castlist の URL（[動か"
-"す](run.md) の表の「設定」）があれば、その時に castlist に聞いた答え（アク"
-"ターの id・名・種類）も残す。"
+"ページか file を置いた時の送り手 1 つが 1 行（0.6.0 から）。置く時に、呼ぶ側"
+"が付随する id（`actor_issuer`・`actor_ref`）を書けば、置くたびに 1 行足す。置"
+"き場に castlist の URL（[動かす](run.md) の表の「設定」）があれば、その時に "
+"castlist に聞いた答え（アクターの id・名・種類）も残す。"
 msgstr ""
-"One row per sender of a put page or file, or per sender set on a message "
-"record (since 0.6.0). When the caller writes an attached id (`actor_issuer`, "
-"`actor_ref`) at put time, one row is added for each put. If the store has a "
-"castlist URL (\"Settings\" in the table in [Running](run.md)), the answer "
-"castlist gave at that time (the actor's id, name, and kind) is recorded too."
+"One row per sender of a put page or file (since 0.6.0). When the caller "
+"writes an attached id (`actor_issuer`, `actor_ref`) at put time, one row is "
+"added for each put. If the store has a castlist URL (\"Settings\" in the "
+"table in [Running](run.md)), the answer castlist gave at that time (the "
+"actor's id, name, and kind) is recorded too."
 
 #: src/db.md
-msgid ""
-"行の番号。`pages.sender_id`・`files.sender_id`・`messages.sender_id` が指す"
-msgstr ""
-"Row number. Referenced by `pages.sender_id`, `files.sender_id`, and "
-"`messages.sender_id`"
+msgid "行の番号。`pages.sender_id`・`files.sender_id` が指す"
+msgstr "Row number. Referenced by `pages.sender_id` and `files.sender_id`"
 
 #: src/db.md
 msgid "`actor_issuer`"
@@ -7679,15 +7095,13 @@ msgstr "Index: `senders_actor` `(actor_id)`"
 
 #: src/db.md
 msgid ""
-"書く所: `Db::put_page`・`Db::put_file`・`Db::put_message`（ページ・file・メッ"
-"セージの記録と同じ取引）。読む所: `Db::list`・`Db::list_files`・"
-"`Db::list_messages`・`Db::set_reply`（記録に添える）・`Db::facets`（絞り込み"
-"の候補）。"
+"書く所: `Db::put_page`・`Db::put_file`（ページ・file と同じ取引）。読む所: "
+"`Db::list`・`Db::list_files`・`Db::set_reply`（記録に添える）・`Db::facets`"
+"（絞り込みの候補）。"
 msgstr ""
-"Written by `Db::put_page`, `Db::put_file`, and `Db::put_message` (in the "
-"same transaction as the page, file, or message record). Read by `Db::list`, "
-"`Db::list_files`, `Db::list_messages`, `Db::set_reply` (added to the "
-"record), `Db::facets` (filter choices)."
+"Written by `Db::put_page` and `Db::put_file` (in the same transaction as the "
+"page or file). Read by `Db::list`, `Db::list_files`, `Db::set_reply` (added "
+"to the record), `Db::facets` (filter choices)."
 
 #: src/db.md
 msgid ""
@@ -7782,168 +7196,6 @@ msgstr ""
 "rarely, so this is left as is."
 
 #: src/db.md
-msgid "`messages` — メッセージの記録"
-msgstr "`messages` — message records"
-
-#: src/db.md
-msgid ""
-"ほかの道具（roster）が配ったメッセージ 1 通の記録が 1 行（1.1.0 から）。「誰"
-"が誰に何を送り、いつ届いたか」を、呼ぶ側が書いたとおりに持つ。置き場は見せる"
-"だけで、配らず、状態を自分で決めず、期限を持たない。同じ project と id にも"
-"う 1 度置くと、別の行にならず、同じ行に書き足す。"
-msgstr ""
-"One row per record of a message that another tool (roster) delivered (since "
-"1.1.0). It holds \"who sent what to whom, and when it arrived\" exactly as "
-"the caller wrote it. The store only shows the records: it does not deliver, "
-"does not decide states, and has no expiry. Putting again with the same "
-"project and id does not make another row; it appends to the same row."
-
-#: src/db.md
-msgid "行の番号（一覧の頁の続きに使う）"
-msgstr "Row number (used to continue the pages of a list)"
-
-#: src/db.md
-msgid "project の名（ページの project と同じ）"
-msgstr "Project name (the same as the project of pages)"
-
-#: src/db.md
-msgid "`message_id`"
-msgstr "`message_id`"
-
-#: src/db.md
-msgid "メッセージの id（呼ぶ側が付ける。API の `id`）"
-msgstr "The id of the message (assigned by the caller; `id` in the API)"
-
-#: src/db.md
-msgid "Key。書かずに置けば空"
-msgstr "Key. Null when put without one"
-
-#: src/db.md
-msgid "メッセージの見出しの名"
-msgstr "The name of the message heading"
-
-#: src/db.md
-msgid "`from_name`"
-msgstr "`from_name`"
-
-#: src/db.md
-msgid "送り手の名（API の `from`）"
-msgstr "The name of the sender (`from` in the API)"
-
-#: src/db.md
-msgid "`to_name`"
-msgstr "`to_name`"
-
-#: src/db.md
-msgid "受け手の名（API の `to`）"
-msgstr "The name of the recipient (`to` in the API)"
-
-#: src/db.md
-msgid "本文。字のまま（HTML として解釈しない）"
-msgstr "The body text, kept as plain text (not interpreted as HTML)"
-
-#: src/db.md
-msgid "`sent_at`"
-msgstr "`sent_at`"
-
-#: src/db.md
-msgid "送った時刻（呼ぶ側が書いた物）"
-msgstr "The time it was sent (as the caller wrote it)"
-
-#: src/db.md
-msgid "状態（`waiting`・`delivered`・`undeliverable`・`expired`・`carried`）"
-msgstr ""
-"The state (`waiting`, `delivered`, `undeliverable`, `expired`, `carried`)"
-
-#: src/db.md
-msgid "`delivered_at`"
-msgstr "`delivered_at`"
-
-#: src/db.md
-msgid ""
-"届いた時刻（呼ぶ側が書いた物。初めに書かれた時刻を保つ）。まだ無ければ空"
-msgstr ""
-"The time it arrived (as the caller wrote it; the first time written is "
-"kept). Null while there is none"
-
-#: src/db.md
-msgid "どの時に渡したかの名。書いていなければ空"
-msgstr ""
-"The name of the moment at which it was handed over. Null when not written"
-
-#: src/db.md
-msgid "受け手に本文を出した回数（呼ぶ側が数えて書く）。書いていなければ空"
-msgstr ""
-"The number of times the body text was shown to the recipient (counted and "
-"written by the caller). Null when not written"
-
-#: src/db.md
-msgid "`reply_to`"
-msgstr "`reply_to`"
-
-#: src/db.md
-msgid ""
-"返事の先のメッセージの id（外部キーは無い。先の記録が無くてもよい）。書かずに"
-"置けば空"
-msgstr ""
-"The id of the message this one replies to (no foreign key; that record need "
-"not exist). Null when put without one"
-
-#: src/db.md
-msgid "置き場が初めて受けた時刻"
-msgstr "The time the store first received it"
-
-#: src/db.md
-msgid "`updated_at`"
-msgstr "`updated_at`"
-
-#: src/db.md
-msgid "最後に書き足された時刻（置いただけなら `created_at` と同じ）"
-msgstr ""
-"The time of the last append (the same as `created_at` when it was only put)"
-
-#: src/db.md
-msgid ""
-"送り手（`senders.id`）。「送った側」の書き込み（状態が `waiting`・`carried`）"
-"に付随する id が書かれるまでは空"
-msgstr ""
-"Sender (`senders.id`). Null until a write from the sending side (state "
-"`waiting` or `carried`) carries an attached id"
-
-#: src/db.md
-msgid "一意: `(project, message_id)`"
-msgstr "Unique: `(project, message_id)`"
-
-#: src/db.md
-msgid "索引: `messages_sent` `(sent_at)`"
-msgstr "Index: `messages_sent` `(sent_at)`"
-
-#: src/db.md
-msgid ""
-"書く所: `Db::put_message`（置く・書き足す）。読む所: `Db::list_messages`・"
-"`Db::message_facets`（`GetMessageFacets`）。消す所は無い。"
-msgstr ""
-"Written by `Db::put_message` (put and append). Read by `Db::list_messages` "
-"and `Db::message_facets` (`GetMessageFacets`). Nothing deletes it."
-
-#: src/db.md
-msgid ""
-"**書き足しで替わる列**: `state`（今より強い状態の時だけ。前へだけ進む）・"
-"`deliveries`（大きい方）・`via`（状態を替えた時か、空の時だけ）・"
-"`delivered_at`・`sender_id`（どちらも、空の時だけ入る）・`updated_at`。ほかの"
-"列は、初めに置いた値のまま（[API の仕様](api.md) の「書き足しの決まり」）。"
-msgstr ""
-"**Columns an append changes**: `state` (only to a stronger state; it only "
-"moves forward), `deliveries` (the larger value), `via` (only when the state "
-"changed or while null), `delivered_at` and `sender_id` (both set only while "
-"null), and `updated_at`. The other columns stay as first put (\"Rules for "
-"appending\" in the [API specification](api.md))."
-
-#: src/db.md
-msgid "`state` は、SQL の `check` で上の名だけを受ける。"
-msgstr "`state` accepts only the names above, through an SQL `check`."
-
-#: src/db.md
 msgid "ほかの表"
 msgstr "Other tables"
 
@@ -7967,10 +7219,10 @@ msgstr ""
 
 #: src/glossary.md
 msgid ""
-"pagetray の文書と code で使う語を、1 か所に並べる。語を足す・替える時は、先に"
-"ここを直し、文書と code をそれに合わせる。"
+"artifact-shelf の文書と code で使う語を、1 か所に並べる。語を足す・替える時"
+"は、先にここを直し、文書と code をそれに合わせる。"
 msgstr ""
-"The terms used in pagetray's documents and code are listed here in one "
+"The terms used in artifact-shelf's documents and code are listed here in one "
 "place. When adding or changing a term, fix this page first, then make the "
 "documents and the code match it."
 
@@ -8033,16 +7285,16 @@ msgid "サーバー（server）"
 msgstr "server"
 
 #: src/glossary.md
-msgid "`pagetray-server`"
-msgstr "`pagetray-server`"
+msgid "`artifact-shelf-server`"
+msgstr "`artifact-shelf-server`"
 
 #: src/glossary.md
 msgid "置き場の本体。container の中で動く binary"
 msgstr "The store itself. The binary that runs inside the container"
 
 #: src/glossary.md
-msgid "`pagetray`"
-msgstr "`pagetray`"
+msgid "`artifact-shelf`"
+msgstr "`artifact-shelf`"
 
 #: src/glossary.md
 msgid "置き場を端末から操作する命令"
@@ -8079,8 +7331,8 @@ msgid "ページの記録（page record）"
 msgstr "page record"
 
 #: src/glossary.md
-msgid "`ai.pagetray#Page`"
-msgstr "`ai.pagetray#Page`"
+msgid "`ai.artifactshelf#Page`"
+msgstr "`ai.artifactshelf#Page`"
 
 #: src/glossary.md
 msgid ""
@@ -8272,15 +7524,15 @@ msgstr "castlist"
 
 #: src/glossary.md
 msgid ""
-"pagetray を動かす機械で、別の container として動くサーバー。アクター（Claude "
-"Code の session 1 つ・Product Manager）ごとに、本当の id と名を持つ。置き場"
-"は、置かれる時に、送り手が誰かを castlist に聞く（聞く先は "
-"`PAGETRAY_CASTLIST_URL`）"
+"artifact-shelf を動かす機械で、別の container として動くサーバー。アクター"
+"（Claude Code の session 1 つ・Product Manager）ごとに、本当の id と名を持"
+"つ。置き場は、置かれる時に、送り手が誰かを castlist に聞く（聞く先は "
+"`ARTIFACT_SHELF_CASTLIST_URL`）"
 msgstr ""
-"A server that runs as another container on the machine that runs pagetray. "
-"It holds the true id and name of each actor (one Claude Code session, or the "
-"Product Manager). When something is put, the store asks castlist who the "
-"sender is (at `PAGETRAY_CASTLIST_URL`)"
+"A server that runs as another container on the machine that runs artifact-"
+"shelf. It holds the true id and name of each actor (one Claude Code session, "
+"or the Product Manager). When something is put, the store asks castlist who "
+"the sender is (at `ARTIFACT_SHELF_CASTLIST_URL`)"
 
 #: src/glossary.md
 msgid "アクター（actor）"
@@ -8324,40 +7576,6 @@ msgstr ""
 "The attached id given when a page or a file was put, and the actor castlist "
 "answered with at that time (id, name, kind). A sender for which castlist was "
 "not asked is \"unconfirmed\". Only added, never rewritten or deleted"
-
-#: src/glossary.md
-msgid "メッセージの記録（message record）"
-msgstr "message record"
-
-#: src/glossary.md
-msgid "`messages`・`ai.pagetray#Message`"
-msgstr "`messages`, `ai.pagetray#Message`"
-
-#: src/glossary.md
-msgid ""
-"ほかの道具（roster）が配ったメッセージ 1 通の「誰が誰に何を送り、いつ届いた"
-"か」を、呼ぶ側が置き場に写した物。置き場は見せるだけで、配らず、状態を自分で"
-"決めない。同じ project と id に置くと、書き足す"
-msgstr ""
-"A copy, written into the store by the caller, of \"who sent what to whom, "
-"and when it arrived\" for one message that another tool (roster) delivered. "
-"The store only shows it: it does not deliver and does not decide states. "
-"Putting with the same project and id appends"
-
-#: src/glossary.md
-msgid "メッセージの状態（message state）"
-msgstr "message state"
-
-#: src/glossary.md
-msgid ""
-"メッセージの記録に、呼ぶ側が書く状態。まだ届いていない（`waiting`）・届いた"
-"（`delivered`）・渡せない（`undeliverable`）・期限切れ（`expired`）・ほかの道"
-"具で運んだ（`carried`）。書き足しでは、前へだけ進む"
-msgstr ""
-"The state the caller writes on a message record. Not delivered yet "
-"(`waiting`), delivered (`delivered`), cannot be delivered (`undeliverable`), "
-"expired (`expired`), or carried by another tool (`carried`). On an append it "
-"only moves forward"
 
 #: src/glossary.md
 msgid "`files`"
@@ -8420,8 +7638,8 @@ msgid "写し（backup）"
 msgstr "backup"
 
 #: src/glossary.md
-msgid "`pagetray backup`"
-msgstr "`pagetray backup`"
+msgid "`artifact-shelf backup`"
+msgstr "`artifact-shelf backup`"
 
 #: src/glossary.md
 msgid "DB をそのまま写した、SQLite の file 1 つ"
@@ -8468,11 +7686,11 @@ msgstr ""
 
 #: src/glossary.md
 msgid ""
-"鍵（頭に何も付けない形。Key と紛れる）・メッセージの鍵（メッセージの記録と紛"
-"れる）"
+"鍵（頭に何も付けない形。Key と紛れる）・メッセージの鍵（pagetray のメッセージ"
+"の記録と紛れる）"
 msgstr ""
 "the bare Japanese word for \"key\" (confused with Key); a wording that reads "
-"as the key of a message record"
+"as the key of a message record (confused with pagetray's message records)"
 
 #: src/glossary.md
 msgid "API"
@@ -8520,14 +7738,15 @@ msgstr "API version"
 
 #: src/glossary.md
 msgid ""
-"0.8.x までの API の形の版の数。どの答えにも header `Pagetray-Api` で付いてい"
-"た。1.0.0 からの API には無く、形の替わりは、定義の release の tag との "
-"`smithy diff`（`ci/gen.sh --diff`）が守る"
+"pagetray の 0.8.x までの API の形の版の数。どの答えにも header `Pagetray-"
+"Api` で付いていた。pagetray の 1.0.0 からの API（artifact-shelf も同じ）には"
+"無く、形の替わりは、定義の release の tag との `smithy diff`（`ci/gen.sh --"
+"diff`）が守る"
 msgstr ""
-"The version number of the API shape up to 0.8.x. It came on every response "
-"in the header `Pagetray-Api`. The API from 1.0.0 on has none; changes of "
-"shape are guarded by `smithy diff` against the model's release tag (`ci/"
-"gen.sh --diff`)"
+"The version number of the API shape in pagetray up to 0.8.x. It came on "
+"every response in the header `Pagetray-Api`. The API of pagetray from 1.0.0 "
+"on (and of artifact-shelf) has none; changes of shape are guarded by `smithy "
+"diff` against the model's release tag (`ci/gen.sh --diff`)"
 
 #: src/glossary.md
 msgid "口の版"
@@ -8547,24 +7766,23 @@ msgstr "client"
 
 #: src/glossary.md
 msgid ""
-"pagetray は、2.0.0 から画面を持たない。ページの一覧とメッセージの一覧は "
-"callboard（`http://127.0.0.1:8803/pages/`・`/messages`）にあり、画面の語（操"
-"作の帯・絞り込みの列・一覧の列・本文の枠・Key の画面・file の枠・上げる枠・候"
-"補・新着の印など）は、callboard の docs にある。pagetray の文書は、API が画面"
-"に渡す物を言う時だけ、その語を使う。"
+"artifact-shelf は画面を持たない。ページの一覧は callboard（`http://"
+"127.0.0.1:8803/pages/`）にあり、画面の語（操作の帯・絞り込みの列・一覧の列・"
+"本文の枠・Key の画面・file の枠・上げる枠・候補・新着の印など）は、callboard "
+"の docs にある。artifact-shelf の文書は、API が画面に渡す物を言う時だけ、その"
+"語を使う。"
 msgstr ""
-"Since 2.0.0, pagetray has no screens. The page list and the message list are "
-"in callboard (`http://127.0.0.1:8803/pages/` and `/messages`), and the "
-"screen terms (toolbar, filter column, list column, viewer, Key view, file "
-"box, upload box, choice, new-arrival mark, and so on) are in callboard's "
-"docs. pagetray's documents use those terms only when describing what the API "
-"hands to the screens."
+"artifact-shelf has no screens. The page list is in callboard (`http://"
+"127.0.0.1:8803/pages/`), and the screen terms (toolbar, filter column, list "
+"column, viewer, Key view, file box, upload box, choice, new-arrival mark, "
+"and so on) are in callboard's docs. artifact-shelf's documents use those "
+"terms only when describing what the API hands to the screens."
 
 #: src/glossary.md
 msgid ""
-"前に使っていた画面の言い方（右の枠・サイドメニュー）は、pagetray の文書にも書"
-"かない（`crates/server/tests/terms.rs` が見る）。"
+"前に使っていた画面の言い方（右の枠・サイドメニュー）は、artifact-shelf の文書"
+"にも書かない（`crates/server/tests/terms.rs` が見る）。"
 msgstr ""
 "The screen wording used before (\"right pane\", \"side menu\") is not "
-"written in pagetray's documents either (`crates/server/tests/terms.rs` "
+"written in artifact-shelf's documents either (`crates/server/tests/terms.rs` "
 "checks this)."

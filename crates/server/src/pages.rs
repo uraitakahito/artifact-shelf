@@ -1,14 +1,14 @@
 //! ページを置く操作（CreatePage）と、ページの本文を返す手の道（`GET /{project}/{key}/{kind}-{n}.html`。0.8.x の server と同じ URL）。
 use std::sync::Arc;
 
+use artifact_shelf_sdk::error::CreatePageError;
+use artifact_shelf_sdk::input::CreatePageInput;
+use artifact_shelf_sdk::model::{ActorSummary, Page, Sender};
+use artifact_shelf_sdk::output::CreatePageOutput;
+use artifact_shelf_sdk::server::request::extension::Extension;
 use axum::extract::{Path, State};
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use pagetray_sdk::error::CreatePageError;
-use pagetray_sdk::input::CreatePageInput;
-use pagetray_sdk::model::{ActorSummary, Page, Sender};
-use pagetray_sdk::output::CreatePageOutput;
-use pagetray_sdk::server::request::extension::Extension;
 
 use crate::castlist::Castlist;
 use crate::db::{Db, NewPage, NewSender};
@@ -171,7 +171,7 @@ fn created_at(t: &aws_smithy_types::DateTime) -> Result<String, String> {
 
 /// 呼ぶ側が書いた時刻（欄の名は `name`）を、残す字（UTC・ミリ秒まで・24 字）にする。ミリ秒より細かい時刻と、
 /// 0001〜9999 年の外は断る（切って残すと、書いた時刻が替わる）。
-pub(crate) fn stamp_of(name: &str, t: &aws_smithy_types::DateTime) -> Result<String, String> {
+fn stamp_of(name: &str, t: &aws_smithy_types::DateTime) -> Result<String, String> {
     if !t.subsec_nanos().is_multiple_of(1_000_000) {
         return Err(text_with("time-milliseconds", &[("name", &name)]));
     }

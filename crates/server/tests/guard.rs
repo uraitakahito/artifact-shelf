@@ -138,8 +138,8 @@ async fn every_answer_is_stamped_and_the_old_api_header_is_gone() {
 /// 書く接続を握ったままにすると、置く要求は書く接続を待ち（WRITE_WAIT）、問い合わせの時間切れより前に「混んでいる」の 503。
 #[tokio::test]
 async fn a_busy_writer_is_unavailable_before_the_request_timeout() {
-    assert!(pagetray_server::db::WRITE_WAIT < pagetray_server::REQUEST_TIMEOUT);
-    assert!(pagetray_server::db::READ_WAIT < pagetray_server::REQUEST_TIMEOUT);
+    assert!(artifact_shelf_server::db::WRITE_WAIT < artifact_shelf_server::REQUEST_TIMEOUT);
+    assert!(artifact_shelf_server::db::READ_WAIT < artifact_shelf_server::REQUEST_TIMEOUT);
     let app = App::start().await;
     let held = app.db.write().acquire().await.expect("書く接続");
     let started = Instant::now();
@@ -152,15 +152,15 @@ async fn a_busy_writer_is_unavailable_before_the_request_timeout() {
         json["message"].as_str().unwrap().contains("混んでいる"),
         "{json}"
     );
-    assert!(took >= pagetray_server::db::WRITE_WAIT, "{took:?}");
-    assert!(took < pagetray_server::REQUEST_TIMEOUT, "{took:?}");
+    assert!(took >= artifact_shelf_server::db::WRITE_WAIT, "{took:?}");
+    assert!(took < artifact_shelf_server::REQUEST_TIMEOUT, "{took:?}");
     assert_eq!(app.count("pages").await, 0);
 }
 
 /// 時間切れの長さを短くすると、それより遅い答えは時間切れの 503 になる。
 #[tokio::test]
 async fn a_slow_answer_times_out_with_unavailable() {
-    let app = App::start_with(pagetray_server::Config {
+    let app = App::start_with(artifact_shelf_server::Config {
         timeout: Duration::from_millis(200),
         ..Default::default()
     })
@@ -206,7 +206,7 @@ fn chunked(bytes: Vec<u8>, parts: usize) -> Body {
 /// ちょうど 16 MiB は通る。
 #[tokio::test]
 async fn a_body_over_16_mib_is_too_large_for_pages_and_files() {
-    assert_eq!(pagetray_server::MAX_BODY, 16 * 1024 * 1024);
+    assert_eq!(artifact_shelf_server::MAX_BODY, 16 * 1024 * 1024);
     let app = App::start().await;
     let page = |len: usize| vec![b'a'; len];
     let file = |len: usize| {
@@ -214,7 +214,7 @@ async fn a_body_over_16_mib_is_too_large_for_pages_and_files() {
         bytes.resize(len, 0);
         bytes
     };
-    let max = pagetray_server::MAX_BODY;
+    let max = artifact_shelf_server::MAX_BODY;
     let page_uri = pages_uri("p", "k", "plan", "role=tpm");
     let file_uri = common::files_uri("p", "k", "role=tpm&name=big.png");
     for (uri, content_type, bytes) in [

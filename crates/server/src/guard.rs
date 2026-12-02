@@ -24,7 +24,7 @@ use crate::i18n::{text, text_with};
 #[derive(Clone, Debug)]
 pub struct RequestHost(pub String);
 
-/// host（pagetray を動かす機械）の中からの要求だけを受ける。
+/// host（artifact-shelf を動かす機械）の中からの要求だけを受ける。
 /// - `Host` が 127.0.0.1・localhost でなければ断る（外の site が名前を付け替えて届ける要求を防ぐ）。
 /// - `GET`・`HEAD` のほかの要求に `Origin` が付いていれば断る（browser の中のページからは書かせない。roster と `curl` は付けない）。
 ///   例外は無い（一覧の UI の form が file を上げる要求を通していたが、2.0.0 で画面と一緒に無くした）。

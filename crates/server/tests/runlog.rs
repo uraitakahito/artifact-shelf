@@ -1,4 +1,4 @@
-//! binary（pagetray-server）を起こして、終わり方の印と記録の file を見る（決まりは docs/src/run.md の「落ちた後に調べる」）。
+//! binary（artifact-shelf-server）を起こして、終わり方の印と記録の file を見る（決まりは docs/src/run.md の「落ちた後に調べる」）。
 //! v0.8.0 の tag の tests/server.rs の記録の試験を移した物（castlist の server の tests/runlog.rs と同じ形）。
 //! 試験ごとに空の folder を作り、その中に DB を置く。記録は DB の隣の logs/ にできるので、試験どうしで混ざらない。
 
@@ -6,10 +6,10 @@ mod common;
 
 use std::path::{Path, PathBuf};
 
+use artifact_shelf_server::runlog::{LOG_FILE_MAX, LOG_FILES, RUNS_MAX};
 use common::castlist::closed_url;
 use common::server::{Server, command};
 use common::{remove_db, temp_db};
-use pagetray_server::runlog::{LOG_FILE_MAX, LOG_FILES, RUNS_MAX};
 
 fn logs(db: &Path) -> PathBuf {
     db.with_file_name("logs")
@@ -34,7 +34,7 @@ fn 初めての起動は_前回が無いと出て_起きた行に時刻が付く
     );
     assert!(
         line.contains(&format!(
-            "pagetray {} listen=127.0.0.1:{} db=",
+            "artifact-shelf {} listen=127.0.0.1:{} db=",
             env!("CARGO_PKG_VERSION"),
             server.port
         )),
@@ -155,7 +155,7 @@ fn 処理の中の_warn_の行は記録の_file_と_stdout_に出る() {
     let db = temp_db("warn");
     // 聞く先には、だれも待ち受けていない。
     let url = closed_url();
-    let mut server = Server::start_with(&db, &[("PAGETRAY_CASTLIST_URL", url.as_str())]);
+    let mut server = Server::start_with(&db, &[("ARTIFACT_SHELF_CASTLIST_URL", url.as_str())]);
     let answer = server.post(
         "/api/projects/p/keys/k/kinds/plan/pages?role=tpm&actorIssuer=tpm&actorRef=claude.session%3Aa",
         "text/html",

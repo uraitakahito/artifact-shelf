@@ -1,4 +1,4 @@
-//! 受け入れの試験の道具: 本物の binary（pagetray-server）を、server が自分で取った port で起こし、生の HTTP/1.1 で叩く。
+//! 受け入れの試験の道具: 本物の binary（artifact-shelf-server）を、server が自分で取った port で起こし、生の HTTP/1.1 で叩く。
 //! v0.8.0 の tag の tests/server.rs の Server と、castlist の server の tests/common/server.rs を移した物。
 
 use std::io::{Read, Write};
@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use super::{remove_db, temp_db};
 
-/// 起こした pagetray-server。落とす時に止める。
+/// 起こした artifact-shelf-server。落とす時に止める。
 pub struct Server {
     child: Child,
     pub port: u16,
@@ -52,17 +52,17 @@ impl Answer {
 
 /// 起こす binary。
 pub fn binary() -> &'static str {
-    env!("CARGO_BIN_EXE_pagetray-server")
+    env!("CARGO_BIN_EXE_artifact-shelf-server")
 }
 
 /// castlist の設定を外して、binary を起こす命令を組む（DB と待ち受ける所だけを渡す）。
 pub fn command(db: &Path, listen: &str) -> Command {
     let mut command = Command::new(binary());
     command
-        .env("PAGETRAY_DB", db)
-        .env("PAGETRAY_LISTEN", listen)
-        .env_remove("PAGETRAY_CASTLIST_URL")
-        .env_remove("PAGETRAY_CASTLIST_LINK_URL");
+        .env("ARTIFACT_SHELF_DB", db)
+        .env("ARTIFACT_SHELF_LISTEN", listen)
+        .env_remove("ARTIFACT_SHELF_CASTLIST_URL")
+        .env_remove("ARTIFACT_SHELF_CASTLIST_LINK_URL");
     command
 }
 
@@ -83,7 +83,7 @@ impl Server {
     ///
     /// port は server が自分で取る（`127.0.0.1:0` で待ち受け、取れた番号を stdout の起きた行（listen=）に出す）。
     /// 試験が口を取って放してから渡すと、渡すまでの間に別の試験の口に取られうる（t-x36a）。
-    /// `env` に `PAGETRAY_LISTEN` は書かない（起きた行の `listen=127.0.0.1:<port>` しか読まないので、ほかの所では待ち切れない）。
+    /// `env` に `ARTIFACT_SHELF_LISTEN` は書かない（起きた行の `listen=127.0.0.1:<port>` しか読まないので、ほかの所では待ち切れない）。
     pub fn start_with(db: &Path, env: &[(&str, &str)]) -> Self {
         static SEQ: AtomicU32 = AtomicU32::new(0);
         let db = db.to_owned();
@@ -104,7 +104,7 @@ impl Server {
             .stdout(Stdio::from(stdout))
             .stderr(Stdio::from(stderr))
             .spawn()
-            .expect("pagetray-server を起こす");
+            .expect("artifact-shelf-server を起こす");
         let started = Instant::now();
         let port = loop {
             let text = std::fs::read_to_string(&out).unwrap_or_default();
@@ -234,7 +234,7 @@ impl Server {
     }
 }
 
-/// 起きた行（`pagetray <版> listen=127.0.0.1:<port> db=…`）から、待ち受けた port を読む。
+/// 起きた行（`artifact-shelf <版> listen=127.0.0.1:<port> db=…`）から、待ち受けた port を読む。
 pub fn listening_port(stdout: &str) -> Option<u16> {
     let (_, rest) = stdout.split_once(" listen=127.0.0.1:")?;
     let (port, _) = rest.split_once(' ')?;

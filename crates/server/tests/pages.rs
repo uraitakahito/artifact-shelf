@@ -244,9 +244,9 @@ async fn created_at_is_utc_to_the_millisecond_and_now_when_missing() {
         assert_eq!(got, stored, "{given}");
     }
     // 書かなければ今（UTC・ミリ秒まで・24 字）。
-    let before = pagetray_server::db::now();
+    let before = artifact_shelf_server::db::now();
     let (_, _, json) = app.put("p", "k", "result", "role=tpm", "<p>x</p>").await;
-    let after = pagetray_server::db::now();
+    let after = artifact_shelf_server::db::now();
     let got: String = scalar(&app, "select created_at from pages where kind = 'result'").await;
     assert_eq!(got.len(), 24, "{got}");
     assert!(got.ends_with('Z'), "{got}");

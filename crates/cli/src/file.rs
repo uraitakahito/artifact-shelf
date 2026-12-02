@@ -1,4 +1,4 @@
-//! `pagetray file …`: file（画像・PDF・字の file）を探す・読む・置く・消す。
+//! `artifact-shelf file …`: file（画像・PDF・字の file）を探す・読む・置く・消す。
 //! 置く前に、人が中身を見たか（`--reviewed`）と、字の file の秘密の形を、手元で見る（送る前に止める）。
 //! 手元で見る所（名の作り方・EXIF・秘密の形）は、0.8.x までの CLI と同じ（1.0.0 で、その CLI を消した時に写して残した物）。
 
@@ -27,7 +27,12 @@ pub enum FileCommand {
 
 #[derive(Args)]
 pub struct ListArgs {
-    #[arg(short, long, env = "PAGETRAY_PROJECT", allow_hyphen_values = true)]
+    #[arg(
+        short,
+        long,
+        env = "ARTIFACT_SHELF_PROJECT",
+        allow_hyphen_values = true
+    )]
     project: Option<String>,
     #[arg(short, long, value_name = "KEY")]
     key: Option<String>,
@@ -58,13 +63,18 @@ pub struct ViewArgs {
 #[derive(Args)]
 pub struct PutArgs {
     file: PathBuf,
-    #[arg(short, long, env = "PAGETRAY_PROJECT", allow_hyphen_values = true)]
+    #[arg(
+        short,
+        long,
+        env = "ARTIFACT_SHELF_PROJECT",
+        allow_hyphen_values = true
+    )]
     project: String,
     #[arg(short, long, value_name = "KEY")]
     key: String,
     #[arg(long)]
     name: Option<String>,
-    #[arg(long, env = "PAGETRAY_ROLE", default_value = "human")]
+    #[arg(long, env = "ARTIFACT_SHELF_ROLE", default_value = "human")]
     role: String,
     #[arg(long, default_value = "", value_name = "ID")]
     workspace: String,
@@ -162,7 +172,7 @@ async fn list(store: &Store, args: ListArgs) -> Result<String, Failure> {
     let (files, next) = page_of(store, &filter, args.limit, args.next_token).await?;
     if let Some(next) = next {
         eprintln!(
-            "pagetray: {}",
+            "artifact-shelf: {}",
             i18n::text_with("out-more", &[("token", &next)])
         );
     }
@@ -288,7 +298,7 @@ async fn put(store: &Store, args: PutArgs) -> Result<String, Failure> {
     }
     if kind == Sniff::Jpeg && has_exif(&body) {
         eprintln!(
-            "pagetray: {}",
+            "artifact-shelf: {}",
             i18n::text_with("out-file-put-exif", &[("file", &shown)])
         );
     }
@@ -307,7 +317,7 @@ async fn put(store: &Store, args: PutArgs) -> Result<String, Failure> {
                 ));
             }
             eprintln!(
-                "pagetray: {}",
+                "artifact-shelf: {}",
                 i18n::text_with(
                     "out-file-put-secret-allowed",
                     &[("lines", &at), ("file", &shown)]
@@ -664,7 +674,7 @@ async fn delete(store: &Store, args: DeleteArgs) -> Result<String, Failure> {
                         .map(|path| format!("{}{path}\n", store.base))
                         .collect();
                     eprint!(
-                        "pagetray: {}\n{lines}",
+                        "artifact-shelf: {}\n{lines}",
                         i18n::text_with("out-file-delete-done", &[("n", &removed.len())])
                     );
                 }

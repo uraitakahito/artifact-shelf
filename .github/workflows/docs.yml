@@ -1,6 +1,6 @@
 name: docs
 
-# docs/ の本（mdBook）を作り、GitHub Pages（https://uraitakahito.github.io/pagetray/）に出す。
+# docs/ の本（mdBook）を作り、GitHub Pages（https://uraitakahito.github.io/artifact-shelf/）に出す。
 #   - PR・main への push: 作れるか・英語の訳が原文と合っているか・browser で検索と言葉の切り替えと図が動くかを見るだけ（job docs）。出さない。
 #   - release の tag（v*）の push・手動の起動: 作った物を Pages に出す（job deploy）。
 #     だから公開の本は、release した版の物になる。github-pages の環境は、v* の tag からの deploy だけを許す
