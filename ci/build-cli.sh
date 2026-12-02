@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# release に付ける CLI（pagetray）を作る。CI の job `cli` と release の workflow が、同じこの script を使う。
-# 作った binary は target/release/pagetray。
+# release に付ける CLI（artifact-shelf）を作る。CI の job `cli` と release の workflow が、同じこの script を使う。
+# 作った binary は target/release/artifact-shelf。
 #
 # Rust は、source の path を binary に埋め込む（panic の文など）。そのままだと、build した人の home の path
 # （macOS の runner なら /Users/runner、手元なら自分の名）が外に出る。home と repo の path を、決まった名に付け替える。
@@ -10,6 +10,6 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 export RUSTFLAGS="--remap-path-prefix=$HOME=/h --remap-path-prefix=$PWD=/src"
-# 出す CLI は crates/cli（package pagetray・binary pagetray）。
-cargo build --release --locked -p pagetray
-echo "作った: target/release/pagetray"
+# 出す CLI は crates/cli（package artifact-shelf・binary artifact-shelf）。
+cargo build --release --locked -p artifact-shelf
+echo "作った: target/release/artifact-shelf"

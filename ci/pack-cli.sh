@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 確かめた CLI の binary（ci/check-cli.sh を通った物）を、release に付ける tar にする。
-#   <出す folder>/pagetray-<tag>-aarch64-apple-darwin.tar.gz と、その .sha256
+#   <出す folder>/artifact-shelf-<tag>-aarch64-apple-darwin.tar.gz と、その .sha256
 # tar に入れるのは ci/cli-contents.txt の file だけ（binary・LICENSE・許しの文）。許しの文は、第三者の crate の一覧
 # （cargo-about が Cargo.lock から作る。PATH に cargo-about が要る。CI は ci.yml・release.yml の版と digest で入れる）・
 # Rust の std とその依存（toolchain の COPYRIGHT-library.html）・LICENSE も authors も持たない crate の著作権の行。
@@ -13,20 +13,20 @@ binary=${1:?使い方: ci/pack-cli.sh <binary> <tag> <出す folder>}
 tag=${2:?tag（v0.3.0 など）}
 out=${3:?出す folder}
 here=$(cd "$(dirname "$0")" && pwd)
-name="pagetray-${tag}-aarch64-apple-darwin.tar.gz"
+name="artifact-shelf-${tag}-aarch64-apple-darwin.tar.gz"
 
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
-cp "$binary" "$stage/pagetray"
+cp "$binary" "$stage/artifact-shelf"
 cp "$here/../LICENSE" "$stage/LICENSE"
 (cd "$here/.." && cargo fetch --locked && cargo about generate --frozen --fail -m crates/cli/Cargo.toml \
-  --target aarch64-apple-darwin -o "$stage/pagetray.third-party.txt" about.hbs)
+  --target aarch64-apple-darwin -o "$stage/artifact-shelf.third-party.txt" about.hbs)
 # rust-toolchain.toml の toolchain の物を取るため、repo の folder で rustc を引く（打った所の toolchain でなく）。
 cp "$(cd "$here/.." && rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html" "$stage/rust-std-COPYRIGHT.html"
 cp "$here/../licenses/third-party-holders.txt" "$stage/third-party-holders.txt"
 "$here/check-licenses.sh" "$stage"
-chmod 755 "$stage/pagetray"
-chmod 644 "$stage/LICENSE" "$stage/pagetray.third-party.txt" "$stage/rust-std-COPYRIGHT.html" "$stage/third-party-holders.txt"
+chmod 755 "$stage/artifact-shelf"
+chmod 644 "$stage/LICENSE" "$stage/artifact-shelf.third-party.txt" "$stage/rust-std-COPYRIGHT.html" "$stage/third-party-holders.txt"
 mkdir -p "$out"
 # shellcheck disable=SC2046
 COPYFILE_DISABLE=1 tar -czf "$out/$name" \
@@ -47,7 +47,7 @@ owners=$(tar -tvzf "$out/$name" | awk '{print $3 "/" $4}' | LC_ALL=C sort -u)
 # 入れた binary が、確かめた物と同じか。
 mkdir "$stage/check"
 tar -xzf "$out/$name" -C "$stage/check"
-cmp -s "$binary" "$stage/check/pagetray" || ng "tar の中の binary が、確かめた物と違う"
+cmp -s "$binary" "$stage/check/artifact-shelf" || ng "tar の中の binary が、確かめた物と違う"
 if [ "$fail" -ne 0 ]; then
   rm -f "$out/$name"
   echo "tar の確かめに落ちた。release に付けない。" >&2

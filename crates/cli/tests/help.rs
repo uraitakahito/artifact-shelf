@@ -1,4 +1,4 @@
-//! help の言語（AI-48）: `--help` と補完の script の字が、決めた言語（`--lang` → `PAGETRAY_LANG` → `LC_ALL` → `LC_MESSAGES` →
+//! help の言語（AI-48）: `--help` と補完の script の字が、決めた言語（`--lang` → `ARTIFACT_SHELF_LANG` → `LC_ALL` → `LC_MESSAGES` →
 //! `LANG` → 英語）で出る。
 //! - 日本語の help は、写し（tests/fixtures/help/ja/<命令>.txt）と 1 字も違わない。写しは、字を訳の file へ移す前の binary の
 //!   出力に、`--lang` の行（この時に足した引数）だけを足した物。help の字を替える時は、写しも一緒に直す。
@@ -11,10 +11,10 @@ mod common;
 
 use common::{Ran, canned, run_with};
 
-/// 置き場の URL。help の `--url` の行に出る（`[env: PAGETRAY_URL=…]`）ので、写しと同じ字に決める。
+/// 置き場の URL。help の `--url` の行に出る（`[env: ARTIFACT_SHELF_URL=…]`）ので、写しと同じ字に決める。
 const URL: &str = "http://127.0.0.1:8801";
 
-/// help を持つ命令（`help` の subcommand は切ってあるので、どれも `pagetray <命令> --help` で出す）。
+/// help を持つ命令（`help` の subcommand は切ってあるので、どれも `artifact-shelf <命令> --help` で出す）。
 const COMMANDS: &[&[&str]] = &[
     &[],
     &["status"],
@@ -35,15 +35,15 @@ const COMMANDS: &[&[&str]] = &[
     &["completion"],
 ];
 
-const JA: (&str, &str) = ("PAGETRAY_LANG", "ja");
-const EN: (&str, &str) = ("PAGETRAY_LANG", "en");
+const JA: (&str, &str) = ("ARTIFACT_SHELF_LANG", "ja");
+const EN: (&str, &str) = ("ARTIFACT_SHELF_LANG", "en");
 
-/// `pagetray <args>` を、言語の環境 `env` で打つ。
+/// `artifact-shelf <args>` を、言語の環境 `env` で打つ。
 fn run(args: &[&str], env: &[(&str, &str)]) -> Ran {
     run_with(URL, args, env, None)
 }
 
-/// `pagetray <before> <command> --help` の出力。
+/// `artifact-shelf <before> <command> --help` の出力。
 fn help(before: &[&str], command: &[&str], env: &[(&str, &str)]) -> String {
     let args: Vec<&str> = before
         .iter()
@@ -65,10 +65,10 @@ fn japanese(text: &str) -> Option<&str> {
     })
 }
 
-/// 写しの file の名（`page put` は `page-put.txt`。いちばん上は `pagetray.txt`）。
+/// 写しの file の名（`page put` は `page-put.txt`。いちばん上は `artifact-shelf.txt`）。
 fn fixture(command: &[&str]) -> String {
     let name = if command.is_empty() {
-        "pagetray".to_owned()
+        "artifact-shelf".to_owned()
     } else {
         command.join("-")
     };
@@ -101,15 +101,19 @@ fn 英語の_help_に_かなと漢字が無い() {
 
 #[test]
 fn 言語の環境が無ければ_help_は英語() {
-    // run_with は PAGETRAY_LANG=ja を付けるので、空で上書きする（空の値は、無い物として次を見る）。
-    let out = help(&[], &[], &[("PAGETRAY_LANG", "")]);
+    // run_with は ARTIFACT_SHELF_LANG=ja を付けるので、空で上書きする（空の値は、無い物として次を見る）。
+    let out = help(&[], &[], &[("ARTIFACT_SHELF_LANG", "")]);
     assert!(
-        out.starts_with("Work with the page store (pagetray)\n"),
+        out.starts_with("Work with the page store (artifact-shelf)\n"),
         "{out}"
     );
-    let out = help(&[], &[], &[("PAGETRAY_LANG", ""), ("LANG", "ja_JP.UTF-8")]);
+    let out = help(
+        &[],
+        &[],
+        &[("ARTIFACT_SHELF_LANG", ""), ("LANG", "ja_JP.UTF-8")],
+    );
     assert!(
-        out.starts_with("ページの置き場（pagetray）を操作する\n"),
+        out.starts_with("ページの置き場（artifact-shelf）を操作する\n"),
         "{out}"
     );
 }
@@ -118,12 +122,12 @@ fn 言語の環境が無ければ_help_は英語() {
 fn 引数の_lang_は_環境より先() {
     let out = help(&["--lang", "en"], &[], &[JA]);
     assert!(
-        out.starts_with("Work with the page store (pagetray)\n"),
+        out.starts_with("Work with the page store (artifact-shelf)\n"),
         "{out}"
     );
     let out = help(&["--lang=ja"], &[], &[EN]);
     assert!(
-        out.starts_with("ページの置き場（pagetray）を操作する\n"),
+        out.starts_with("ページの置き場（artifact-shelf）を操作する\n"),
         "{out}"
     );
     // 命令の後ろに書いてもよい。

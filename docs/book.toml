@@ -1,7 +1,7 @@
-# pagetray の本（mdBook）。原文は日本語（src/）。英語は po/en.po の訳から作る（mdbook-i18n-helpers）。
+# artifact-shelf の本（mdBook）。原文は日本語（src/）。英語は po/en.po の訳から作る（mdbook-i18n-helpers）。
 # 作るのは ci/docs-build.sh。直し方は src/development.md の「この本を直す」。
 [book]
-title = "pagetray"
+title = "artifact-shelf"
 description = "ページ（HTML）の置き場のサーバー"
 language = "ja"
 src = "src"
@@ -19,9 +19,9 @@ command = "mdbook-mermaid"
 after = ["gettext"]
 
 [output.html]
-git-repository-url = "https://github.com/uraitakahito/pagetray"
-edit-url-template = "https://github.com/uraitakahito/pagetray/edit/main/docs/{path}"
-site-url = "/pagetray/"
+git-repository-url = "https://github.com/uraitakahito/artifact-shelf"
+edit-url-template = "https://github.com/uraitakahito/artifact-shelf/edit/main/docs/{path}"
+site-url = "/artifact-shelf/"
 additional-js = ["mermaid.min.js", "mermaid-init.js", "theme/site.js"]
 additional-css = ["theme/site.css"]
 

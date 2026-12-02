@@ -1,4 +1,4 @@
-# pagetray のサーバーが外に出す文（日本語）。鍵は `<所>-<中身>`。英語は ../en/main.ftl（同じ鍵と、同じ値の名を持つ。試験が見る）。
+# artifact-shelf のサーバーが外に出す文（日本語）。鍵は `<所>-<中身>`。英語は ../en/main.ftl（同じ鍵と、同じ値の名を持つ。試験が見る）。
 # 日本語の字は、roster と担当が読む。字を替える時は、tests/locales.rs の写しと CHANGELOG を一緒に直す（roster は、いつも日本語を頼む）。
 
 ## 守りの層（src/guard.rs）
@@ -16,7 +16,7 @@ logs-missing = 記録の置き場が無い
 
 ## どの操作にも共通の誤り（src/errors.rs）
 
-internal = pagetray の中で失敗した（記録を見る）
+internal = artifact-shelf の中で失敗した（記録を見る）
 busy = 混んでいる。少し待ってから送り直す
 
 ## 置く引数（ページ・file に共通。src/pages.rs）と、道の project・key・番号（src/marks.rs・remove.rs・files.rs）
@@ -78,4 +78,4 @@ token-other-sort = nextToken は、同じ sort の答えの物を渡す
 
 ## 起こす binary（src/main.rs）。頼みが無いので、環境の言語（LC_ALL → LC_MESSAGES → LANG）で出す
 
-usage = 使い方: pagetray-server（image の中では /pagetray-server。環境変数 PAGETRAY_DB・PAGETRAY_LISTEN などで起きる。引数は取らない）
+usage = 使い方: artifact-shelf-server（image の中では /artifact-shelf-server。環境変数 ARTIFACT_SHELF_DB・ARTIFACT_SHELF_LISTEN などで起きる。引数は取らない）

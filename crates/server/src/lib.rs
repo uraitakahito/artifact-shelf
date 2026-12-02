@@ -1,6 +1,6 @@
-//! pagetray の server。
+//! artifact-shelf の server。
 //!
-//! 定義（model/）から作った骨（crates/pagetray-sdk/）に処理（handler）を入れ、守りの層（[`guard`]）を前に掛ける。
+//! 定義（model/）から作った骨（crates/artifact-shelf-sdk/）に処理（handler）を入れ、守りの層（[`guard`]）を前に掛ける。
 //! 手の道（Smithy の定義の外）のページの本文（[`pages::show`]）と file の中身（[`files::show`]）と新着の知らせ
 //! （[`events::stream`]）と backup・logs（[`hand`]）は、同じ Router に並べる。画面は無い（2.0.0 で外した。画面は callboard が持つ）。
 //! 起こす binary（src/main.rs）は、記録の file（[`runlog`]）を DB の隣の `logs/` に残す。
@@ -30,12 +30,12 @@ mod token;
 use std::sync::Arc;
 use std::time::Duration;
 
+use artifact_shelf_sdk::error::GetHealthError;
+use artifact_shelf_sdk::output::GetHealthOutput;
+use artifact_shelf_sdk::{ArtifactShelf, ArtifactShelfConfig};
 use axum::Router;
 use axum::middleware;
 use axum::routing::get;
-use pagetray_sdk::error::GetHealthError;
-use pagetray_sdk::output::GetHealthOutput;
-use pagetray_sdk::{Pagetray, PagetrayConfig};
 use tokio_util::sync::CancellationToken;
 use tower_http::trace::{DefaultMakeSpan, DefaultOnResponse, TraceLayer};
 use tracing::Level;
@@ -83,7 +83,7 @@ pub fn app(db: Arc<Db>) -> Router {
 pub fn app_with(db: Arc<Db>, config: Config) -> Router {
     // 新着の知らせ。置く・返事・印の handler が送り、`GET /api/events` が流す。
     let events = Events::new(config.closing.clone());
-    let generated = Pagetray::builder(PagetrayConfig::builder().build())
+    let generated = ArtifactShelf::builder(ArtifactShelfConfig::builder().build())
         .get_health(get_health)
         .create_page({
             let db = db.clone();
@@ -178,7 +178,7 @@ pub fn usage() -> String {
 }
 
 async fn get_health(
-    _input: pagetray_sdk::input::GetHealthInput,
+    _input: artifact_shelf_sdk::input::GetHealthInput,
 ) -> Result<GetHealthOutput, GetHealthError> {
     Ok(GetHealthOutput {
         status: "ok".to_owned(),

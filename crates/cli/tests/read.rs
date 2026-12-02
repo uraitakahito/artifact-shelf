@@ -18,7 +18,8 @@ fn status_reports_the_server_version() {
         ran.stdout
     );
     assert!(
-        ran.stdout.contains(&format!("pagetray の版: {version}")),
+        ran.stdout
+            .contains(&format!("artifact-shelf の版: {version}")),
         "{}",
         ran.stdout
     );
@@ -278,7 +279,7 @@ fn project_names_may_start_with_a_hyphen_and_come_from_the_environment() {
     let ran = run_with(
         &s.url,
         &["page", "list"],
-        &[("PAGETRAY_PROJECT", "-srv-me-x")],
+        &[("ARTIFACT_SHELF_PROJECT", "-srv-me-x")],
         None,
     );
     assert_eq!(ran.stdout.lines().count(), 1, "{}", ran.stderr);
@@ -301,7 +302,8 @@ fn view_prints_the_body_as_placed() {
         assert_eq!(ran.stdout, body, "{page}");
     }
 
-    let file = std::env::temp_dir().join(format!("pagetray-view-{}.html", std::process::id()));
+    let file =
+        std::env::temp_dir().join(format!("artifact-shelf-view-{}.html", std::process::id()));
     let ran = s.run(&[
         "page",
         "view",
@@ -364,11 +366,11 @@ fn completion_scripts_name_the_command() {
     for shell in ["bash", "zsh", "fish"] {
         let ran = s.run(&["completion", shell]);
         assert_eq!(ran.code, 0, "{shell}");
-        assert!(ran.stdout.contains("pagetray"), "{shell}");
+        assert!(ran.stdout.contains("artifact-shelf"), "{shell}");
     }
     assert_eq!(
         s.run(&["--version"]).stdout,
-        format!("pagetray {}\n", env!("CARGO_PKG_VERSION"))
+        format!("artifact-shelf {}\n", env!("CARGO_PKG_VERSION"))
     );
 }
 
@@ -397,8 +399,8 @@ fn every_command_is_in_the_book() {
         .filter(|c| !matches!(c.as_str(), "page" | "file"))
     {
         assert!(
-            section.contains(&format!("`pagetray {command}")),
-            "docs/src/cli.md に pagetray {command} が無い"
+            section.contains(&format!("`artifact-shelf {command}")),
+            "docs/src/cli.md に artifact-shelf {command} が無い"
         );
     }
     for group in ["page", "file"] {
@@ -406,8 +408,8 @@ fn every_command_is_in_the_book() {
         assert!(sub.contains(&"list".to_owned()), "{sub:?}");
         for command in sub {
             assert!(
-                section.contains(&format!("`pagetray {group} {command}")),
-                "docs/src/cli.md に pagetray {group} {command} が無い"
+                section.contains(&format!("`artifact-shelf {group} {command}")),
+                "docs/src/cli.md に artifact-shelf {group} {command} が無い"
             );
         }
     }
@@ -496,7 +498,10 @@ fn file_view_writes_the_bytes_as_placed() {
         "text/markdown",
         "# 見出し\n".as_bytes(),
     );
-    let out = std::env::temp_dir().join(format!("pagetray-file-view-{}.png", std::process::id()));
+    let out = std::env::temp_dir().join(format!(
+        "artifact-shelf-file-view-{}.png",
+        std::process::id()
+    ));
     for file in [
         format!("{}{path}", s.url),
         "p/AI-24/files/screen-1.png".to_owned(),

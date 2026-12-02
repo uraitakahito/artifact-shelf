@@ -1,7 +1,7 @@
 //! 新着の知らせ（SSE。`GET /api/events`。手の道）。ページか file を置くたび・返事の状態か印を書くたび（替わらなかった時も）に、
 //! その記録を 1 件送る。消した時は送らない（0.8.x の server と同じ）。
 //!
-//! - 中身は、API の答えと同じ camelCase の記録（ページは `ai.pagetray#Page`、file は `ai.pagetray#File`。`url` は入らない）。
+//! - 中身は、API の答えと同じ camelCase の記録（ページは `ai.artifactshelf#Page`、file は `ai.artifactshelf#File`。`url` は入らない）。
 //!   0.8.x の server は snake_case の記録だった（画面の script が読むのは `path`・`project`・`key` だけで、名は同じ）。
 //! - event の名: ページは名の無い event（前からの受け手は、これだけを読む）、file は `file`、返事は `reply`、印は `review`。
 //! - 聞いている者が無くても失敗にしない。遅れて取りこぼした聞き手は、捨てた分を飛ばして続ける（[`CAPACITY`] 件を覚える。
@@ -10,11 +10,11 @@
 //!   （src/main.rs）が、聞き手が切るまで待ち続ける。
 use std::convert::Infallible;
 
+use artifact_shelf_sdk::model::{File, Page, Sender};
 use aws_smithy_types::DateTime;
 use aws_smithy_types::date_time::Format;
 use axum::extract::State;
 use axum::response::sse::{Event, KeepAlive, Sse};
-use pagetray_sdk::model::{File, Page, Sender};
 use serde_json::{Map, Value, json};
 use tokio::sync::broadcast;
 use tokio_stream::wrappers::BroadcastStream;

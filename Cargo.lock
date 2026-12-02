@@ -68,6 +68,105 @@ dependencies = [
 ]
 
 [[package]]
+name = "artifact-shelf"
+version = "1.0.0"
+dependencies = [
+ "artifact-shelf-server",
+ "artifact_shelf_client",
+ "aws-smithy-http-client",
+ "aws-smithy-runtime-api",
+ "aws-smithy-types",
+ "axum",
+ "clap",
+ "clap_complete",
+ "fluent-templates",
+ "http-body-util",
+ "serde_json",
+ "tokio",
+ "tower 0.5.3",
+]
+
+[[package]]
+name = "artifact-shelf-server"
+version = "1.0.0"
+dependencies = [
+ "artifact_shelf_sdk",
+ "aws-smithy-http-client",
+ "aws-smithy-types",
+ "axum",
+ "bytes",
+ "castlist_client",
+ "fluent-langneg",
+ "fluent-templates",
+ "futures-util",
+ "http-body 1.1.0",
+ "http-body-util",
+ "serde_json",
+ "sha2",
+ "sqlx",
+ "time",
+ "tokio",
+ "tokio-stream",
+ "tokio-util",
+ "tower 0.5.3",
+ "tower-http 0.7.1",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "artifact_shelf_client"
+version = "0.0.0"
+dependencies = [
+ "aws-smithy-async",
+ "aws-smithy-http",
+ "aws-smithy-http-client",
+ "aws-smithy-json",
+ "aws-smithy-protocol-test",
+ "aws-smithy-runtime",
+ "aws-smithy-runtime-api",
+ "aws-smithy-schema",
+ "aws-smithy-types",
+ "bytes",
+ "fastrand",
+ "http 1.5.0",
+ "pretty_assertions",
+ "tokio",
+ "tracing",
+ "tracing-test",
+]
+
+[[package]]
+name = "artifact_shelf_sdk"
+version = "0.0.0"
+dependencies = [
+ "aws-smithy-http",
+ "aws-smithy-http-server",
+ "aws-smithy-json",
+ "aws-smithy-protocol-test",
+ "aws-smithy-runtime-api",
+ "aws-smithy-schema",
+ "aws-smithy-types",
+ "bytes",
+ "form_urlencoded",
+ "futures-util",
+ "http 1.5.0",
+ "http-body 1.1.0",
+ "http-body-util",
+ "hyper 1.12.0",
+ "mime",
+ "nom",
+ "percent-encoding",
+ "pin-project-lite",
+ "pretty_assertions",
+ "regex",
+ "tokio",
+ "tower 0.4.13",
+ "tracing",
+ "tracing-test",
+]
+
+[[package]]
 name = "assert-json-diff"
 version = "2.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1866,105 +1965,6 @@ name = "outref"
 version = "0.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1a80800c0488c3a21695ea981a54918fbb37abf04f4d0720c453632255e2ff0e"
-
-[[package]]
-name = "pagetray"
-version = "2.1.1"
-dependencies = [
- "aws-smithy-http-client",
- "aws-smithy-runtime-api",
- "aws-smithy-types",
- "axum",
- "clap",
- "clap_complete",
- "fluent-templates",
- "http-body-util",
- "pagetray-server",
- "pagetray_client",
- "serde_json",
- "tokio",
- "tower 0.5.3",
-]
-
-[[package]]
-name = "pagetray-server"
-version = "2.1.1"
-dependencies = [
- "aws-smithy-http-client",
- "aws-smithy-types",
- "axum",
- "bytes",
- "castlist_client",
- "fluent-langneg",
- "fluent-templates",
- "futures-util",
- "http-body 1.1.0",
- "http-body-util",
- "pagetray_sdk",
- "serde_json",
- "sha2",
- "sqlx",
- "time",
- "tokio",
- "tokio-stream",
- "tokio-util",
- "tower 0.5.3",
- "tower-http 0.7.1",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "pagetray_client"
-version = "0.0.0"
-dependencies = [
- "aws-smithy-async",
- "aws-smithy-http",
- "aws-smithy-http-client",
- "aws-smithy-json",
- "aws-smithy-protocol-test",
- "aws-smithy-runtime",
- "aws-smithy-runtime-api",
- "aws-smithy-schema",
- "aws-smithy-types",
- "bytes",
- "fastrand",
- "http 1.5.0",
- "pretty_assertions",
- "tokio",
- "tracing",
- "tracing-test",
-]
-
-[[package]]
-name = "pagetray_sdk"
-version = "0.0.0"
-dependencies = [
- "aws-smithy-http",
- "aws-smithy-http-server",
- "aws-smithy-json",
- "aws-smithy-protocol-test",
- "aws-smithy-runtime-api",
- "aws-smithy-schema",
- "aws-smithy-types",
- "bytes",
- "form_urlencoded",
- "futures-util",
- "http 1.5.0",
- "http-body 1.1.0",
- "http-body-util",
- "hyper 1.12.0",
- "mime",
- "nom",
- "percent-encoding",
- "pin-project-lite",
- "pretty_assertions",
- "regex",
- "tokio",
- "tower 0.4.13",
- "tracing",
- "tracing-test",
-]
 
 [[package]]
 name = "parking"

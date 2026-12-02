@@ -16,7 +16,7 @@ pub const NAME_A: &str = "t-23zs.swe.1";
 pub const NAME_B: &str = "pm.1";
 /// 偽の castlist が答えの `asOf` に書く時刻。
 pub const AS_OF: &str = "2026-11-22T04:00:02Z";
-/// `AS_OF` を pagetray が残す字（UTC・ミリ秒まで・24 字）。
+/// `AS_OF` を artifact-shelf が残す字（UTC・ミリ秒まで・24 字）。
 pub const AS_OF_STORED: &str = "2026-11-22T04:00:02.000Z";
 
 /// 知っている送り手のアクター（知らなければ無い）。

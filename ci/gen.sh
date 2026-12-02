@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# 定義（model/）から、server の骨（crates/pagetray-sdk/）と、castlist を呼ぶ crate（crates/castlist-client/）と、
-# pagetray を呼ぶ crate（crates/pagetray-client/。人が打つ CLI が使う）を作り直す。
+# 定義（model/）から、server の骨（crates/artifact-shelf-sdk/）と、castlist を呼ぶ crate（crates/castlist-client/）と、
+# artifact-shelf を呼ぶ crate（crates/artifact-shelf-client/。人が打つ CLI が使う）を作り直す。
 # 生成した物は repo に入れ、手で直さない。
 #   ci/gen.sh           castlist の定義（model/castlist/）を下の tag から取り直し、3 つの crate を作り直して置き換える
 #   ci/gen.sh --check   castlist から取った定義が下の digest と合うか、作り直した物と入れてある物が同じかを見る（CI が流す）。違えば exit 1。
 #                       castlist には取りに行かない（入れてある物を digest で見る）
 #   ci/gen.sh --diff    定義を、定義の入った最新の release の tag（v*。版の後ろに - の付く物（rc など）は除く）と比べ、壊す変わり（DANGER 以上）があれば exit 1（CI が流す）。
 #                       定義の入った tag がまだ無ければ、比べずに通す。pre-release の間は、まだ誰も使っていない形なので比べない
+#                       定義の入った tag は、model/model/artifact-shelf.smithy を持つ物だけ（分ける前の pagetray の tag は、別の service の定義なので比べない）
 # 要る物: curl・unzip・jq・shasum か sha256sum・rustfmt（rustup。rust-toolchain.toml の版）。Smithy の CLI は JRE を同梱しているので、Java は要らない。
 # 生成器の版は model/smithy-build.json に書く。そこに名指した Maven の物は、公開から 2 日たっていなければ使わない
 # （crate と pnpm の待ちに合わせた物。名指した物だけを見て、それが引く物は見ない）。
@@ -46,7 +47,7 @@ CURL_RETRY="--retry 5 --retry-connrefused --retry-delay 5 --connect-timeout 20"
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 # 作る crate: 生成器の plugin の名（同じ plugin を 2 度使う物は、smithy-build.json の `<plugin>::<名>` の名）と、置き場。
-crates="rust-server-codegen:crates/pagetray-sdk rust-client-codegen:crates/castlist-client pagetray-client:crates/pagetray-client"
+crates="rust-server-codegen:crates/artifact-shelf-sdk rust-client-codegen:crates/castlist-client artifact-shelf-client:crates/artifact-shelf-client"
 check=false
 diff_mode=false
 case "${1:-}" in
@@ -91,7 +92,7 @@ arch=$(uname -m)
 [ "$arch" = arm64 ] && arch=aarch64
 platform="$os-$arch"
 want=$(sha_for "$platform") || ng "Smithy の CLI の無い機械: $platform"
-cache="${XDG_CACHE_HOME:-$HOME/.cache}/pagetray-smithy/$SMITHY_VERSION-$platform"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/artifact-shelf-smithy/$SMITHY_VERSION-$platform"
 smithy="$cache/smithy-cli-$platform/bin/smithy"
 # cache（手元の folder と、CI の actions/cache）には、取った zip を残す。毎回 zip の digest を見てから、zip から開き直す
 # （開いた物を cache から戻してそのまま使うと、digest を見ないまま走らせることになるため）。
@@ -139,7 +140,7 @@ done
 if $diff_mode; then
   base=""
   for tag in $(git -C "$root" tag --list 'v*' --sort=-version:refname | grep -v -- '-'); do
-    if git -C "$root" cat-file -e "$tag:model/smithy-build.json" 2>/dev/null; then
+    if git -C "$root" cat-file -e "$tag:model/model/artifact-shelf.smithy" 2>/dev/null; then
       base=$tag
       break
     fi
@@ -183,13 +184,13 @@ for pair in $crates; do
   if [ "$plugin" = rust-server-codegen ]; then
     { echo '#![allow(dead_code)]'; cat "$lib"; } >"$lib.new" && mv "$lib.new" "$lib"
   fi
-  # 呼ぶ側の crate は、既定で https の client（rustls と aws-lc）を引く。pagetray が castlist を呼ぶのも、人が打つ CLI が
-  # pagetray を呼ぶのも、同じ機械の中の http:// だけなので、既定の features から外し、その 2 つの features
+  # 呼ぶ側の crate は、既定で https の client（rustls と aws-lc）を引く。artifact-shelf が castlist を呼ぶのも、人が打つ CLI が
+  # artifact-shelf を呼ぶのも、同じ機械の中の http:// だけなので、既定の features から外し、その 2 つの features
   # （rustls・default-https-client）も消す（TLS の crate を build せず、license の見張りにも入れない）。features を残すと、
   # workspace の member の features はみな Cargo.lock の解決に入るので、build しない古い rustls（0.21。features の
   # rustls が引く）の名が Cargo.lock に載り、GitHub の弱点の知らせと、Dependabot の上げられない回が出た（t-x5y5）。
   # HTTP の client は、使う側（crates/server・crates/cli）が設定で渡す。
-  if [ "$plugin" = rust-client-codegen ] || [ "$plugin" = pagetray-client ]; then
+  if [ "$plugin" = rust-client-codegen ] || [ "$plugin" = artifact-shelf-client ]; then
     manifest="$made/Cargo.toml"
     for line in 'default = \["rt-tokio", "rustls", "default-https-client"\]' \
       'rustls = \["aws-smithy-runtime/tls-rustls"\]' \

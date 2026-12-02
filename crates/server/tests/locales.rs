@@ -7,7 +7,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use pagetray_server::i18n::{Lang, text_in};
+use artifact_shelf_server::i18n::{Lang, text_in};
 
 /// 訳の file の「鍵 → 文」。注（#）と空の行を除く（文は 1 行に書く決まり）。
 fn messages(lang: &str) -> BTreeMap<String, String> {
@@ -113,7 +113,7 @@ type Copied = (
     &'static str,
 );
 
-/// 鍵へ移す前（pagetray 2.0.0）の日本語の字の写し: 鍵・見本の値・その値を入れた字。
+/// 鍵へ移す前（pagetray 2.0.0）の日本語の字の写し: 鍵・見本の値・その値を入れた字（名は artifact-shelf 1.0.0 で替えた）。
 /// 字を替える時は、ここと CHANGELOG を一緒に直す（roster は、この日本語を担当にそのまま出す）。
 const JA: &[Copied] = &[
     (
@@ -139,7 +139,11 @@ const JA: &[Copied] = &[
     ),
     ("guard-unreadable-body", &[], "本文が読めない"),
     ("logs-missing", &[], "記録の置き場が無い"),
-    ("internal", &[], "pagetray の中で失敗した（記録を見る）"),
+    (
+        "internal",
+        &[],
+        "artifact-shelf の中で失敗した（記録を見る）",
+    ),
     ("busy", &[], "混んでいる。少し待ってから送り直す"),
     // ここから下は、handler の文（AI-48 の段 P2 で鍵へ移した）。castlist に聞けない訳は、訳ごとに 1 文に分けた
     // （移す前は「castlist に聞けない（{訳}）。少し待ってから送り直す」に訳を埋めていた）。
@@ -289,7 +293,7 @@ const JA: &[Copied] = &[
     (
         "usage",
         &[],
-        "使い方: pagetray-server（image の中では /pagetray-server。環境変数 PAGETRAY_DB・PAGETRAY_LISTEN などで起きる。引数は取らない）",
+        "使い方: artifact-shelf-server（image の中では /artifact-shelf-server。環境変数 ARTIFACT_SHELF_DB・ARTIFACT_SHELF_LISTEN などで起きる。引数は取らない）",
     ),
 ];
 

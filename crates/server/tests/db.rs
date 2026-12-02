@@ -4,8 +4,8 @@ mod common;
 
 use std::path::Path;
 
+use artifact_shelf_server::db::{Db, OpenError};
 use common::{App, remove_db, temp_db};
-use pagetray_server::db::{Db, OpenError};
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 use sqlx::{Connection, SqlitePool};
 
@@ -83,7 +83,7 @@ async fn foreign_keys_refuse_missing_parents_and_targets_go_with_their_page() {
 async fn every_connection_has_foreign_keys_wal_busy_timeout_and_recursive_triggers() {
     let app = App::start().await;
     let mut held = Vec::new();
-    for _ in 0..pagetray_server::db::READS {
+    for _ in 0..artifact_shelf_server::db::READS {
         held.push(app.db.read().acquire().await.expect("読む接続"));
     }
     held.push(app.db.write().acquire().await.expect("書く接続"));

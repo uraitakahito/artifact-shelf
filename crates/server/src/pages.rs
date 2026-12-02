@@ -1,14 +1,14 @@
 //! ページを置く操作（CreatePage）と、ページの本文を返す手の道（`GET /{project}/{key}/{kind}-{n}.html`。0.8.x の server と同じ URL）。
 use std::sync::Arc;
 
+use artifact_shelf_sdk::error::CreatePageError;
+use artifact_shelf_sdk::input::CreatePageInput;
+use artifact_shelf_sdk::model::{ActorSummary, Page, Sender};
+use artifact_shelf_sdk::output::CreatePageOutput;
+use artifact_shelf_sdk::server::request::extension::Extension;
 use axum::extract::{Path, State};
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use pagetray_sdk::error::CreatePageError;
-use pagetray_sdk::input::CreatePageInput;
-use pagetray_sdk::model::{ActorSummary, Page, Sender};
-use pagetray_sdk::output::CreatePageOutput;
-use pagetray_sdk::server::request::extension::Extension;
 
 use crate::castlist::Castlist;
 use crate::db::{Db, NewPage, NewSender};

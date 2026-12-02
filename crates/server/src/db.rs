@@ -331,7 +331,7 @@ impl std::error::Error for OpenError {}
 
 // --- 時刻 ---
 
-/// pagetray の残す時刻の字（UTC・ミリ秒まで・いつも 24 字なので、字の順が時刻の順になる）。
+/// artifact-shelf の残す時刻の字（UTC・ミリ秒まで・いつも 24 字なので、字の順が時刻の順になる）。
 pub fn stamp(t: OffsetDateTime) -> String {
     let t = t.to_offset(time::UtcOffset::UTC);
     format!(

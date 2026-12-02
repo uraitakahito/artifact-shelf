@@ -8,11 +8,11 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 
+use artifact_shelf_server::db::Db;
 use axum::Router;
 use axum::body::Body;
 use axum::http::{HeaderMap, Request, StatusCode, header};
 use http_body_util::BodyExt;
-use pagetray_server::db::Db;
 use serde_json::Value;
 use tower::ServiceExt;
 
@@ -26,7 +26,7 @@ pub const PNG: &[u8] = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00
 pub fn temp_db(tag: &str) -> PathBuf {
     static SEQ: AtomicU32 = AtomicU32::new(0);
     let dir = std::env::temp_dir().join(format!(
-        "pagetray-server-test-{tag}-{}-{}",
+        "artifact-shelf-server-test-{tag}-{}-{}",
         std::process::id(),
         SEQ.fetch_add(1, Ordering::Relaxed)
     ));
@@ -40,7 +40,7 @@ pub fn remove_db(path: &Path) {
     let Some(dir) = path.parent() else { return };
     let name = dir.file_name().and_then(|n| n.to_str()).unwrap_or("");
     assert!(
-        name.starts_with("pagetray-server-test-"),
+        name.starts_with("artifact-shelf-server-test-"),
         "temp_db の folder ではない: {}",
         dir.display()
     );
@@ -62,23 +62,23 @@ impl Drop for App {
 
 impl App {
     pub async fn start() -> Self {
-        Self::start_with(pagetray_server::Config::default()).await
+        Self::start_with(artifact_shelf_server::Config::default()).await
     }
 
     /// 守りの層の設定（時間切れの長さ）を決めて起こす。
-    pub async fn start_with(config: pagetray_server::Config) -> Self {
+    pub async fn start_with(config: artifact_shelf_server::Config) -> Self {
         let path = temp_db("app");
         let db = Arc::new(Db::open(&path).await.expect("Db::open"));
-        let app = pagetray_server::app_with(db.clone(), config);
+        let app = artifact_shelf_server::app_with(db.clone(), config);
         Self { app, db, path }
     }
 
-    /// 送り手を `url`（`PAGETRAY_CASTLIST_URL` の値）の castlist に聞いて起こす。
+    /// 送り手を `url`（`ARTIFACT_SHELF_CASTLIST_URL` の値）の castlist に聞いて起こす。
     pub async fn with_castlist(url: &str) -> Self {
-        let castlist = pagetray_server::castlist::Castlist::configure(Some(url))
+        let castlist = artifact_shelf_server::castlist::Castlist::configure(Some(url))
             .expect("castlist の URL")
             .expect("castlist がある");
-        Self::start_with(pagetray_server::Config {
+        Self::start_with(artifact_shelf_server::Config {
             castlist: Some(castlist),
             ..Default::default()
         })
@@ -89,7 +89,7 @@ impl App {
     pub async fn reopen(&mut self) {
         self.db.close().await;
         self.db = Arc::new(Db::open(&self.path).await.expect("Db::open"));
-        self.app = pagetray_server::app(self.db.clone());
+        self.app = artifact_shelf_server::app(self.db.clone());
     }
 
     /// 送り手の行（id の順。付随する id を出した物・付随する id・castlist のアクターの id・名・種類・答えた時刻）。
@@ -105,7 +105,7 @@ impl App {
 
     /// 要求を 1 つ通し、状態と header と本文の byte を返す。
     ///
-    /// 言語を付けていない要求には、日本語を頼む（`Accept-Language: ja`）。pagetray は、言語を付けない頼みに英語で返す（AI-48）が、
+    /// 言語を付けていない要求には、日本語を頼む（`Accept-Language: ja`）。artifact-shelf は、言語を付けない頼みに英語で返す（AI-48）が、
     /// 試験の多くは日本語の字を見る（roster と担当が読む字）。言語の決まりを見る試験（tests/i18n.rs）は、[`App::send_raw`] で
     /// 何も足さずに送る。
     pub async fn send(&self, mut request: Request<Body>) -> (StatusCode, HeaderMap, Vec<u8>) {

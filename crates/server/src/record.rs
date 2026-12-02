@@ -1,9 +1,9 @@
 //! DB のページの行（[`crate::db::PageRow`]）を、答えのページの記録にする（ListPages の行と、SetReplyState・AddReviewMarks の答えで同じ形）。
 //! 返事・判定・見た物・送り手の欄は、ある時だけ（Product Manager の待ちに `waitsOn` は無い）。
 //! file の行（[`crate::db::FileRow`]）も同じく、ListFiles の行と CreateFile の答えで同じ形にする（[`FileRecord`]）。
+use artifact_shelf_sdk::model::{ActorSummary, File, Page, Sender};
+use artifact_shelf_sdk::output::{AddReviewMarksOutput, CreateFileOutput, SetReplyStateOutput};
 use aws_smithy_types::DateTime;
-use pagetray_sdk::model::{ActorSummary, File, Page, Sender};
-use pagetray_sdk::output::{AddReviewMarksOutput, CreateFileOutput, SetReplyStateOutput};
 
 use crate::datetime;
 use crate::db::{FileRow, PageRow};

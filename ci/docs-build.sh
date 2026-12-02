@@ -12,7 +12,7 @@ rm -rf book
 # 原文（日本語）は site の root に出る。
 mdbook build
 # 訳は /<言葉>/ に出る。po/<言葉>.po に訳の無い所は、原文のまま出る。
-MDBOOK_BOOK__LANGUAGE=en MDBOOK_OUTPUT__HTML__SITE_URL=/pagetray/en/ mdbook build -d book/en
+MDBOOK_BOOK__LANGUAGE=en MDBOOK_OUTPUT__HTML__SITE_URL=/artifact-shelf/en/ mdbook build -d book/en
 
 if [ "$index" = 1 ]; then
   # 日本語を語に切れるのは extended の方（Homebrew と npm の pagefind は extended）。

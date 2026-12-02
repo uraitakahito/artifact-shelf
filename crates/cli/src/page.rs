@@ -1,4 +1,4 @@
-//! `pagetray page …`: ページを探す・読む・置く・消す・返事の状態を書く・新着を待つ。
+//! `artifact-shelf page …`: ページを探す・読む・置く・消す・返事の状態を書く・新着を待つ。
 
 use crate::client::{Failure, Route, Store, TIMEOUT};
 use crate::help;
@@ -133,13 +133,18 @@ pub struct ReplyArgs {
 #[derive(Args)]
 pub struct PutArgs {
     file: PathBuf,
-    #[arg(short, long, env = "PAGETRAY_PROJECT", allow_hyphen_values = true)]
+    #[arg(
+        short,
+        long,
+        env = "ARTIFACT_SHELF_PROJECT",
+        allow_hyphen_values = true
+    )]
     project: String,
     #[arg(short, long, value_name = "KEY")]
     key: String,
     #[arg(long)]
     kind: String,
-    #[arg(long, env = "PAGETRAY_ROLE", default_value = "human")]
+    #[arg(long, env = "ARTIFACT_SHELF_ROLE", default_value = "human")]
     role: String,
     #[arg(long, default_value = "", value_name = "ID")]
     workspace: String,
@@ -171,7 +176,12 @@ pub struct WatchArgs {
 #[derive(Args)]
 pub struct ListArgs {
     // roster の project の名は `-` で始まる（folder の path から作るため）ので、`-` で始まる値も受ける。
-    #[arg(short, long, env = "PAGETRAY_PROJECT", allow_hyphen_values = true)]
+    #[arg(
+        short,
+        long,
+        env = "ARTIFACT_SHELF_PROJECT",
+        allow_hyphen_values = true
+    )]
     project: Option<String>,
     #[arg(short, long, value_name = "KEY")]
     key: Option<String>,
@@ -298,7 +308,7 @@ async fn list(store: &Store, args: ListArgs) -> Result<String, Failure> {
     let (pages, next) = page_of(store, &filter, args.limit, args.next_token).await?;
     if let Some(next) = next {
         eprintln!(
-            "pagetray: {}",
+            "artifact-shelf: {}",
             i18n::text_with("out-more", &[("token", &next)])
         );
     }
@@ -553,7 +563,7 @@ async fn delete(store: &Store, args: DeleteArgs) -> Result<String, Failure> {
                         .map(|path| format!("{}{path}\n", store.base))
                         .collect();
                     eprint!(
-                        "pagetray: {}\n{lines}",
+                        "artifact-shelf: {}\n{lines}",
                         i18n::text_with("out-page-delete-done", &[("n", &removed.len())])
                     );
                 }

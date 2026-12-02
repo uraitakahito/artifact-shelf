@@ -9,7 +9,7 @@
 # Cargo.toml が名指すので build に要る）。
 !crates
 !rust-toolchain.toml
-# 許しの文（image の /licenses）を作る物: cargo-about の設定と形・musl と著作権の行の file・pagetray の LICENSE。
+# 許しの文（image の /licenses）を作る物: cargo-about の設定と形・musl と著作権の行の file・artifact-shelf の LICENSE。
 !about.toml
 !about.hbs
 !licenses

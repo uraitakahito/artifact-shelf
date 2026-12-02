@@ -2,9 +2,9 @@
 //! JSON の記録は、API の答えと同じ欄の名（camelCase）と字に、頼んだ先（`--url`）で組んだ `url` を足した物。
 
 use crate::client::Failure;
+use artifact_shelf_client::types::Sender;
 use aws_smithy_types::DateTime;
 use aws_smithy_types::date_time::Format;
-use pagetray_client::types::Sender;
 use serde_json::{Map, Value, json};
 
 /// `page list --json` で選べる欄（API の「ページの記録」と、CLI が足す `url`）。

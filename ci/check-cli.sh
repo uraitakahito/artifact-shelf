@@ -39,7 +39,7 @@ say '```'
 [ "$libs" = "$(LC_ALL=C sort "$here/cli-libs.txt")" ] || ng "つながる library が ci/cli-libs.txt と違う"
 
 # --- 3. 版 ---
-want="pagetray $(sed -n 's/^version = "\(.*\)"$/\1/p' "$here/../Cargo.toml" | head -1)"
+want="artifact-shelf $(sed -n 's/^version = "\(.*\)"$/\1/p' "$here/../Cargo.toml" | head -1)"
 got=$("$binary" --version)
 [ "$got" = "$want" ] || ng "--version が「${got}」（Cargo.toml の版なら「${want}」）"
 

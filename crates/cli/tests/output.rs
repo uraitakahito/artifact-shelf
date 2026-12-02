@@ -1,5 +1,5 @@
 //! 出力の字の言語（AI-48）: stdout・stderr に出す文が、決めた言語で出る。同じ commit の server に向けて打つ。
-//! - 英語（`PAGETRAY_LANG=en`）: 置く・一覧・消す前の確かめ・無いページ・使い方の誤り・status・応えない置き場。
+//! - 英語（`ARTIFACT_SHELF_LANG=en`）: 置く・一覧・消す前の確かめ・無いページ・使い方の誤り・status・応えない置き場。
 //!   かなと漢字が無い（値として埋まる字を除く）。
 //! - 日本語: 行をまたぐ出力（status・消す前の確かめ）の行の並びが、鍵へ移す前と同じ（1 行ごとの字は、src/i18n.rs の写しの表が見る）。
 #![allow(clippy::disallowed_methods)]
@@ -8,7 +8,7 @@ mod common;
 
 use common::{PNG, Ran, Server, canned, closed_url, html, run_with};
 
-const EN: &[(&str, &str)] = &[("PAGETRAY_LANG", "en")];
+const EN: &[(&str, &str)] = &[("ARTIFACT_SHELF_LANG", "en")];
 const TPM: &str = "role=tpm&workspace=workspace:1";
 
 fn en(url: &str, args: &[&str]) -> Ran {
@@ -41,7 +41,10 @@ fn 英語で_置いた時は_url_だけ_見ていない画像は英語で断る(
     assert_eq!(ran.stdout, format!("{}/p/AI-22/plan-1.html\n", s.url));
     assert_eq!(ran.stderr, "");
 
-    let file = std::env::temp_dir().join(format!("pagetray-output-en-{}.png", std::process::id()));
+    let file = std::env::temp_dir().join(format!(
+        "artifact-shelf-output-en-{}.png",
+        std::process::id()
+    ));
     std::fs::write(&file, PNG).unwrap();
     let shown = file.to_str().unwrap();
     let ran = en(&s.url, &["file", "put", shown, "-p", "p", "-k", "AI-22"]);
@@ -50,7 +53,7 @@ fn 英語で_置いた時は_url_だけ_見ていない画像は英語で断る(
     assert_eq!(
         ran.stderr,
         format!(
-            "pagetray: A person must look at images and PDFs before they are put (nothing was sent). Open the file (with the Read tool if you are an agent), check that no tokens, keys, personal information, other people's screens, or paths of this Mac (such as the name of the home folder) show in it, and run again with --reviewed: {shown}\n"
+            "artifact-shelf: A person must look at images and PDFs before they are put (nothing was sent). Open the file (with the Read tool if you are an agent), check that no tokens, keys, personal information, other people's screens, or paths of this Mac (such as the name of the home folder) show in it, and run again with --reviewed: {shown}\n"
         )
     );
 }
@@ -76,7 +79,7 @@ fn 英語で_一覧の続きの知らせと_知らない欄の誤り() {
     assert_eq!(
         ran.stderr,
         format!(
-            "pagetray: There are more (for the next batch, run the same command with --next-token {token})\n"
+            "artifact-shelf: There are more (for the next batch, run the same command with --next-token {token})\n"
         )
     );
     no_japanese(&ran.stdout);
@@ -85,7 +88,7 @@ fn 英語で_一覧の続きの知らせと_知らない欄の誤り() {
     assert_eq!(ran.code, 2);
     assert!(
         ran.stderr
-            .starts_with("pagetray: No such field for --json: nope (available: "),
+            .starts_with("artifact-shelf: No such field for --json: nope (available: "),
         "{}",
         ran.stderr
     );
@@ -130,17 +133,20 @@ fn 英語で_消す前の確かめと_消した後() {
     let ran = en(&s.url, &["file", "delete", &url, "--yes"]);
     assert_eq!(ran.stdout, format!("Deleted files (1):\n{url}\n"));
 
-    // 消さない印（PAGETRAY_NO_DELETE）の断りも英語。
+    // 消さない印（ARTIFACT_SHELF_NO_DELETE）の断りも英語。
     let ran = run_with(
         &s.url,
         &["page", "delete", "-p", "p", "--yes"],
-        &[("PAGETRAY_LANG", "en"), ("PAGETRAY_NO_DELETE", "1")],
+        &[
+            ("ARTIFACT_SHELF_LANG", "en"),
+            ("ARTIFACT_SHELF_NO_DELETE", "1"),
+        ],
         None,
     );
     assert_eq!(ran.code, 1);
     assert_eq!(
         ran.stderr,
-        "pagetray: PAGETRAY_NO_DELETE is set, so this command does not delete (nothing has been deleted)\n"
+        "artifact-shelf: ARTIFACT_SHELF_NO_DELETE is set, so this command does not delete (nothing has been deleted)\n"
     );
 }
 
@@ -154,7 +160,7 @@ fn 英語で_無いページは_置き場の文を英語の枠に入れて出す
     assert_eq!(
         ran.stderr,
         format!(
-            "pagetray: Cannot read the page: {}/p/AI-22/plan-9.html (404 NotFound): That page does not exist\n",
+            "artifact-shelf: Cannot read the page: {}/p/AI-22/plan-9.html (404 NotFound): That page does not exist\n",
             s.url
         )
     );
@@ -165,7 +171,7 @@ fn 英語で_無いページは_置き場の文を英語の枠に入れて出す
     assert_eq!(
         ran.stderr,
         format!(
-            "pagetray: Cannot set the reply state: {}/p/AI-22/plan-9.html (404 NotFound): That page does not exist\n",
+            "artifact-shelf: Cannot set the reply state: {}/p/AI-22/plan-9.html (404 NotFound): That page does not exist\n",
             s.url
         )
     );
@@ -179,7 +185,7 @@ fn 英語で_無いページは_置き場の文を英語の枠に入れて出す
     assert_eq!(
         ran.stderr,
         format!(
-            "pagetray: Cannot read the page: {url}/p/AI-22/plan-9.html (404 NotFound): There is no such page\n"
+            "artifact-shelf: Cannot read the page: {url}/p/AI-22/plan-9.html (404 NotFound): There is no such page\n"
         )
     );
     assert!(
@@ -205,7 +211,7 @@ fn 英語で_本物の_server_の英語の誤りが_英語の枠に入る() {
     );
     assert_eq!(
         ran.stderr,
-        "pagetray: The page store returned 400 ValidationException: GET /api/pages?nextToken=ff\n"
+        "artifact-shelf: The page store returned 400 ValidationException: GET /api/pages?nextToken=ff\n"
     );
     no_japanese(&ran.stdout);
 }
@@ -216,23 +222,23 @@ fn 英語で_使い方の誤り() {
     for (args, want) in [
         (
             &["page", "view", "bad"][..],
-            "pagetray: Write a page URL or <project>/<key>/<kind>-<number>: bad\n",
+            "artifact-shelf: Write a page URL or <project>/<key>/<kind>-<number>: bad\n",
         ),
         (
             &["file", "view", "bad"],
-            "pagetray: Write a file URL or <project>/<key>/files/<stem>-<number>.<ext>: bad\n",
+            "artifact-shelf: Write a file URL or <project>/<key>/files/<stem>-<number>.<ext>: bad\n",
         ),
         (
             &["page", "delete"],
-            "pagetray: Write the URL of a page to delete, or --project <NAME> [--key <KEY> [--kind <KIND>]]\n",
+            "artifact-shelf: Write the URL of a page to delete, or --project <NAME> [--key <KEY> [--kind <KIND>]]\n",
         ),
         (
             &["page", "list", "-p", "a b"],
-            "pagetray: A project name is letters, digits, and . _ - up to 255 characters: a b\n",
+            "artifact-shelf: A project name is letters, digits, and . _ - up to 255 characters: a b\n",
         ),
         (
             &["api", "api/pages"],
-            "pagetray: The path must start with / (such as /api/pages): api/pages\n",
+            "artifact-shelf: The path must start with / (such as /api/pages): api/pages\n",
         ),
     ] {
         let ran = en(&s.url, args);
@@ -244,7 +250,7 @@ fn 英語で_使い方の誤り() {
         (ran.code, ran.stderr.as_str()),
         (
             2,
-            "pagetray: The page store URL must start with http:// (only a page store on this Mac is supported): ftp://127.0.0.1\n"
+            "artifact-shelf: The page store URL must start with http:// (only a page store on this Mac is supported): ftp://127.0.0.1\n"
         )
     );
 }
@@ -258,7 +264,7 @@ fn 英語で_status_と_応えない置き場() {
     assert_eq!(
         ran.stdout,
         format!(
-            "Page store: {} (alive)\nServer version: {version}\npagetray version: {version}\n",
+            "Page store: {} (alive)\nServer version: {version}\nartifact-shelf version: {version}\n",
             s.url
         )
     );
@@ -268,7 +274,7 @@ fn 英語で_status_と_応えない置き場() {
     assert_eq!(ran.code, 3);
     assert!(
         ran.stderr.starts_with(&format!(
-            "pagetray: The page store ({url}) does not respond: "
+            "artifact-shelf: The page store ({url}) does not respond: "
         )),
         "{}",
         ran.stderr
@@ -284,7 +290,7 @@ fn 日本語で_行をまたぐ出力の並びは_鍵へ移す前と同じ() {
     assert_eq!(
         ran.stdout,
         format!(
-            "置き場: {}（生きている）\nサーバーの版: {version}\npagetray の版: {version}\n",
+            "置き場: {}（生きている）\nサーバーの版: {version}\nartifact-shelf の版: {version}\n",
             s.url
         )
     );
@@ -322,7 +328,7 @@ fn 日本語で_行をまたぐ出力の並びは_鍵へ移す前と同じ() {
     let ran = s.run(&["page", "list", "-p", "p", "-k", "AI-23", "-L", "1"]);
     assert!(
         ran.stderr
-            .starts_with("pagetray: 続きがある（次の頁は、同じ命令に --next-token ")
+            .starts_with("artifact-shelf: 続きがある（次の頁は、同じ命令に --next-token ")
             && ran.stderr.ends_with(" を付けて打つ）\n"),
         "{}",
         ran.stderr

@@ -107,7 +107,7 @@ erDiagram
 | `workspace` | text | 不可 | 置いた人の workspace の ID（わからなければ空の字） |
 | `created_at` | text | 不可 | 置いた時刻 |
 | `body` | blob | 不可 | 中身をそのまま |
-| `sender_id` | integer | 可 | 送り手（`senders.id`）。付随する id を書かずに置いた file・2.0.0 より前に pagetray の画面から上げた file・0.6.0 より前に置かれた file は空 |
+| `sender_id` | integer | 可 | 送り手（`senders.id`）。付随する id を書かずに置いた file・pagetray の 2.0.0 より前に、その画面から上げた file・0.6.0 より前に置かれた file は空 |
 
 - 主キー: `(id)`
 - 一意: `(project, key, name, ext, n)`

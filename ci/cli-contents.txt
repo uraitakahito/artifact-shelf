@@ -1,5 +1,5 @@
 LICENSE
-pagetray
-pagetray.third-party.txt
+artifact-shelf
+artifact-shelf.third-party.txt
 rust-std-COPYRIGHT.html
 third-party-holders.txt

@@ -486,7 +486,7 @@ mod tests {
     fn dir(tag: &str) -> PathBuf {
         static SEQ: AtomicU32 = AtomicU32::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "pagetray-runlog-{tag}-{}-{}",
+            "artifact-shelf-runlog-{tag}-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, Ordering::Relaxed)
         ));

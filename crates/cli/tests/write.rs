@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 /// 試験ごとの、一時の file の path。
 fn temp(name: &str) -> std::path::PathBuf {
-    std::env::temp_dir().join(format!("pagetray-{}-{name}", std::process::id()))
+    std::env::temp_dir().join(format!("artifact-shelf-{}-{name}", std::process::id()))
 }
 
 fn put_args<'a>(file: &'a str, kind: &'a str) -> Vec<&'a str> {
@@ -116,7 +116,10 @@ fn put_prints_the_url_in_the_form_of_the_url_it_was_sent_to() {
 #[test]
 fn put_reads_stdin_and_takes_role_and_project_from_the_environment() {
     let s = Server::start();
-    let env = [("PAGETRAY_PROJECT", "-srv-me-x"), ("PAGETRAY_ROLE", "tpm")];
+    let env = [
+        ("ARTIFACT_SHELF_PROJECT", "-srv-me-x"),
+        ("ARTIFACT_SHELF_ROLE", "tpm"),
+    ];
     let ran = run_with(
         &s.url,
         &[
@@ -273,7 +276,7 @@ fn delete_needs_a_target_named_on_the_command_line() {
     let ran = run_with(
         &s.url,
         &["page", "delete", "--yes"],
-        &[("PAGETRAY_PROJECT", "p")],
+        &[("ARTIFACT_SHELF_PROJECT", "p")],
         None,
     );
     assert_eq!(ran.code, 2, "{}", ran.stdout);
@@ -316,7 +319,7 @@ fn delete_needs_a_target_named_on_the_command_line() {
 fn no_delete_in_the_environment_stops_every_way_of_deleting() {
     let s = Server::start();
     four_pages(&s);
-    let env = [("PAGETRAY_NO_DELETE", "1")];
+    let env = [("ARTIFACT_SHELF_NO_DELETE", "1")];
     for args in [
         vec!["page", "delete", "p/AI-22/plan-1", "--yes"],
         vec!["page", "delete", "--project", "p", "--yes"],
@@ -326,7 +329,11 @@ fn no_delete_in_the_environment_stops_every_way_of_deleting() {
     ] {
         let ran = run_with(&s.url, &args, &env, None);
         assert_eq!(ran.code, 1, "{args:?}");
-        assert!(ran.stderr.contains("PAGETRAY_NO_DELETE"), "{}", ran.stderr);
+        assert!(
+            ran.stderr.contains("ARTIFACT_SHELF_NO_DELETE"),
+            "{}",
+            ran.stderr
+        );
         assert_eq!(ran.stdout, "", "{args:?}");
     }
     assert_eq!(count(&s), 4);
@@ -335,7 +342,7 @@ fn no_delete_in_the_environment_stops_every_way_of_deleting() {
     let ran = run_with(
         &s.url,
         &["page", "delete", "p/AI-22/plan-1", "--yes"],
-        &[("PAGETRAY_NO_DELETE", "0")],
+        &[("ARTIFACT_SHELF_NO_DELETE", "0")],
         None,
     );
     assert_eq!(ran.code, 0, "{}", ran.stderr);
@@ -429,7 +436,7 @@ fn watch_prints_a_line_for_each_page_placed_and_skips_other_events() {
     let mut child = Command::new(common::binary())
         .args(["page", "watch", "--json"])
         .env_clear()
-        .env("PAGETRAY_URL", &s.url)
+        .env("ARTIFACT_SHELF_URL", &s.url)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
@@ -501,7 +508,7 @@ fn file_put_names_the_file_and_prints_the_url_and_the_reference() {
 
     let ran = s.run(&file_put(file, &[]));
     assert_eq!(ran.code, 0, "{}", ran.stderr);
-    let name = format!("pagetray-{}-my-notes-1", std::process::id());
+    let name = format!("artifact-shelf-{}-my-notes-1", std::process::id());
     assert_eq!(
         ran.stdout,
         format!("{}/p/AI-24/files/{name}-1.txt\nfiles/{name}-1.txt\n", s.url)
@@ -736,7 +743,7 @@ fn file_delete_needs_a_target_and_stops_on_no_delete() {
     ] {
         assert_eq!(s.run(&args).code, 2, "{args:?}");
     }
-    let env = [("PAGETRAY_NO_DELETE", "1")];
+    let env = [("ARTIFACT_SHELF_NO_DELETE", "1")];
     for args in [
         vec!["file", "delete", "p/AI-24/files/screen-1.png", "--yes"],
         vec!["file", "delete", "--project", "p", "--yes"],
@@ -745,7 +752,11 @@ fn file_delete_needs_a_target_and_stops_on_no_delete() {
     ] {
         let ran = run_with(&s.url, &args, &env, None);
         assert_eq!(ran.code, 1, "{args:?}");
-        assert!(ran.stderr.contains("PAGETRAY_NO_DELETE"), "{}", ran.stderr);
+        assert!(
+            ran.stderr.contains("ARTIFACT_SHELF_NO_DELETE"),
+            "{}",
+            ran.stderr
+        );
         assert_eq!(ran.stdout, "", "{args:?}");
     }
     assert_eq!(file_count(&s), 4);
@@ -1153,7 +1164,7 @@ fn backup_stopped_by_a_signal_leaves_no_partial_file() {
         let child = Command::new(common::binary())
             .args(["backup", "-o", file.to_str().unwrap()])
             .env_clear()
-            .env("PAGETRAY_URL", &url)
+            .env("ARTIFACT_SHELF_URL", &url)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()

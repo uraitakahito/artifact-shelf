@@ -4,10 +4,10 @@
 //! どの頼みにも `Accept-Language` で付ける（サーバーは、言語を付けない頼みに英語の誤りの文を返す。CLI に出るサーバーの誤りの文が、
 //! CLI の言語と揃う）。
 //!
-//! 決め方: 引数の `--lang <ja|en>` → 環境変数 `PAGETRAY_LANG` → `LC_ALL` → `LC_MESSAGES` → `LANG` の順に見て、初めの空でない値で決める
+//! 決め方: 引数の `--lang <ja|en>` → 環境変数 `ARTIFACT_SHELF_LANG` → `LC_ALL` → `LC_MESSAGES` → `LANG` の順に見て、初めの空でない値で決める
 //! （POSIX の決まり: 空でない `LC_ALL` は、後ろをみな上書きする）。`ja_JP.UTF-8`・`ja-JP` は `ja`。`C`・`POSIX`（`C.UTF-8` も）は
 //! 「訳さない」の意味なので英語。どれも無い・`ja`・`en` のどちらでもなければ、既定の英語。GNU の `LANGUAGE` は見ない。
-//! roster は、担当の席に `PAGETRAY_LANG=ja` を渡す（担当は日本語で読む）。
+//! roster は、担当の席に `ARTIFACT_SHELF_LANG=ja` を渡す（担当は日本語で読む）。
 //!
 //! `--lang` は、clap で読む前に手で見る（[`from_args`]）。help を作る前に言語が要り、`--help` が付くと clap は読んだ物を返さずに
 //! help を出して終わるため。`--lang` の値の誤り（`ja`・`en` のほか）は、後から clap が断る。
@@ -123,7 +123,7 @@ fn takes_next_word(command: &Command, root: &Command, is: impl Fn(&Arg) -> bool)
 
 /// 環境の言語。`var` は環境変数を読む関数。
 pub fn from_env(var: impl Fn(&str) -> Option<String>) -> Lang {
-    ["PAGETRAY_LANG", "LC_ALL", "LC_MESSAGES", "LANG"]
+    ["ARTIFACT_SHELF_LANG", "LC_ALL", "LC_MESSAGES", "LANG"]
         .iter()
         .filter_map(|name| var(name))
         .find(|value| !value.is_empty())
@@ -148,7 +148,7 @@ mod tests {
     fn 言語の環境が無ければ英語() {
         assert_eq!(from_env(env(&[])), Lang::En);
         assert_eq!(
-            from_env(env(&[("PAGETRAY_LANG", ""), ("LANG", "")])),
+            from_env(env(&[("ARTIFACT_SHELF_LANG", ""), ("LANG", "")])),
             Lang::En
         );
     }
@@ -157,13 +157,19 @@ mod tests {
     fn 初めの空でない値で決める() {
         assert_eq!(from_env(env(&[("LANG", "ja_JP.UTF-8")])), Lang::Ja);
         assert_eq!(from_env(env(&[("LANG", "en_US.UTF-8")])), Lang::En);
-        // PAGETRAY_LANG がいちばん先。
+        // ARTIFACT_SHELF_LANG がいちばん先。
         assert_eq!(
-            from_env(env(&[("PAGETRAY_LANG", "ja"), ("LC_ALL", "en_US.UTF-8")])),
+            from_env(env(&[
+                ("ARTIFACT_SHELF_LANG", "ja"),
+                ("LC_ALL", "en_US.UTF-8")
+            ])),
             Lang::Ja
         );
         assert_eq!(
-            from_env(env(&[("PAGETRAY_LANG", "en"), ("LANG", "ja_JP.UTF-8")])),
+            from_env(env(&[
+                ("ARTIFACT_SHELF_LANG", "en"),
+                ("LANG", "ja_JP.UTF-8")
+            ])),
             Lang::En
         );
         // 空でない LC_ALL は、LC_MESSAGES と LANG を上書きする。
@@ -181,7 +187,7 @@ mod tests {
         // 空の値は、無い物として次を見る。
         assert_eq!(
             from_env(env(&[
-                ("PAGETRAY_LANG", ""),
+                ("ARTIFACT_SHELF_LANG", ""),
                 ("LC_ALL", ""),
                 ("LANG", "ja-JP")
             ])),
@@ -197,7 +203,7 @@ mod tests {
         );
         assert_eq!(from_env(env(&[("LANG", "C.UTF-8")])), Lang::En);
         assert_eq!(from_env(env(&[("LANG", "POSIX")])), Lang::En);
-        assert_eq!(from_env(env(&[("PAGETRAY_LANG", "fr")])), Lang::En);
+        assert_eq!(from_env(env(&[("ARTIFACT_SHELF_LANG", "fr")])), Lang::En);
     }
 
     fn words(args: &[&str]) -> Vec<OsString> {
@@ -304,7 +310,7 @@ mod tests {
             ],
         ] {
             let matches = crate::Cli::command()
-                .try_get_matches_from(std::iter::once("pagetray").chain(args.iter().copied()))
+                .try_get_matches_from(std::iter::once("artifact-shelf").chain(args.iter().copied()))
                 .unwrap_or_else(|e| panic!("{args:?}: {e}"));
             // どの命令にも付く引数の値は、いちばん下の命令の所まで写される。
             let mut deepest = &matches;

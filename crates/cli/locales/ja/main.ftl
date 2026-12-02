@@ -1,15 +1,15 @@
-# CLI（pagetray）が出す字（日本語）。英語は ../en/main.ftl（同じ鍵と、同じ値の名。試験が突き合わせる）。
+# CLI（artifact-shelf）が出す字（日本語）。英語は ../en/main.ftl（同じ鍵と、同じ値の名。試験が突き合わせる）。
 # 文は 1 行に書く（鍵 = 文）。help の字を替える時は、試験の写し（tests/fixtures/help/ja/）も一緒に直す。
 # 節は大きく 2 つ: help の字（初めの 3 つの節。鍵は、コードが命令の木から機械で作る。src/help.rs）と、
 # 出力の字（終わりの節。コードが鍵を字で名指す。src/i18n.rs の text・text_with）。
 
 ## help: 命令の説明（help-<命令の道>）と、引数の説明（help-<命令の道>-<引数の id>）。
-## いちばん上の命令は help-pagetray で、その引数（どの命令にも付く）は help-<引数の id>。引数の id の `_` は `-` に替える。
+## いちばん上の命令は help-artifact-shelf で、その引数（どの命令にも付く）は help-<引数の id>。引数の id の `_` は `-` に替える。
 
 
-help-pagetray = ページの置き場（pagetray）を操作する
+help-artifact-shelf = ページの置き場（artifact-shelf）を操作する
 help-url = 置き場の URL
-help-lang = 言語（無ければ、環境変数 PAGETRAY_LANG・LC_ALL・LC_MESSAGES・LANG から決める。どれも無ければ英語）
+help-lang = 言語（無ければ、環境変数 ARTIFACT_SHELF_LANG・LC_ALL・LC_MESSAGES・LANG から決める。どれも無ければ英語）
 
 help-status = 置き場が生きているかと、サーバーの版を見る
 help-status-json = JSON で出す
@@ -139,7 +139,7 @@ choice-verdict-not-assessed = 見られなかった
 
 ## 出力の字（stdout・stderr に出す文。out-<何の文か>）。コードが鍵を字で名指して引く（src/i18n.rs の text・text_with）。
 ## 日本語の字を替える時は、試験の写しの表（src/i18n.rs の JA_OUTPUT）も一緒に直す（roster と担当が、この日本語を読む）。
-## 頭の「pagetray: 」と行の終わりの改行は、コードが足す。行をまたぐ出力は、行ごとの鍵に分ける。物の名や数え方（枚・個）を
+## 頭の「artifact-shelf: 」と行の終わりの改行は、コードが足す。行をまたぐ出力は、行ごとの鍵に分ける。物の名や数え方（枚・個）を
 ## 値で埋めて文を使い回さない（言語で語順が変わるので、ページの文と file の文を分ける）。
 
 # 置き場に頼む所（src/client.rs）。out-refused の what は「何をしようとしたか」の文（…-refused の鍵）、message は置き場の言う訳。
@@ -155,7 +155,7 @@ out-answer-unreadable-in-time = 置き場の答えを読めない: 10 秒で読�
 out-answer-unreadable = 置き場の答えを読めない: { $error }
 out-answer-stalled = 置き場の答えが { $seconds } 秒届かない（途中で止まった）
 out-answer-cut = 置き場の答えが途中で切れた: { $error }
-out-unknown-operation = 置き場（{ $url }）が、この CLI（pagetray { $version }）の呼ぶ操作を知らない（置き場の版が古い）。置き場を上げて、版を合わせる
+out-unknown-operation = 置き場（{ $url }）が、この CLI（artifact-shelf { $version }）の呼ぶ操作を知らない（置き場の版が古い）。置き場を上げて、版を合わせる
 
 # どの命令にも（src/main.rs・src/output.rs）
 out-cannot-start = 動かせない: { $error }
@@ -163,7 +163,7 @@ out-cannot-write-output = 出力を書けない: { $error }
 out-stdin-unreadable = stdin を読めない: { $error }
 out-file-unreadable = file を読めない（{ $file }）: { $error }
 out-cannot-write-file = file に書けない（{ $file }）: { $error }
-out-no-delete = PAGETRAY_NO_DELETE が付いているので、消さない（何も消していない）
+out-no-delete = ARTIFACT_SHELF_NO_DELETE が付いているので、消さない（何も消していない）
 out-browser-failed = { $program } が開けなかった（{ $status }）: { $url }
 out-browser-unrunnable = { $program } を動かせない（{ $error }）。URL: { $url }
 out-json-unknown-field = --json に無い欄: { $field }（選べるのは { $fields }）
@@ -175,7 +175,7 @@ out-status-refused = 置き場が生きていると答えなかった
 out-status-store = 置き場: { $url }（{ $state }）
 out-status-alive = 生きている
 out-status-server-version = サーバーの版: { $version }
-out-status-cli-version = pagetray の版: { $version }
+out-status-cli-version = artifact-shelf の版: { $version }
 
 # backup
 out-backup-refused = 置き場が DB の写しを返さなかった

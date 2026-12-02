@@ -8,15 +8,15 @@
 //!   役割 `product-manager` を書いて置く）。
 use std::sync::Arc;
 
+use artifact_shelf_sdk::error::{
+    CreateFileError, DeleteFilesError, ListFilesError, UnsupportedMediaType,
+};
+use artifact_shelf_sdk::input::{CreateFileInput, DeleteFilesInput, ListFilesInput};
+use artifact_shelf_sdk::output::{CreateFileOutput, DeleteFilesOutput, ListFilesOutput};
+use artifact_shelf_sdk::server::request::extension::Extension;
 use axum::extract::{Path, State};
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use pagetray_sdk::error::{
-    CreateFileError, DeleteFilesError, ListFilesError, UnsupportedMediaType,
-};
-use pagetray_sdk::input::{CreateFileInput, DeleteFilesInput, ListFilesInput};
-use pagetray_sdk::output::{CreateFileOutput, DeleteFilesOutput, ListFilesOutput};
-use pagetray_sdk::server::request::extension::Extension;
 use sha2::{Digest, Sha256};
 
 use crate::castlist::Castlist;
@@ -334,12 +334,15 @@ fn not_found() -> Response {
 
 /// 受ける file の種類（[`FILE_TYPES`]）と、1 つの大きさの上限（[`crate::MAX_BODY`]）。
 pub async fn get_file_rules(
-    _input: pagetray_sdk::input::GetFileRulesInput,
-) -> Result<pagetray_sdk::output::GetFileRulesOutput, pagetray_sdk::error::GetFileRulesError> {
-    Ok(pagetray_sdk::output::GetFileRulesOutput {
+    _input: artifact_shelf_sdk::input::GetFileRulesInput,
+) -> Result<
+    artifact_shelf_sdk::output::GetFileRulesOutput,
+    artifact_shelf_sdk::error::GetFileRulesError,
+> {
+    Ok(artifact_shelf_sdk::output::GetFileRulesOutput {
         types: FILE_TYPES
             .iter()
-            .map(|&(ext, mime, _)| pagetray_sdk::model::FileType {
+            .map(|&(ext, mime, _)| artifact_shelf_sdk::model::FileType {
                 ext: ext.to_owned(),
                 r#type: mime.to_owned(),
             })

@@ -1,9 +1,9 @@
 //! ListPages: ページを探す（`GET /api/pages`）。値の形は定義が見てあるので、ここでは組み合わせと頁の印を見る。
 use std::sync::Arc;
 
-use pagetray_sdk::error::ListPagesError;
-use pagetray_sdk::input::ListPagesInput;
-use pagetray_sdk::output::ListPagesOutput;
+use artifact_shelf_sdk::error::ListPagesError;
+use artifact_shelf_sdk::input::ListPagesInput;
+use artifact_shelf_sdk::output::ListPagesOutput;
 
 use crate::db::{Db, Party, Reply};
 use crate::errors::{Failure, invalid};
@@ -81,8 +81,11 @@ fn query(input: ListPagesInput) -> Result<PageQuery, ListPagesError> {
 /// ページの、絞り込みの候補と件数・待ちの数（置き場の全部。絞らない）。画面（callboard のページの一覧）が使う。
 pub async fn get_page_facets(
     db: Arc<Db>,
-    _input: pagetray_sdk::input::GetPageFacetsInput,
-) -> Result<pagetray_sdk::output::GetPageFacetsOutput, pagetray_sdk::error::GetPageFacetsError> {
+    _input: artifact_shelf_sdk::input::GetPageFacetsInput,
+) -> Result<
+    artifact_shelf_sdk::output::GetPageFacetsOutput,
+    artifact_shelf_sdk::error::GetPageFacetsError,
+> {
     let facets = db
         .facets()
         .await
@@ -90,14 +93,14 @@ pub async fn get_page_facets(
     // 添える字（送り手の名・workspace の Key）は、ある時だけ。
     let counts = |list: Vec<crate::facets::Count>| {
         list.into_iter()
-            .map(|c| pagetray_sdk::model::FacetCount {
+            .map(|c| artifact_shelf_sdk::model::FacetCount {
                 value: c.value,
                 count: c.count,
                 note: Some(c.note).filter(|note| !note.is_empty()),
             })
             .collect()
     };
-    Ok(pagetray_sdk::output::GetPageFacetsOutput {
+    Ok(artifact_shelf_sdk::output::GetPageFacetsOutput {
         waiting: facets.waiting,
         answered: facets.answered,
         review_waiting: facets.review_waiting,
@@ -115,19 +118,22 @@ pub async fn get_page_facets(
 /// 名指したページを見たレビューのページ（古い順）。画面（callboard のページの一覧）が使う。
 pub async fn list_reviews(
     db: Arc<Db>,
-    input: pagetray_sdk::input::ListReviewsInput,
-) -> Result<pagetray_sdk::output::ListReviewsOutput, pagetray_sdk::error::ListReviewsError> {
+    input: artifact_shelf_sdk::input::ListReviewsInput,
+) -> Result<
+    artifact_shelf_sdk::output::ListReviewsOutput,
+    artifact_shelf_sdk::error::ListReviewsError,
+> {
     // 数（1〜200）は定義が見てある。
     let reviews = db
         .reviews_of(&input.target)
         .await
         .map_err(|e| Failure::db("ListReviews", e))?
         .into_iter()
-        .map(|r| pagetray_sdk::model::ReviewOf {
+        .map(|r| artifact_shelf_sdk::model::ReviewOf {
             path: crate::pages::page_path(&r.project, &r.key, "review", r.n),
             target: r.target,
             verdict: r.verdict,
         })
         .collect();
-    Ok(pagetray_sdk::output::ListReviewsOutput { reviews })
+    Ok(artifact_shelf_sdk::output::ListReviewsOutput { reviews })
 }

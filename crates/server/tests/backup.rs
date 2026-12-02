@@ -5,11 +5,11 @@ mod common;
 use std::path::Path;
 use std::time::Duration;
 
+use artifact_shelf_server::runlog::RunLog;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use common::{App, PNG, error_type, get, html, refused, temp_db};
 use http_body_util::BodyExt;
-use pagetray_server::runlog::RunLog;
 use sqlx::SqlitePool;
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 use tower::ServiceExt;
@@ -129,7 +129,7 @@ async fn backup_of_an_empty_store_is_a_sqlite_file_too() {
 /// 時間切れは答えの頭までを数え、本文を送る間は数えない（大きな DB の file を送る途中で切らない）。
 #[tokio::test]
 async fn backup_body_is_not_cut_by_the_request_timeout() {
-    let app = App::start_with(pagetray_server::Config {
+    let app = App::start_with(artifact_shelf_server::Config {
         timeout: Duration::from_millis(500),
         ..Default::default()
     })
@@ -160,9 +160,9 @@ async fn backup_cut_by_the_timeout_leaves_no_file_beside_the_db() {
     for _ in 0..4 {
         app.place("p", "k", "plan", SE, &big).await;
     }
-    let short = pagetray_server::app_with(
+    let short = artifact_shelf_server::app_with(
         app.db.clone(),
-        pagetray_server::Config {
+        artifact_shelf_server::Config {
             timeout: Duration::from_millis(1),
             ..Default::default()
         },
@@ -201,7 +201,7 @@ async fn logs_are_the_marks_and_the_lines_as_text() {
     let dir = temp_db("logs").with_file_name("logs");
     let log = RunLog::at(dir.clone());
     log.start("9.9.9");
-    let app = App::start_with(pagetray_server::Config {
+    let app = App::start_with(artifact_shelf_server::Config {
         runlog: Some(log),
         ..Default::default()
     })

@@ -1,6 +1,6 @@
 //! 置き場（新しい server）に HTTP で頼む。
 //!
-//! - 生成した操作（`/healthz`・`/api/…` の定義の道）は、定義から作った client（`pagetray_client`）で呼ぶ。
+//! - 生成した操作（`/healthz`・`/api/…` の定義の道）は、定義から作った client（`artifact_shelf_client`）で呼ぶ。
 //! - 手の道（ページの本文・file の中身・新着の知らせ・`api` の命令）は、同じ HTTP の client（aws-smithy-http-client の
 //!   hyper の作りの connector）で直に呼ぶ。
 //! - どちらも、TLS の無い HTTP/1.1・接続を使い回さない・送り直さない・環境変数の proxy を使わない・`Host: 127.0.0.1:<port>`
@@ -10,6 +10,9 @@
 //!   生成した操作と、CLI が自分で組む手の道（[`Route::Own`]）では code 4。`api` の命令の道（[`Route::Typed`]）では、
 //!   ほかの断りと同じく code 1。
 
+use artifact_shelf_client::config::retry::RetryConfig;
+use artifact_shelf_client::config::timeout::TimeoutConfig;
+use artifact_shelf_client::config::{BehaviorVersion, Config};
 use aws_smithy_http_client::Connector;
 use aws_smithy_runtime_api::client::http::HttpConnector;
 use aws_smithy_runtime_api::client::interceptors::Intercept;
@@ -23,9 +26,6 @@ use aws_smithy_types::config_bag::ConfigBag;
 use aws_smithy_types::error::display::DisplayErrorContext;
 use aws_smithy_types::error::metadata::ProvideErrorMetadata;
 use http_body_util::BodyExt;
-use pagetray_client::config::retry::RetryConfig;
-use pagetray_client::config::timeout::TimeoutConfig;
-use pagetray_client::config::{BehaviorVersion, Config};
 use std::time::Duration;
 
 use crate::i18n::{text, text_with};
@@ -69,7 +69,7 @@ impl Failure {
 
 /// 置き場。生成した client と、手の道を呼ぶ connector。
 pub struct Store {
-    pub api: pagetray_client::Client,
+    pub api: artifact_shelf_client::Client,
     http: Connector,
     /// 置き場の URL（末尾の `/` は無い）。
     pub base: String,
@@ -126,7 +126,7 @@ impl Store {
             .build();
         let http = Connector::builder().pool_max_idle_per_host(0).build_http();
         Ok(Self {
-            api: pagetray_client::Client::from_conf(config),
+            api: artifact_shelf_client::Client::from_conf(config),
             http,
             base,
             host,
@@ -331,7 +331,7 @@ struct Wire {
 
 impl Intercept for Wire {
     fn name(&self) -> &'static str {
-        "pagetray の決まり"
+        "artifact-shelf の決まり"
     }
 
     fn modify_before_transmit(
@@ -419,7 +419,10 @@ mod tests {
     #[test]
     fn the_host_carries_the_port_of_the_url() {
         assert_eq!(host_of("http://127.0.0.1:8801"), "127.0.0.1:8801");
-        assert_eq!(host_of("http://pagetray.box:8080/x"), "127.0.0.1:8080");
+        assert_eq!(
+            host_of("http://artifact-shelf.box:8080/x"),
+            "127.0.0.1:8080"
+        );
         assert_eq!(host_of("http://localhost"), "127.0.0.1");
         assert_eq!(host_of("http://[::1]"), "127.0.0.1");
     }

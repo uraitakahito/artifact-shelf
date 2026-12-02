@@ -1,12 +1,12 @@
-//! CLI の試験の土台。同じ commit の server（pagetray-server の app）を、試験ごとに一時の DB と空いている port で
-//! 起こし、build した `pagetray` をそこに向けて打つ。試験の材料は、同じ Router に直に要求を通して置く。
+//! CLI の試験の土台。同じ commit の server（artifact-shelf-server の app）を、試験ごとに一時の DB と空いている port で
+//! 起こし、build した `artifact-shelf` をそこに向けて打つ。試験の材料は、同じ Router に直に要求を通して置く。
 #![allow(dead_code)]
 
+use artifact_shelf_server::db::Db;
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, header};
 use http_body_util::BodyExt;
-use pagetray_server::db::Db;
 use serde_json::Value;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
@@ -28,7 +28,7 @@ impl Server {
     pub fn start() -> Self {
         static SEQ: AtomicU32 = AtomicU32::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "pagetray-test-{}-{}",
+            "artifact-shelf-test-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, Ordering::Relaxed)
         ));
@@ -39,7 +39,7 @@ impl Server {
         let (app, listener) = runtime.block_on(async {
             let db = Arc::new(Db::open(&path).await.unwrap());
             let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-            (pagetray_server::app(db), listener)
+            (artifact_shelf_server::app(db), listener)
         });
         let url = format!("http://127.0.0.1:{}", listener.local_addr().unwrap().port());
         // 試験の間、待ち受け続ける（runtime を落とすと止まる）。
@@ -53,7 +53,7 @@ impl Server {
         }
     }
 
-    /// `pagetray` を、この server に向けて打つ。
+    /// `artifact-shelf` を、この server に向けて打つ。
     pub fn run(&self, args: &[&str]) -> Ran {
         run_with(&self.url, args, &[], None)
     }
@@ -146,21 +146,22 @@ pub struct Ran {
     pub stderr: String,
 }
 
-/// 打つ binary。ふだんは、この試験と一緒に build した物。`$PAGETRAY_TEST_BIN` があれば、その file
+/// 打つ binary。ふだんは、この試験と一緒に build した物。`$ARTIFACT_SHELF_TEST_BIN` があれば、その file
 /// （CI の job `cli` と release が、外に出すその binary を試すのに使う）。
 pub fn binary() -> String {
-    std::env::var("PAGETRAY_TEST_BIN").unwrap_or_else(|_| env!("CARGO_BIN_EXE_pagetray").to_owned())
+    std::env::var("ARTIFACT_SHELF_TEST_BIN")
+        .unwrap_or_else(|_| env!("CARGO_BIN_EXE_artifact-shelf").to_owned())
 }
 
-/// `pagetray` を打つ。環境変数は受け継がず（手元の `PAGETRAY_*` や proxy に左右されないように）、名指した物だけを渡す。
+/// `artifact-shelf` を打つ。環境変数は受け継がず（手元の `ARTIFACT_SHELF_*` や proxy に左右されないように）、名指した物だけを渡す。
 pub fn run_with(url: &str, args: &[&str], env: &[(&str, &str)], stdin: Option<&[u8]>) -> Ran {
     let mut child = Command::new(binary())
         .args(args)
         .env_clear()
-        .env("PAGETRAY_URL", url)
+        .env("ARTIFACT_SHELF_URL", url)
         // 言語は日本語に決める（言語の環境が無いと、CLI は英語で出し、サーバーにも英語を頼む。AI-48）。
         // 試験は日本語の字を見る。ほかの言語を見る試験は、env で上書きする。
-        .env("PAGETRAY_LANG", "ja")
+        .env("ARTIFACT_SHELF_LANG", "ja")
         .envs(env.iter().copied())
         .stdin(if stdin.is_some() {
             Stdio::piped()

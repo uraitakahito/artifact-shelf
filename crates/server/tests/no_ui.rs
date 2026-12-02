@@ -1,4 +1,4 @@
-//! 画面は pagetray に無い（2.0.0 で外した。画面は callboard が持つ）。前の画面の道は、どれも 404。
+//! 画面は artifact-shelf に無い（2.0.0 で外した。画面は callboard が持つ）。前の画面の道は、どれも 404。
 //! 置いたページの本文・file の中身・API（`/api/` の下と `/healthz`）・新着の知らせ・手の道（backup・logs）は、今までどおり。
 //! 画面の form からの file の上げ（`Origin` の付いた POST を通す、ただ 1 つの例外）も、画面と一緒に無くした。
 mod common;

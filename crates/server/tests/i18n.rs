@@ -1,4 +1,4 @@
-//! 外に出す文の言語（AI-48）。pagetray は、頼みの `Accept-Language` を見て、誤りの文を日本語か英語で返す。
+//! 外に出す文の言語（AI-48）。artifact-shelf は、頼みの `Accept-Language` を見て、誤りの文を日本語か英語で返す。
 //! - 並びを前から見て、初めに当たった `ja`・`en`。header が無い・`*`・どちらでもない言語は、英語。
 //! - 守りの層（Host・Origin・本文の上限・時間切れ）と手の道と handler が断る文も、同じ決まりで返す。
 //! - 起こす binary の使い方の行は、頼みが無いので、環境の言語（`LC_ALL` → `LC_MESSAGES` → `LANG`）で出す。
@@ -100,7 +100,10 @@ fn too_large() -> Request<Body> {
     let mut request = put_page(PAGES, "<p>x</p>");
     request.headers_mut().insert(
         header::CONTENT_LENGTH,
-        (pagetray_server::MAX_BODY + 1).to_string().parse().unwrap(),
+        (artifact_shelf_server::MAX_BODY + 1)
+            .to_string()
+            .parse()
+            .unwrap(),
     );
     request
 }
@@ -119,7 +122,7 @@ async fn 本文の上限を超えた時の文も_頼みの言語で返す() {
 #[tokio::test]
 async fn 時間切れの文も_頼みの言語で返す() {
     // 時間切れを短くし、1 本だけの書く接続を握って置く操作を待たせる（tests/guard.rs の時間切れの試験と同じ）。
-    let app = App::start_with(pagetray_server::Config {
+    let app = App::start_with(artifact_shelf_server::Config {
         timeout: Duration::from_millis(200),
         ..Default::default()
     })
@@ -464,22 +467,22 @@ async fn file_を断る文も_頼みの言語で返し_拡張子のつなぎの�
     assert_eq!(message, "中身が .png の形でない");
 }
 
-/// 引数を付けて起こした `pagetray-server` の、使い方の行（stderr）と終了コード。環境変数は、名指した物だけを渡す。
+/// 引数を付けて起こした `artifact-shelf-server` の、使い方の行（stderr）と終了コード。環境変数は、名指した物だけを渡す。
 fn usage(env: &[(&str, &str)]) -> (Option<i32>, String) {
-    let out = std::process::Command::new(env!("CARGO_BIN_EXE_pagetray-server"))
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_artifact-shelf-server"))
         .arg("--help")
         .env_clear()
         .envs(env.iter().copied())
         .output()
-        .expect("pagetray-server を起こす");
+        .expect("artifact-shelf-server を起こす");
     (
         out.status.code(),
         String::from_utf8_lossy(&out.stderr).trim_end().to_owned(),
     )
 }
 
-const USAGE_JA: &str = "使い方: pagetray-server（image の中では /pagetray-server。環境変数 PAGETRAY_DB・PAGETRAY_LISTEN などで起きる。引数は取らない）";
-const USAGE_EN: &str = "Usage: pagetray-server (/pagetray-server inside the image; starts from environment variables such as PAGETRAY_DB and PAGETRAY_LISTEN; takes no arguments)";
+const USAGE_JA: &str = "使い方: artifact-shelf-server（image の中では /artifact-shelf-server。環境変数 ARTIFACT_SHELF_DB・ARTIFACT_SHELF_LISTEN などで起きる。引数は取らない）";
+const USAGE_EN: &str = "Usage: artifact-shelf-server (/artifact-shelf-server inside the image; starts from environment variables such as ARTIFACT_SHELF_DB and ARTIFACT_SHELF_LISTEN; takes no arguments)";
 
 #[test]
 fn 使い方の行は_環境の言語で出し_無ければ英語() {
