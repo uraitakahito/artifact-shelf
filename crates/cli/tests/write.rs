@@ -350,6 +350,38 @@ fn no_delete_in_the_environment_stops_every_way_of_deleting() {
 }
 
 #[test]
+fn the_pagetray_name_of_no_delete_also_stops_deleting() {
+    // 今の roster は担当に前の名（PAGETRAY_NO_DELETE）を渡す。新しい名が無ければ、前の名でも消さない（1.x の間）。
+    let s = Server::start();
+    four_pages(&s);
+    let ran = run_with(
+        &s.url,
+        &["page", "delete", "p/AI-22/plan-1", "--yes"],
+        &[("PAGETRAY_NO_DELETE", "1")],
+        None,
+    );
+    assert_eq!(ran.code, 1, "{}", ran.stderr);
+    assert!(
+        ran.stderr.contains("ARTIFACT_SHELF_NO_DELETE"),
+        "{}",
+        ran.stderr
+    );
+    assert_eq!(count(&s), 4);
+    // 新しい名が付いていれば、そちらを先にする。
+    let ran = run_with(
+        &s.url,
+        &["page", "delete", "p/AI-22/plan-1", "--yes"],
+        &[
+            ("PAGETRAY_NO_DELETE", "1"),
+            ("ARTIFACT_SHELF_NO_DELETE", "0"),
+        ],
+        None,
+    );
+    assert_eq!(ran.code, 0, "{}", ran.stderr);
+    assert_eq!(count(&s), 3);
+}
+
+#[test]
 fn api_passes_the_answer_through() {
     let s = Server::start();
     four_pages(&s);

@@ -79,7 +79,31 @@ struct ApiArgs {
     content_type: String,
 }
 
+/// pagetray（2.1.1 まで）の時の名で渡された環境変数を、新しい名に読み替える（1.x の間だけ）。
+/// 今の roster は担当に `PAGETRAY_NO_DELETE`・`PAGETRAY_ROLE`・`PAGETRAY_PROJECT`・`PAGETRAY_LANG` を渡すので、
+/// 読み替えないと、roster が新しい名を渡すようになる前に入れた CLI で、消す守りが抜け、役割が human になる（AI-59 の review-2）。
+/// 新しい名が付いていれば、そちらを先にする。`PAGETRAY_URL` は読み替えない（分けた後は pagetray の口を指しうるため）。
+const LEGACY_ENV: [(&str, &str); 4] = [
+    ("PAGETRAY_NO_DELETE", "ARTIFACT_SHELF_NO_DELETE"),
+    ("PAGETRAY_ROLE", "ARTIFACT_SHELF_ROLE"),
+    ("PAGETRAY_PROJECT", "ARTIFACT_SHELF_PROJECT"),
+    ("PAGETRAY_LANG", "ARTIFACT_SHELF_LANG"),
+];
+
+fn adopt_legacy_env() {
+    for (old, new) in LEGACY_ENV {
+        if std::env::var_os(new).is_some() {
+            continue;
+        }
+        if let Some(value) = std::env::var_os(old) {
+            // SAFETY: main の初めで、runtime も thread もまだ作っていない（環境を読み書きする者はほかに居ない）。
+            unsafe { std::env::set_var(new, value) };
+        }
+    }
+}
+
 fn main() -> ExitCode {
+    adopt_legacy_env();
     // 言語を決めてから、その言語の help を付けた命令の木で引数を読む（`--help` と使い方の誤りは、ここで出て終わる）。
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     let lang = lang::decide(&args, &Cli::command(), |name| std::env::var(name).ok());

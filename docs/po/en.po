@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: artifact-shelf\n"
-"POT-Creation-Date: 2026-12-03T07:37:54+09:00\n"
+"POT-Creation-Date: 2026-12-03T07:58:57+09:00\n"
 "Last-Translator: artifact-shelf contributors\n"
 "Language-Team: none\n"
 "Language: en\n"
@@ -1167,25 +1167,36 @@ msgstr ""
 "pagetray)."
 
 #: src/run.md
-msgid "pagetray で「DB の写しを取る」をする（同じ `GET /api/backup`）。"
-msgstr "Do \"Back up the DB\" on pagetray (the same `GET /api/backup`)."
+msgid ""
+"戻すための控えに、pagetray で「DB の写しを取る」をする（同じ `GET /api/"
+"backup`）。動いている間の写しなので、移すのには使わない（止めるまでに置かれた"
+"物が入らない）。"
+msgstr ""
+"As a copy to roll back to, do \"Take a copy of the DB\" on pagetray (the same "
+"`GET /api/backup`). It is a copy taken while the server runs, so do not use it "
+"for the move (anything placed before the stop would be missing)."
 
 #: src/run.md
 msgid ""
-"pagetray の container が `127.0.0.1:8801`・`127.0.0.1:8800` で待ち受けていれ"
-"ば、先に止める（pagetray の動かし方は、pagetray の docs）。"
+"pagetray の container を止めて消す（volume は残す。pagetray の動かし方は、"
+"pagetray の docs）。ここから、ページは置けない。"
 msgstr ""
-"If the pagetray container listens on `127.0.0.1:8801` or `127.0.0.1:8800`, "
-"stop it first (how to run pagetray is in pagetray's docs)."
+"Stop and delete the pagetray container (keep its volume; how to run pagetray "
+"is in pagetray's docs). From here on, pages cannot be placed."
 
 #: src/run.md
 msgid ""
-"`container volume create artifact-shelf-data-v1` の後、「写しから戻す」の "
-"`container run --rm …` で、1 の写しを `artifact-shelf-data-v1` に入れる。"
+"`container volume create artifact-shelf-data-v1` の後、shell のある image を"
+"借りて、pagetray の volume を読むだけ（`:ro`）で付け、`pages.db`（と `-wal`・"
+"`-shm` があれば一緒に）を写す:"
 msgstr ""
-"After `container volume create artifact-shelf-data-v1`, put the backup from "
-"step 1 into `artifact-shelf-data-v1` with the `container run --rm …` from "
-"\"Restore from a backup\"."
+"After `container volume create artifact-shelf-data-v1`, borrow an image with "
+"a shell, attach pagetray's volume read-only (`:ro`), and copy `pages.db` "
+"(together with `-wal` and `-shm` if they exist):"
+
+#: src/run.md
+msgid "'cp /old/pages.db* /new/'"
+msgstr "'cp /old/pages.db* /new/'"
 
 #: src/run.md
 msgid ""
@@ -1196,6 +1207,14 @@ msgstr ""
 "Start it with the `container run` from \"Start\" and do \"Verify\". On "
 "start, migration 0003 drops the table `messages` (the page, file, and sender "
 "rows remain; see [DB schema](db.md))."
+
+#: src/run.md
+msgid ""
+"pagetray は、新しい口（`127.0.0.1:8806`）で、自分の volume の写しから起こし直"
+"す（pagetray の docs）。"
+msgstr ""
+"Restart pagetray on its new port (`127.0.0.1:8806`) from a copy of its own "
+"volume (pagetray's docs)."
 
 #: src/cli.md
 msgid ""

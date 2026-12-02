@@ -149,7 +149,14 @@ container run --rm -v artifact-shelf-data-v1:/data docker.io/library/rust:1.100.
 
 pagetray（2.1.1 まで）が置いたページと file を、artifact-shelf に移す時（1 度だけ）。メッセージの記録は移さない（pagetray に残す）。
 
-1. pagetray で「DB の写しを取る」をする（同じ `GET /api/backup`）。
-2. pagetray の container が `127.0.0.1:8801`・`127.0.0.1:8800` で待ち受けていれば、先に止める（pagetray の動かし方は、pagetray の docs）。
-3. `container volume create artifact-shelf-data-v1` の後、「写しから戻す」の `container run --rm …` で、1 の写しを `artifact-shelf-data-v1` に入れる。
+1. 戻すための控えに、pagetray で「DB の写しを取る」をする（同じ `GET /api/backup`）。動いている間の写しなので、移すのには使わない（止めるまでに置かれた物が入らない）。
+2. pagetray の container を止めて消す（volume は残す。pagetray の動かし方は、pagetray の docs）。ここから、ページは置けない。
+3. `container volume create artifact-shelf-data-v1` の後、shell のある image を借りて、pagetray の volume を読むだけ（`:ro`）で付け、`pages.db`（と `-wal`・`-shm` があれば一緒に）を写す:
+
+   ```sh
+   container run --rm -v pagetray-data-v1:/old:ro -v artifact-shelf-data-v1:/new \
+     docker.io/library/rust:1.100.0-alpine sh -c 'cp /old/pages.db* /new/'
+   ```
+
 4. 「起こす」の `container run` で起こし、「確かめる」をする。起きる時に、移行 0003 が表 `messages` を外す（ページ・file・送り手の行は残る。[DB の作り](db.md)）。
+5. pagetray は、新しい口（`127.0.0.1:8806`）で、自分の volume の写しから起こし直す（pagetray の docs）。
