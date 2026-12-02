@@ -34,8 +34,6 @@ pagetray の文書と code で使う語を、1 か所に並べる。語を足す
 | アクター（actor） | `actor` | castlist が本当の id と名を付けた、置く人 1 人（Claude Code の session 1 つか、Product Manager） | — |
 | 付随する id（attached id） | `actor_issuer`・`actor_ref` | ほかの道具が持つ、アクターを指す id（`<種類>:<値>`。`claude.session:…` など）と、それを出した物（`tpm` など）。本当の id への引き当ては castlist がする | — |
 | 送り手（sender） | `senders` | ページか file を置いた時の、付随する id と、その時に castlist が答えたアクター（id・名・種類）。castlist に聞かなかった送り手は「未確認」。足すだけで、書き換えも消しもしない | — |
-| メッセージの記録（message record） | `messages`・`ai.pagetray#Message` | ほかの道具（roster）が配ったメッセージ 1 通の「誰が誰に何を送り、いつ届いたか」を、呼ぶ側が置き場に写した物。置き場は見せるだけで、配らず、状態を自分で決めない。同じ project と id に置くと、書き足す | — |
-| メッセージの状態（message state） | `state` | メッセージの記録に、呼ぶ側が書く状態。まだ届いていない（`waiting`）・届いた（`delivered`）・渡せない（`undeliverable`）・期限切れ（`expired`）・ほかの道具で運んだ（`carried`）。書き足しでは、前へだけ進む | — |
 | file | `files` | ページから参照する file（画像・PDF・字の file）1 つ。置き直すと、別の番号の別の file になる | — |
 | 消した番号（removed number） | `removed`・`files_removed` | 消したページと file の番号。本文は持たない。同じ番号を 2 度使わないためと、消した URL に `410` を返すために残す | — |
 | 全文の索引（full-text index） | `pages_fts` | ページの題と本文の字を、3 字ずつに切って引けるようにした索引（SQLite の FTS5）。探す欄の語は、ここで引く | — |
@@ -47,7 +45,7 @@ pagetray の文書と code で使う語を、1 か所に並べる。語を足す
 | 語 | code の名 | 意味 | 使わない言い方 |
 |---|---|---|---|
 | 外に出す文（user-facing text） | `crates/server/locales/`・`crates/cli/locales/` | 呼ぶ側と人に向けて出す文: API の誤りの `message`・サーバーの使い方の行・CLI の help と出力。日本語と英語を、言語ごとの file に持つ。記録（log）の行は入らない | — |
-| 文の鍵（message key） | `text("…")` | 外に出す文の file の中で、文 1 つを指す名（`page-not-found`・`out-more` など）。コードは、この名で文を引く。課題の名の Key（上の「置き場の物」）とは別の物で、秘密の鍵（token など）とも別の物。文書では、いつも「文の鍵」と書く | 鍵（頭に何も付けない形。Key と紛れる）・メッセージの鍵（メッセージの記録と紛れる） |
+| 文の鍵（message key） | `text("…")` | 外に出す文の file の中で、文 1 つを指す名（`page-not-found`・`out-more` など）。コードは、この名で文を引く。課題の名の Key（上の「置き場の物」）とは別の物で、秘密の鍵（token など）とも別の物。文書では、いつも「文の鍵」と書く | 鍵（頭に何も付けない形。Key と紛れる）・メッセージの鍵（pagetray のメッセージの記録と紛れる） |
 
 ## API
 
@@ -61,6 +59,6 @@ pagetray の文書と code で使う語を、1 か所に並べる。語を足す
 
 ## 画面
 
-pagetray は、2.0.0 から画面を持たない。ページの一覧とメッセージの一覧は callboard（`http://127.0.0.1:8803/pages/`・`/messages`）にあり、画面の語（操作の帯・絞り込みの列・一覧の列・本文の枠・Key の画面・file の枠・上げる枠・候補・新着の印など）は、callboard の docs にある。pagetray の文書は、API が画面に渡す物を言う時だけ、その語を使う。
+pagetray は、2.0.0 から画面を持たない。ページの一覧は callboard（`http://127.0.0.1:8803/pages/`）にあり、画面の語（操作の帯・絞り込みの列・一覧の列・本文の枠・Key の画面・file の枠・上げる枠・候補・新着の印など）は、callboard の docs にある。pagetray の文書は、API が画面に渡す物を言う時だけ、その語を使う。
 
 前に使っていた画面の言い方（右の枠・サイドメニュー）は、pagetray の文書にも書かない（`crates/server/tests/terms.rs` が見る）。

@@ -171,7 +171,7 @@ fn created_at(t: &aws_smithy_types::DateTime) -> Result<String, String> {
 
 /// 呼ぶ側が書いた時刻（欄の名は `name`）を、残す字（UTC・ミリ秒まで・24 字）にする。ミリ秒より細かい時刻と、
 /// 0001〜9999 年の外は断る（切って残すと、書いた時刻が替わる）。
-pub(crate) fn stamp_of(name: &str, t: &aws_smithy_types::DateTime) -> Result<String, String> {
+fn stamp_of(name: &str, t: &aws_smithy_types::DateTime) -> Result<String, String> {
     if !t.subsec_nanos().is_multiple_of(1_000_000) {
         return Err(text_with("time-milliseconds", &[("name", &name)]));
     }

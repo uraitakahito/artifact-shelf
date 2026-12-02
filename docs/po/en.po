@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: pagetray\n"
-"POT-Creation-Date: 2026-11-29T09:29:21+09:00\n"
+"POT-Creation-Date: 2026-12-03T07:28:24+09:00\n"
 "Last-Translator: pagetray contributors\n"
 "Language-Team: none\n"
 "Language: en\n"
@@ -64,7 +64,9 @@ msgid ""
 "付け、API で絞って探せるようにする。一覧の画面は、callboard（castlist と "
 "pagetray の画面を出すサーバー）が出す（2.0.0 から。pagetray は画面を持たな"
 "い）。 この Mac の中（`127.0.0.1`）だけで使う物で、`roster page` の命令"
-"（[roster](https://github.com/uraitakahito/roster)）が、ここの API を呼ぶ。"
+"（[roster](https://github.com/uraitakahito/roster)）が、ここの API を呼ぶ。 "
+"AI の担当どうしのメッセージの記録は、ここには無く、[pagetray](https://"
+"github.com/uraitakahito/pagetray) が持つ。画面は callboard が出す。"
 msgstr ""
 "A page store server for pages (HTML). It keeps the pages put into it in a DB "
 "(SQLite), assigns them numbers, and makes them filterable and searchable "
@@ -72,7 +74,9 @@ msgstr ""
 "serves the screens of castlist and pagetray; since 2.0.0, pagetray has no "
 "screens). It is used only from this Mac (`127.0.0.1`), and the `roster page` "
 "command of [roster](https://github.com/uraitakahito/roster) calls its "
-"endpoints."
+"endpoints. The message records between AI agents are not here; [pagetray]"
+"(https://github.com/uraitakahito/pagetray) holds them. The screens are "
+"served by callboard."
 
 #: src/index.md
 msgid ""
@@ -305,44 +309,16 @@ msgid "file の中身。無ければ `404`、消した file は `410`"
 msgstr "The file contents. `404` if missing, `410` if the file was deleted"
 
 #: src/index.md
-msgid "`PUT /api/projects/<project>/messages/<id>`"
-msgstr "`PUT /api/projects/<project>/messages/<id>`"
-
-#: src/index.md
-msgid ""
-"メッセージの記録を置く・書き足す（`PutMessage`）。本文は JSON。初めての id "
-"は `201`、もうある id は書き足して `200`。置き場は見せるだけ（配らない・状態"
-"を決めない）"
-msgstr ""
-"Puts or appends to a message record (`PutMessage`). The body is JSON. A new "
-"id is `201`; an existing id is appended to and is `200`. The store only "
-"shows the records (it does not deliver messages or decide states)"
-
-#: src/index.md
-msgid "`GET /api/messages`"
-msgstr "`GET /api/messages`"
-
-#: src/index.md
-msgid ""
-"メッセージの記録を探す（`ListMessages`）。`project`・`key`・`to`・`from`・"
-"`state`・`heading`・`q`・`sort` で絞る。`{\"messages\":[…]}`"
-msgstr ""
-"Searches message records (`ListMessages`). Filter with `project`, `key`, "
-"`to`, `from`, `state`, `heading`, `q`, and `sort`. `{\"messages\":[…]}`"
-
-#: src/index.md
 msgid "`GET /api/events`"
 msgstr "`GET /api/events`"
 
 #: src/index.md
 msgid ""
 "置かれるたび・書かれるたびに 1 件を push（SSE。file は `event: file`、返事は "
-"`event: reply`、印は `event: review`、メッセージの記録は `event: message-"
-"record`）"
+"`event: reply`、印は `event: review`）"
 msgstr ""
 "Pushes one record each time something is placed or written (SSE; files use "
-"`event: file`, replies `event: reply`, marks `event: review`, and message "
-"records `event: message-record`)"
+"`event: file`, replies `event: reply`, and marks `event: review`)"
 
 #: src/index.md
 msgid "`GET /api/backup`"
@@ -407,15 +383,13 @@ msgstr ""
 
 #: src/index.md
 msgid ""
-"**画面**: pagetray は画面を持たない（2.0.0 から）。ページの一覧とメッセージの"
-"一覧は callboard の `http://127.0.0.1:8803/pages/`・`/messages` にあり、前の"
-"画面の道（`/`・`/<project>/`・`/<project>/<key>/`・`/messages`）は `404` を返"
-"す。"
+"**画面**: pagetray は画面を持たない（2.0.0 から）。ページの一覧は callboard "
+"の `http://127.0.0.1:8803/pages/` にあり、前の画面の道（`/`・`/<project>/`・"
+"`/<project>/<key>/`・`/messages`）は `404` を返す。"
 msgstr ""
-"**Screens**: pagetray has no screens (since 2.0.0). The page list and the "
-"message list are in callboard at `http://127.0.0.1:8803/pages/` and `/"
-"messages`, and the former screen paths (`/`, `/<project>/`, `/<project>/"
-"<key>/`, `/messages`) return `404`."
+"**Screens**: pagetray has no screens (since 2.0.0). The page list is in "
+"callboard at `http://127.0.0.1:8803/pages/`, and the former screen paths (`/"
+"`, `/<project>/`, `/<project>/<key>/`, `/messages`) return `404`."
 
 #: src/index.md
 msgid ""
@@ -511,7 +485,7 @@ msgstr ""
 "The 0.8.x database was moved at the switch-over: see \"Switch-over (done)\" "
 "in [Releasing](release.md)). No Mac folder is mounted"
 
-#: src/run.md src/api.md
+#: src/run.md
 msgid "記録"
 msgstr "Logs"
 
@@ -556,15 +530,14 @@ msgstr ""
 
 #: src/run.md
 msgid ""
-"画面（ページの一覧とメッセージの一覧）は、2.0.0 から callboard の `http://"
-"127.0.0.1:8803/pages/`・`/messages` にある（前の画面の道 `http://"
-"127.0.0.1:8801/` などは `404`）。Product Manager が file を上げるのも、"
-"callboard のページの一覧の Key の画面から。"
+"画面（ページの一覧）は、2.0.0 から callboard の `http://127.0.0.1:8803/pages/"
+"` にある（前の画面の道 `http://127.0.0.1:8801/` などは `404`）。Product "
+"Manager が file を上げるのも、callboard のページの一覧の Key の画面から。"
 msgstr ""
-"The screens (the page list and the message list) are in callboard at `http://"
-"127.0.0.1:8803/pages/` and `/messages` since 2.0.0 (the former screen paths "
-"such as `http://127.0.0.1:8801/` return `404`). The Product Manager also "
-"uploads files from the Key view of callboard's page list."
+"The screens (the page list) are in callboard at `http://127.0.0.1:8803/pages/"
+"` since 2.0.0 (the former screen paths such as `http://127.0.0.1:8801/` "
+"return `404`). The Product Manager also uploads files from the Key view of "
+"callboard's page list."
 
 #: src/run.md
 msgid ""
@@ -2269,14 +2242,14 @@ msgstr ""
 
 #: src/api.md
 msgid ""
-"守るのは、データ（ページと file の行・番号・消した番号・メッセージの記録）"
-"と、そこから決まる振る舞い（番号は 2 度使わない・消したページは 410・本文は置"
-"いたままの byte で返す など）と、ページと file の URL の形。"
+"守るのは、データ（ページと file の行・番号・消した番号）と、そこから決まる振"
+"る舞い（番号は 2 度使わない・消したページは 410・本文は置いたままの byte で返"
+"す など）と、ページと file の URL の形。"
 msgstr ""
-"What is kept is the data (the rows of pages and files, their numbers, the "
-"removed numbers, and the message records), the behavior that follows from it "
-"(a number is never used twice, a removed page is 410, a body comes back byte "
-"for byte as it was put, and so on), and the shape of the page and file URLs."
+"What is kept is the data (the rows of pages and files, their numbers, and "
+"the removed numbers), the behavior that follows from it (a number is never "
+"used twice, a removed page is 410, a body comes back byte for byte as it was "
+"put, and so on), and the shape of the page and file URLs."
 
 #: src/api.md
 msgid "共通の決まり"
@@ -2331,10 +2304,10 @@ msgstr "Names of fields and parameters"
 #: src/api.md
 msgid ""
 "camelCase（`createdAt`・`askedAt`・`answeredAt`・`waitsOn`・`actorIssuer`・"
-"`actorRef`・`sentAt`・`deliveredAt`・`replyTo`・`maxResults`・`nextToken`）"
+"`actorRef`・`maxResults`・`nextToken`）"
 msgstr ""
 "camelCase (`createdAt`, `askedAt`, `answeredAt`, `waitsOn`, `actorIssuer`, "
-"`actorRef`, `sentAt`, `deliveredAt`, `replyTo`, `maxResults`, `nextToken`)"
+"`actorRef`, `maxResults`, `nextToken`)"
 
 #: src/api.md
 msgid "時刻"
@@ -2450,13 +2423,8 @@ msgid "状態の数"
 msgstr "Status codes"
 
 #: src/api.md
-msgid ""
-"決まっている物は `@http` の `code`（置けば 201）。答えで替わる物だけ "
-"`@httpResponseCode`（`PutMessage` の 201・200）"
-msgstr ""
-"A fixed one is the `code` of `@http` (201 on a put). Only a code that "
-"depends on the outcome uses `@httpResponseCode` (the 201 and 200 of "
-"`PutMessage`)"
+msgid "`@http` の `code`（置けば 201）"
+msgstr "The `code` of `@http` (201 for a put)"
 
 #: src/api.md
 msgid "決まった字の欄"
@@ -2464,14 +2432,14 @@ msgstr "Fields with fixed values"
 
 #: src/api.md
 msgid ""
-"`waitsOn`・`verdict`・`reply`・メッセージの記録の `state` などは、enum でな"
-"く `@pattern` の字で書く（castlist と同じ訳: codegen-server 0.1.40 の作る "
-"protocol の試験が、要る enum を空の字から作って落ちる）"
+"`waitsOn`・`verdict`・`reply` などは、enum でなく `@pattern` の字で書く"
+"（castlist と同じ訳: codegen-server 0.1.40 の作る protocol の試験が、要る "
+"enum を空の字から作って落ちる）"
 msgstr ""
-"`waitsOn`, `verdict`, `reply`, the `state` of a message record and the like "
-"are written as `@pattern` strings, not enums (for the same reason as "
-"castlist: the protocol tests that codegen-server 0.1.40 generates build a "
-"required enum from an empty string and fail)"
+"`waitsOn`, `verdict`, `reply` and the like are written as `@pattern` "
+"strings, not enums (for the same reason as castlist: the protocol tests that "
+"codegen-server 0.1.40 generates build a required enum from an empty string "
+"and fail)"
 
 #: src/api.md
 msgid "知らない欄と引数"
@@ -2611,39 +2579,6 @@ msgstr "`DeleteFiles`"
 #: src/api.md
 msgid "`DELETE /api/files?project&key&name&n`"
 msgstr "`DELETE /api/files?project&key&name&n`"
-
-#: src/api.md
-msgid "`PutMessage`"
-msgstr "`PutMessage`"
-
-#: src/api.md
-msgid ""
-"`PUT /api/projects/{project}/messages/{id}`（本文は JSON。引数 "
-"`actorIssuer`・`actorRef`）"
-msgstr ""
-"`PUT /api/projects/{project}/messages/{id}` (the body is JSON; parameters "
-"`actorIssuer`, `actorRef`)"
-
-#: src/api.md
-msgid "`ListMessages`"
-msgstr "`ListMessages`"
-
-#: src/api.md
-msgid ""
-"`GET /api/messages`（引数 `project`・`key`・`to`・`from`・`state`・"
-"`heading`・`q`・`sort`・`maxResults`・`nextToken`）"
-msgstr ""
-"`GET /api/messages` (parameters `project`, `key`, `to`, `from`, `state`, "
-"`heading`, `q`, `sort`, `maxResults`, `nextToken`)"
-
-#: src/api.md
-msgid "`GetMessageFacets`"
-msgstr "`GetMessageFacets`"
-
-#: src/api.md
-msgid "`GET /api/messages/facets`（引数 `to`・`from`・`key`。1.2.0 から）"
-msgstr ""
-"`GET /api/messages/facets` (parameters `to`, `from`, `key`; since 1.2.0)"
 
 #: src/api.md
 msgid "`GetPageFacets`"
@@ -3424,12 +3359,11 @@ msgstr "The count per Key. Up to 100, most recently put first"
 #: src/api.md
 msgid ""
 "並びの 1 つは `{\"value\":…,\"count\":…}` で、添える字のある並び（`senders`・"
-"`workspaces`）だけ `note` が付く（無ければ欄ごと無い）。`GetMessageFacets` の"
-"並びと同じ型。"
+"`workspaces`）だけ `note` が付く（無ければ欄ごと無い）。"
 msgstr ""
 "An entry is `{\"value\":…,\"count\":…}`, and only the lists that carry a "
 "note (`senders`, `workspaces`) have `note` (the field is absent when there "
-"is none). It is the same type as the lists of `GetMessageFacets`."
+"is none)."
 
 #: src/api.md
 msgid ""
@@ -4186,566 +4120,23 @@ msgstr ""
 "No notice is sent on removal."
 
 #: src/api.md
-msgid "メッセージの記録（PutMessage・ListMessages）"
-msgstr "Message records (PutMessage, ListMessages)"
+msgid "メッセージの記録"
+msgstr "Message records"
 
 #: src/api.md
 msgid ""
-"ほかの道具（roster。AI の担当どうしのメッセージを配る）が、「誰が誰に何を送"
-"り、いつ届いたか」の記録を置き場に写す（1.1.0 から）。置き場は**見せるだけ"
-"**: メッセージを配らず、時刻を比べて状態を決めず、期限を持たない。状態は、呼"
-"ぶ側が書いた字を、そのまま残して返す。消す操作は無い。"
+"メッセージの記録の操作（`PutMessage`・`ListMessages`・`GetMessageFacets`）"
+"と、新着の知らせの `message-record` は無い（pagetray の 1.1.0〜2.1.1 が持った"
+"物。メッセージの記録は pagetray に残す）。その道（`/api/messages`・`/api/"
+"messages/facets`・`/api/projects/{project}/messages/{id}`）は、知らない道の "
+"404 `UnknownOperationException`。"
 msgstr ""
-"Another tool (roster, which delivers messages between AI roles) copies into "
-"the store the record of \"who sent what to whom, and when it arrived\" "
-"(since 1.1.0). The store **only shows** the records: it does not deliver "
-"messages, does not compare times to decide a state, and has no expiry. The "
-"state is the string the caller wrote, kept and returned as it is. There is "
-"no operation to delete a record."
-
-#: src/api.md
-msgid "置く・書き足す（PutMessage）"
-msgstr "Putting and appending (PutMessage)"
-
-#: src/api.md
-msgid ""
-"`PUT /api/projects/{project}/messages/{id}`。同じ project と id に、何度打っ"
-"てもよい。初めての id なら作って 201、もうある id なら書き足して 200。答え"
-"は、書いた後の記録（下の「記録」）。"
-msgstr ""
-"`PUT /api/projects/{project}/messages/{id}`. It may be sent any number of "
-"times for the same project and id. A new id is created and answered with "
-"201; an existing id is appended to and answered with 200. The response is "
-"the record after the write (\"The record\" below)."
-
-#: src/api.md
-msgid "`project`（道）"
-msgstr "`project` (path)"
-
-#: src/api.md
-msgid "ページと同じ（`.`・`..`・`api` は 400）"
-msgstr "Same as for pages (`.`, `..`, and `api` are 400)"
-
-#: src/api.md
-msgid "`id`（道）"
-msgstr "`id` (path)"
-
-#: src/api.md
-msgid ""
-"英数字と `.` `_` `-` で 1〜128 字。呼ぶ側が付ける（project の中で 1 つ）。"
-"`.`・`..` は 400（server）"
-msgstr ""
-"Alphanumerics and `.` `_` `-`, 1 to 128 characters. The caller assigns it "
-"(unique within the project). `.` and `..` are 400 (server)"
-
-#: src/api.md
-msgid "`actorIssuer`・`actorRef`（引数）"
-msgstr "`actorIssuer`, `actorRef` (parameters)"
-
-#: src/api.md
-msgid ""
-"形はページを置く時と同じ（上の「送り手」）。両方書くか、両方書かない（片方だ"
-"けは 400）。castlist に聞いて残すのは、「送った側」の書き込みの時だけ（下の"
-"「書き足しの決まり」）"
-msgstr ""
-"The shapes are the same as when putting a page (\"Sender\" above). Write "
-"both or neither (only one is 400). castlist is asked and the sender is kept "
-"only for a write from the sending side (\"Rules for appending\" below)"
-
-#: src/api.md src/db.md src/glossary.md
-msgid "`key`"
-msgstr "`key`"
-
-#: src/api.md
-msgid "任意。ページの Key と同じ形（`.`・`..` は 400）"
-msgstr "Optional. The same shape as the Key of a page (`.` and `..` are 400)"
-
-#: src/api.md src/db.md
-msgid "`heading`"
-msgstr "`heading`"
-
-#: src/api.md
-msgid ""
-"要る。メッセージの見出しの名。英小文字で始まり、英小文字・数字・`-` で 1〜32 "
-"字（名の一覧は server が持たない）"
-msgstr ""
-"Required. The name of the message heading. Starts with a lowercase letter, "
-"then lowercase letters, digits, and `-`, 1 to 32 characters (the server "
-"holds no list of names)"
-
-#: src/api.md
-msgid "`from`・`to`"
-msgstr "`from`, `to`"
-
-#: src/api.md
-msgid "要る。送り手・受け手の名。1〜200 字"
-msgstr ""
-"Required. The names of the sender and the recipient. 1 to 200 characters"
-
-#: src/api.md src/db.md
-msgid "`text`"
-msgstr "`text`"
-
-#: src/api.md
-msgid "要る。本文。1〜8000 字。字のまま持つ（HTML として解釈しない）"
-msgstr ""
-"Required. The body text. 1 to 8000 characters. Kept as plain text (not "
-"interpreted as HTML)"
-
-#: src/api.md
-msgid "`sentAt`"
-msgstr "`sentAt`"
-
-#: src/api.md
-msgid "要る。送った時刻。UTC の RFC 3339 で、ミリ秒まで（細かい時刻は 400）"
-msgstr ""
-"Required. The time it was sent. RFC 3339 in UTC, down to milliseconds (a "
-"finer time is 400)"
-
-#: src/api.md src/db.md src/glossary.md
-msgid "`state`"
-msgstr "`state`"
-
-#: src/api.md
-msgid "要る。下の「状態」のどれか"
-msgstr "Required. One of the states in \"States\" below"
-
-#: src/api.md
-msgid "`deliveredAt`"
-msgstr "`deliveredAt`"
-
-#: src/api.md
-msgid "任意。届いた時刻（`sentAt` と同じ形）"
-msgstr "Optional. The time it arrived (the same shape as `sentAt`)"
-
-#: src/api.md src/db.md
-msgid "`via`"
-msgstr "`via`"
-
-#: src/api.md
-msgid "任意。どの時に渡したかの名（`heading` と同じ形）"
-msgstr ""
-"Optional. The name of the moment at which it was handed over (the same shape "
-"as `heading`)"
-
-#: src/api.md src/db.md
-msgid "`deliveries`"
-msgstr "`deliveries`"
-
-#: src/api.md
-msgid "任意。受け手に本文を出した回数（呼ぶ側が数えて書く）。1 以上"
-msgstr ""
-"Optional. The number of times the body text was shown to the recipient "
-"(counted and written by the caller). 1 or more"
-
-#: src/api.md
-msgid "`replyTo`"
-msgstr "`replyTo`"
-
-#: src/api.md
-msgid ""
-"任意。返事の先のメッセージの id（`id` と同じ形。その記録が在るかは見ない）"
-msgstr ""
-"Optional. The id of the message this one replies to (the same shape as `id`; "
-"whether that record exists is not checked)"
-
-#: src/api.md
-msgid ""
-"字の長さは、byte でなく字（Unicode の符号位置）で数える。長さと形の違いは、生"
-"成した層が 400 `ValidationException`（`fieldList` に欄の path）。読めない時刻"
-"（時差の付いた物・数）と JSON でない本文は 400 `SerializationException`。"
-msgstr ""
-"Lengths are counted in characters (Unicode code points), not bytes. A wrong "
-"length or shape gets 400 `ValidationException` from the generated layer "
-"(with the field path in `fieldList`). An unreadable time (one with an "
-"offset, or a number) and a body that is not JSON get 400 "
-"`SerializationException`."
-
-#: src/api.md
-msgid ""
-"検査の順: 引数と本文の形（400）→ `.`・`..`・`api`・時刻の細かさ・付随する id "
-"の組（400）→ castlist（400・503。「送った側」の書き込みの時だけ）→ DB（503・"
-"500）。前で断れば、後は見ない（castlist に聞かない・何も替えない）。"
-msgstr ""
-"Order of checks: the shapes of the parameters and the body (400) → `.`, "
-"`..`, `api`, the precision of the times, and the attached id pair (400) → "
-"castlist (400, 503; only for a write from the sending side) → DB (503, 500). "
-"A refusal at an earlier step skips the later ones (castlist is not asked and "
-"nothing changes)."
-
-#: src/api.md
-msgid ""
-"混んでいて書く接続を 2 秒待っても取れなければ 503 `Unavailable`。409 は無い"
-"（同じ id は書き足す）。"
-msgstr ""
-"If the store is busy and the write connection cannot be taken within 2 "
-"seconds, the response is 503 `Unavailable`. There is no 409 (the same id is "
-"appended to)."
-
-#: src/api.md
-msgid ""
-"だれが置いてよいかは、呼ぶ側が持つ。browser の中のページからは書けない（守り"
-"の層が `Origin` の付いた要求を 403）。"
-msgstr ""
-"Who may put a record is decided by the caller. A page inside a browser "
-"cannot write (the guard layer answers 403 to requests with an `Origin`)."
-
-#: src/api.md
-msgid "状態"
-msgstr "States"
-
-#: src/api.md src/db.md src/glossary.md
-msgid "意味"
-msgstr "Meaning"
-
-#: src/api.md
-msgid "`waiting`"
-msgstr "`waiting`"
-
-#: src/api.md
-msgid "まだ届いていない"
-msgstr "Not delivered yet"
-
-#: src/api.md
-msgid "`delivered`"
-msgstr "`delivered`"
-
-#: src/api.md
-msgid "届いた"
-msgstr "Delivered"
-
-#: src/api.md
-msgid "`undeliverable`"
-msgstr "`undeliverable`"
-
-#: src/api.md
-msgid "渡せない"
-msgstr "Cannot be delivered"
-
-#: src/api.md
-msgid "`expired`"
-msgstr "`expired`"
-
-#: src/api.md
-msgid "期限切れ"
-msgstr "Expired"
-
-#: src/api.md
-msgid "`carried`"
-msgstr "`carried`"
-
-#: src/api.md
-msgid "ほかの道具で運んだ"
-msgstr "Carried by another tool"
-
-#: src/api.md
-msgid ""
-"置き場は、時刻を比べて状態を決めない。ただし、書き足しでは、状態は前へだけ進"
-"む（下の「書き足しの決まり」）。"
-msgstr ""
-"The store does not compare times to decide a state. On an append, however, "
-"the state only moves forward (\"Rules for appending\" below)."
-
-#: src/api.md
-msgid "書き足しの決まり"
-msgstr "Rules for appending"
-
-#: src/api.md
-msgid ""
-"「送った」の記録は送り手の process が、「渡した」の記録は受け手の process "
-"が、別々に・後からまとめて写すことがある。だから「渡した」が「送った」より先"
-"に届くことが、ふつうにある。書き足しは、届く順に依らず、同じ記録になるように"
-"する。"
-msgstr ""
-"The record of the send may be copied by the sender's process and the record "
-"of the delivery by the recipient's process, separately and in batches later. "
-"So it is normal for the delivery to arrive before the send. Appending gives "
-"the same record regardless of the order of arrival."
-
-#: src/api.md
-msgid "もうある id に打った時"
-msgstr "When sent for an existing id"
-
-#: src/api.md
-msgid ""
-"前へだけ進む。強さは `waiting`＝`carried`（0）＜ `expired`＝`undeliverable`"
-"（1）＜ `delivered`（2）で、今より強い時だけ替える（同じ強さ・弱い時は今のま"
-"ま）。初めて置く時は、来た `state` のまま"
-msgstr ""
-"Only moves forward. The strengths are `waiting` = `carried` (0) < `expired` "
-"= `undeliverable` (1) < `delivered` (2), and it changes only when the new "
-"state is stronger than the current one (the same strength or weaker leaves "
-"it as it is). On the first put, the `state` is taken as it comes"
-
-#: src/api.md
-msgid "大きい方を保つ。書かなければ前のまま"
-msgstr "Keeps the larger value. When not written, it stays as it was"
-
-#: src/api.md
-msgid ""
-"`state` を替えた時か、今が空の時だけ入れる。書かなければ前のまま（消す道は無"
-"い）"
-msgstr ""
-"Set only when the `state` changed or while it is still empty. When not "
-"written, it stays as it was (there is no way to clear it)"
-
-#: src/api.md
-msgid ""
-"まだ無い時だけ入れる。もうあれば、違う時刻が来ても初めの時刻を保つ（返事の状"
-"態の `askedAt`・`answeredAt` と同じ考え）"
-msgstr ""
-"Set only while it is still empty. Once set, the first time is kept even when "
-"a different time arrives (the same idea as `askedAt` and `answeredAt` of the "
-"reply state)"
-
-#: src/api.md
-msgid "`key`・`heading`・`from`・`to`・`text`・`sentAt`・`replyTo`"
-msgstr "`key`, `heading`, `from`, `to`, `text`, `sentAt`, `replyTo`"
-
-#: src/api.md
-msgid ""
-"初めに置いた値を保つ。違う値が来ても変えず、誤りにもしない（形は、書き足す時"
-"も見る）。初めに書かなかった `key`・`replyTo` を、後から入れることもしない"
-msgstr ""
-"Keep the values first put. A different value changes nothing and is not an "
-"error (the shapes are still checked when appending). A `key` or `replyTo` "
-"that was not written at first is not filled in later either"
-
-#: src/api.md
-msgid "`sender`"
-msgstr "`sender`"
-
-#: src/api.md
-msgid ""
-"「送った側」の書き込み（`state` が `waiting` か `carried` の書き込み）の送り"
-"手だけを残す。まだ空なら入れ、もう入っていれば替えない"
-msgstr ""
-"Only the sender of a write from the sending side (a write whose `state` is "
-"`waiting` or `carried`) is kept. It is set while still empty and is not "
-"replaced once set"
-
-#: src/api.md
-msgid "`createdAt`・`updatedAt`"
-msgstr "`createdAt`, `updatedAt`"
-
-#: src/api.md
-msgid ""
-"`createdAt` は初めて受けた時刻のまま。`updatedAt` は、書き足すたびに今にする"
-"（値が替わらなくても）"
-msgstr ""
-"`createdAt` stays the time the record was first received. `updatedAt` "
-"becomes the current time on every append (even when no value changes)"
-
-#: src/api.md
-msgid ""
-"**送り手と castlist**: castlist に聞くのは、「送った側」の書き込み"
-"（`waiting`・`carried`）に付随する id を書いた時だけ（置く時も書き足す時も。"
-"登録の無い送り手は 400、聞けなければ 503 で、何も替えない）。ほかの `state` "
-"の書き込みは、付随する id が付いていても castlist に聞かず、送り手として残さ"
-"ない（castlist が止まっていても、渡した時刻の書き足しは通る）。初めて行を作っ"
-"た書き込みが「渡した側」なら、送り手は空のままで、後から来た「送った側」の書"
-"き込みの送り手で埋まる。送り手の行（`senders`）を足すのは、記録の送り手を入れ"
-"る時だけ。"
-msgstr ""
-"**Sender and castlist**: castlist is asked only when a write from the "
-"sending side (`waiting`, `carried`) has an attached id (on a put and on an "
-"append alike; an unregistered sender is 400 and an unreachable castlist is "
-"503, and nothing changes). A write with any other `state` does not ask "
-"castlist and is not kept as the sender, even with an attached id (appending "
-"a delivered time works even while castlist is down). When the write that "
-"first made the row came from the delivering side, the sender stays empty and "
-"is filled by a later write from the sending side. A sender row (`senders`) "
-"is added only when the record's sender is set."
-
-#: src/api.md
-msgid "見る・書く・答えの記録を読むは、書く接続の 1 つの取引。"
-msgstr ""
-"Checking, writing, and reading the answer record happen in one transaction "
-"on the write connection."
-
-#: src/api.md
-msgid ""
-"`PutMessage` の答えと、`ListMessages` の行と、新着の知らせ（`message-"
-"record`）の data は、同じメッセージの記録（`ai.pagetray#Message`）。"
-msgstr ""
-"The response of `PutMessage`, a row of `ListMessages`, and the data of the "
-"new-arrival notice (`message-record`) are the same message record "
-"(`ai.pagetray#Message`)."
-
-#: src/api.md
-msgid ""
-"いつもある欄: `project`・`id`・`heading`・`from`・`to`・`text`・`sentAt`・"
-"`state`・`createdAt`（置き場が初めて受けた時刻）・`updatedAt`（最後に書き足さ"
-"れた時刻）。"
-msgstr ""
-"Fields that are always present: `project`, `id`, `heading`, `from`, `to`, "
-"`text`, `sentAt`, `state`, `createdAt` (the time the store first received "
-"it), `updatedAt` (the time of the last append)."
-
-#: src/api.md
-msgid ""
-"値のある時だけ: `key`・`deliveredAt`・`via`・`deliveries`・`replyTo`・"
-"`sender`（`ai.pagetray#Sender`。ページの送り手と同じ形）。"
-msgstr ""
-"Only when they have a value: `key`, `deliveredAt`, `via`, `deliveries`, "
-"`replyTo`, `sender` (`ai.pagetray#Sender`; the same shape as the sender of a "
-"page)."
-
-#: src/api.md
-msgid ""
-"本文（`text`）は、置いたままの字。`url`・`path` は無い（メッセージの記録に、"
-"開く URL は無い）。"
-msgstr ""
-"The body text (`text`) is the text as it was put. There is no `url` or "
-"`path` (a message record has no URL to open)."
-
-#: src/api.md
-msgid "探す（ListMessages）"
-msgstr "Searching (ListMessages)"
-
-#: src/api.md
-msgid "`project`・`key`・`to`・`from`・`state`・`heading`"
-msgstr "`project`, `key`, `to`, `from`, `state`, `heading`"
-
-#: src/api.md
-msgid "同じ値の物。形は置く時と同じ（違えば 400）"
-msgstr ""
-"Records with the same value. The shapes are the same as when putting "
-"(otherwise 400)"
-
-#: src/api.md
-msgid ""
-"前後の空白を落とし、空なら絞らない。本文か `from` か `to` に `q` を含む物"
-"（`instr`。大小を分ける。全文の索引は使わない）"
-msgstr ""
-"Leading and trailing spaces are dropped; empty means no filter. Records "
-"whose body text, `from`, or `to` contains `q` (`instr`; case-sensitive; the "
-"full-text index is not used)"
-
-#: src/api.md
-msgid ""
-"`-sentAt`（送った時刻の新しい順。既定）か `sentAt`（古い順）。同じ時刻は置い"
-"た順（新しい順なら、後に置いた物が先）"
-msgstr ""
-"`-sentAt` (newest sent time first; default) or `sentAt` (oldest first). "
-"Equal times follow the order they were put (newest first puts the later one "
-"first)"
-
-#: src/api.md
-msgid ""
-"`ListPages` と同じ（keyset。印の頭は `messages` で、前の頁の最後の行の "
-"`sentAt` と行の id。ほかの検索の印・`sort` の違う印は 400）"
-msgstr ""
-"Same as `ListPages` (keyset; the token starts with `messages` and holds the "
-"`sentAt` and the row id of the last row of the previous page; a token of "
-"another search or of a different `sort` is 400)"
-
-#: src/api.md
-msgid ""
-"並びも頁の続きも、置き場が受けた時刻でなく、呼ぶ側が書いた `sentAt` で決め"
-"る。辿る間に、前の頁より新しい `sentAt` の記録が置かれても、新しい順の続きに"
-"は出ない。"
-msgstr ""
-"Both the order and the continuation use the `sentAt` the caller wrote, not "
-"the time the store received the record. A record put while walking, with a "
-"`sentAt` newer than the previous page, does not appear in the rest of a "
-"newest-first walk."
-
-#: src/api.md
-msgid ""
-"読む接続・誤りは `ListPages` と同じ。`explain query plan` の試験（`crates/"
-"server/tests/messages.rs`）が、messages を索引なしに端から読まないこと、条件"
-"の無い一覧と `nextToken` は送った時刻の索引（`messages_sent`）の順に読むこと"
-"を見る。"
-msgstr ""
-"Read connections and errors are the same as for `ListPages`. The `explain "
-"query plan` test (`crates/server/tests/messages.rs`) checks that messages "
-"are never read end to end without an index, and that a list without "
-"conditions and `nextToken` read in the order of the sent-time index "
-"(`messages_sent`)."
-
-#: src/api.md
-msgid "絞り込みの候補と件数（GetMessageFacets）"
-msgstr "Filter choices and counts (GetMessageFacets)"
-
-#: src/api.md
-msgid ""
-"callboard のメッセージの一覧の画面が、絞り込みの列と「まだ届いていない n 件」"
-"に使う数（1.2.0 から）。`GET /api/messages/facets` の答えは、5 つの並び。どの"
-"並びも `{\"value\":…,\"count\":…}` の並びで、**置き場の全部を数える**（引数で"
-"は絞らない）。件数が 0 の値は出さない。"
-msgstr ""
-"The numbers callboard's message list screen uses for its filter column and "
-"for \"n not delivered yet\" (since 1.2.0). The answer of `GET /api/messages/"
-"facets` is five lists. Each is a list of `{\"value\":…,\"count\":…}` and "
-"**counts the whole store** (the parameters do not narrow it). Values with a "
-"count of 0 are not listed."
-
-#: src/api.md
-msgid "`states`"
-msgstr "`states`"
-
-#: src/api.md
-msgid ""
-"状態ごとの数。`waiting`・`delivered`・`undeliverable`・`expired`・`carried` "
-"の順"
-msgstr ""
-"The count per state, in the order `waiting`, `delivered`, `undeliverable`, "
-"`expired`, `carried`"
-
-#: src/api.md
-msgid "`to`・`from`"
-msgstr "`to`, `from`"
-
-#: src/api.md
-msgid "受け手・送り手の名ごとの数。件数の多い順（同じなら名の順）に 100 まで"
-msgstr ""
-"The count per recipient name and per sender name. Up to 100, most records "
-"first (by name when equal)"
-
-#: src/api.md
-msgid ""
-"Key ごとの数。新しく送られた順に 100 まで（Key を書かずに置いた記録は数えな"
-"い）"
-msgstr ""
-"The count per Key. Up to 100, most recently sent first (records put without "
-"a Key are not counted)"
-
-#: src/api.md
-msgid "`projects`"
-msgstr "`projects`"
-
-#: src/api.md
-msgid "project ごとの数。件数の多い順（同じなら名の順）"
-msgstr "The count per project, most records first (by name when equal)"
-
-#: src/api.md
-msgid ""
-"引数 `to`・`from`・`key` は、画面が今絞っている値。絞らない。書いた値が、その"
-"並びの 100 件に入っていなければ、その値と件数（置き場に無ければ 0）を並びの後"
-"ろに足す（画面が、その値を候補に出して、押して外せるように）。形は "
-"`ListMessages` の同じ名の引数と同じ（違えば 400）。"
-msgstr ""
-"The parameters `to`, `from`, and `key` are the values the screen is "
-"currently filtering by. They do not narrow the counts. If a given value is "
-"not among the 100 entries of its list, the value and its count (0 if the "
-"store has none) are appended to the list (so that the screen can show the "
-"value as a choice that can be clicked to clear). Their shapes are the same "
-"as the parameters of the same names in `ListMessages` (400 otherwise)."
-
-#: src/api.md
-msgid ""
-"5 つの並びは、読む接続の 1 つの取引で読む（同じ時点の数）。`ListMessages` の"
-"答えとは別の時点なので、間に記録が置かれると、数と行が 1 件ずれることがある。"
-msgstr ""
-"The five lists are read in one transaction on the read connection (counts at "
-"the same instant). That instant differs from the answer of `ListMessages`, "
-"so when a record is put in between, the counts and the rows can differ by "
-"one."
-
-#: src/api.md
-msgid "誤りは `ListMessages` と同じ。"
-msgstr "Errors are the same as `ListMessages`."
+"There are no message record operations (`PutMessage`, `ListMessages`, "
+"`GetMessageFacets`) and no `message-record` event in the new-arrival notices "
+"(pagetray 1.1.0 to 2.1.1 had them; message records stay in pagetray). Their "
+"paths (`/api/messages`, `/api/messages/facets`, `/api/projects/{project}/"
+"messages/{id}`) answer 404 `UnknownOperationException`, like any unknown "
+"path."
 
 #: src/api.md
 msgid "新着の知らせ（SSE）"
@@ -4821,23 +4212,6 @@ msgstr "`review`"
 
 #: src/api.md
 msgid ""
-"メッセージの記録を置いた・書き足した（`PutMessage`。替わらなかった時も）"
-msgstr ""
-"A message record was put or appended to (`PutMessage`; also when nothing "
-"changed)"
-
-#: src/api.md
-msgid "`message-record`"
-msgstr "`message-record`"
-
-#: src/api.md
-msgid "書いた後のメッセージの記録（答えと同じ。`ListMessages` の行と同じ）"
-msgstr ""
-"The message record after the write (the same as the response, and the same "
-"as a row of `ListMessages`)"
-
-#: src/api.md
-msgid ""
 "断った書き込み（400・404・409 など）と、消した時（`DeletePages`・"
 "`DeleteFiles`）は送らない。答えの記録に直せてから送る（直せずに 500 を返す書"
 "き込みは知らせない）。"
@@ -4855,26 +4229,6 @@ msgstr ""
 "The records have the same camelCase shape as the API responses (`createdAt`, "
 "`askedAt`, `waitsOn`, `sender.resolvedAt`, and so on; times are the same "
 "text as in the responses)."
-
-#: src/api.md
-msgid ""
-"メッセージの記録の event の名は `message-record`（`message` は、"
-"`EventSource` の既定の event の型と同じ名なので使わない）。"
-msgstr ""
-"The event name for message records is `message-record` (`message` is not "
-"used, because it is the same name as the default event type of "
-"`EventSource`)."
-
-#: src/api.md
-msgid ""
-"メッセージの記録の知らせは、ページの知らせと同じ流れ（聞き手ごとに 64 件）を"
-"使う（channel は分けない）。記録をまとめて写し直した時は、遅い聞き手が、ペー"
-"ジの新着の知らせを落としうる（画面は、一覧を読み直せば出る）。"
-msgstr ""
-"Notices of message records use the same stream as page notices (64 per "
-"listener; the channel is not split). When records are copied again in bulk, "
-"a slow listener may drop new-arrival notices of pages (the screen shows them "
-"once the list is reloaded)."
 
 #: src/api.md
 msgid ""
@@ -4902,14 +4256,13 @@ msgstr "Screens"
 
 #: src/api.md
 msgid ""
-"pagetray は画面を持たない（2.0.0 で外した）。ページの一覧とメッセージの一覧"
-"は、callboard（castlist と pagetray の画面を出すサーバー。0.4.0 から）が、こ"
-"の API を通して出す（`http://127.0.0.1:8803/pages/`・`/messages`）。"
+"pagetray は画面を持たない（2.0.0 で外した）。ページの一覧は、callboard"
+"（castlist と pagetray の画面を出すサーバー。0.4.0 から）が、この API を通し"
+"て出す（`http://127.0.0.1:8803/pages/`）。"
 msgstr ""
-"pagetray has no screens (removed in 2.0.0). The page list and the message "
-"list are served by callboard (the server that serves the screens of castlist "
-"and pagetray; since 0.4.0) through this API (`http://127.0.0.1:8803/pages/` "
-"and `/messages`)."
+"pagetray has no screens (removed in 2.0.0). The page list is served by "
+"callboard (the server that serves the screens of castlist and pagetray; "
+"since 0.4.0) through this API (`http://127.0.0.1:8803/pages/`)."
 
 #: src/api.md
 msgid ""
@@ -6004,18 +5357,6 @@ msgstr ""
 "return a page body and a file's content"
 
 #: src/development.md
-msgid "`crates/server/src/messages.rs`"
-msgstr "`crates/server/src/messages.rs`"
-
-#: src/development.md
-msgid ""
-"メッセージの記録を置く・書き足す・探す・絞り込みの候補を数える（生成した操作"
-"の handler）"
-msgstr ""
-"Putting, appending to, and searching message records, and counting the "
-"filter choices (the handlers of the generated operations)"
-
-#: src/development.md
 msgid "`crates/server/src/castlist.rs`"
 msgstr "`crates/server/src/castlist.rs`"
 
@@ -6979,17 +6320,16 @@ msgstr ""
 
 #: src/db.md
 msgid ""
-"置き場は、ページと file とメッセージの記録を SQLite の file 1 つに持つ（置き"
-"場所は [動かす](run.md) の表の「DB」）。この章は、その中の表・列・一意と索引"
-"と、表どうしの結びを書く。読む人は、SQL を直す人と、[写し](run.md#db-の写しを"
-"取る) を `sqlite3` で開いて調べる人。"
+"置き場は、ページと file を SQLite の file 1 つに持つ（置き場所は [動かす]"
+"(run.md) の表の「DB」）。この章は、その中の表・列・一意と索引と、表どうしの結"
+"びを書く。読む人は、SQL を直す人と、[写し](run.md#db-の写しを取る) を "
+"`sqlite3` で開いて調べる人。"
 msgstr ""
-"The store keeps pages, files, and message records in a single SQLite file "
-"(where it lives is in the \"DB\" row of the table in [Running](run.md)). "
-"This chapter describes its tables, columns, unique constraints and indexes, "
-"and how the tables relate. It is for people who change the SQL and for "
-"people who open a [backup](run.md#back-up-the-db) with `sqlite3` to look "
-"into it."
+"The store keeps pages and files in a single SQLite file (where it lives is "
+"in the \"DB\" row of the table in [Running](run.md)). This chapter describes "
+"its tables, columns, unique constraints and indexes, and how the tables "
+"relate. It is for people who change the SQL and for people who open a "
+"[backup](run.md#back-up-the-db) with `sqlite3` to look into it."
 
 #: src/db.md
 msgid ""
@@ -7042,7 +6382,6 @@ msgid ""
 "  senders |o--o{ pages : \"pages.sender_id = id\"\n"
 "  senders |o--o{ files : \"files.sender_id = id\"\n"
 "  pages ||--o{ page_targets : \"page_targets.page_id = id\"\n"
-"  senders |o--o{ messages : \"messages.sender_id = id\"\n"
 "```"
 msgstr ""
 "```mermaid\n"
@@ -7055,26 +6394,23 @@ msgstr ""
 "  senders |o--o{ pages : \"pages.sender_id = id\"\n"
 "  senders |o--o{ files : \"files.sender_id = id\"\n"
 "  pages ||--o{ page_targets : \"page_targets.page_id = id\"\n"
-"  senders |o--o{ messages : \"messages.sender_id = id\"\n"
 "```"
 
 #: src/db.md
 msgid ""
-"**外部キーは 4 つだけ**: `pages.sender_id` と `files.sender_id` と "
-"`messages.sender_id` が `senders.id` を指す（`on delete restrict on update "
-"restrict`。ページと file は 0.6.0 から、メッセージの記録は 1.1.0 から）。"
+"**外部キーは 3 つだけ**: `pages.sender_id` と `files.sender_id` が "
+"`senders.id` を指す（`on delete restrict on update restrict`。0.6.0 から）。"
 "`page_targets.page_id` が `pages.id` を指す（`on delete cascade on update "
 "restrict`。ページを消すと、見た物の行も消える。0.8.0 から）。ほかの表どうし"
 "は、同じ値（project・Key など）で結ぶだけで、結びは `crates/server/src/"
 "db.rs` の SQL が守る。"
 msgstr ""
-"**There are only four foreign keys**: `pages.sender_id`, `files.sender_id`, "
-"and `messages.sender_id` reference `senders.id` (`on delete restrict on "
-"update restrict`; pages and files since 0.6.0, message records since 1.1.0). "
-"`page_targets.page_id` references `pages.id` (`on delete cascade on update "
-"restrict`: deleting a page deletes its target rows too; since 0.8.0). Other "
-"tables relate only by sharing values (project, Key, and so on), and the SQL "
-"in `crates/server/src/db.rs` keeps them consistent."
+"**There are only three foreign keys**: `pages.sender_id` and "
+"`files.sender_id` reference `senders.id` (`on delete restrict on update "
+"restrict`; since 0.6.0). `page_targets.page_id` references `pages.id` (`on "
+"delete cascade on update restrict`: deleting a page deletes its target rows "
+"too; since 0.8.0). Other tables relate only by sharing values (project, Key, "
+"and so on), and the SQL in `crates/server/src/db.rs` keeps them consistent."
 
 #: src/db.md
 msgid ""
@@ -7091,13 +6427,12 @@ msgstr ""
 
 #: src/db.md
 msgid ""
-"**送り手**: ページや file を置く時・メッセージの記録の送り手を入れる時"
-"（「送った側」の書き込み）に、呼ぶ側が付随する id を書けば、`senders` に 1 行"
-"足し、その行から指す（同じ取引）。`senders` は足すだけの表で、書き換えも消し"
-"も trigger が断る。ページや file を消しても、送り手の行は残る。"
+"**送り手**: ページや file を置く時に、呼ぶ側が付随する id を書けば、"
+"`senders` に 1 行足し、その行から指す（同じ取引）。`senders` は足すだけの表"
+"で、書き換えも消しも trigger が断る。ページや file を消しても、送り手の行は残"
+"る。"
 msgstr ""
-"**Senders**: when a page or a file is put, or the sender of a message record "
-"is set (a write from the sending side), and the caller writes an attached "
+"**Senders**: when a page or a file is put and the caller writes an attached "
 "id, one row is added to `senders` and that row points to it (in the same "
 "transaction). `senders` is an append-only table; triggers reject both "
 "updates and deletes. Deleting a page or a file leaves its sender row."
@@ -7135,11 +6470,14 @@ msgstr ""
 
 #: src/db.md
 msgid ""
-"**メッセージの記録**: ページとも file とも結ばない（project と Key の値が同じ"
-"だけ）。消す道は無い。"
+"**メッセージの記録の表は無い**: pagetray の 1.1.0〜2.1.1 が持った表 "
+"`messages`（移行 0002）は、移行 0003 が外す（中の行も消える。メッセージの記録"
+"は pagetray に残す）。記録が指していた `senders` の行は残る。"
 msgstr ""
-"**Message records**: They are linked to neither pages nor files (they only "
-"share the project and Key values). There is no way to delete them."
+"**There is no message record table**: the table `messages` that pagetray "
+"1.1.0 to 2.1.1 had (migration 0002) is dropped by migration 0003 (its rows "
+"go with it; message records stay in pagetray). The `senders` rows the "
+"records pointed to remain."
 
 #: src/db.md
 msgid "`pages` — ページ"
@@ -7168,6 +6506,10 @@ msgstr "Type"
 msgid "空"
 msgstr "Null"
 
+#: src/db.md src/glossary.md
+msgid "意味"
+msgstr "Meaning"
+
 #: src/db.md
 msgid "`id`"
 msgstr "`id`"
@@ -7195,6 +6537,10 @@ msgstr "text"
 #: src/db.md
 msgid "project の名（URL の 1 段目）"
 msgstr "Project name (the first level of the URL)"
+
+#: src/db.md src/glossary.md
+msgid "`key`"
+msgstr "`key`"
 
 #: src/db.md
 msgid "Key（URL の 2 段目）"
@@ -7377,6 +6723,10 @@ msgstr ""
 #: src/db.md
 msgid "`pages.title` の写し"
 msgstr "Copy of `pages.title`"
+
+#: src/db.md
+msgid "`text`"
+msgstr "`text`"
 
 #: src/db.md
 msgid ""
@@ -7594,24 +6944,20 @@ msgstr "`senders` — senders"
 
 #: src/db.md
 msgid ""
-"ページか file を置いた時・メッセージの記録に送り手を入れた時の送り手 1 つが "
-"1 行（0.6.0 から）。置く時に、呼ぶ側が付随する id（`actor_issuer`・"
-"`actor_ref`）を書けば、置くたびに 1 行足す。置き場に castlist の URL（[動か"
-"す](run.md) の表の「設定」）があれば、その時に castlist に聞いた答え（アク"
-"ターの id・名・種類）も残す。"
+"ページか file を置いた時の送り手 1 つが 1 行（0.6.0 から）。置く時に、呼ぶ側"
+"が付随する id（`actor_issuer`・`actor_ref`）を書けば、置くたびに 1 行足す。置"
+"き場に castlist の URL（[動かす](run.md) の表の「設定」）があれば、その時に "
+"castlist に聞いた答え（アクターの id・名・種類）も残す。"
 msgstr ""
-"One row per sender of a put page or file, or per sender set on a message "
-"record (since 0.6.0). When the caller writes an attached id (`actor_issuer`, "
-"`actor_ref`) at put time, one row is added for each put. If the store has a "
-"castlist URL (\"Settings\" in the table in [Running](run.md)), the answer "
-"castlist gave at that time (the actor's id, name, and kind) is recorded too."
+"One row per sender of a put page or file (since 0.6.0). When the caller "
+"writes an attached id (`actor_issuer`, `actor_ref`) at put time, one row is "
+"added for each put. If the store has a castlist URL (\"Settings\" in the "
+"table in [Running](run.md)), the answer castlist gave at that time (the "
+"actor's id, name, and kind) is recorded too."
 
 #: src/db.md
-msgid ""
-"行の番号。`pages.sender_id`・`files.sender_id`・`messages.sender_id` が指す"
-msgstr ""
-"Row number. Referenced by `pages.sender_id`, `files.sender_id`, and "
-"`messages.sender_id`"
+msgid "行の番号。`pages.sender_id`・`files.sender_id` が指す"
+msgstr "Row number. Referenced by `pages.sender_id` and `files.sender_id`"
 
 #: src/db.md
 msgid "`actor_issuer`"
@@ -7679,15 +7025,13 @@ msgstr "Index: `senders_actor` `(actor_id)`"
 
 #: src/db.md
 msgid ""
-"書く所: `Db::put_page`・`Db::put_file`・`Db::put_message`（ページ・file・メッ"
-"セージの記録と同じ取引）。読む所: `Db::list`・`Db::list_files`・"
-"`Db::list_messages`・`Db::set_reply`（記録に添える）・`Db::facets`（絞り込み"
-"の候補）。"
+"書く所: `Db::put_page`・`Db::put_file`（ページ・file と同じ取引）。読む所: "
+"`Db::list`・`Db::list_files`・`Db::set_reply`（記録に添える）・`Db::facets`"
+"（絞り込みの候補）。"
 msgstr ""
-"Written by `Db::put_page`, `Db::put_file`, and `Db::put_message` (in the "
-"same transaction as the page, file, or message record). Read by `Db::list`, "
-"`Db::list_files`, `Db::list_messages`, `Db::set_reply` (added to the "
-"record), `Db::facets` (filter choices)."
+"Written by `Db::put_page` and `Db::put_file` (in the same transaction as the "
+"page or file). Read by `Db::list`, `Db::list_files`, `Db::set_reply` (added "
+"to the record), `Db::facets` (filter choices)."
 
 #: src/db.md
 msgid ""
@@ -7780,168 +7124,6 @@ msgstr ""
 "Deleting a reviewed page leaves the rows that hold its path as a target (the "
 "body at that path then returns `410`). Only the TPM deletes pages and "
 "rarely, so this is left as is."
-
-#: src/db.md
-msgid "`messages` — メッセージの記録"
-msgstr "`messages` — message records"
-
-#: src/db.md
-msgid ""
-"ほかの道具（roster）が配ったメッセージ 1 通の記録が 1 行（1.1.0 から）。「誰"
-"が誰に何を送り、いつ届いたか」を、呼ぶ側が書いたとおりに持つ。置き場は見せる"
-"だけで、配らず、状態を自分で決めず、期限を持たない。同じ project と id にも"
-"う 1 度置くと、別の行にならず、同じ行に書き足す。"
-msgstr ""
-"One row per record of a message that another tool (roster) delivered (since "
-"1.1.0). It holds \"who sent what to whom, and when it arrived\" exactly as "
-"the caller wrote it. The store only shows the records: it does not deliver, "
-"does not decide states, and has no expiry. Putting again with the same "
-"project and id does not make another row; it appends to the same row."
-
-#: src/db.md
-msgid "行の番号（一覧の頁の続きに使う）"
-msgstr "Row number (used to continue the pages of a list)"
-
-#: src/db.md
-msgid "project の名（ページの project と同じ）"
-msgstr "Project name (the same as the project of pages)"
-
-#: src/db.md
-msgid "`message_id`"
-msgstr "`message_id`"
-
-#: src/db.md
-msgid "メッセージの id（呼ぶ側が付ける。API の `id`）"
-msgstr "The id of the message (assigned by the caller; `id` in the API)"
-
-#: src/db.md
-msgid "Key。書かずに置けば空"
-msgstr "Key. Null when put without one"
-
-#: src/db.md
-msgid "メッセージの見出しの名"
-msgstr "The name of the message heading"
-
-#: src/db.md
-msgid "`from_name`"
-msgstr "`from_name`"
-
-#: src/db.md
-msgid "送り手の名（API の `from`）"
-msgstr "The name of the sender (`from` in the API)"
-
-#: src/db.md
-msgid "`to_name`"
-msgstr "`to_name`"
-
-#: src/db.md
-msgid "受け手の名（API の `to`）"
-msgstr "The name of the recipient (`to` in the API)"
-
-#: src/db.md
-msgid "本文。字のまま（HTML として解釈しない）"
-msgstr "The body text, kept as plain text (not interpreted as HTML)"
-
-#: src/db.md
-msgid "`sent_at`"
-msgstr "`sent_at`"
-
-#: src/db.md
-msgid "送った時刻（呼ぶ側が書いた物）"
-msgstr "The time it was sent (as the caller wrote it)"
-
-#: src/db.md
-msgid "状態（`waiting`・`delivered`・`undeliverable`・`expired`・`carried`）"
-msgstr ""
-"The state (`waiting`, `delivered`, `undeliverable`, `expired`, `carried`)"
-
-#: src/db.md
-msgid "`delivered_at`"
-msgstr "`delivered_at`"
-
-#: src/db.md
-msgid ""
-"届いた時刻（呼ぶ側が書いた物。初めに書かれた時刻を保つ）。まだ無ければ空"
-msgstr ""
-"The time it arrived (as the caller wrote it; the first time written is "
-"kept). Null while there is none"
-
-#: src/db.md
-msgid "どの時に渡したかの名。書いていなければ空"
-msgstr ""
-"The name of the moment at which it was handed over. Null when not written"
-
-#: src/db.md
-msgid "受け手に本文を出した回数（呼ぶ側が数えて書く）。書いていなければ空"
-msgstr ""
-"The number of times the body text was shown to the recipient (counted and "
-"written by the caller). Null when not written"
-
-#: src/db.md
-msgid "`reply_to`"
-msgstr "`reply_to`"
-
-#: src/db.md
-msgid ""
-"返事の先のメッセージの id（外部キーは無い。先の記録が無くてもよい）。書かずに"
-"置けば空"
-msgstr ""
-"The id of the message this one replies to (no foreign key; that record need "
-"not exist). Null when put without one"
-
-#: src/db.md
-msgid "置き場が初めて受けた時刻"
-msgstr "The time the store first received it"
-
-#: src/db.md
-msgid "`updated_at`"
-msgstr "`updated_at`"
-
-#: src/db.md
-msgid "最後に書き足された時刻（置いただけなら `created_at` と同じ）"
-msgstr ""
-"The time of the last append (the same as `created_at` when it was only put)"
-
-#: src/db.md
-msgid ""
-"送り手（`senders.id`）。「送った側」の書き込み（状態が `waiting`・`carried`）"
-"に付随する id が書かれるまでは空"
-msgstr ""
-"Sender (`senders.id`). Null until a write from the sending side (state "
-"`waiting` or `carried`) carries an attached id"
-
-#: src/db.md
-msgid "一意: `(project, message_id)`"
-msgstr "Unique: `(project, message_id)`"
-
-#: src/db.md
-msgid "索引: `messages_sent` `(sent_at)`"
-msgstr "Index: `messages_sent` `(sent_at)`"
-
-#: src/db.md
-msgid ""
-"書く所: `Db::put_message`（置く・書き足す）。読む所: `Db::list_messages`・"
-"`Db::message_facets`（`GetMessageFacets`）。消す所は無い。"
-msgstr ""
-"Written by `Db::put_message` (put and append). Read by `Db::list_messages` "
-"and `Db::message_facets` (`GetMessageFacets`). Nothing deletes it."
-
-#: src/db.md
-msgid ""
-"**書き足しで替わる列**: `state`（今より強い状態の時だけ。前へだけ進む）・"
-"`deliveries`（大きい方）・`via`（状態を替えた時か、空の時だけ）・"
-"`delivered_at`・`sender_id`（どちらも、空の時だけ入る）・`updated_at`。ほかの"
-"列は、初めに置いた値のまま（[API の仕様](api.md) の「書き足しの決まり」）。"
-msgstr ""
-"**Columns an append changes**: `state` (only to a stronger state; it only "
-"moves forward), `deliveries` (the larger value), `via` (only when the state "
-"changed or while null), `delivered_at` and `sender_id` (both set only while "
-"null), and `updated_at`. The other columns stay as first put (\"Rules for "
-"appending\" in the [API specification](api.md))."
-
-#: src/db.md
-msgid "`state` は、SQL の `check` で上の名だけを受ける。"
-msgstr "`state` accepts only the names above, through an SQL `check`."
 
 #: src/db.md
 msgid "ほかの表"
@@ -8326,40 +7508,6 @@ msgstr ""
 "not asked is \"unconfirmed\". Only added, never rewritten or deleted"
 
 #: src/glossary.md
-msgid "メッセージの記録（message record）"
-msgstr "message record"
-
-#: src/glossary.md
-msgid "`messages`・`ai.pagetray#Message`"
-msgstr "`messages`, `ai.pagetray#Message`"
-
-#: src/glossary.md
-msgid ""
-"ほかの道具（roster）が配ったメッセージ 1 通の「誰が誰に何を送り、いつ届いた"
-"か」を、呼ぶ側が置き場に写した物。置き場は見せるだけで、配らず、状態を自分で"
-"決めない。同じ project と id に置くと、書き足す"
-msgstr ""
-"A copy, written into the store by the caller, of \"who sent what to whom, "
-"and when it arrived\" for one message that another tool (roster) delivered. "
-"The store only shows it: it does not deliver and does not decide states. "
-"Putting with the same project and id appends"
-
-#: src/glossary.md
-msgid "メッセージの状態（message state）"
-msgstr "message state"
-
-#: src/glossary.md
-msgid ""
-"メッセージの記録に、呼ぶ側が書く状態。まだ届いていない（`waiting`）・届いた"
-"（`delivered`）・渡せない（`undeliverable`）・期限切れ（`expired`）・ほかの道"
-"具で運んだ（`carried`）。書き足しでは、前へだけ進む"
-msgstr ""
-"The state the caller writes on a message record. Not delivered yet "
-"(`waiting`), delivered (`delivered`), cannot be delivered (`undeliverable`), "
-"expired (`expired`), or carried by another tool (`carried`). On an append it "
-"only moves forward"
-
-#: src/glossary.md
 msgid "`files`"
 msgstr "`files`"
 
@@ -8468,11 +7616,11 @@ msgstr ""
 
 #: src/glossary.md
 msgid ""
-"鍵（頭に何も付けない形。Key と紛れる）・メッセージの鍵（メッセージの記録と紛"
-"れる）"
+"鍵（頭に何も付けない形。Key と紛れる）・メッセージの鍵（pagetray のメッセージ"
+"の記録と紛れる）"
 msgstr ""
 "the bare Japanese word for \"key\" (confused with Key); a wording that reads "
-"as the key of a message record"
+"as the key of a message record (confused with pagetray's message records)"
 
 #: src/glossary.md
 msgid "API"
@@ -8547,18 +7695,17 @@ msgstr "client"
 
 #: src/glossary.md
 msgid ""
-"pagetray は、2.0.0 から画面を持たない。ページの一覧とメッセージの一覧は "
-"callboard（`http://127.0.0.1:8803/pages/`・`/messages`）にあり、画面の語（操"
-"作の帯・絞り込みの列・一覧の列・本文の枠・Key の画面・file の枠・上げる枠・候"
-"補・新着の印など）は、callboard の docs にある。pagetray の文書は、API が画面"
-"に渡す物を言う時だけ、その語を使う。"
+"pagetray は、2.0.0 から画面を持たない。ページの一覧は callboard（`http://"
+"127.0.0.1:8803/pages/`）にあり、画面の語（操作の帯・絞り込みの列・一覧の列・"
+"本文の枠・Key の画面・file の枠・上げる枠・候補・新着の印など）は、callboard "
+"の docs にある。pagetray の文書は、API が画面に渡す物を言う時だけ、その語を使"
+"う。"
 msgstr ""
-"Since 2.0.0, pagetray has no screens. The page list and the message list are "
-"in callboard (`http://127.0.0.1:8803/pages/` and `/messages`), and the "
-"screen terms (toolbar, filter column, list column, viewer, Key view, file "
-"box, upload box, choice, new-arrival mark, and so on) are in callboard's "
-"docs. pagetray's documents use those terms only when describing what the API "
-"hands to the screens."
+"Since 2.0.0, pagetray has no screens. The page list is in callboard (`http://"
+"127.0.0.1:8803/pages/`), and the screen terms (toolbar, filter column, list "
+"column, viewer, Key view, file box, upload box, choice, new-arrival mark, "
+"and so on) are in callboard's docs. pagetray's documents use those terms "
+"only when describing what the API hands to the screens."
 
 #: src/glossary.md
 msgid ""

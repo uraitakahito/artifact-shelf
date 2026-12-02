@@ -146,7 +146,6 @@ const JA: &[Copied] = &[
     ("project-reserved", &[], "project に .・..・api は使えない"),
     ("project-dots", &[], "project に . と .. は使えない"),
     ("key-dots", &[], "key に . と .. は使えない"),
-    ("id-dots", &[], "id に . と .. は使えない"),
     ("n-positive", &[], "n は 1 以上の数"),
     (
         "actor-pair",
@@ -281,11 +280,6 @@ const JA: &[Copied] = &[
         "token-other-files",
         &[],
         "nextToken が読めない（file の検索の nextToken ではない）",
-    ),
-    (
-        "token-other-messages",
-        &[],
-        "nextToken が読めない（メッセージの検索の nextToken ではない）",
     ),
     (
         "token-other-sort",

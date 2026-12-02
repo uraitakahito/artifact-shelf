@@ -439,57 +439,6 @@ impl From<crate::operation::get_health::GetHealthError> for Error {
 impl<R>
     From<
         ::aws_smithy_runtime_api::client::result::SdkError<
-            crate::operation::get_message_facets::GetMessageFacetsError,
-            R,
-        >,
-    > for Error
-where
-    R: Send + Sync + std::fmt::Debug + 'static,
-{
-    fn from(
-        err: ::aws_smithy_runtime_api::client::result::SdkError<
-            crate::operation::get_message_facets::GetMessageFacetsError,
-            R,
-        >,
-    ) -> Self {
-        match err {
-            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
-                Self::from(context.into_err())
-            }
-            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
-                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
-                source: err.into(),
-            }),
-        }
-    }
-}
-impl From<crate::operation::get_message_facets::GetMessageFacetsError> for Error {
-    fn from(err: crate::operation::get_message_facets::GetMessageFacetsError) -> Self {
-        match err {
-            crate::operation::get_message_facets::GetMessageFacetsError::ValidationError(inner) => {
-                Error::ValidationError(inner)
-            }
-            crate::operation::get_message_facets::GetMessageFacetsError::Unavailable(inner) => {
-                Error::Unavailable(inner)
-            }
-            crate::operation::get_message_facets::GetMessageFacetsError::InternalError(inner) => {
-                Error::InternalError(inner)
-            }
-            crate::operation::get_message_facets::GetMessageFacetsError::Forbidden(inner) => {
-                Error::Forbidden(inner)
-            }
-            crate::operation::get_message_facets::GetMessageFacetsError::PayloadTooLarge(inner) => {
-                Error::PayloadTooLarge(inner)
-            }
-            crate::operation::get_message_facets::GetMessageFacetsError::Unhandled(inner) => {
-                Error::Unhandled(inner)
-            }
-        }
-    }
-}
-impl<R>
-    From<
-        ::aws_smithy_runtime_api::client::result::SdkError<
             crate::operation::get_page_facets::GetPageFacetsError,
             R,
         >,
@@ -581,57 +530,6 @@ impl From<crate::operation::list_files::ListFilesError> for Error {
                 Error::PayloadTooLarge(inner)
             }
             crate::operation::list_files::ListFilesError::Unhandled(inner) => {
-                Error::Unhandled(inner)
-            }
-        }
-    }
-}
-impl<R>
-    From<
-        ::aws_smithy_runtime_api::client::result::SdkError<
-            crate::operation::list_messages::ListMessagesError,
-            R,
-        >,
-    > for Error
-where
-    R: Send + Sync + std::fmt::Debug + 'static,
-{
-    fn from(
-        err: ::aws_smithy_runtime_api::client::result::SdkError<
-            crate::operation::list_messages::ListMessagesError,
-            R,
-        >,
-    ) -> Self {
-        match err {
-            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
-                Self::from(context.into_err())
-            }
-            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
-                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
-                source: err.into(),
-            }),
-        }
-    }
-}
-impl From<crate::operation::list_messages::ListMessagesError> for Error {
-    fn from(err: crate::operation::list_messages::ListMessagesError) -> Self {
-        match err {
-            crate::operation::list_messages::ListMessagesError::ValidationError(inner) => {
-                Error::ValidationError(inner)
-            }
-            crate::operation::list_messages::ListMessagesError::Unavailable(inner) => {
-                Error::Unavailable(inner)
-            }
-            crate::operation::list_messages::ListMessagesError::InternalError(inner) => {
-                Error::InternalError(inner)
-            }
-            crate::operation::list_messages::ListMessagesError::Forbidden(inner) => {
-                Error::Forbidden(inner)
-            }
-            crate::operation::list_messages::ListMessagesError::PayloadTooLarge(inner) => {
-                Error::PayloadTooLarge(inner)
-            }
-            crate::operation::list_messages::ListMessagesError::Unhandled(inner) => {
                 Error::Unhandled(inner)
             }
         }
@@ -734,57 +632,6 @@ impl From<crate::operation::list_reviews::ListReviewsError> for Error {
                 Error::PayloadTooLarge(inner)
             }
             crate::operation::list_reviews::ListReviewsError::Unhandled(inner) => {
-                Error::Unhandled(inner)
-            }
-        }
-    }
-}
-impl<R>
-    From<
-        ::aws_smithy_runtime_api::client::result::SdkError<
-            crate::operation::put_message::PutMessageError,
-            R,
-        >,
-    > for Error
-where
-    R: Send + Sync + std::fmt::Debug + 'static,
-{
-    fn from(
-        err: ::aws_smithy_runtime_api::client::result::SdkError<
-            crate::operation::put_message::PutMessageError,
-            R,
-        >,
-    ) -> Self {
-        match err {
-            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
-                Self::from(context.into_err())
-            }
-            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
-                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
-                source: err.into(),
-            }),
-        }
-    }
-}
-impl From<crate::operation::put_message::PutMessageError> for Error {
-    fn from(err: crate::operation::put_message::PutMessageError) -> Self {
-        match err {
-            crate::operation::put_message::PutMessageError::ValidationError(inner) => {
-                Error::ValidationError(inner)
-            }
-            crate::operation::put_message::PutMessageError::Unavailable(inner) => {
-                Error::Unavailable(inner)
-            }
-            crate::operation::put_message::PutMessageError::InternalError(inner) => {
-                Error::InternalError(inner)
-            }
-            crate::operation::put_message::PutMessageError::Forbidden(inner) => {
-                Error::Forbidden(inner)
-            }
-            crate::operation::put_message::PutMessageError::PayloadTooLarge(inner) => {
-                Error::PayloadTooLarge(inner)
-            }
-            crate::operation::put_message::PutMessageError::Unhandled(inner) => {
                 Error::Unhandled(inner)
             }
         }

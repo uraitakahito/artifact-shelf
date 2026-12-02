@@ -328,11 +328,6 @@ async fn 頁の印を断る文は_検索ごとの文を_頼みの言語で返す
             "Cannot read nextToken (it is not a nextToken of the file search)",
             "nextToken が読めない（file の検索の nextToken ではない）",
         ),
-        (
-            format!("/api/messages?nextToken={pages}"),
-            "Cannot read nextToken (it is not a nextToken of the message search)",
-            "nextToken が読めない（メッセージの検索の nextToken ではない）",
-        ),
         // 並べ方の違う答えの印。
         (
             format!("/api/pages?sort=createdAt&nextToken={pages}"),

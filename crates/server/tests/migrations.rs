@@ -25,7 +25,7 @@ const RELEASED: [(&str, &str); 2] = [
     ),
 ];
 /// 足したが、まだ出していない移行の file。出したら [`RELEASED`] に移す。
-const UNRELEASED: [&str; 0] = [];
+const UNRELEASED: [&str; 1] = ["0003_drop_messages.sql"];
 
 fn migrations_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations")
@@ -133,31 +133,40 @@ async fn released_migrations_stay_byte_for_byte() {
     }
 }
 
-/// 前の版（1.0.x。移行は 0001 だけ）が書いた DB は、開く時に次の移行（0002 のメッセージの記録の表）を当て、
-/// 前からある行を保つ。
+/// pagetray（2.1.x。移行は 0001 と 0002）が書いた DB は、開く時に次の移行（0003。メッセージの記録の表を外す）を当て、
+/// ページと送り手の行を保つ（メッセージの記録は pagetray に残す）。
 #[tokio::test]
-async fn a_database_from_1_0_gets_the_messages_table_and_keeps_its_rows() {
+async fn a_database_from_pagetray_drops_the_messages_table_and_keeps_its_pages() {
     let path = temp_db("upgrade");
-    // 1.0.x の DB の形にする: この server で作り、0002 の表と、当てた印を消す。
+    // pagetray 2.1.x の DB の形にする: この server で作り、0003 の印を消して、0002 の表を作り直し、記録を 1 件置く。
     let db = Db::open(&path).await.expect("この server の DB を作る");
+    sqlx::query("delete from _sqlx_migrations where version = 3")
+        .execute(db.write())
+        .await
+        .unwrap();
+    sqlx::raw_sql(include_str!("../migrations/0002_messages.sql"))
+        .execute(db.write())
+        .await
+        .unwrap();
     for sql in [
-        "drop table messages",
-        "delete from _sqlx_migrations where version = 2",
-        "insert into pages(project, key, kind, n, title, role, workspace, created_at, body)
-         values('p', 'K-1', 'plan', 1, '計画', 'tpm', '', '2026-11-24T00:00:00.000Z', x'3c703e783c2f703e')",
+        "insert into senders(actor_issuer, actor_ref, created_at) values('tpm', 'role:tpm', '2026-11-24T00:00:00.000Z')",
+        "insert into pages(project, key, kind, n, title, role, workspace, created_at, body, sender_id)
+         values('p', 'K-1', 'plan', 1, '計画', 'tpm', '', '2026-11-24T00:00:00.000Z', x'3c703e783c2f703e', 1)",
+        "insert into messages(project, message_id, heading, from_name, to_name, text, sent_at, state, created_at, updated_at, sender_id)
+         values('p', 'm-1', 'request', 'a', 'b', 'x', '2026-11-24T00:00:00.000Z', 'waiting', '2026-11-24T00:00:00.000Z', '2026-11-24T00:00:00.000Z', 1)",
     ] {
         sqlx::query(sql).execute(db.write()).await.unwrap();
     }
     db.close().await;
     let (tables, versions) = contents(&path).await;
-    assert!(!tables.contains(&"messages".to_owned()), "{tables:?}");
-    assert_eq!(versions, [1]);
-
-    let db = Db::open(&path).await.expect("1.0.x の DB を開く");
-    db.close().await;
-    let (tables, versions) = contents(&path).await;
     assert!(tables.contains(&"messages".to_owned()), "{tables:?}");
     assert_eq!(versions, [1, 2]);
+
+    let db = Db::open(&path).await.expect("pagetray の DB を開く");
+    db.close().await;
+    let (tables, versions) = contents(&path).await;
+    assert!(!tables.contains(&"messages".to_owned()), "{tables:?}");
+    assert_eq!(versions, [1, 2, 3]);
     let pool = SqlitePoolOptions::new()
         .max_connections(1)
         .connect_with(SqliteConnectOptions::new().filename(&path))
@@ -168,23 +177,30 @@ async fn a_database_from_1_0_gets_the_messages_table_and_keeps_its_rows() {
         .await
         .unwrap();
     assert_eq!(pages, [("計画".to_owned(), 1)]);
-    let messages: i64 = sqlx::query_scalar("select count(*) from messages")
+    let senders: i64 = sqlx::query_scalar("select count(*) from senders")
         .fetch_one(&pool)
         .await
         .unwrap();
-    assert_eq!(messages, 0);
+    assert_eq!(senders, 1);
+    let indexes: i64 = sqlx::query_scalar(
+        "select count(*) from sqlite_master where type = 'index' and name = 'messages_sent'",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(indexes, 0);
     pool.close().await;
     remove_db(&path);
 }
 
 /// 後の版（移行を足した版）が書いた DB は、書いた版で起こすよう言って断り、移行を 1 つも当てない
-/// （この server の版 1 を当てていない DB でも、当てる前に断る）。この server の移行は 2 つなので、後の版の移行は 3。
+/// （この server の版 1 を当てていない DB でも、当てる前に断る）。この server の移行は 3 つなので、後の版の移行は 4。
 #[tokio::test]
 async fn a_database_from_a_later_version_is_refused_without_applying_migrations() {
     let ours = ours().await;
     for rows in [
-        vec![(1, "init", ours.clone()), (3, "later", "00".repeat(48))],
-        vec![(3, "later", "00".repeat(48))],
+        vec![(1, "init", ours.clone()), (4, "later", "00".repeat(48))],
+        vec![(4, "later", "00".repeat(48))],
     ] {
         let path = ledger_db("refuse-later", &rows).await;
         let before = contents(&path).await;
@@ -193,14 +209,14 @@ async fn a_database_from_a_later_version_is_refused_without_applying_migrations(
             Err(e) => e,
         };
         assert!(
-            matches!(&e, OpenError::Migrate(MigrateError::VersionMissing(3))),
+            matches!(&e, OpenError::Migrate(MigrateError::VersionMissing(4))),
             "{e}"
         );
         assert!(
             e.to_string().contains("この server より新しい版の DB"),
             "{e}"
         );
-        assert!(e.to_string().contains("移行 3"), "{e}");
+        assert!(e.to_string().contains("移行 4"), "{e}");
         assert_eq!(contents(&path).await, before, "{rows:?}");
         remove_db(&path);
     }

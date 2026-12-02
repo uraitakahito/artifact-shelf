@@ -9,8 +9,6 @@ pub use crate::types::_page::Page;
 
 pub use crate::types::_file::File;
 
-pub use crate::types::_message::Message;
-
 pub use crate::types::_facet_count::FacetCount;
 
 pub use crate::types::_review_of::ReviewOf;
@@ -24,8 +22,6 @@ mod _facet_count;
 mod _file;
 
 mod _file_type;
-
-mod _message;
 
 mod _page;
 

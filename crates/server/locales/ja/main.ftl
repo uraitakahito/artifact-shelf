@@ -19,12 +19,11 @@ logs-missing = 記録の置き場が無い
 internal = pagetray の中で失敗した（記録を見る）
 busy = 混んでいる。少し待ってから送り直す
 
-## 置く引数（ページ・file・メッセージに共通。src/pages.rs）と、道の project・key・番号（src/marks.rs・remove.rs・files.rs・messages.rs）
+## 置く引数（ページ・file に共通。src/pages.rs）と、道の project・key・番号（src/marks.rs・remove.rs・files.rs）
 
 project-reserved = project に .・..・api は使えない
 project-dots = project に . と .. は使えない
 key-dots = key に . と .. は使えない
-id-dots = id に . と .. は使えない
 n-positive = n は 1 以上の数
 actor-pair = actorIssuer と actorRef（送り手）は、両方書くか、両方書かない
 time-milliseconds = { $name } はミリ秒まで
@@ -75,7 +74,6 @@ review-targets-full = 足すと、ページ 1 枚の見た物が 100 個を超�
 token-broken = nextToken が読めない（前の答えの nextToken を、そのまま渡す）
 token-other-pages = nextToken が読めない（ページの検索の nextToken ではない）
 token-other-files = nextToken が読めない（file の検索の nextToken ではない）
-token-other-messages = nextToken が読めない（メッセージの検索の nextToken ではない）
 token-other-sort = nextToken は、同じ sort の答えの物を渡す
 
 ## 起こす binary（src/main.rs）。頼みが無いので、環境の言語（LC_ALL → LC_MESSAGES → LANG）で出す
