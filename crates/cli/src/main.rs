@@ -92,7 +92,9 @@ const LEGACY_ENV: [(&str, &str); 4] = [
 
 fn adopt_legacy_env() {
     for (old, new) in LEGACY_ENV {
-        if std::env::var_os(new).is_some() {
+        // 新しい名が空の字で付いている時は、付いていないと読む（空の ARTIFACT_SHELF_NO_DELETE は「消してよい」に読まれるので、
+        // 前の名の PAGETRAY_NO_DELETE=1 を落とさない。AI-59 の review-3）。
+        if std::env::var_os(new).is_some_and(|value| !value.is_empty()) {
             continue;
         }
         if let Some(value) = std::env::var_os(old) {

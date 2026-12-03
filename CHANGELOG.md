@@ -2,6 +2,14 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## まだ出していない
+
+API の版: 無い。API の形は替えない。
+
+- **CLI: 新しい名の環境変数が空の時は、前の名を読む**: `ARTIFACT_SHELF_NO_DELETE=`（空）と `PAGETRAY_NO_DELETE=1` が両方付いている時、消す命令を止める（前は空の新しい名を「付いている」と読み、前の名を読まずに消した）。`LANG`・`PROJECT`・`ROLE` も同じ。1.0.0 の下の「環境変数の名を替える」の「前の名は読まない」は、CLI の 4 つ（`PAGETRAY_LANG`・`PAGETRAY_PROJECT`・`PAGETRAY_ROLE`・`PAGETRAY_NO_DELETE`）については誤りで、1.0.0 から読んでいた（[CLI](docs/src/cli.md) の「設定」）。
+- **docs: 版の注に名を付ける**: 分ける前の版の注を「（pagetray 2.1.0 から）」の形にした（artifact-shelf の版と紛れないため）。
+- 移行 0003 を、試験の出した物（`RELEASED`）に移した（1.0.0 で出したので、これから 1 byte も替えない）。
+
 ## 1.0.0
 
 API の版: 無い。pagetray 2.1.1 から、ページと file の置き場を artifact-shelf として分けた初めの版（AI-59。2026-12）。ページ・file・返事の状態・レビューの印・絞り込みの候補・レビュー・file の決まり・消す・backup・logs・`/healthz`・新着の知らせ（ページ・file・返事・レビュー）の道と形は、pagetray 2.1.1 と同じ（今までの呼び手は、同じ port で、この置き場をそのまま呼べる）。版は 1.0.0 から数え直す。

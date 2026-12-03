@@ -126,21 +126,23 @@ file は、ページから参照する画像・PDF・字の file。置ける種�
 | — | `ARTIFACT_SHELF_NO_DELETE` | 無し | 付いていれば、消す命令を止める |
 | — | `BROWSER` | macOS の `open` | `page view --web` で browser を開く命令 |
 
+`ARTIFACT_SHELF_LANG`・`ARTIFACT_SHELF_PROJECT`・`ARTIFACT_SHELF_ROLE`・`ARTIFACT_SHELF_NO_DELETE` が無い（空も）時は、分ける前の名 `PAGETRAY_LANG`・`PAGETRAY_PROJECT`・`PAGETRAY_ROLE`・`PAGETRAY_NO_DELETE` を読む（1.x の間。前の名で渡す呼び手が、消す命令の守りを落とさないため）。
+
 環境変数の proxy（`HTTP_PROXY` など）は使わない。
 
 ## 言語
 
-help と、stdout・stderr に出す字は、日本語か英語で出る（2.1.0 から）。言語は、起こす時に 1 度決める。
+help と、stdout・stderr に出す字は、日本語か英語で出る（pagetray 2.1.0 から）。言語は、起こす時に 1 度決める。
 
 ```sh
 artifact-shelf --lang ja page list --help
 ARTIFACT_SHELF_LANG=ja artifact-shelf status
 ```
 
-- **決め方**: 旗 `--lang <ja|en>` → 環境変数 `ARTIFACT_SHELF_LANG` → `LC_ALL` → `LC_MESSAGES` → `LANG` の順に見て、初めの空でない値で決める。`ja_JP.UTF-8` は `ja`、`en_US.UTF-8` は `en`。`C`・`POSIX`（`C.UTF-8` も）は英語。**どれも無い・`ja`・`en` のどちらでもなければ、英語**（2.0.0 までは、いつも日本語）。GNU の `LANGUAGE` は見ない。
+- **決め方**: 旗 `--lang <ja|en>` → 環境変数 `ARTIFACT_SHELF_LANG` → `LC_ALL` → `LC_MESSAGES` → `LANG` の順に見て、初めの空でない値で決める。`ja_JP.UTF-8` は `ja`、`en_US.UTF-8` は `en`。`C`・`POSIX`（`C.UTF-8` も）は英語。**どれも無い・`ja`・`en` のどちらでもなければ、英語**（pagetray 2.0.0 までは、いつも日本語）。GNU の `LANGUAGE` は見ない。
 - **`ARTIFACT_SHELF_LANG` に書くのは、言語 1 つ**（`ja` か `en`）。`ja,en` のような並びは書けない（どちらでもない値として、英語になる）。`--lang` に `ja`・`en` のほかを書くと code 2。
 - **`--lang` は、命令の前に書く**（`artifact-shelf --lang en page view …`）。命令の後ろに書いても効くが、`-` で始まる値を取れる位置の値（`page view`・`file view`・`page reply` の `<page>`・`<file>`）のすぐ後ろに書いた `--lang` は、help と出力の言語に効かないことがある。違うのは字の言語だけで、置く・消す物は変わらない。
-- **サーバーへの頼みにも言語を付ける**: 決めた言語を、どの頼みにも `Accept-Language` で付ける（`api` の命令も）。置き場の誤りの文（[API の仕様](api.md) の「共通の決まり」の「誤りの文の言語」）が、CLI の言語と揃う。2.0.0 までの CLI は言語を付けないので、2.1.0 からの置き場に向けると、置き場の誤りの文だけが英語になる。
+- **サーバーへの頼みにも言語を付ける**: 決めた言語を、どの頼みにも `Accept-Language` で付ける（`api` の命令も）。置き場の誤りの文（[API の仕様](api.md) の「共通の決まり」の「誤りの文の言語」）が、CLI の言語と揃う。pagetray 2.0.0 までの CLI は言語を付けないので、pagetray 2.1.0 からの置き場に向けると、置き場の誤りの文だけが英語になる。
 - **言語で変わらない物**: 終わりの code・`--json` の欄の名・一覧の見出し（`CREATED`・`KEY` など）・置き場から受けた値。clap が自分で出す字（`Usage:`・`Options:`・`Print help`・引数の誤りの文）は、英語のまま。
 - **補完の script**（`completion`）に入る説明は、script を作った時の言語の help の字。
 - `roster` は、担当の席に `ARTIFACT_SHELF_LANG=ja` を渡す。

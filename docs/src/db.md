@@ -19,7 +19,7 @@ erDiagram
   pages ||--o{ page_targets : "page_targets.page_id = id"
 ```
 
-**外部キーは 3 つだけ**: `pages.sender_id` と `files.sender_id` が `senders.id` を指す（`on delete restrict on update restrict`。0.6.0 から）。`page_targets.page_id` が `pages.id` を指す（`on delete cascade on update restrict`。ページを消すと、見た物の行も消える。0.8.0 から）。ほかの表どうしは、同じ値（project・Key など）で結ぶだけで、結びは `crates/server/src/db.rs` の SQL が守る。
+**外部キーは 3 つだけ**: `pages.sender_id` と `files.sender_id` が `senders.id` を指す（`on delete restrict on update restrict`。pagetray 0.6.0 から）。`page_targets.page_id` が `pages.id` を指す（`on delete cascade on update restrict`。ページを消すと、見た物の行も消える。pagetray 0.8.0 から）。ほかの表どうしは、同じ値（project・Key など）で結ぶだけで、結びは `crates/server/src/db.rs` の SQL が守る。
 
 - **接続ごとの決まり**: `Db::open` が、読む接続にも書く接続にも `PRAGMA foreign_keys = ON` と `PRAGMA recursive_triggers = ON` を付ける（SQLite では、どちらも接続ごとに効く）。移行を当てた後に `PRAGMA foreign_key_check` を流し、合わない行が 1 つでもあれば、サーバーは起きない。
 - **送り手**: ページや file を置く時に、呼ぶ側が付随する id を書けば、`senders` に 1 行足し、その行から指す（同じ取引）。`senders` は足すだけの表で、書き換えも消しも trigger が断る。ページや file を消しても、送り手の行は残る。
@@ -45,11 +45,11 @@ erDiagram
 | `workspace` | text | 不可 | 置いた人の workspace の ID（わからなければ空の字） |
 | `created_at` | text | 不可 | 置いた時刻 |
 | `body` | blob | 不可 | 本文。置かれた HTML をそのまま |
-| `asked_at` | text | 可 | 返事待ちにした時刻。返事を求めていなければ空（0.5.0 から） |
-| `answered_at` | text | 可 | 答えた時刻。まだ答えていなければ空（0.5.0 から） |
-| `sender_id` | integer | 可 | 送り手（`senders.id`）。付随する id を書かずに置いたページと、0.6.0 より前に置かれたページは空 |
-| `waits_on` | text | 可 | 誰の返事を待つか（`review`・`tpm`）。空は Product Manager（0.8.0 から。前からあるページは空） |
-| `verdict` | text | 可 | レビューの判定（`approve`・`concerns`・`reject`・`not-assessed`）。書いていなければ空（0.8.0 から） |
+| `asked_at` | text | 可 | 返事待ちにした時刻。返事を求めていなければ空（pagetray 0.5.0 から） |
+| `answered_at` | text | 可 | 答えた時刻。まだ答えていなければ空（pagetray 0.5.0 から） |
+| `sender_id` | integer | 可 | 送り手（`senders.id`）。付随する id を書かずに置いたページと、pagetray 0.6.0 より前に置かれたページは空 |
+| `waits_on` | text | 可 | 誰の返事を待つか（`review`・`tpm`）。空は Product Manager（pagetray 0.8.0 から。前からあるページは空） |
+| `verdict` | text | 可 | レビューの判定（`approve`・`concerns`・`reject`・`not-assessed`）。書いていなければ空（pagetray 0.8.0 から） |
 
 - 主キー: `(id)`
 - 一意: `(project, key, kind, n)`
@@ -58,7 +58,7 @@ erDiagram
 - 索引: `pages_sender` `(sender_id)`
 - `pages_waiting` は、返事待ち（`asked_at` があり、`answered_at` が空）の行だけの索引。
 - 書く所: `Db::put_page`・`Db::set_reply`（返事の状態だけ）・`Db::add_marks`（判定だけ）。読む所: `Db::body`・`Db::list`・`Db::facets`。消す所: `Db::remove`。
-- **返事の状態**: `asked_at` も `answered_at` も空なら、返事を求めていないページ。`asked_at` があり `answered_at` が空なら返事待ち。`answered_at` があれば答えた。0.5.0 より前に置かれたページは、どちらも空。誰の返事かは `waits_on` で読み、「返事待ち」「答えた」の数と絞り込み（`on` の無い `reply`）は、`waits_on` が空（Product Manager）の行だけを見る。
+- **返事の状態**: `asked_at` も `answered_at` も空なら、返事を求めていないページ。`asked_at` があり `answered_at` が空なら返事待ち。`answered_at` があれば答えた。pagetray 0.5.0 より前に置かれたページは、どちらも空。誰の返事かは `waits_on` で読み、「返事待ち」「答えた」の数と絞り込み（`on` の無い `reply`）は、`waits_on` が空（Product Manager）の行だけを見る。
 - `waits_on`・`verdict` は、SQL の `check` で上の名だけを受ける。
 
 ## `pages_fts` — 全文の索引
@@ -107,7 +107,7 @@ erDiagram
 | `workspace` | text | 不可 | 置いた人の workspace の ID（わからなければ空の字） |
 | `created_at` | text | 不可 | 置いた時刻 |
 | `body` | blob | 不可 | 中身をそのまま |
-| `sender_id` | integer | 可 | 送り手（`senders.id`）。付随する id を書かずに置いた file・pagetray の 2.0.0 より前に、その画面から上げた file・0.6.0 より前に置かれた file は空 |
+| `sender_id` | integer | 可 | 送り手（`senders.id`）。付随する id を書かずに置いた file・pagetray の 2.0.0 より前に、その画面から上げた file・pagetray 0.6.0 より前に置かれた file は空 |
 
 - 主キー: `(id)`
 - 一意: `(project, key, name, ext, n)`
@@ -133,7 +133,7 @@ erDiagram
 
 ## `senders` — 送り手
 
-ページか file を置いた時の送り手 1 つが 1 行（0.6.0 から）。置く時に、呼ぶ側が付随する id（`actor_issuer`・`actor_ref`）を書けば、置くたびに 1 行足す。置き場に castlist の URL（[動かす](run.md) の表の「設定」）があれば、その時に castlist に聞いた答え（アクターの id・名・種類）も残す。
+ページか file を置いた時の送り手 1 つが 1 行（pagetray 0.6.0 から）。置く時に、呼ぶ側が付随する id（`actor_issuer`・`actor_ref`）を書けば、置くたびに 1 行足す。置き場に castlist の URL（[動かす](run.md) の表の「設定」）があれば、その時に castlist に聞いた答え（アクターの id・名・種類）も残す。
 
 | 列 | 型 | 空 | 意味 |
 |---|---|---|---|
@@ -155,7 +155,7 @@ erDiagram
 
 ## `page_targets` — 見た物
 
-ページが見た物（レビューのページ）・見てほしい物（レビューの依頼書）1 つが 1 行（0.8.0 から）。依頼書 1 枚が頼みをいくつも持つので、1 枚に何行でもある。
+ページが見た物（レビューのページ）・見てほしい物（レビューの依頼書）1 つが 1 行（pagetray 0.8.0 から）。依頼書 1 枚が頼みをいくつも持つので、1 枚に何行でもある。
 
 | 列 | 型 | 空 | 意味 |
 |---|---|---|---|
