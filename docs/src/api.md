@@ -15,7 +15,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | 欄と引数の名 | camelCase（`createdAt`・`askedAt`・`answeredAt`・`waitsOn`・`actorIssuer`・`actorRef`・`maxResults`・`nextToken`） |
 | 時刻 | RFC 3339 の UTC（末尾 `Z`。`ai.common#DateTime`）。時差の付いた時刻（`+09:00`）は生成した層が 400 で断る。残す字は UTC・ミリ秒まで・24 字（`2026-11-24T00:00:00.000Z`）にそろえ、字の順が時刻の順になる |
 | 誤り | 定義に書いた型だけ: 400 `ValidationException`・404 `NotFound`・409 `Conflict`・410 `Gone`・415 `UnsupportedMediaType`（`ai.artifactshelf` の型。file の種類を受けない。下の「file を置く」）・500 `InternalError`（server の中の失敗。訳は記録に書き、答えは決まった字。`@retryable` は付けない）・503 `Unavailable`（混んでいる・時間切れ・呼ぶ先の castlist が答えない。`@retryable`）。守りの層が断る 403 `Forbidden`・413 `PayloadTooLarge`・503 `Unavailable` は、service の `errors` に置き、どの操作の誤りにも入る。生成した層の外の道（本文・SSE・backup・logs）の誤りも、同じ形で返す。生成した層が自分で返す物は、知らない道の 404 `UnknownOperationException`（本文は `{}`）・読めない引数の 400 `SerializationException`・違う `Content-Type` の 415 `UnsupportedMediaTypeException` |
-| 誤りの文の言語 | 誤りの `message` は、頼みの `Accept-Language` の言語で返す（2.1.0 から）。言語は日本語（`ja`）と英語（`en`）。並びを前から見て、初めに当たった物を選ぶ（`ja-JP` は `ja`。重み `;q=` と `q=0` は見ない。header の行が 2 つあれば、初めの行だけを見る）。**header が無い・`*`・どちらでもない言語（`fr` など）は、英語**。日本語で受けるには `Accept-Language: ja` を付ける（[CLI](cli.md) と roster と callboard は、いつも言語を付ける）。誤りの種類（`X-Amzn-Errortype`）と状態の数は、言語で変わらない。守りの層と手の道（ページの本文・file の中身・backup・logs）が断る文も、同じ決まりで返す。生成した層が自分で返す文（定義の形の検査の 400・生成した層が読めない本文・知らない道）は、いつも英語（同じ 400 `SerializationException` でも、守りの層が本文を読み切れない時の文は、頼みの言語）。文は `crates/server/locales/{en,ja}/main.ftl` に在る（足し方は [開発](development.md) の「外に出す文」） |
+| 誤りの文の言語 | 誤りの `message` は、頼みの `Accept-Language` の言語で返す（pagetray 2.1.0 から）。言語は日本語（`ja`）と英語（`en`）。並びを前から見て、初めに当たった物を選ぶ（`ja-JP` は `ja`。重み `;q=` と `q=0` は見ない。header の行が 2 つあれば、初めの行だけを見る）。**header が無い・`*`・どちらでもない言語（`fr` など）は、英語**。日本語で受けるには `Accept-Language: ja` を付ける（[CLI](cli.md) と roster と callboard は、いつも言語を付ける）。誤りの種類（`X-Amzn-Errortype`）と状態の数は、言語で変わらない。守りの層と手の道（ページの本文・file の中身・backup・logs）が断る文も、同じ決まりで返す。生成した層が自分で返す文（定義の形の検査の 400・生成した層が読めない本文・知らない道）は、いつも英語（同じ 400 `SerializationException` でも、守りの層が本文を読み切れない時の文は、頼みの言語）。文は `crates/server/locales/{en,ja}/main.ftl` に在る（足し方は [開発](development.md) の「外に出す文」） |
 | id | 道に入る id は字にする。ページの番号 `n` も、頭に 0 の無い数の字（`"7"`。`^[1-9][0-9]{0,17}$`）で、答えの `n` も字 |
 | ページ送り | `@paginated`。`maxResults`（1〜1000。既定 100）と、前の答えの `nextToken` をそのまま渡す |
 | 状態の数 | `@http` の `code`（置けば 201） |
@@ -38,9 +38,9 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | `CreateFile` | `POST /api/projects/{project}/keys/{key}/files`（本文は file の中身。`Content-Type` が要る。引数 `name`・`role`・`workspace`・`n`・`createdAt`・`actorIssuer`・`actorRef`） |
 | `ListFiles` | `GET /api/files`（引数 `project`・`key`・`role`・`workspace`・`q`・`actor`・`sort`・`maxResults`・`nextToken`） |
 | `DeleteFiles` | `DELETE /api/files?project&key&name&n` |
-| `GetPageFacets` | `GET /api/pages/facets`（引数なし。1.3.0 から） |
-| `ListReviews` | `GET /api/reviews`（引数 `target`。1.3.0 から） |
-| `GetFileRules` | `GET /api/files/rules`（引数なし。1.3.0 から） |
+| `GetPageFacets` | `GET /api/pages/facets`（引数なし。pagetray 1.3.0 から） |
+| `ListReviews` | `GET /api/reviews`（引数 `target`。pagetray 1.3.0 から） |
+| `GetFileRules` | `GET /api/files/rules`（引数なし。pagetray 1.3.0 から） |
 
 手の道（Smithy の外）: ページの本文 `GET /{project}/{key}/{kind}-{n}.html`・file の中身 `GET /{project}/{key}/files/{語}-{n}.{拡張子}`・新着の知らせ `GET /api/events`（SSE）・`GET /api/backup`・`GET /api/logs`。画面の道は無い（2.0.0 で外した。下の「画面」）。
 
@@ -120,7 +120,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 
 ## 絞り込みの候補と待ちの数（GetPageFacets）
 
-callboard のページの一覧の画面が、絞り込みの列と操作の帯の待ちの数に使う数（1.3.0 から）。`GET /api/pages/facets` に引数は無く、どの数も**置き場の全部を数える**（絞らない）。件数が 0 の値は出さない。
+callboard のページの一覧の画面が、絞り込みの列と操作の帯の待ちの数に使う数（pagetray 1.3.0 から）。`GET /api/pages/facets` に引数は無く、どの数も**置き場の全部を数える**（絞らない）。件数が 0 の値は出さない。
 
 | 欄 | 中身 |
 |---|---|
@@ -138,7 +138,7 @@ callboard のページの一覧の画面が、絞り込みの列と操作の帯�
 
 ## ページを見たレビュー（ListReviews）
 
-名指したページを見たレビューのページ（種類が `review` で、見た物にその path を書いた物）を返す（1.3.0 から）。callboard のページの一覧の画面が、行の下に「レビュー」の link と判定を出すのに使う。
+名指したページを見たレビューのページ（種類が `review` で、見た物にその path を書いた物）を返す（pagetray 1.3.0 から）。callboard のページの一覧の画面が、行の下に「レビュー」の link と判定を出すのに使う。
 
 - 引数 `target` に、見られたページの path（`/<project>/<key>/<kind>-<n>.html`）を並べる（`?target=…&target=…`）。1 つから 200 まで。無い・超える物は 400 `ValidationException`。path の形は見ない（置き場に無い path には、何も返さない）。
 - 答えの `reviews` の 1 つは `{"target":…,"path":…,"verdict":…}`: 見られたページの path・レビューのページの path・判定（書いていなければ欄ごと無い）。レビューのページの古い順。1 つのレビューが見た物どうしの順は決めない。
@@ -236,7 +236,7 @@ callboard のページの一覧の画面が、絞り込みの列と操作の帯�
 
 ## 受ける file の種類（GetFileRules）
 
-`GET /api/files/rules` は、受ける file の種類と、1 つの大きさの上限を返す（1.3.0 から）。callboard のページの一覧の画面の、file を上げる枠が、送る前に見る。
+`GET /api/files/rules` は、受ける file の種類と、1 つの大きさの上限を返す（pagetray 1.3.0 から）。callboard のページの一覧の画面の、file を上げる枠が、送る前に見る。
 
 - `types`: `{"ext":…,"type":…}` の並び。拡張子（`.` は付けない）と、その file を返す時の `Content-Type`。上の「受ける file の種類」の表と同じ物で、並びは、置き場が種類を断る時の文と同じ。
 - `maxBytes`: file 1 つの大きさの上限（byte。16 MiB）。
@@ -272,7 +272,7 @@ callboard のページの一覧の画面が、絞り込みの列と操作の帯�
 
 ## 画面
 
-artifact-shelf は画面を持たない（pagetray が 2.0.0 で外し、callboard に移した）。ページの一覧は、callboard（castlist と artifact-shelf の画面を出すサーバー。0.4.0 から）が、この API を通して出す（`http://127.0.0.1:8803/pages/`）。
+artifact-shelf は画面を持たない（pagetray が 2.0.0 で外し、callboard に移した）。ページの一覧は、callboard（castlist と artifact-shelf の画面を出すサーバー。callboard 0.4.0 から）が、この API を通して出す（`http://127.0.0.1:8803/pages/`）。
 
 - 前の画面の道（`/`・`/{project}/`・`/{project}/{key}/`・`/messages`。引数が付いていても）は 404 で、画面（HTML）を返さない。callboard へ送る redirect も無い（古い URL は閉じる）。
 - 置いたページの本文と file の中身の URL は、前のまま開く（下の「ページの本文」「file の中身」）。
@@ -281,7 +281,7 @@ artifact-shelf は画面を持たない（pagetray が 2.0.0 で外し、callboa
 
 起こす binary は `artifact-shelf-server`（`crates/server/src/main.rs`）。image（`Containerfile`）に `/artifact-shelf-server` の名で入る（[release を出す](release.md)）。
 
-- 引数は付けない。引数を付けると、使い方を出して 2 で終わる。使い方の 1 行は、環境の言語（`LC_ALL` → `LC_MESSAGES` → `LANG` の初めの空でない値。`C`・`POSIX` は英語）で出し、無ければ英語（2.1.0 から）。
+- 引数は付けない。引数を付けると、使い方を出して 2 で終わる。使い方の 1 行は、環境の言語（`LC_ALL` → `LC_MESSAGES` → `LANG` の初めの空でない値。`C`・`POSIX` は英語）で出し、無ければ英語（pagetray 2.1.0 から）。
 - 環境変数: `ARTIFACT_SHELF_DB`（既定 `/data/pages.db`）・`ARTIFACT_SHELF_LISTEN`（既定 `0.0.0.0:8080`）・`ARTIFACT_SHELF_CASTLIST_URL`（上の「送り手」）。
 - 起きずに 1 で終わる物: castlist の設定の形が違う時（stderr に訳を書き、DB も記録の置き場も作らない）と、DB を開けない時（後の版の DB を含む。下の「データ」。記録の置き場に訳を残す）。
 - 記録の置き場は DB の隣の `logs/`（大きさで回す記録の file・終わり方の印・生きている印。[動かす](run.md) の「落ちた後に調べる」）。起きて初めに前の回の終わり方の行（`previous: …`）、待ち受けたら起きた行（`artifact-shelf <版> listen=… db=…`。castlist を設定すれば後ろに ` castlist=…`）。

@@ -367,6 +367,18 @@ fn the_pagetray_name_of_no_delete_also_stops_deleting() {
         ran.stderr
     );
     assert_eq!(count(&s), 4);
+    // 新しい名が空の字の時は、付いていないと読み、前の名で消さない（AI-59 の review-3）。
+    let ran = run_with(
+        &s.url,
+        &["page", "delete", "p/AI-22/plan-1", "--yes"],
+        &[
+            ("PAGETRAY_NO_DELETE", "1"),
+            ("ARTIFACT_SHELF_NO_DELETE", ""),
+        ],
+        None,
+    );
+    assert_eq!(ran.code, 1, "{}", ran.stderr);
+    assert_eq!(count(&s), 4);
     // 新しい名が付いていれば、そちらを先にする。
     let ran = run_with(
         &s.url,
