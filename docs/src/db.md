@@ -47,7 +47,7 @@ erDiagram
 | `body` | blob | 不可 | 本文。置かれた HTML をそのまま |
 | `asked_at` | text | 可 | 返事待ちにした時刻。返事を求めていなければ空（pagetray 0.5.0 から） |
 | `answered_at` | text | 可 | 答えた時刻。まだ答えていなければ空（pagetray 0.5.0 から） |
-| `sender_id` | integer | 可 | 送り手（`senders.id`）。付随する id を書かずに置いたページと、0.6.0 より前に置かれたページは空 |
+| `sender_id` | integer | 可 | 送り手（`senders.id`）。付随する id を書かずに置いたページと、pagetray 0.6.0 より前に置かれたページは空 |
 | `waits_on` | text | 可 | 誰の返事を待つか（`review`・`tpm`）。空は Product Manager（pagetray 0.8.0 から。前からあるページは空） |
 | `verdict` | text | 可 | レビューの判定（`approve`・`concerns`・`reject`・`not-assessed`）。書いていなければ空（pagetray 0.8.0 から） |
 
@@ -58,7 +58,7 @@ erDiagram
 - 索引: `pages_sender` `(sender_id)`
 - `pages_waiting` は、返事待ち（`asked_at` があり、`answered_at` が空）の行だけの索引。
 - 書く所: `Db::put_page`・`Db::set_reply`（返事の状態だけ）・`Db::add_marks`（判定だけ）。読む所: `Db::body`・`Db::list`・`Db::facets`。消す所: `Db::remove`。
-- **返事の状態**: `asked_at` も `answered_at` も空なら、返事を求めていないページ。`asked_at` があり `answered_at` が空なら返事待ち。`answered_at` があれば答えた。0.5.0 より前に置かれたページは、どちらも空。誰の返事かは `waits_on` で読み、「返事待ち」「答えた」の数と絞り込み（`on` の無い `reply`）は、`waits_on` が空（Product Manager）の行だけを見る。
+- **返事の状態**: `asked_at` も `answered_at` も空なら、返事を求めていないページ。`asked_at` があり `answered_at` が空なら返事待ち。`answered_at` があれば答えた。pagetray 0.5.0 より前に置かれたページは、どちらも空。誰の返事かは `waits_on` で読み、「返事待ち」「答えた」の数と絞り込み（`on` の無い `reply`）は、`waits_on` が空（Product Manager）の行だけを見る。
 - `waits_on`・`verdict` は、SQL の `check` で上の名だけを受ける。
 
 ## `pages_fts` — 全文の索引
@@ -107,7 +107,7 @@ erDiagram
 | `workspace` | text | 不可 | 置いた人の workspace の ID（わからなければ空の字） |
 | `created_at` | text | 不可 | 置いた時刻 |
 | `body` | blob | 不可 | 中身をそのまま |
-| `sender_id` | integer | 可 | 送り手（`senders.id`）。付随する id を書かずに置いた file・pagetray の 2.0.0 より前に、その画面から上げた file・0.6.0 より前に置かれた file は空 |
+| `sender_id` | integer | 可 | 送り手（`senders.id`）。付随する id を書かずに置いた file・pagetray の 2.0.0 より前に、その画面から上げた file・pagetray 0.6.0 より前に置かれた file は空 |
 
 - 主キー: `(id)`
 - 一意: `(project, key, name, ext, n)`

@@ -139,7 +139,7 @@ artifact-shelf --lang ja page list --help
 ARTIFACT_SHELF_LANG=ja artifact-shelf status
 ```
 
-- **決め方**: 旗 `--lang <ja|en>` → 環境変数 `ARTIFACT_SHELF_LANG` → `LC_ALL` → `LC_MESSAGES` → `LANG` の順に見て、初めの空でない値で決める。`ja_JP.UTF-8` は `ja`、`en_US.UTF-8` は `en`。`C`・`POSIX`（`C.UTF-8` も）は英語。**どれも無い・`ja`・`en` のどちらでもなければ、英語**（2.0.0 までは、いつも日本語）。GNU の `LANGUAGE` は見ない。
+- **決め方**: 旗 `--lang <ja|en>` → 環境変数 `ARTIFACT_SHELF_LANG` → `LC_ALL` → `LC_MESSAGES` → `LANG` の順に見て、初めの空でない値で決める。`ja_JP.UTF-8` は `ja`、`en_US.UTF-8` は `en`。`C`・`POSIX`（`C.UTF-8` も）は英語。**どれも無い・`ja`・`en` のどちらでもなければ、英語**（pagetray 2.0.0 までは、いつも日本語）。GNU の `LANGUAGE` は見ない。
 - **`ARTIFACT_SHELF_LANG` に書くのは、言語 1 つ**（`ja` か `en`）。`ja,en` のような並びは書けない（どちらでもない値として、英語になる）。`--lang` に `ja`・`en` のほかを書くと code 2。
 - **`--lang` は、命令の前に書く**（`artifact-shelf --lang en page view …`）。命令の後ろに書いても効くが、`-` で始まる値を取れる位置の値（`page view`・`file view`・`page reply` の `<page>`・`<file>`）のすぐ後ろに書いた `--lang` は、help と出力の言語に効かないことがある。違うのは字の言語だけで、置く・消す物は変わらない。
 - **サーバーへの頼みにも言語を付ける**: 決めた言語を、どの頼みにも `Accept-Language` で付ける（`api` の命令も）。置き場の誤りの文（[API の仕様](api.md) の「共通の決まり」の「誤りの文の言語」）が、CLI の言語と揃う。pagetray 2.0.0 までの CLI は言語を付けないので、pagetray 2.1.0 からの置き場に向けると、置き場の誤りの文だけが英語になる。
