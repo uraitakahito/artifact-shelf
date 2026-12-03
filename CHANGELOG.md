@@ -2,10 +2,11 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
-## まだ出していない
+## 1.0.1
 
 API の版: 無い。API の形は替えない。
 
+- **大きいページを置けるようにする**: 置く時に本文から検索用の字を取り出す所（`crates/server/src/text.rs` の `plain`）が、タグごとに残りの本文全部から `<script`・`<style` を探していたので、大きいページで 2 乗の時間がかかり、守りの 5 秒を超えて 503「時間がかかりすぎた」を返した（547KB・タグ 7401 の提案のページ。AI-59 の段 7）。タグの頭だけを見るようにした。pagetray 2.x から写したコードで、pagetray 3.0.0 にはもう無い。
 - **CLI: 新しい名の環境変数が空の時は、前の名を読む**: `ARTIFACT_SHELF_NO_DELETE=`（空）と `PAGETRAY_NO_DELETE=1` が両方付いている時、消す命令を止める（前は空の新しい名を「付いている」と読み、前の名を読まずに消した）。`LANG`・`PROJECT`・`ROLE` も同じ。1.0.0 の下の「環境変数の名を替える」の「前の名は読まない」は、CLI の 4 つ（`PAGETRAY_LANG`・`PAGETRAY_PROJECT`・`PAGETRAY_ROLE`・`PAGETRAY_NO_DELETE`）については誤りで、1.0.0 から読んでいた（[CLI](docs/src/cli.md) の「設定」）。
 - **docs: 版の注に名を付ける**: 分ける前の版の注を「（pagetray 2.1.0 から）」の形にした（artifact-shelf の版と紛れないため）。
 - 移行 0003 を、試験の出した物（`RELEASED`）に移した（1.0.0 で出したので、これから 1 byte も替えない）。

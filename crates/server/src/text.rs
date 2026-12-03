@@ -25,9 +25,11 @@ pub fn plain(html: &str) -> String {
             rest = body.find("-->").map_or("", |i| &body[i + 3..]);
             continue;
         }
+        // 頭（`<` の所）だけを見る。残り全部から探すと、タグごとに残りを読み、大きいページで 2 乗になる（AI-59 の段 7。
+        // 547KB・タグ 7401 のページが守りの 5 秒を超えて 503 になった）。
         let skip = ["script", "style"]
             .into_iter()
-            .find(|name| find_tag(rest, name, 0) == Some(0));
+            .find(|name| tag_at(rest, name));
         let Some(gt) = rest.find('>') else {
             rest = "";
             break;
@@ -43,6 +45,17 @@ pub fn plain(html: &str) -> String {
     }
     out.push_str(rest);
     squeeze(&decode(&out))
+}
+
+/// `s` が `<name` で始まり、名がそこで終わっているか（`<style>` は合い、`<styles>` は合わない）。頭の数 byte だけを読む。
+fn tag_at(s: &str, name: &str) -> bool {
+    let (s, name) = (s.as_bytes(), name.as_bytes());
+    s.first() == Some(&b'<')
+        && s.get(1..=name.len())
+            .is_some_and(|head| head.eq_ignore_ascii_case(name))
+        && !s
+            .get(name.len() + 1)
+            .is_some_and(|b| b.is_ascii_alphanumeric() || *b == b'-')
 }
 
 /// `<name` で始まり、名がそこで終わっている所（`<style>` は合い、`<styles>` は合わない）。
@@ -112,6 +125,26 @@ mod tests {
     #[test]
     fn plain_decodes_entities_once() {
         assert_eq!(plain("<p>a &lt; b &amp;lt; c&nbsp;d</p>"), "a < b &lt; c d");
+    }
+
+    #[test]
+    fn plain_reads_a_large_page_in_linear_time() {
+        // 547KB・タグ 7000 余りの提案のページ（AI-59 の段 7）より大きい形。タグごとに残り全部を読むと、何秒もかかる。
+        let row = "<tr><td class=\"c\">セル</td><td><code>x</code></td><td><a href=\"#a\">字</a></td></tr>\n";
+        let html = format!(
+            "<style>td{{}}</style><table>{}</table><script>let a = 1;</script>",
+            row.repeat(8000)
+        );
+        assert!(html.len() > 600_000);
+        let started = std::time::Instant::now();
+        let text = plain(&html);
+        assert!(
+            started.elapsed() < std::time::Duration::from_millis(500),
+            "{:?}",
+            started.elapsed()
+        );
+        assert!(text.starts_with("セル x 字 セル"));
+        assert!(!text.contains("let a"));
     }
 
     #[test]
