@@ -13,6 +13,7 @@
 #                       ai.common の変わりは artifact-shelf の API にも出るので止まるのが正しいが、ai.castlist だけの変わりは artifact-shelf の API の変わりではない。
 #                       ai.castlist の項目の並べ替え（DANGER の ChangedMemberOrder。restJson1 の JSON には効かない。v1.0.0 から v2.3.1 に
 #                       ai.castlist#ActorRow の物が 1 つある）は、model/model/diff-suppressions.smithy の suppressions で外す（t-9j3q）。
+#                       その file は消さない（tag に入った後に消すと RemovedMetadata の DANGER で落ちる。やめる時は空の配列にする）。
 #                       ai.castlist のほかの壊す変わりで止まったら、版の大きい数を上げて通さず、外すかを TPM 担当に聞く
 #                       定義の入った tag は、model/model/artifact-shelf.smithy を持つ物だけ（分ける前の pagetray の tag は、別の service の定義なので比べない）
 #   ci/gen.sh --lock    生成器とその依存の jar の一覧（model/smithy-lock.json。smithy lock が書く）を作り直す。
