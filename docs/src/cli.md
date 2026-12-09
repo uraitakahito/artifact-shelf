@@ -66,7 +66,7 @@ artifact-shelf backup -o ~/artifact-shelf-$(date +%Y%m%d-%H%M).db
 
 - Product Manager の返事が要るページを返事待ちにし（`--waiting`）、答えたら答えたにする（`--answered`）。どちらか 1 つが要る。callboard のページの一覧の画面は、この状態で印と件数を出す（[API の仕様](api.md) の「返事」）。
 - 出すのは、状態と URL の 1 行（tab 区切り）。`--json` で、ページの記録。
-- `--on review|tpm` で、待ちの相手（レビューの席・TPM 担当）を名指す（書かなければ Product Manager）。答えたにする時は、その相手を待っているページだけが替わり、違えば何も替えずに code 1（置き場の訳のまま）。
+- `--on review|tpm` で、待ちの相手（レビューの担当・TPM 担当）を名指す（書かなければ Product Manager）。答えたにする時は、その相手を待っているページだけが替わり、違えば何も替えずに code 1（置き場の訳のまま）。
 - 無いページ・消したページは code 1。
 - `roster` を使う project では、`roster ask pm`・`roster answer`・`roster ask review`・`roster report review`・`roster ask tpm --review` がこの状態を書く。手で直す時だけ使う。
 - 判定と見た物（[API の仕様](api.md) の「レビューの印」）を書く命令は無い（書くのは roster の命令だけ）。
@@ -145,7 +145,7 @@ ARTIFACT_SHELF_LANG=ja artifact-shelf status
 - **サーバーへの頼みにも言語を付ける**: 決めた言語を、どの頼みにも `Accept-Language` で付ける（`api` の命令も）。置き場の誤りの文（[API の仕様](api.md) の「共通の決まり」の「誤りの文の言語」）が、CLI の言語と揃う。pagetray 2.0.0 までの CLI は言語を付けないので、pagetray 2.1.0 からの置き場に向けると、置き場の誤りの文だけが英語になる。
 - **言語で変わらない物**: 終わりの code・`--json` の欄の名・一覧の見出し（`CREATED`・`KEY` など）・置き場から受けた値。clap が自分で出す字（`Usage:`・`Options:`・`Print help`・引数の誤りの文）は、英語のまま。
 - **補完の script**（`completion`）に入る説明は、script を作った時の言語の help の字。
-- `roster` は、担当の席に `ARTIFACT_SHELF_LANG=ja` を渡す。
+- `roster` は、担当に `ARTIFACT_SHELF_LANG=ja` を渡す。
 
 ## 呼び方
 

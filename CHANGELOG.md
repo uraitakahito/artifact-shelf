@@ -2,6 +2,12 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## まだ出していない
+
+API の版: 無い。API の形は替えない。
+
+- **CLI の help の字: 「レビューの席」を「レビューの担当」にする**: `artifact-shelf page reply --on`・`page list --on` の help の `review` の説明。roster が日本語の「席」を、使われ方ごとに「担当」（人・物）・「アクター」（Claude Code の session 1 つ）などに言い替えたのに合わせた（roster の t-mmen。この repo は t-m63k）。docs の「席」も同じ決まりで替えた。英語の字（seat）は替えない。
+
 ## 1.0.1
 
 API の版: 無い。API の形は替えない。
