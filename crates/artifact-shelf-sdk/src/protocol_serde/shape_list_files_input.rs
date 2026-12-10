@@ -69,6 +69,16 @@ pub fn de_role(
     Ok(Some(value))
 }
 
+pub fn de_session(
+    value: &str,
+) -> std::result::Result<
+    ::std::option::Option<::std::string::String>,
+    ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection,
+> {
+    let value = value.to_owned();
+    Ok(Some(value))
+}
+
 pub fn de_sort(
     value: &str,
 ) -> std::result::Result<

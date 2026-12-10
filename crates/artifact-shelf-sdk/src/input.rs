@@ -33,12 +33,18 @@ pub struct CreatePageInput {
     pub n: ::std::option::Option<::std::string::String>,
     /// 取り込みの時だけ: 置いた時刻（UTC・ミリ秒まで）。無ければ artifact-shelf の今。
     pub created_at: ::std::option::Option<::aws_smithy_types::DateTime>,
-    /// 付随する id を出した物（`actorRef` と組。片方だけは 400）。
+    /// 古い名（`sessionIssuer` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionIssuer を使う", since = "1.1.0")]
     pub actor_issuer: ::std::option::Option<::std::string::String>,
-    /// 付随する id（`種類:値`。`actorIssuer` と組。片方だけは 400）。
+    /// 古い名（`sessionRef` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionRef を使う", since = "1.1.0")]
     pub actor_ref: ::std::option::Option<::std::string::String>,
     /// ページの HTML（空は 400）。UTF-8 でなくても受ける（題と検索の字は、読めない byte を置き換えて取る）。
     pub body: ::aws_smithy_types::Blob,
+    /// 付随する id を出した物（`sessionRef` と組。片方だけは 400）。
+    pub session_issuer: ::std::option::Option<::std::string::String>,
+    /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
+    pub session_ref: ::std::option::Option<::std::string::String>,
 }
 impl CreatePageInput {
     /// 状態の folder の名（URL の 1 段目）。`api`・`.`・`..` は置けない（server が 400）。
@@ -73,17 +79,27 @@ impl CreatePageInput {
     pub fn created_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.created_at.as_ref()
     }
-    /// 付随する id を出した物（`actorRef` と組。片方だけは 400）。
+    /// 古い名（`sessionIssuer` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionIssuer を使う", since = "1.1.0")]
     pub fn actor_issuer(&self) -> ::std::option::Option<&str> {
         self.actor_issuer.as_deref()
     }
-    /// 付随する id（`種類:値`。`actorIssuer` と組。片方だけは 400）。
+    /// 古い名（`sessionRef` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionRef を使う", since = "1.1.0")]
     pub fn actor_ref(&self) -> ::std::option::Option<&str> {
         self.actor_ref.as_deref()
     }
     /// ページの HTML（空は 400）。UTF-8 でなくても受ける（題と検索の字は、読めない byte を置き換えて取る）。
     pub fn body(&self) -> &::aws_smithy_types::Blob {
         &self.body
+    }
+    /// 付随する id を出した物（`sessionRef` と組。片方だけは 400）。
+    pub fn session_issuer(&self) -> ::std::option::Option<&str> {
+        self.session_issuer.as_deref()
+    }
+    /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
+    pub fn session_ref(&self) -> ::std::option::Option<&str> {
+        self.session_ref.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::CreatePageInput {
@@ -119,7 +135,8 @@ pub struct ListPagesInput {
     pub on: ::std::option::Option<::std::string::String>,
     /// レビューの判定。
     pub verdict: ::std::option::Option<::std::string::String>,
-    /// 送り手の castlist のアクターの id。
+    /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
+    #[deprecated(note = "session を使う", since = "1.1.0")]
     pub actor: ::std::option::Option<::std::string::String>,
     /// `-createdAt`（新しい順。既定）か `createdAt`（古い順）。同じ時刻は置いた順（新しい順なら後に置いた物が先）。
     pub sort: ::std::option::Option<::std::string::String>,
@@ -127,6 +144,8 @@ pub struct ListPagesInput {
     pub max_results: ::std::option::Option<i32>,
     /// 前の答えの `nextToken`。
     pub next_token: ::std::option::Option<::std::string::String>,
+    /// 送り手の castlist のセッションの id。
+    pub session: ::std::option::Option<::std::string::String>,
 }
 impl ListPagesInput {
     /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -165,7 +184,8 @@ impl ListPagesInput {
     pub fn verdict(&self) -> ::std::option::Option<&str> {
         self.verdict.as_deref()
     }
-    /// 送り手の castlist のアクターの id。
+    /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
+    #[deprecated(note = "session を使う", since = "1.1.0")]
     pub fn actor(&self) -> ::std::option::Option<&str> {
         self.actor.as_deref()
     }
@@ -180,6 +200,10 @@ impl ListPagesInput {
     /// 前の答えの `nextToken`。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
+    }
+    /// 送り手の castlist のセッションの id。
+    pub fn session(&self) -> ::std::option::Option<&str> {
+        self.session.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::ListPagesInput {
@@ -371,14 +395,20 @@ pub struct CreateFileInput {
     pub n: ::std::option::Option<::std::string::String>,
     /// 取り込みの時だけ: 置いた時刻（UTC・ミリ秒まで）。無ければ artifact-shelf の今。
     pub created_at: ::std::option::Option<::aws_smithy_types::DateTime>,
-    /// 付随する id を出した物（`actorRef` と組。片方だけは 400）。
+    /// 古い名（`sessionIssuer` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionIssuer を使う", since = "1.1.0")]
     pub actor_issuer: ::std::option::Option<::std::string::String>,
-    /// 付随する id（`種類:値`。`actorIssuer` と組。片方だけは 400）。
+    /// 古い名（`sessionRef` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionRef を使う", since = "1.1.0")]
     pub actor_ref: ::std::option::Option<::std::string::String>,
     /// 中身の種類。拡張子の種類と同じ物（`;` の後ろと大小は問わない）。
     pub content_type: ::std::string::String,
     /// file の中身（空は 400。16 MiB まで）。
     pub body: ::aws_smithy_types::Blob,
+    /// 付随する id を出した物（`sessionRef` と組。片方だけは 400）。
+    pub session_issuer: ::std::option::Option<::std::string::String>,
+    /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
+    pub session_ref: ::std::option::Option<::std::string::String>,
 }
 impl CreateFileInput {
     /// 状態の folder の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -412,11 +442,13 @@ impl CreateFileInput {
     pub fn created_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.created_at.as_ref()
     }
-    /// 付随する id を出した物（`actorRef` と組。片方だけは 400）。
+    /// 古い名（`sessionIssuer` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionIssuer を使う", since = "1.1.0")]
     pub fn actor_issuer(&self) -> ::std::option::Option<&str> {
         self.actor_issuer.as_deref()
     }
-    /// 付随する id（`種類:値`。`actorIssuer` と組。片方だけは 400）。
+    /// 古い名（`sessionRef` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionRef を使う", since = "1.1.0")]
     pub fn actor_ref(&self) -> ::std::option::Option<&str> {
         self.actor_ref.as_deref()
     }
@@ -428,6 +460,14 @@ impl CreateFileInput {
     /// file の中身（空は 400。16 MiB まで）。
     pub fn body(&self) -> &::aws_smithy_types::Blob {
         &self.body
+    }
+    /// 付随する id を出した物（`sessionRef` と組。片方だけは 400）。
+    pub fn session_issuer(&self) -> ::std::option::Option<&str> {
+        self.session_issuer.as_deref()
+    }
+    /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
+    pub fn session_ref(&self) -> ::std::option::Option<&str> {
+        self.session_ref.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::CreateFileInput {
@@ -455,7 +495,8 @@ pub struct ListFilesInput {
     pub workspace: ::std::option::Option<::std::string::String>,
     /// 名（`&lt;語&gt;.&lt;拡張子&gt;`）に含まれる字（大小を問わない）。
     pub q: ::std::option::Option<::std::string::String>,
-    /// 送り手の castlist のアクターの id。
+    /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
+    #[deprecated(note = "session を使う", since = "1.1.0")]
     pub actor: ::std::option::Option<::std::string::String>,
     /// `-createdAt`（新しい順。既定）か `createdAt`（古い順）。同じ時刻は置いた順。
     pub sort: ::std::option::Option<::std::string::String>,
@@ -463,6 +504,8 @@ pub struct ListFilesInput {
     pub max_results: ::std::option::Option<i32>,
     /// 前の答えの `nextToken`。
     pub next_token: ::std::option::Option<::std::string::String>,
+    /// 送り手の castlist のセッションの id。
+    pub session: ::std::option::Option<::std::string::String>,
 }
 impl ListFilesInput {
     /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -485,7 +528,8 @@ impl ListFilesInput {
     pub fn q(&self) -> ::std::option::Option<&str> {
         self.q.as_deref()
     }
-    /// 送り手の castlist のアクターの id。
+    /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
+    #[deprecated(note = "session を使う", since = "1.1.0")]
     pub fn actor(&self) -> ::std::option::Option<&str> {
         self.actor.as_deref()
     }
@@ -500,6 +544,10 @@ impl ListFilesInput {
     /// 前の答えの `nextToken`。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
+    }
+    /// 送り手の castlist のセッションの id。
+    pub fn session(&self) -> ::std::option::Option<&str> {
+        self.session.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::ListFilesInput {
@@ -715,6 +763,12 @@ pub(crate) mod create_page_input_internal {
         ActorRef(crate::model::actor_ref_internal::ConstraintViolation),
         /// `body` was not provided but it is required when building `CreatePageInput`.
         MissingBody,
+        /// Constraint violation occurred building member `session_issuer` when building `CreatePageInput`.
+        #[doc(hidden)]
+        SessionIssuer(crate::model::issuer_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `session_ref` when building `CreatePageInput`.
+        #[doc(hidden)]
+        SessionRef(crate::model::actor_ref_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -732,6 +786,8 @@ pub(crate) mod create_page_input_internal {
                 ConstraintViolation::ActorIssuer(_) => write!(f, "constraint violation occurred building member `actor_issuer` when building `CreatePageInput`"),
                 ConstraintViolation::ActorRef(_) => write!(f, "constraint violation occurred building member `actor_ref` when building `CreatePageInput`"),
                 ConstraintViolation::MissingBody => write!(f, "`body` was not provided but it is required when building `CreatePageInput`"),
+                ConstraintViolation::SessionIssuer(_) => write!(f, "constraint violation occurred building member `session_issuer` when building `CreatePageInput`"),
+                ConstraintViolation::SessionRef(_) => write!(f, "constraint violation occurred building member `session_ref` when building `CreatePageInput`"),
             }
         }
     }
@@ -770,6 +826,8 @@ pub(crate) mod create_page_input_internal {
                                                 message: format!("Value at '{}/body' failed to satisfy constraint: Member must not be null", path),
                                                 path: path + "/body",
                                             },
+            ConstraintViolation::SessionIssuer(inner) => inner.as_validation_exception_field(path + "/sessionIssuer"),
+            ConstraintViolation::SessionRef(inner) => inner.as_validation_exception_field(path + "/sessionRef"),
         }
         }
     }
@@ -827,6 +885,10 @@ pub(crate) mod create_page_input_internal {
         pub(crate) actor_ref:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ActorRef>>,
         pub(crate) body: ::std::option::Option<::aws_smithy_types::Blob>,
+        pub(crate) session_issuer:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Issuer>>,
+        pub(crate) session_ref:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ActorRef>>,
     }
     impl Builder {
         /// 状態の folder の名（URL の 1 段目）。`api`・`.`・`..` は置けない（server が 400）。
@@ -895,7 +957,7 @@ pub(crate) mod create_page_input_internal {
             self.created_at = input.map(|v| v.into());
             self
         }
-        /// 付随する id を出した物（`actorRef` と組。片方だけは 400）。
+        /// 古い名（`sessionIssuer` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
         pub(crate) fn set_actor_issuer(
             mut self,
             input: Option<
@@ -905,7 +967,7 @@ pub(crate) mod create_page_input_internal {
             self.actor_issuer = input.map(|v| v.into());
             self
         }
-        /// 付随する id（`種類:値`。`actorIssuer` と組。片方だけは 400）。
+        /// 古い名（`sessionRef` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
         pub(crate) fn set_actor_ref(
             mut self,
             input: Option<
@@ -921,6 +983,26 @@ pub(crate) mod create_page_input_internal {
             input: impl ::std::convert::Into<::aws_smithy_types::Blob>,
         ) -> Self {
             self.body = Some(input.into());
+            self
+        }
+        /// 付随する id を出した物（`sessionRef` と組。片方だけは 400）。
+        pub(crate) fn set_session_issuer(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Issuer>>,
+            >,
+        ) -> Self {
+            self.session_issuer = input.map(|v| v.into());
+            self
+        }
+        /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
+        pub(crate) fn set_session_ref(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::ActorRef>>,
+            >,
+        ) -> Self {
+            self.session_ref = input.map(|v| v.into());
             self
         }
         /// Consumes the builder and constructs a [`CreatePageInput`](crate::input::CreatePageInput).
@@ -1013,6 +1095,24 @@ pub(crate) mod create_page_input_internal {
                     .transpose()?
                     .map(|v: crate::model::ActorRef| v.into()),
                 body: self.body.ok_or(ConstraintViolation::MissingBody)?,
+                session_issuer: self
+                    .session_issuer
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::SessionIssuer))
+                    .transpose()?
+                    .map(|v: crate::model::Issuer| v.into()),
+                session_ref: self
+                    .session_ref
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::SessionRef))
+                    .transpose()?
+                    .map(|v: crate::model::ActorRef| v.into()),
             })
         }
     }
@@ -1082,6 +1182,8 @@ pub mod create_page_input {
         pub(crate) actor_issuer: ::std::option::Option<::std::string::String>,
         pub(crate) actor_ref: ::std::option::Option<::std::string::String>,
         pub(crate) body: ::std::option::Option<::aws_smithy_types::Blob>,
+        pub(crate) session_issuer: ::std::option::Option<::std::string::String>,
+        pub(crate) session_ref: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 状態の folder の名（URL の 1 段目）。`api`・`.`・`..` は置けない（server が 400）。
@@ -1122,12 +1224,14 @@ pub mod create_page_input {
             self.created_at = input;
             self
         }
-        /// 付随する id を出した物（`actorRef` と組。片方だけは 400）。
+        /// 古い名（`sessionIssuer` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+        #[deprecated(note = "sessionIssuer を使う", since = "1.1.0")]
         pub fn actor_issuer(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.actor_issuer = input;
             self
         }
-        /// 付随する id（`種類:値`。`actorIssuer` と組。片方だけは 400）。
+        /// 古い名（`sessionRef` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+        #[deprecated(note = "sessionRef を使う", since = "1.1.0")]
         pub fn actor_ref(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.actor_ref = input;
             self
@@ -1135,6 +1239,19 @@ pub mod create_page_input {
         /// ページの HTML（空は 400）。UTF-8 でなくても受ける（題と検索の字は、読めない byte を置き換えて取る）。
         pub fn body(mut self, input: ::aws_smithy_types::Blob) -> Self {
             self.body = Some(input);
+            self
+        }
+        /// 付随する id を出した物（`sessionRef` と組。片方だけは 400）。
+        pub fn session_issuer(
+            mut self,
+            input: ::std::option::Option<::std::string::String>,
+        ) -> Self {
+            self.session_issuer = input;
+            self
+        }
+        /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
+        pub fn session_ref(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.session_ref = input;
             self
         }
         /// Consumes the builder and constructs a [`CreatePageInput`](crate::input::CreatePageInput).
@@ -1158,6 +1275,8 @@ pub mod create_page_input {
                 actor_issuer: self.actor_issuer,
                 actor_ref: self.actor_ref,
                 body: self.body.ok_or(ConstraintViolation::MissingBody)?,
+                session_issuer: self.session_issuer,
+                session_ref: self.session_ref,
             })
         }
     }
@@ -1206,6 +1325,9 @@ pub(crate) mod list_pages_input_internal {
         /// Constraint violation occurred building member `next_token` when building `ListPagesInput`.
         #[doc(hidden)]
         NextToken(crate::model::next_token_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `session` when building `ListPagesInput`.
+        #[doc(hidden)]
+        Session(crate::model::actor_id_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -1222,6 +1344,7 @@ pub(crate) mod list_pages_input_internal {
                 ConstraintViolation::Sort(_) => write!(f, "constraint violation occurred building member `sort` when building `ListPagesInput`"),
                 ConstraintViolation::MaxResults(_) => write!(f, "constraint violation occurred building member `max_results` when building `ListPagesInput`"),
                 ConstraintViolation::NextToken(_) => write!(f, "constraint violation occurred building member `next_token` when building `ListPagesInput`"),
+                ConstraintViolation::Session(_) => write!(f, "constraint violation occurred building member `session` when building `ListPagesInput`"),
             }
         }
     }
@@ -1265,6 +1388,9 @@ pub(crate) mod list_pages_input_internal {
                 }
                 ConstraintViolation::NextToken(inner) => {
                     inner.as_validation_exception_field(path + "/nextToken")
+                }
+                ConstraintViolation::Session(inner) => {
+                    inner.as_validation_exception_field(path + "/session")
                 }
             }
         }
@@ -1330,6 +1456,8 @@ pub(crate) mod list_pages_input_internal {
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::MaxResults>>,
         pub(crate) next_token:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+        pub(crate) session:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ActorId>>,
     }
     impl Builder {
         /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -1422,7 +1550,7 @@ pub(crate) mod list_pages_input_internal {
             self.verdict = input.map(|v| v.into());
             self
         }
-        /// 送り手の castlist のアクターの id。
+        /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
         pub(crate) fn set_actor(
             mut self,
             input: Option<
@@ -1462,6 +1590,16 @@ pub(crate) mod list_pages_input_internal {
             >,
         ) -> Self {
             self.next_token = input.map(|v| v.into());
+            self
+        }
+        /// 送り手の castlist のセッションの id。
+        pub(crate) fn set_session(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::ActorId>>,
+            >,
+        ) -> Self {
+            self.session = input.map(|v| v.into());
             self
         }
         /// Consumes the builder and constructs a [`ListPagesInput`](crate::input::ListPagesInput).
@@ -1585,6 +1723,15 @@ pub(crate) mod list_pages_input_internal {
                     .map(|res| res.map_err(ConstraintViolation::NextToken))
                     .transpose()?
                     .map(|v: crate::model::NextToken| v.into()),
+                session: self
+                    .session
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Session))
+                    .transpose()?
+                    .map(|v: crate::model::ActorId| v.into()),
             })
         }
     }
@@ -1613,6 +1760,7 @@ pub mod list_pages_input {
         pub(crate) sort: ::std::option::Option<::std::string::String>,
         pub(crate) max_results: ::std::option::Option<i32>,
         pub(crate) next_token: ::std::option::Option<::std::string::String>,
+        pub(crate) session: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -1660,7 +1808,8 @@ pub mod list_pages_input {
             self.verdict = input;
             self
         }
-        /// 送り手の castlist のアクターの id。
+        /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
+        #[deprecated(note = "session を使う", since = "1.1.0")]
         pub fn actor(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.actor = input;
             self
@@ -1678,6 +1827,11 @@ pub mod list_pages_input {
         /// 前の答えの `nextToken`。
         pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.next_token = input;
+            self
+        }
+        /// 送り手の castlist のセッションの id。
+        pub fn session(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.session = input;
             self
         }
         /// Consumes the builder and constructs a [`ListPagesInput`](crate::input::ListPagesInput).
@@ -1699,6 +1853,7 @@ pub mod list_pages_input {
                 sort: self.sort,
                 max_results: self.max_results,
                 next_token: self.next_token,
+                session: self.session,
             }
         }
     }
@@ -2731,6 +2886,12 @@ pub(crate) mod create_file_input_internal {
         MissingContentType,
         /// `body` was not provided but it is required when building `CreateFileInput`.
         MissingBody,
+        /// Constraint violation occurred building member `session_issuer` when building `CreateFileInput`.
+        #[doc(hidden)]
+        SessionIssuer(crate::model::issuer_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `session_ref` when building `CreateFileInput`.
+        #[doc(hidden)]
+        SessionRef(crate::model::actor_ref_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -2748,6 +2909,8 @@ pub(crate) mod create_file_input_internal {
                 ConstraintViolation::ActorRef(_) => write!(f, "constraint violation occurred building member `actor_ref` when building `CreateFileInput`"),
                 ConstraintViolation::MissingContentType => write!(f, "`content_type` was not provided but it is required when building `CreateFileInput`"),
                 ConstraintViolation::MissingBody => write!(f, "`body` was not provided but it is required when building `CreateFileInput`"),
+                ConstraintViolation::SessionIssuer(_) => write!(f, "constraint violation occurred building member `session_issuer` when building `CreateFileInput`"),
+                ConstraintViolation::SessionRef(_) => write!(f, "constraint violation occurred building member `session_ref` when building `CreateFileInput`"),
             }
         }
     }
@@ -2786,6 +2949,8 @@ pub(crate) mod create_file_input_internal {
                                                 message: format!("Value at '{}/body' failed to satisfy constraint: Member must not be null", path),
                                                 path: path + "/body",
                                             },
+            ConstraintViolation::SessionIssuer(inner) => inner.as_validation_exception_field(path + "/sessionIssuer"),
+            ConstraintViolation::SessionRef(inner) => inner.as_validation_exception_field(path + "/sessionRef"),
         }
         }
     }
@@ -2844,6 +3009,10 @@ pub(crate) mod create_file_input_internal {
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ActorRef>>,
         pub(crate) content_type: ::std::option::Option<::std::string::String>,
         pub(crate) body: ::std::option::Option<::aws_smithy_types::Blob>,
+        pub(crate) session_issuer:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Issuer>>,
+        pub(crate) session_ref:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ActorRef>>,
     }
     impl Builder {
         /// 状態の folder の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -2916,7 +3085,7 @@ pub(crate) mod create_file_input_internal {
             self.created_at = input.map(|v| v.into());
             self
         }
-        /// 付随する id を出した物（`actorRef` と組。片方だけは 400）。
+        /// 古い名（`sessionIssuer` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
         pub(crate) fn set_actor_issuer(
             mut self,
             input: Option<
@@ -2926,7 +3095,7 @@ pub(crate) mod create_file_input_internal {
             self.actor_issuer = input.map(|v| v.into());
             self
         }
-        /// 付随する id（`種類:値`。`actorIssuer` と組。片方だけは 400）。
+        /// 古い名（`sessionRef` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
         pub(crate) fn set_actor_ref(
             mut self,
             input: Option<
@@ -2950,6 +3119,26 @@ pub(crate) mod create_file_input_internal {
             input: impl ::std::convert::Into<::aws_smithy_types::Blob>,
         ) -> Self {
             self.body = Some(input.into());
+            self
+        }
+        /// 付随する id を出した物（`sessionRef` と組。片方だけは 400）。
+        pub(crate) fn set_session_issuer(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Issuer>>,
+            >,
+        ) -> Self {
+            self.session_issuer = input.map(|v| v.into());
+            self
+        }
+        /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
+        pub(crate) fn set_session_ref(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::ActorRef>>,
+            >,
+        ) -> Self {
+            self.session_ref = input.map(|v| v.into());
             self
         }
         /// Consumes the builder and constructs a [`CreateFileInput`](crate::input::CreateFileInput).
@@ -3044,6 +3233,24 @@ pub(crate) mod create_file_input_internal {
                     .content_type
                     .ok_or(ConstraintViolation::MissingContentType)?,
                 body: self.body.ok_or(ConstraintViolation::MissingBody)?,
+                session_issuer: self
+                    .session_issuer
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::SessionIssuer))
+                    .transpose()?
+                    .map(|v: crate::model::Issuer| v.into()),
+                session_ref: self
+                    .session_ref
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::SessionRef))
+                    .transpose()?
+                    .map(|v: crate::model::ActorRef| v.into()),
             })
         }
     }
@@ -3099,6 +3306,8 @@ pub mod create_file_input {
         pub(crate) actor_ref: ::std::option::Option<::std::string::String>,
         pub(crate) content_type: ::std::option::Option<::std::string::String>,
         pub(crate) body: ::std::option::Option<::aws_smithy_types::Blob>,
+        pub(crate) session_issuer: ::std::option::Option<::std::string::String>,
+        pub(crate) session_ref: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 状態の folder の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -3139,12 +3348,14 @@ pub mod create_file_input {
             self.created_at = input;
             self
         }
-        /// 付随する id を出した物（`actorRef` と組。片方だけは 400）。
+        /// 古い名（`sessionIssuer` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+        #[deprecated(note = "sessionIssuer を使う", since = "1.1.0")]
         pub fn actor_issuer(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.actor_issuer = input;
             self
         }
-        /// 付随する id（`種類:値`。`actorIssuer` と組。片方だけは 400）。
+        /// 古い名（`sessionRef` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+        #[deprecated(note = "sessionRef を使う", since = "1.1.0")]
         pub fn actor_ref(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.actor_ref = input;
             self
@@ -3157,6 +3368,19 @@ pub mod create_file_input {
         /// file の中身（空は 400。16 MiB まで）。
         pub fn body(mut self, input: ::aws_smithy_types::Blob) -> Self {
             self.body = Some(input);
+            self
+        }
+        /// 付随する id を出した物（`sessionRef` と組。片方だけは 400）。
+        pub fn session_issuer(
+            mut self,
+            input: ::std::option::Option<::std::string::String>,
+        ) -> Self {
+            self.session_issuer = input;
+            self
+        }
+        /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
+        pub fn session_ref(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.session_ref = input;
             self
         }
         /// Consumes the builder and constructs a [`CreateFileInput`](crate::input::CreateFileInput).
@@ -3183,6 +3407,8 @@ pub mod create_file_input {
                     .content_type
                     .ok_or(ConstraintViolation::MissingContentType)?,
                 body: self.body.ok_or(ConstraintViolation::MissingBody)?,
+                session_issuer: self.session_issuer,
+                session_ref: self.session_ref,
             })
         }
     }
@@ -3219,6 +3445,9 @@ pub(crate) mod list_files_input_internal {
         /// Constraint violation occurred building member `next_token` when building `ListFilesInput`.
         #[doc(hidden)]
         NextToken(crate::model::next_token_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `session` when building `ListFilesInput`.
+        #[doc(hidden)]
+        Session(crate::model::actor_id_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -3231,6 +3460,7 @@ pub(crate) mod list_files_input_internal {
                 ConstraintViolation::Sort(_) => write!(f, "constraint violation occurred building member `sort` when building `ListFilesInput`"),
                 ConstraintViolation::MaxResults(_) => write!(f, "constraint violation occurred building member `max_results` when building `ListFilesInput`"),
                 ConstraintViolation::NextToken(_) => write!(f, "constraint violation occurred building member `next_token` when building `ListFilesInput`"),
+                ConstraintViolation::Session(_) => write!(f, "constraint violation occurred building member `session` when building `ListFilesInput`"),
             }
         }
     }
@@ -3264,6 +3494,9 @@ pub(crate) mod list_files_input_internal {
                 }
                 ConstraintViolation::NextToken(inner) => {
                     inner.as_validation_exception_field(path + "/nextToken")
+                }
+                ConstraintViolation::Session(inner) => {
+                    inner.as_validation_exception_field(path + "/session")
                 }
             }
         }
@@ -3321,6 +3554,8 @@ pub(crate) mod list_files_input_internal {
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::MaxResults>>,
         pub(crate) next_token:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+        pub(crate) session:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ActorId>>,
     }
     impl Builder {
         /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -3371,7 +3606,7 @@ pub(crate) mod list_files_input_internal {
             self.q = input.map(|v| v.into());
             self
         }
-        /// 送り手の castlist のアクターの id。
+        /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
         pub(crate) fn set_actor(
             mut self,
             input: Option<
@@ -3411,6 +3646,16 @@ pub(crate) mod list_files_input_internal {
             >,
         ) -> Self {
             self.next_token = input.map(|v| v.into());
+            self
+        }
+        /// 送り手の castlist のセッションの id。
+        pub(crate) fn set_session(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::ActorId>>,
+            >,
+        ) -> Self {
+            self.session = input.map(|v| v.into());
             self
         }
         /// Consumes the builder and constructs a [`ListFilesInput`](crate::input::ListFilesInput).
@@ -3498,6 +3743,15 @@ pub(crate) mod list_files_input_internal {
                     .map(|res| res.map_err(ConstraintViolation::NextToken))
                     .transpose()?
                     .map(|v: crate::model::NextToken| v.into()),
+                session: self
+                    .session
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Session))
+                    .transpose()?
+                    .map(|v: crate::model::ActorId| v.into()),
             })
         }
     }
@@ -3522,6 +3776,7 @@ pub mod list_files_input {
         pub(crate) sort: ::std::option::Option<::std::string::String>,
         pub(crate) max_results: ::std::option::Option<i32>,
         pub(crate) next_token: ::std::option::Option<::std::string::String>,
+        pub(crate) session: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -3549,7 +3804,8 @@ pub mod list_files_input {
             self.q = input;
             self
         }
-        /// 送り手の castlist のアクターの id。
+        /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
+        #[deprecated(note = "session を使う", since = "1.1.0")]
         pub fn actor(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.actor = input;
             self
@@ -3569,6 +3825,11 @@ pub mod list_files_input {
             self.next_token = input;
             self
         }
+        /// 送り手の castlist のセッションの id。
+        pub fn session(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.session = input;
+            self
+        }
         /// Consumes the builder and constructs a [`ListFilesInput`](crate::input::ListFilesInput).
         pub fn build(self) -> crate::input::ListFilesInput {
             self.build_enforcing_required_and_enum_traits()
@@ -3584,6 +3845,7 @@ pub mod list_files_input {
                 sort: self.sort,
                 max_results: self.max_results,
                 next_token: self.next_token,
+                session: self.session,
             }
         }
     }

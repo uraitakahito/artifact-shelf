@@ -2,9 +2,17 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
-## まだ出していない
+## 1.1.0
 
-API の版: 無い。API の形は替えない。
+API の版: 無い（1.0.0 に、引数と答えの欄を足し、古い名に `@deprecated` を付けた。前からある引数・欄は替えず、今までの呼び手はそのまま動く。定義の release の tag との `smithy diff`（`ci/gen.sh --diff`）は、壊す変わり無しで通る）。
+
+- **送り手の名を「アクター」から「セッション」に替える（新旧を並べる）**: castlist 4.1.0 の名に合わせた（t-2gjz）。古い名は 2.0.0 で断る（[API](docs/src/api.md) の「送り手の古い名」）。
+  - 置く時の引数 `sessionIssuer`・`sessionRef`（`CreatePage`・`CreateFile`）を足した。古い名 `actorIssuer`・`actorRef` も受ける。両方書いて値が違う・組が名をまたぐ（`sessionIssuer` と `actorRef` など）は 400 `ValidationException`。castlist に登録の無い送り手の 400 の `fieldList` は、要求が使った名（`/sessionRef` か `/actorRef`）。
+  - 一覧の絞り `session`（`ListPages`・`ListFiles`）を足した。古い名 `actor` も受ける（両方あって違えば 400）。
+  - 答えの `sender.session` を足した。古い名 `sender.actor` にも同じ物を載せる。新着の知らせ（SSE）の送り手と、CLI の出力（`--json`）も同じ。
+  - 古い名で来た要求は、`logs/server.log` に `legacy-sender-query` の warn の行（`operation=… issuer=…`。ref と id の値は書かない）を書き、`/healthz` の新しい欄 `legacySenderQueries`（起きてからの数）を 1 足す。
+  - DB の列の名（`actor_*`）は替えない（2.0.0 で替える）。
+- docs・用語集・英語の訳の「アクター」を「セッション」にした。
 
 - **CLI の help の字: 「レビューの席」を「レビューの担当」にする**: `artifact-shelf page reply --on`・`page list --on` の help の `review` の説明。roster が日本語の「席」を、使われ方ごとに「担当」（人・物）・「アクター」（Claude Code の session 1 つ）などに言い替えたのに合わせた（roster の t-mmen。この repo は t-m63k）。docs の「席」も同じ決まりで替えた。英語の字（seat）は替えない。
 

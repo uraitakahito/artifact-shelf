@@ -12,7 +12,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 |---|---|
 | 道の頭 | API は `/api/` の下。`/healthz` と、ページと file の本文の URL だけは外 |
 | protocol | `aws.protocols#restJson1`。誤りの種類は header `X-Amzn-Errortype` と本文の `message` |
-| 欄と引数の名 | camelCase（`createdAt`・`askedAt`・`answeredAt`・`waitsOn`・`actorIssuer`・`actorRef`・`maxResults`・`nextToken`） |
+| 欄と引数の名 | camelCase（`createdAt`・`askedAt`・`answeredAt`・`waitsOn`・`sessionIssuer`・`sessionRef`・`maxResults`・`nextToken`） |
 | 時刻 | RFC 3339 の UTC（末尾 `Z`。`ai.common#DateTime`）。時差の付いた時刻（`+09:00`）は生成した層が 400 で断る。残す字は UTC・ミリ秒まで・24 字（`2026-11-24T00:00:00.000Z`）にそろえ、字の順が時刻の順になる |
 | 誤り | 定義に書いた型だけ: 400 `ValidationException`・404 `NotFound`・409 `Conflict`・410 `Gone`・415 `UnsupportedMediaType`（`ai.artifactshelf` の型。file の種類を受けない。下の「file を置く」）・500 `InternalError`（server の中の失敗。訳は記録に書き、答えは決まった字。`@retryable` は付けない）・503 `Unavailable`（混んでいる・時間切れ・呼ぶ先の castlist が答えない。`@retryable`）。守りの層が断る 403 `Forbidden`・413 `PayloadTooLarge`・503 `Unavailable` は、service の `errors` に置き、どの操作の誤りにも入る。生成した層の外の道（本文・SSE・backup・logs）の誤りも、同じ形で返す。生成した層が自分で返す物は、知らない道の 404 `UnknownOperationException`（本文は `{}`）・読めない引数の 400 `SerializationException`・違う `Content-Type` の 415 `UnsupportedMediaTypeException` |
 | 誤りの文の言語 | 誤りの `message` は、頼みの `Accept-Language` の言語で返す（pagetray 2.1.0 から）。言語は日本語（`ja`）と英語（`en`）。並びを前から見て、初めに当たった物を選ぶ（`ja-JP` は `ja`。重み `;q=` と `q=0` は見ない。header の行が 2 つあれば、初めの行だけを見る）。**header が無い・`*`・どちらでもない言語（`fr` など）は、英語**。日本語で受けるには `Accept-Language: ja` を付ける（[CLI](cli.md) と roster と callboard は、いつも言語を付ける）。誤りの種類（`X-Amzn-Errortype`）と状態の数は、言語で変わらない。守りの層と手の道（ページの本文・file の中身・backup・logs）が断る文も、同じ決まりで返す。生成した層が自分で返す文（定義の形の検査の 400・生成した層が読めない本文・知らない道）は、いつも英語（同じ 400 `SerializationException` でも、守りの層が本文を読み切れない時の文は、頼みの言語）。文は `crates/server/locales/{en,ja}/main.ftl` に在る（足し方は [開発](development.md) の「外に出す文」） |
@@ -29,14 +29,14 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 
 | 操作 | 道 |
 |---|---|
-| `GetHealth` | `GET /healthz`（`{"status":"ok","version":…}`） |
-| `CreatePage` | `POST /api/projects/{project}/keys/{key}/kinds/{kind}/pages`（本文は HTML。引数 `role`・`workspace`・`n`・`createdAt`・`actorIssuer`・`actorRef`） |
-| `ListPages` | `GET /api/pages`（引数 `project`・`key`・`kind`・`role`・`workspace`・`q`・`reply`・`on`・`verdict`・`actor`・`sort`・`maxResults`・`nextToken`） |
+| `GetHealth` | `GET /healthz`（`{"status":"ok","version":…,"legacySenderQueries":…}`。`legacySenderQueries` は、起きてから送り手の古い名で来た要求の数。下の「送り手の古い名」） |
+| `CreatePage` | `POST /api/projects/{project}/keys/{key}/kinds/{kind}/pages`（本文は HTML。引数 `role`・`workspace`・`n`・`createdAt`・`sessionIssuer`・`sessionRef`） |
+| `ListPages` | `GET /api/pages`（引数 `project`・`key`・`kind`・`role`・`workspace`・`q`・`reply`・`on`・`verdict`・`session`・`sort`・`maxResults`・`nextToken`） |
 | `SetReplyState` | `PUT /api/projects/{project}/keys/{key}/kinds/{kind}/pages/{n}/reply`（本文 `{"state":…,"on":…}`） |
 | `AddReviewMarks` | `POST /api/projects/{project}/keys/{key}/kinds/{kind}/pages/{n}/review`（本文 `{"verdict":…,"targets":[…]}`） |
 | `DeletePages` | `DELETE /api/pages?project&key&kind&n` |
-| `CreateFile` | `POST /api/projects/{project}/keys/{key}/files`（本文は file の中身。`Content-Type` が要る。引数 `name`・`role`・`workspace`・`n`・`createdAt`・`actorIssuer`・`actorRef`） |
-| `ListFiles` | `GET /api/files`（引数 `project`・`key`・`role`・`workspace`・`q`・`actor`・`sort`・`maxResults`・`nextToken`） |
+| `CreateFile` | `POST /api/projects/{project}/keys/{key}/files`（本文は file の中身。`Content-Type` が要る。引数 `name`・`role`・`workspace`・`n`・`createdAt`・`sessionIssuer`・`sessionRef`） |
+| `ListFiles` | `GET /api/files`（引数 `project`・`key`・`role`・`workspace`・`q`・`session`・`sort`・`maxResults`・`nextToken`） |
 | `DeleteFiles` | `DELETE /api/files?project&key&name&n` |
 | `GetPageFacets` | `GET /api/pages/facets`（引数なし。pagetray 1.3.0 から） |
 | `ListReviews` | `GET /api/reviews`（引数 `target`。pagetray 1.3.0 から） |
@@ -58,7 +58,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | `workspace` | 英数字と `:` `.` `_` `-` で 0〜64 字。無ければ空 |
 | `n` | 取り込みの時だけ。数の字（`0`・`01`・`abc` は 400） |
 | `createdAt` | 取り込みの時だけ。UTC の RFC 3339。ミリ秒より細かい時刻は 400（切って残すと、取り込んだ時刻が替わる）。0001 年から 9999 年まで（0000 年は答えの時刻に書けないので、生成した層が 400） |
-| `actorIssuer`・`actorRef` | 送り手の付随する id。両方書くか、両方書かない（片方だけは 400）。`actorIssuer` は英小文字・数字・`-`・`.` で 1〜64 字、`actorRef` の形は `ai.common#ActorRef`（castlist と同じ。`種類:値` で、値は制御字の無い 1〜256 字。空白や `/` も通る）。castlist に聞く所は下の「送り手」 |
+| `sessionIssuer`・`sessionRef` | 送り手の付随する id。両方書くか、両方書かない（片方だけは 400）。`sessionIssuer` は英小文字・数字・`-`・`.` で 1〜64 字、`sessionRef` の形は `ai.common#ActorRef`（castlist と同じ。`種類:値` で、値は制御字の無い 1〜256 字。空白や `/` も通る）。castlist に聞く所は下の「送り手」。古い名 `actorIssuer`・`actorRef` も受ける（下の「送り手の古い名」） |
 | 本文 | `Content-Type: text/html`（`; charset=…` は付いてよい）。ほかの種類と、`Content-Type` の無い要求は、生成した層が 415 `UnsupportedMediaTypeException`。空の本文は、生成した層が 400 `ValidationException` で断る（欄の path は `/body`）。UTF-8 でなくても受ける（題と検索の字は、読めない byte を置き換えて取る） |
 
 - 番号: 書かなければ、同じ `project`・`key`・`kind` の置いた番号と消した番号の最大 + 1（初めは 1）。書く接続は 1 本なので、並べて置いても重ならず抜けない。書けばその番号で置き、置いた番号・消した番号なら 409 `Conflict`（何も替えない）。次に任せた番号は、取り込んだ番号の次になる。
@@ -70,34 +70,47 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 
 ## 送り手
 
-付随する id（`actorIssuer`・`actorRef`）を書いて置けば、[castlist](glossary.md)（アクターの本当の id と名を持つ、artifact-shelf を動かす機械の別の container のサーバー）に送り手を聞き、答えと一緒に残す。後から castlist の答えが変わっても、残した物は変えない。
+付随する id（`sessionIssuer`・`sessionRef`）を書いて置けば、[castlist](glossary.md)（セッションの本当の id と名を持つ、artifact-shelf を動かす機械の別の container のサーバー）に送り手を聞き、答えと一緒に残す。後から castlist の答えが変わっても、残した物は変えない。
 
 - castlist の居場所は `ARTIFACT_SHELF_CASTLIST_URL`（聞く先）。`http://<host>:<port>` の形だけ（後ろの `/` はよい。path・利用者の名・`https://`・port の無い物・port 0 は、起きる前に断る）。空か無ければ castlist は無い。起こす binary（`artifact-shelf-server`。下の「起こし方」）が、DB を開く前に `Castlist::from_env` で見て、形が違えば止まる。画面の link の頭 `ARTIFACT_SHELF_CASTLIST_LINK_URL` は読まない（画面と一緒に無くした。書いてあっても、形の違う値でも起きる）。
 - 聞くのは `ResolveActors`（`POST /api/resolve`、本文 `{"issuer":…,"refs":[…]}`）を 1 度。castlist の定義から作った client（`crates/castlist-client/`）で呼ぶ。書く取引を始める前に聞く（castlist を待つ間、書く接続を握らない）。
 - HTTP の client は、`aws-smithy-http-client` の hyper の作りの、TLS の無い HTTP/1.1（`Builder::new().build_http()`。features は `default-client` だけ。`default-client` は証明書を読む crate（`rustls-native-certs`・`rustls-pki-types`）を引くが、TLS の実装（rustls・aws-lc・ring・s2n）は入らない）。接続は使い回さない（`pool_max_idle_per_host(0)`。1 度ごとにつなぐので、castlist が閉じた古い接続で落ちることがない）。
 - 待つのは 1 度に 1 秒（つなぐ・送る・答えを読み終えるまでの全部。client の `operation_timeout`）。送り直さない（`RetryConfig::disabled()`。castlist の `Unavailable` は `@retryable` だが、送り直すかは artifact-shelf の呼び手が決める）。
 - castlist は `Host` が 127.0.0.1・localhost でない要求と、`Origin` の付いた書く要求を断るので、つなぐ先がどこでも `Host: 127.0.0.1` で送り、`Origin` は付けない。
-- 答えの見方: 聞いた `ref` の答えが無い・`asOf` が無い（生成した client は、答えに無い `@required` の欄を既定の値で埋めるので、1970 年の初めの時刻は無い物とする）・アクターの `id` が `ai.common#ActorId` の形でない（答えに入れて返す）・`kind` が `ai`・`human` でない・`name` が 1〜128 字でないか制御字を持つ、のどれかなら読めない答えとする。答えの大きさの上限は持たず、1 秒の時間切れに任せる。
+- 答えの見方: 聞いた `ref` の答えが無い・`asOf` が無い（生成した client は、答えに無い `@required` の欄を既定の値で埋めるので、1970 年の初めの時刻は無い物とする）・セッションの `id` が `ai.common#ActorId` の形でない（答えに入れて返す）・`kind` が `ai`・`human` でない・`name` が 1〜128 字でないか制御字を持つ、のどれかなら読めない答えとする。答えの大きさの上限は持たず、1 秒の時間切れに任せる。
 
 | castlist の答え | artifact-shelf の答え | 残す物 |
 |---|---|---|
-| 送り手を知っている | 201。`sender` に `issuer`・`ref`・`actor`（`id`・`name`・`kind`）・`resolvedAt`（答えの `asOf`） | ページと、送り手の行（答えた時刻は残す字の 24 字） |
-| 送り手を知らない（`actor` が無い） | 400 `ValidationException`（`message` は、日本語なら「castlist に登録の無い送り手（…）」。`fieldList` の path は `/actorRef`） | 何も残さない |
+| 送り手を知っている | 201。`sender` に `issuer`・`ref`・`session`（`id`・`name`・`kind`）・`resolvedAt`（答えの `asOf`）。古い名 `actor` にも同じ物を載せる | ページと、送り手の行（答えた時刻は残す字の 24 字） |
+| 送り手を知らない（`actor` が無い） | 400 `ValidationException`（`message` は、日本語なら「castlist に登録の無い送り手（…）」。`fieldList` の path は、要求が使った名（`/sessionRef`。古い名で来たら `/actorRef`）） | 何も残さない |
 | つながらない・1 秒で答えない・2xx でない・読めない | 503 `Unavailable`（`message` は、聞けない訳ごとの 1 文で、頼みの言語。日本語なら「castlist に聞けない（訳）。…」。訳は記録にも書く。記録の訳は、頼みの言語に依らない決まった英語の字（`castlist: cannot connect ref=…` の形。訳は `no answer within 1 second`・`cannot connect`・`castlist returned <status>`・`cannot read the answer`・`the answer has an unexpected shape`・`the answer lacks the sender that was asked for` の 6 つ）で、答えと同じ粗さ。つなぎの誤りの細かい字（hyper の誤り）は、答えにも記録にも書かない） | 何も残さない |
 | castlist が無い（`ARTIFACT_SHELF_CASTLIST_URL` が空） | 201。`sender` は `issuer`・`ref` だけ | ページと、答えの欄の空の送り手の行 |
 
-呼び手は、`fieldList` に `/actorRef` のある 400 を「castlist に登録が無い送り手（session が castlist に登録されてから打ち直す）」と見分ける。503 は、少し待ってから送り直す。
+呼び手は、`fieldList` に `/sessionRef`（古い名なら `/actorRef`）のある 400 を「castlist に登録が無い送り手（session が castlist に登録されてから打ち直す）」と見分ける。503 は、少し待ってから送り直す。
 
 - 知らない送り手を 400 にするのは、castlist の `PutEvent` が、引けない `by` を 400 `ValidationException` にするのと同じにするため（誤りの型を増やさない）。
 - 送り手の行は足すだけ（trigger が書き換えと消すのを断る）で、置くたびに 1 行（同じ送り手でもまとめない）。ページと同じ取引で足すので、番号が使われていて 409 なら、送り手の行も残らない。
-- `sender` は `ai.artifactshelf#Sender`（`actor` は castlist と同じ `ai.common#ActorSummary`）。server の骨は、答えにだけ使う形の決まり（`ActorSummary` の `id`・`kind` の `@pattern`）にも使わない検査の関数を作るので、`ci/gen.sh` が骨の `lib.rs` の頭に `#![allow(dead_code)]` を足す。
+- `sender` は `ai.artifactshelf#Sender`（`session` と古い名 `actor` は castlist と同じ `ai.common#ActorSummary`。castlist 4.1.0 の定義を写したら `SessionSummary` にする）。server の骨は、答えにだけ使う形の決まり（`ActorSummary` の `id`・`kind` の `@pattern`）にも使わない検査の関数を作るので、`ci/gen.sh` が骨の `lib.rs` の頭に `#![allow(dead_code)]` を足す。
+
+## 送り手の古い名
+
+1.1.0 で、送り手の名を「アクター」から「セッション」に替えた（castlist 4.1.0 と同じ。t-2gjz）。1.1.0 は、古い名と新しい名の両方を受ける。古い名は 2.0.0 で断る（置く時の `actorIssuer`・`actorRef` は 400、一覧の絞りの `actor` は読まない）。
+
+| 古い名 | 新しい名 | 1.1.0 |
+|---|---|---|
+| 引数 `actorIssuer`・`actorRef`（`CreatePage`・`CreateFile`） | `sessionIssuer`・`sessionRef` | 両方受ける。両方書いて値が違えば 400 `ValidationException`。片方の組だけ（例えば `sessionIssuer` と `actorRef`）も 400 |
+| 引数 `actor`（`ListPages`・`ListFiles`） | `session` | 両方受ける。両方書いて値が違えば 400 |
+| 答えの `sender.actor` | `sender.session` | 両方載せる（同じ物）。CLI の出力（`--json`）も同じ |
+
+- 古い名で来た要求は、`logs/server.log` に `legacy-sender-query` の warn の行を 1 行書き（`operation=<操作の名> issuer=<送り手の issuer か ->`。ref と id の値は書かない）、`/healthz` の `legacySenderQueries` を 1 足す（起きてからの数。server.log は回るので、数は `/healthz` で見る）。2.0.0 を出す前に、これが 0 のままなのを見る。
+- 定義（`model/model/artifact-shelf.smithy`）では、古い名に `@deprecated` を付けた。生成した client で古い名を使う所は、`-D warnings` の lint で見える。
 
 ## ページの記録
 
 `ListPages` の行と、`SetReplyState`・`AddReviewMarks` の答えは、同じページの記録（`ai.artifactshelf#Page`。本文と `url` は入らない）。`CreatePage` の答えの欄（`url`・`Location` のほか）に、返事と印の欄（`PageState`）を足した物。
 
 - `askedAt`（返事待ちにした時刻）・`answeredAt`（答えた時刻）・`waitsOn`（`review`・`tpm`）・`verdict`・`targets`（書いた順）・`sender` は、値のある時だけ。Product Manager を待つページに `waitsOn` は無い（DB でも空）。
-- 送り手は、castlist の答えがあれば `actor` と `resolvedAt` も。castlist の無い artifact-shelf が置いたページは `issuer`・`ref` だけ。
+- 送り手は、castlist の答えがあれば `session`（古い名 `actor` にも同じ物）と `resolvedAt` も。castlist の無い artifact-shelf が置いたページは `issuer`・`ref` だけ。
 - `path` は、この server の中の path（`/<project>/<key>/<kind>-<n>.html`）。`<server の URL><path>` で本文が開く。
 
 ## 探す（ListPages）
@@ -108,7 +121,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | `q` | 前後の空白を落とし、空なら絞らない。どの語も 3 字以上なら、語ごとに引用符で囲んだ trigram の全文検索（どの語も含む物。大小を問わない。`"`・`*`・`AND` などはただの字）。3 字に満たない語があれば、`q` 全体を題と本文の字で探す（`instr`。大小を分ける） |
 | `reply`・`on` | `reply` は `waiting`（求めて、まだ答えていない）か `answered`（答えた）。`on` はその待ちの相手（`pm`・`review`・`tpm`。既定 `pm`）。`reply` の無い `on` は 400 |
 | `verdict` | `approve`・`concerns`・`reject`・`not-assessed` |
-| `actor` | 送り手の castlist のアクターの id（`ai.common#ActorId` の形）。castlist の答えの無い送り手のページには当たらない |
+| `session` | 送り手の castlist のセッションの id（`ai.common#ActorId` の形）。castlist の答えの無い送り手のページには当たらない。古い名 `actor` も受ける（下の「送り手の古い名」） |
 | `sort` | `-createdAt`（新しい順。既定）か `createdAt`（古い順）。同じ時刻は置いた順（新しい順なら、後に置いた物が先） |
 | `maxResults`・`nextToken` | 1 頁は既定 100。1〜1000 の外は、生成した層が 400 |
 
@@ -127,7 +140,7 @@ callboard のページの一覧の画面が、絞り込みの列と操作の帯�
 | `waiting`・`answered` | Product Manager の返事待ち・答えたページの数 |
 | `reviewWaiting` | レビュー待ちのページ（レビューの依頼書）の数 |
 | `escalated` | TPM 担当に上げて、まだ決まっていないページ（レビューのページ）の数 |
-| `senders` | 送り手ごとの数。castlist の答えのある送り手だけ。`value` はアクターの id、`note` はその名。多い順に 100 まで |
+| `senders` | 送り手ごとの数。castlist の答えのある送り手だけ。`value` はセッションの id、`note` はその名。多い順に 100 まで |
 | `roles`・`kinds`・`projects`・`verdicts` | 役割・種類・project・レビューの判定ごとの数。件数の多い順（同じなら名の順） |
 | `workspaces` | workspace の ID ごとの数（書かずに置いた物は空の値）。新しく置かれた順に 100 まで。`note` は、その ID で置かれた Key（`, ` で繋ぐ） |
 | `keys` | Key ごとの数。新しく置かれた順に 100 まで |
@@ -189,7 +202,7 @@ callboard のページの一覧の画面が、絞り込みの列と操作の帯�
 | `project`・`key`（道） | ページと同じ（`.`・`..`・`project` の `api` は 400） |
 | `name`（引数。要る） | `<語>.<拡張子>`。語は英小文字か数字で始まり、英小文字・数字・`-`・`_` で 1〜64 字。拡張子は英数字で 1〜16 字。`.` は 1 つ（形の違いは、生成した層が 400） |
 | `role` | ページと同じ形。要る（無ければ server が 400「role が要る」。定義では `@required` にしていない） |
-| `workspace`・`n`・`createdAt`・`actorIssuer`・`actorRef` | ページと同じ（番号は語と拡張子ごと） |
+| `workspace`・`n`・`createdAt`・`sessionIssuer`・`sessionRef` | ページと同じ（番号は語と拡張子ごと） |
 | `Content-Type`（header。要る） | 拡張子の種類と同じ物（`;` の前を、大小を問わずに比べる。`; charset=…` などは問わない）。無ければ、生成した層が 400 `ValidationException`（欄の path は `/contentType`） |
 | 本文 | file の中身（空は、生成した層が 400。欄の path は `/body`）。16 MiB まで |
 
@@ -227,7 +240,7 @@ callboard のページの一覧の画面が、絞り込みの列と操作の帯�
 |---|---|
 | `project`・`key`・`role`・`workspace` | 同じ値の物。形は置く時と同じ（違えば 400）。`workspace=`（空）も条件 |
 | `q` | 前後の空白を落とし、空なら絞らない。名（`<語>.<拡張子>`）に、小文字にした `q` を含む物 |
-| `actor` | 送り手の castlist のアクターの id。castlist の答えの無い送り手の file には当たらない |
+| `session` | 送り手の castlist のセッションの id。castlist の答えの無い送り手の file には当たらない。古い名 `actor` も受ける |
 | `sort`・`maxResults`・`nextToken` | `ListPages` と同じ（keyset。印の頭は `files` で、ページの検索の印は 400） |
 
 - 行は file の記録（`ai.artifactshelf#File`。中身と `url` は入らない）。送り手の欄は、付随する id を書いて置いた時だけ。置いた答えと一覧の行は、`url` のほかは同じ欄・同じ値。

@@ -40,7 +40,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Get
 
 /// ページを 1 枚置く。本文は HTML をそのまま（`Content-Type: text/html`）。答えに本文は入らない。 番号（`n`）を書かなければ、同じ project・key・kind の置いた番号と消した番号の最大 + 1（初めは 1）。 書けば（取り込み）その番号で置き、置いた・消した番号なら 409（何も替えない）。 題は本文の初めの `
 /// <title>`（無ければ空）。
-/// 付随する id（`actorIssuer`・`actorRef`）を書けば、送り手を castlist に聞き（書く前に。1 秒・送り直さない）、答えと一緒に残す。
+/// 付随する id（`sessionIssuer`・`sessionRef`。古い名 `actorIssuer`・`actorRef` も 2.0.0 まで受ける）を書けば、送り手を castlist に聞き（書く前に。1 秒・送り直さない）、答えと一緒に残す。
 /// castlist に登録の無い送り手は 400、castlist に聞けなければ 503（どちらも何も残さない）。castlist の無い artifact-shelf は、聞かずに付随する id だけを残す。</title>
 pub struct CreatePage;
 
@@ -79,7 +79,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Cre
     }
 }
 
-/// ページを探す（新しい順が既定）。どの条件も、書いた物だけで絞る（重ねれば、どれにも合う物）。 - `q` は前後の空白を落とし、空なら絞らない。どの語も 3 字以上なら、語ごとに題と本文の全文の索引（trigram）で探す （どの語も含む物。大小を問わない。記号はただの字）。3 字に満たない語があれば、`q` 全体を題と本文の字で探す（大小を分ける）。 - `reply` は返事の状態（`waiting`・`answered`）で、`on` はその待ちの相手（既定 `pm`。`reply` と一緒にだけ書く）。 - `actor` は送り手の castlist のアクターの id（castlist の答えの無い送り手のページには当たらない）。 - 頁は `createdAt` と行の順で続ける（同じ時刻の行が頁の境に並んでも、抜けず重ならない）。 `nextToken` は同じ `sort` の答えの物を渡す（違えば 400。ほかの条件は見ない）。
+/// ページを探す（新しい順が既定）。どの条件も、書いた物だけで絞る（重ねれば、どれにも合う物）。 - `q` は前後の空白を落とし、空なら絞らない。どの語も 3 字以上なら、語ごとに題と本文の全文の索引（trigram）で探す （どの語も含む物。大小を問わない。記号はただの字）。3 字に満たない語があれば、`q` 全体を題と本文の字で探す（大小を分ける）。 - `reply` は返事の状態（`waiting`・`answered`）で、`on` はその待ちの相手（既定 `pm`。`reply` と一緒にだけ書く）。 - `session` は送り手の castlist のセッションの id（castlist の答えの無い送り手のページには当たらない）。古い名 `actor` も 2.0.0 まで受ける。 - 頁は `createdAt` と行の順で続ける（同じ時刻の行が頁の境に並んでも、抜けず重ならない）。 `nextToken` は同じ `sort` の答えの物を渡す（違えば 400。ほかの条件は見ない）。
 pub struct ListPages;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListPages {
@@ -280,7 +280,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Cre
     }
 }
 
-/// file を探す（新しい順が既定）。どの条件も、書いた物だけで絞る（重ねれば、どれにも合う物）。 - `q` は前後の空白を落とし、空なら絞らない。名（`&lt;語&gt;.&lt;拡張子&gt;`）に、小文字にした `q` を含む物。 - `actor` は送り手の castlist のアクターの id（castlist の答えの無い送り手の file には当たらない）。 - 頁は `createdAt` と行の順で続ける（ListPages と同じ）。`nextToken` は同じ `sort` の答えの物を渡す。
+/// file を探す（新しい順が既定）。どの条件も、書いた物だけで絞る（重ねれば、どれにも合う物）。 - `q` は前後の空白を落とし、空なら絞らない。名（`&lt;語&gt;.&lt;拡張子&gt;`）に、小文字にした `q` を含む物。 - `session` は送り手の castlist のセッションの id（castlist の答えの無い送り手の file には当たらない）。古い名 `actor` も 2.0.0 まで受ける。 - 頁は `createdAt` と行の順で続ける（ListPages と同じ）。`nextToken` は同じ `sort` の答えの物を渡す。
 pub struct ListFiles;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListFiles {
@@ -356,7 +356,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Del
     }
 }
 
-/// ページの、絞り込みの候補と件数・待ちの数（callboard のページの一覧の画面が、絞り込みの列と操作の帯の数に使う）。 どれも、置き場の全部を数える（絞らない）。引数は無い。件数が 0 の値は出さない。 - `waiting`・`answered`: Product Manager の返事待ち・答えたページの数。`reviewWaiting`: レビュー待ちのページの数。 `escalated`: TPM 担当に上げて、まだ決まっていないページの数。 - `senders`: 送り手ごとの数。castlist の答えのある送り手だけ。`value` はアクターの id、`note` はその名。多い順に 100 まで。 - `roles`・`kinds`・`projects`・`verdicts`: 役割・種類・project・レビューの判定ごとの数。件数の多い順（同じなら名の順）。 - `workspaces`: workspace の ID ごとの数（書かずに置いた物は空の値）。新しく置かれた順に 100 まで。`note` は、その ID で 置かれた Key（`, ` で繋ぐ。空の値には無い）。 - `keys`: Key ごとの数。新しく置かれた順に 100 まで。
+/// ページの、絞り込みの候補と件数・待ちの数（callboard のページの一覧の画面が、絞り込みの列と操作の帯の数に使う）。 どれも、置き場の全部を数える（絞らない）。引数は無い。件数が 0 の値は出さない。 - `waiting`・`answered`: Product Manager の返事待ち・答えたページの数。`reviewWaiting`: レビュー待ちのページの数。 `escalated`: TPM 担当に上げて、まだ決まっていないページの数。 - `senders`: 送り手ごとの数。castlist の答えのある送り手だけ。`value` はセッションの id、`note` はその名。多い順に 100 まで。 - `roles`・`kinds`・`projects`・`verdicts`: 役割・種類・project・レビューの判定ごとの数。件数の多い順（同じなら名の順）。 - `workspaces`: workspace の ID ごとの数（書かずに置いた物は空の値）。新しく置かれた順に 100 まで。`note` は、その ID で 置かれた Key（`, ` で繋ぐ。空の値には無い）。 - `keys`: Key ごとの数。新しく置かれた順に 100 まで。
 pub struct GetPageFacets;
 
 impl ::aws_smithy_http_server::operation::OperationShape for GetPageFacets {

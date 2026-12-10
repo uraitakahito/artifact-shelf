@@ -92,7 +92,7 @@ impl App {
         self.app = artifact_shelf_server::app(self.db.clone());
     }
 
-    /// 送り手の行（id の順。付随する id を出した物・付随する id・castlist のアクターの id・名・種類・答えた時刻）。
+    /// 送り手の行（id の順。付随する id を出した物・付随する id・castlist のセッションの id・名・種類・答えた時刻）。
     pub async fn senders(&self) -> Vec<Sender> {
         sqlx::query_as(
             "select actor_issuer, actor_ref, actor_id, actor_name, actor_kind, resolved_at

@@ -1,4 +1,4 @@
-//! 送り手の記録（処理より先に書く）。置く時に、付随する id（`actorIssuer`・`actorRef`）で castlist に送り手を聞き
+//! 送り手の記録（処理より先に書く）。置く時に、付随する id（`sessionIssuer`・`sessionRef`。古い名 `actorIssuer`・`actorRef` も 2.0.0 まで受ける）で castlist に送り手を聞き
 //! （生成した castlist の client。TLS の無い HTTP/1.1・1 秒・送り直さない）、その答えを残す。
 //! castlist は、試験の中で待ち受ける偽物（common/castlist.rs）。決まりは docs/src/api.md の「送り手」。
 mod common;
@@ -17,9 +17,9 @@ use serde_json::{Value, json};
 use tower::ServiceExt;
 
 const SE: &str = "role=software-engineer&workspace=workspace:1";
-const AS_A: &str = "actorIssuer=tpm&actorRef=claude.session%3Aa";
-const AS_PM: &str = "actorIssuer=tpm&actorRef=tpm.person%3Apm";
-const NOBODY: &str = "actorIssuer=tpm&actorRef=claude.session%3Anobody";
+const AS_A: &str = "sessionIssuer=tpm&sessionRef=claude.session%3Aa";
+const AS_PM: &str = "sessionIssuer=tpm&sessionRef=tpm.person%3Apm";
+const NOBODY: &str = "sessionIssuer=tpm&sessionRef=claude.session%3Anobody";
 
 /// 何も残っていないか（ページ・索引・送り手）。
 async fn nothing_stored(app: &App) {
@@ -58,6 +58,7 @@ async fn a_page_from_a_known_sender_keeps_the_answer() {
         json!({
             "issuer": "tpm",
             "ref": "claude.session:a",
+            "session": { "id": ACTOR_A, "name": NAME_A, "kind": "ai" },
             "actor": { "id": ACTOR_A, "name": NAME_A, "kind": "ai" },
             "resolvedAt": AS_OF,
         })
@@ -89,9 +90,9 @@ async fn a_page_from_a_known_sender_keeps_the_answer() {
         .put("p", "SKILLS-14", "brief", &query(AS_PM), "<p>x</p>")
         .await;
     assert_eq!(status, StatusCode::CREATED, "{json}");
-    assert_eq!(json["sender"]["actor"]["id"], ACTOR_B);
-    assert_eq!(json["sender"]["actor"]["name"], NAME_B);
-    assert_eq!(json["sender"]["actor"]["kind"], "human");
+    assert_eq!(json["sender"]["session"]["id"], ACTOR_B);
+    assert_eq!(json["sender"]["session"]["name"], NAME_B);
+    assert_eq!(json["sender"]["session"]["kind"], "human");
     assert_eq!(fake.requests().len(), 2);
 }
 
@@ -220,7 +221,7 @@ async fn when_the_answer_is_unreadable_nothing_is_stored() {
     let app = App::with_castlist(&fake.url).await;
     let (status, _, json) = app.put("p", "k", "plan", &query(AS_A), "<p>x</p>").await;
     assert_eq!(status, StatusCode::CREATED, "{json}");
-    assert_eq!(json["sender"]["actor"]["name"], long);
+    assert_eq!(json["sender"]["session"]["name"], long);
 }
 
 /// chunked の答えも読む。
@@ -233,7 +234,7 @@ async fn a_chunked_answer_is_read() {
     let app = App::with_castlist(&fake.url).await;
     let (status, _, json) = app.put("p", "k", "plan", &query(AS_A), "<p>x</p>").await;
     assert_eq!(status, StatusCode::CREATED, "{json}");
-    assert_eq!(json["sender"]["actor"]["name"], NAME_A);
+    assert_eq!(json["sender"]["session"]["name"], NAME_A);
 }
 
 /// castlist に登録の無い送り手は 400 `ValidationException`（castlist の PutEvent が、引けない `by` を 400 にするのと同じ）。
@@ -261,7 +262,7 @@ async fn a_sender_castlist_does_not_know_is_refused() {
         json["message"],
         "castlist に登録の無い送り手（claude.session:nobody）"
     );
-    assert_eq!(json["fieldList"][0]["path"], "/actorRef", "{json}");
+    assert_eq!(json["fieldList"][0]["path"], "/sessionRef", "{json}");
     assert_eq!(json["fieldList"][0]["message"], json["message"], "{json}");
     assert_eq!(fake.requests().len(), 1);
     nothing_stored(&app).await;
@@ -309,20 +310,20 @@ async fn actor_params_must_come_together_and_in_shape() {
     let fake = Fake::start().await;
     let app = App::with_castlist(&fake.url).await;
     let long = format!(
-        "actorIssuer=tpm&actorRef=claude.session%3A{}",
+        "sessionIssuer=tpm&sessionRef=claude.session%3A{}",
         "a".repeat(257)
     );
     for (project, actor) in [
-        ("p", "actorIssuer=tpm"),
-        ("p", "actorRef=claude.session%3Aa"),
-        ("p", "actorIssuer=TPM&actorRef=claude.session%3Aa"),
-        ("p", "actorIssuer=&actorRef=claude.session%3Aa"),
-        ("p", "actorIssuer=tpm&actorRef="),
-        ("p", "actorIssuer=tpm&actorRef=claude.session"),
-        ("p", "actorIssuer=tpm&actorRef=claude.session%3A"),
-        ("p", "actorIssuer=tpm&actorRef=%3Aa"),
-        ("p", "actorIssuer=tpm&actorRef=Claude%3Aa"),
-        ("p", "actorIssuer=tpm&actorRef=claude.session%3Aa%01b"),
+        ("p", "sessionIssuer=tpm"),
+        ("p", "sessionRef=claude.session%3Aa"),
+        ("p", "sessionIssuer=TPM&sessionRef=claude.session%3Aa"),
+        ("p", "sessionIssuer=&sessionRef=claude.session%3Aa"),
+        ("p", "sessionIssuer=tpm&sessionRef="),
+        ("p", "sessionIssuer=tpm&sessionRef=claude.session"),
+        ("p", "sessionIssuer=tpm&sessionRef=claude.session%3A"),
+        ("p", "sessionIssuer=tpm&sessionRef=%3Aa"),
+        ("p", "sessionIssuer=tpm&sessionRef=Claude%3Aa"),
+        ("p", "sessionIssuer=tpm&sessionRef=claude.session%3Aa%01b"),
         ("p", long.as_str()),
         // ほかの引数が合わない。
         ("api", AS_A),
@@ -334,7 +335,7 @@ async fn actor_params_must_come_together_and_in_shape() {
         assert_eq!(error_type(&headers), "ValidationException", "{actor}");
     }
     let (_, _, json) = app
-        .put("p", "k", "plan", &query("actorIssuer=tpm"), "<p>x</p>")
+        .put("p", "k", "plan", &query("sessionIssuer=tpm"), "<p>x</p>")
         .await;
     assert!(
         json["message"].as_str().unwrap_or("").contains("両方"),
@@ -344,9 +345,9 @@ async fn actor_params_must_come_together_and_in_shape() {
     nothing_stored(&app).await;
     // 値には :・空白・/ があってよい（castlist の ai.common#ActorRef と同じ形。初めの : で分ける）。
     for actor in [
-        "actorIssuer=tpm&actorRef=cmux.workspace.ref%3Aworkspace%3A3",
-        "actorIssuer=tpm&actorRef=claude.session%3Aa%20b",
-        "actorIssuer=tpm&actorRef=claude.session%3Aa%2Fb",
+        "sessionIssuer=tpm&sessionRef=cmux.workspace.ref%3Aworkspace%3A3",
+        "sessionIssuer=tpm&sessionRef=claude.session%3Aa%20b",
+        "sessionIssuer=tpm&sessionRef=claude.session%3Aa%2Fb",
     ] {
         let (status, _, json) = app.put("p", "k", "plan", &query(actor), "<p>x</p>").await;
         // 偽の castlist は知らないので、castlist に聞いた上での 400。
@@ -418,7 +419,7 @@ async fn waiting_for_castlist_does_not_hold_the_write_connection() {
     for put in puts {
         let (status, json) = put.await.unwrap();
         assert_eq!(status, StatusCode::CREATED, "{json}");
-        assert_eq!(json["sender"]["actor"]["name"], NAME_A, "{json}");
+        assert_eq!(json["sender"]["session"]["name"], NAME_A, "{json}");
     }
     assert_eq!(app.count("senders").await, 10);
     assert_eq!(fake.requests().len(), 10);
@@ -451,6 +452,7 @@ async fn a_file_from_a_known_sender_keeps_the_answer() {
         json!({
             "issuer": "tpm",
             "ref": "tpm.person:pm",
+            "session": { "id": ACTOR_B, "name": NAME_B, "kind": "human" },
             "actor": { "id": ACTOR_B, "name": NAME_B, "kind": "human" },
             "resolvedAt": AS_OF,
         })
@@ -519,7 +521,7 @@ async fn a_file_from_an_unknown_or_unreachable_sender_stores_nothing() {
         .await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "{json}");
     assert_eq!(error_type(&headers), "ValidationException");
-    assert_eq!(json["fieldList"][0]["path"], "/actorRef", "{json}");
+    assert_eq!(json["fieldList"][0]["path"], "/sessionRef", "{json}");
     let closed = App::with_castlist(&closed_url()).await;
     let (status, headers, json) = closed
         .put_file("p", "k", &file_query("a.png", AS_A), Some("image/png"), PNG)
@@ -615,7 +617,7 @@ async fn a_browser_upload_with_actor_params_is_refused() {
     assert_eq!(app.count("senders").await, 0);
 }
 
-/// `actor=<castlist のアクターの id>` で、その送り手の file だけ（castlist の答えの無い送り手は当たらない）。
+/// `session=<castlist のセッションの id>` で、その送り手の file だけ（castlist の答えの無い送り手は当たらない）。
 #[tokio::test]
 async fn the_actor_filter_keeps_only_that_senders_files() {
     let fake = Fake::start().await;
@@ -630,19 +632,19 @@ async fn the_actor_filter_keeps_only_that_senders_files() {
     bare.place_file("p", "k", &file_query("d.png", AS_A), "image/png", PNG)
         .await;
     assert_eq!(
-        app.file_paths(&format!("actor={ACTOR_A}")).await,
+        app.file_paths(&format!("session={ACTOR_A}")).await,
         ["/p/k/files/a-1.png"]
     );
     assert_eq!(
-        app.file_paths(&format!("actor={ACTOR_B}")).await,
+        app.file_paths(&format!("session={ACTOR_B}")).await,
         ["/p/k/files/b-1.png"]
     );
     assert_eq!(app.file_paths("").await.len(), 3);
     // ページの送り手では当たらない（file の一覧はページを見ない）。
-    assert!(app.paths(&format!("actor={ACTOR_A}")).await.is_empty());
+    assert!(app.paths(&format!("session={ACTOR_A}")).await.is_empty());
     // castlist の答えの無い送り手は当たらない。
     assert!(
-        bare.file_paths(&format!("actor={ACTOR_A}"))
+        bare.file_paths(&format!("session={ACTOR_A}"))
             .await
             .is_empty()
     );

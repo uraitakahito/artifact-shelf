@@ -95,6 +95,8 @@ where
         let mut created_at_seen = false;
         let mut n_seen = false;
         let mut role_seen = false;
+        let mut session_issuer_seen = false;
+        let mut session_ref_seen = false;
         let mut workspace_seen = false;
         for (k, v) in pairs {
             if !actor_issuer_seen && k == "actorIssuer" {
@@ -123,6 +125,18 @@ where
                 input =
                     input.set_role(crate::protocol_serde::shape_create_page_input::de_role(&v)?);
                 role_seen = true;
+            }
+            if !session_issuer_seen && k == "sessionIssuer" {
+                input = input.set_session_issuer(
+                    crate::protocol_serde::shape_create_page_input::de_session_issuer(&v)?,
+                );
+                session_issuer_seen = true;
+            }
+            if !session_ref_seen && k == "sessionRef" {
+                input = input.set_session_ref(
+                    crate::protocol_serde::shape_create_page_input::de_session_ref(&v)?,
+                );
+                session_ref_seen = true;
             }
             if !workspace_seen && k == "workspace" {
                 input = input.set_workspace(

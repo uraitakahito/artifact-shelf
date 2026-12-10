@@ -17,6 +17,7 @@ mod generated;
 mod guard;
 mod hand;
 pub mod i18n;
+mod legacy;
 mod list;
 mod marks;
 mod pages;
@@ -43,6 +44,7 @@ use tracing::Level;
 use crate::db::Db;
 use crate::events::Events;
 use crate::generated::Generated;
+use crate::legacy::Legacy;
 
 /// 1 つの問い合わせにかけてよい長さ。過ぎれば 503 `Unavailable` で返す（castlist と同じ）。
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
@@ -83,19 +85,33 @@ pub fn app(db: Arc<Db>) -> Router {
 pub fn app_with(db: Arc<Db>, config: Config) -> Router {
     // 新着の知らせ。置く・返事・印の handler が送り、`GET /api/events` が流す。
     let events = Events::new(config.closing.clone());
+    // 送り手の古い名で来た要求の数（`/healthz` が答える）。
+    let legacy = Legacy::default();
     let generated = ArtifactShelf::builder(ArtifactShelfConfig::builder().build())
-        .get_health(get_health)
+        .get_health({
+            let legacy = legacy.clone();
+            move |input| get_health(legacy.clone(), input)
+        })
         .create_page({
             let db = db.clone();
             let castlist = config.castlist.clone();
+            let legacy = legacy.clone();
             let events = events.clone();
             move |input, host| {
-                pages::create_page(db.clone(), castlist.clone(), events.clone(), input, host)
+                pages::create_page(
+                    db.clone(),
+                    castlist.clone(),
+                    legacy.clone(),
+                    events.clone(),
+                    input,
+                    host,
+                )
             }
         })
         .list_pages({
             let db = db.clone();
-            move |input| list::list_pages(db.clone(), input)
+            let legacy = legacy.clone();
+            move |input| list::list_pages(db.clone(), legacy.clone(), input)
         })
         .set_reply_state({
             let db = db.clone();
@@ -114,14 +130,23 @@ pub fn app_with(db: Arc<Db>, config: Config) -> Router {
         .create_file({
             let db = db.clone();
             let castlist = config.castlist.clone();
+            let legacy = legacy.clone();
             let events = events.clone();
             move |input, host| {
-                files::create_file(db.clone(), castlist.clone(), events.clone(), input, host)
+                files::create_file(
+                    db.clone(),
+                    castlist.clone(),
+                    legacy.clone(),
+                    events.clone(),
+                    input,
+                    host,
+                )
             }
         })
         .list_files({
             let db = db.clone();
-            move |input| files::list_files(db.clone(), input)
+            let legacy = legacy.clone();
+            move |input| files::list_files(db.clone(), legacy.clone(), input)
         })
         .delete_files({
             let db = db.clone();
@@ -178,11 +203,14 @@ pub fn usage() -> String {
 }
 
 async fn get_health(
+    legacy: Legacy,
     _input: artifact_shelf_sdk::input::GetHealthInput,
 ) -> Result<GetHealthOutput, GetHealthError> {
     Ok(GetHealthOutput {
         status: "ok".to_owned(),
         version: env!("CARGO_PKG_VERSION").to_owned(),
+        // 数は起きてからなので、i64 を超えない。
+        legacy_sender_queries: i64::try_from(legacy.count()).unwrap_or(i64::MAX),
     })
 }
 

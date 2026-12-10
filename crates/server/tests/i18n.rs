@@ -354,7 +354,7 @@ fn from_nobody() -> Request<Body> {
             "p",
             "k",
             "plan",
-            "role=tpm&actorIssuer=tpm&actorRef=claude.session%3Anobody",
+            "role=tpm&sessionIssuer=tpm&sessionRef=claude.session%3Anobody",
         ),
         "<p>x</p>",
     )

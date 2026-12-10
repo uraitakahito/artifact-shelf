@@ -27,9 +27,9 @@ pub struct Castlist {
     client: Client,
 }
 
-/// castlist が答えたアクター（形は見てある）。
+/// castlist が答えたセッション（形は見てある）。
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Actor {
+pub struct Session {
     pub id: String,
     pub name: String,
     pub kind: String,
@@ -38,7 +38,7 @@ pub struct Actor {
 /// castlist の答え（登録のある送り手）。
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Answer {
-    pub actor: Actor,
+    pub session: Session,
     /// castlist が答えた時刻（答えの `asOf`。[`crate::db::stamp`] の字）。
     pub as_of: String,
 }
@@ -167,7 +167,7 @@ impl Castlist {
         let Some(actor) = found.actor() else {
             return Ok(None);
         };
-        let ok = is_actor_id(actor.id())
+        let ok = is_session_id(actor.id())
             && matches!(actor.kind(), "ai" | "human")
             && (1..=128).contains(&actor.name().chars().count())
             && !actor.name().chars().any(char::is_control);
@@ -175,7 +175,7 @@ impl Castlist {
             return Err(unreadable());
         }
         Ok(Some(Answer {
-            actor: Actor {
+            session: Session {
                 id: actor.id().to_owned(),
                 name: actor.name().to_owned(),
                 kind: actor.kind().to_owned(),
@@ -197,8 +197,8 @@ fn as_of(t: &aws_smithy_types::DateTime) -> Option<String> {
         .map(crate::db::stamp)
 }
 
-/// castlist のアクターの id の形（`ai.common#ActorId`: 小文字の 16 進の UUID の字）。答えに入れて返すので見る。
-pub(crate) fn is_actor_id(s: &str) -> bool {
+/// castlist のセッションの id の形（`ai.common#ActorId`: 小文字の 16 進の UUID の字）。答えに入れて返すので見る。
+pub(crate) fn is_session_id(s: &str) -> bool {
     let groups: Vec<&str> = s.split('-').collect();
     groups.len() == 5
         && groups.iter().zip([8, 4, 4, 4, 12]).all(|(g, len)| {
@@ -232,7 +232,7 @@ mod tests {
 
     #[test]
     fn actor_ids_are_lowercase_uuids() {
-        assert!(is_actor_id("019a0000-0000-7000-8000-00000000000a"));
+        assert!(is_session_id("019a0000-0000-7000-8000-00000000000a"));
         for ng in [
             "",
             "019A0000-0000-7000-8000-00000000000a",
@@ -241,7 +241,7 @@ mod tests {
             "../0000-0000-7000-8000-00000000000a",
             "019a00000000-7000-8000-00000000000a",
         ] {
-            assert!(!is_actor_id(ng), "{ng}");
+            assert!(!is_session_id(ng), "{ng}");
         }
     }
 

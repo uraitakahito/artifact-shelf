@@ -25,8 +25,8 @@ pub struct PageQuery {
     /// 返事の状態と、その待ちの相手。
     pub reply: Option<(Reply, Party)>,
     pub verdict: Option<String>,
-    /// 送り手（castlist のアクターの id）。
-    pub actor: Option<String>,
+    /// 送り手（castlist のセッションの id）。
+    pub session: Option<String>,
     /// 古い順（無ければ新しい順）。
     pub oldest: bool,
     /// 前の頁の最後の行の、置いた時刻と id。
@@ -44,8 +44,8 @@ pub struct FileQuery {
     pub workspace: Option<String>,
     /// 名（`<語>.<拡張子>`）に含まれる字（前後の空白を落とし、空なら絞らない）。
     pub q: Option<String>,
-    /// 送り手（castlist のアクターの id）。
-    pub actor: Option<String>,
+    /// 送り手（castlist のセッションの id）。
+    pub session: Option<String>,
     /// 古い順（無ければ新しい順）。
     pub oldest: bool,
     /// 前の頁の最後の行の、置いた時刻と id。
@@ -151,9 +151,9 @@ impl PageQuery {
                 Some(party) => q.push(" and p.waits_on = ").push_bind(party),
             };
         }
-        if let Some(actor) = &self.actor {
+        if let Some(session) = &self.session {
             q.push(" and p.sender_id in (select id from senders where actor_id = ")
-                .push_bind(actor.clone())
+                .push_bind(session.clone())
                 .push(")");
         }
         order(&mut q, "p", self.oldest, self.after.as_ref(), self.limit);
@@ -181,9 +181,9 @@ impl FileQuery {
                 .push_bind(text.to_owned())
                 .push(")) > 0");
         }
-        if let Some(actor) = &self.actor {
+        if let Some(session) = &self.session {
             q.push(" and f.sender_id in (select id from senders where actor_id = ")
-                .push_bind(actor.clone())
+                .push_bind(session.clone())
                 .push(")");
         }
         order(&mut q, "f", self.oldest, self.after.as_ref(), self.limit);
@@ -239,7 +239,7 @@ pub fn plans() -> Vec<(&'static str, String)> {
         ("role", sql(|q| q.role = x())),
         ("workspace", sql(|q| q.workspace = Some(String::new()))),
         ("verdict", sql(|q| q.verdict = x())),
-        ("actor", sql(|q| q.actor = x())),
+        ("session", sql(|q| q.session = x())),
         (
             "waiting",
             sql(|q| q.reply = Some((Reply::Waiting, Party::Pm))),
@@ -270,7 +270,7 @@ pub fn plans() -> Vec<(&'static str, String)> {
                 q.q = Some("絞り込み".to_owned());
                 q.reply = Some((Reply::Answered, Party::Tpm));
                 q.verdict = x();
-                q.actor = x();
+                q.session = x();
                 q.after = after();
             }),
         ),
@@ -301,7 +301,7 @@ pub fn file_plans() -> Vec<(&'static str, String)> {
         ("role", sql(|q| q.role = x())),
         ("workspace", sql(|q| q.workspace = Some(String::new()))),
         ("q", sql(|q| q.q = Some("screen".to_owned()))),
-        ("actor", sql(|q| q.actor = x())),
+        ("session", sql(|q| q.session = x())),
         ("after", sql(|q| q.after = after())),
         (
             "after_oldest",
@@ -315,7 +315,7 @@ pub fn file_plans() -> Vec<(&'static str, String)> {
                 q.role = x();
                 q.workspace = x();
                 q.q = x();
-                q.actor = x();
+                q.session = x();
                 q.after = after();
             }),
         ),

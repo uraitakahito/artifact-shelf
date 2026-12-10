@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 
 const SE: &str = "role=software-engineer&workspace=workspace:1";
 const TPM: &str = "role=tpm&workspace=workspace:2";
-const AS_A: &str = "actorIssuer=tpm&actorRef=claude.session%3Aa";
+const AS_A: &str = "sessionIssuer=tpm&sessionRef=claude.session%3Aa";
 
 async fn ok(app: &App, uri: &str) -> Value {
     let (status, _, json) = app.json(uri).await;
@@ -153,7 +153,7 @@ async fn the_page_facets_count_the_whole_store() {
     );
 }
 
-/// 送り手の候補は、castlist の答えのある送り手だけ。値はアクターの id、添える字はその名。
+/// 送り手の候補は、castlist の答えのある送り手だけ。値はセッションの id、添える字はその名。
 #[tokio::test]
 async fn the_sender_facet_carries_the_actor_and_its_name() {
     let fake = Fake::start().await;

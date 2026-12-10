@@ -16,6 +16,7 @@ use crate::errors::{Failure, PutFailure, internal, reply};
 use crate::events::{Events, Note};
 use crate::guard::RequestHost;
 use crate::i18n::{text, text_with};
+use crate::legacy::{self, Legacy, SenderQuery};
 
 /// ページの本文の path。
 pub fn page_path(project: &str, key: &str, kind: &str, n: i64) -> String {
@@ -66,18 +67,19 @@ pub(crate) fn parse_page_path(path: &str) -> Option<(&str, &str, &str, i64)> {
 pub(crate) struct Checked {
     pub n: Option<i64>,
     pub created_at: Option<String>,
-    /// 送り手の付随する id（出した物と参照）。
-    pub actor: Option<(String, String)>,
+    /// 送り手の付随する id（出した物・参照・要求が使った名）。
+    pub sender: Option<SenderQuery>,
 }
 
 /// 置く引数（ページと file に共通の物）の、定義の形では言えない決まりを見る。合わなければ、その訳。
 /// 空の本文は、生成した層が先に断る（`/body` が無い）。付随する id の形（`Issuer`・`ActorRef`）は、定義が見てある。
+/// 送り手は新しい名（`session`）と古い名（`actor`）の組で受ける（[`legacy::pair`]）。
 pub(crate) fn check(
     project: &str,
     key: &str,
     n: Option<&str>,
     created_at: Option<&aws_smithy_types::DateTime>,
-    actor: (Option<&String>, Option<&String>),
+    sender: impl FnOnce() -> Result<Option<SenderQuery>, String>,
 ) -> Result<Checked, String> {
     if is_dot(project) || project == "api" {
         return Err(text("project-reserved"));
@@ -94,73 +96,73 @@ pub(crate) fn check(
         None => None,
         Some(t) => Some(self::created_at(t)?),
     };
-    let actor = match actor {
-        (None, None) => None,
-        (Some(issuer), Some(actor_ref)) => Some((issuer.clone(), actor_ref.clone())),
-        _ => {
-            return Err(text("actor-pair"));
-        }
-    };
+    let sender = sender()?;
     Ok(Checked {
         n,
         created_at,
-        actor,
+        sender,
     })
 }
 
 /// 付随する id があれば、足す送り手の行を作る。castlist があれば聞いて答えを入れ（無ければ付随する id だけ）、
-/// castlist に登録の無い送り手は 400、聞けなければ 503。書く取引を始める前に呼ぶ（待つ間、書く接続を握らない）。
+/// castlist に登録の無い送り手は 400（欄の path は要求が使った名）、聞けなければ 503。書く取引を始める前に呼ぶ
+/// （待つ間、書く接続を握らない）。
 pub(crate) async fn ask(
     castlist: Option<&Castlist>,
-    actor: Option<(String, String)>,
+    sender: Option<SenderQuery>,
 ) -> Result<Option<NewSender>, PutFailure> {
-    let Some((issuer, actor_ref)) = actor else {
+    let Some(SenderQuery {
+        issuer,
+        r#ref: session_ref,
+        name,
+    }) = sender
+    else {
         return Ok(None);
     };
     let answer = match castlist {
         None => None,
-        Some(castlist) => match castlist.resolve(&issuer, &actor_ref).await {
+        Some(castlist) => match castlist.resolve(&issuer, &session_ref).await {
             Ok(Some(answer)) => Some(answer),
             Ok(None) => {
                 // roster が、この文の日本語の字の頭で見分けている（locales/ja/main.ftl の注）。
-                return Err(PutFailure::UnknownSender(text_with(
-                    "sender-unregistered",
-                    &[("ref", &actor_ref)],
-                )));
+                return Err(PutFailure::UnknownSender(
+                    text_with("sender-unregistered", &[("ref", &session_ref)]),
+                    name,
+                ));
             }
             Err(why) => {
                 // 記録には決まった字（頼みの言語で揺れない）、答えには頼みの言語の文。
-                tracing::warn!("castlist: {} ref={actor_ref}", why.log());
+                tracing::warn!("castlist: {} ref={session_ref}", why.log());
                 return Err(PutFailure::Unreachable(why.message()));
             }
         },
     };
     Ok(Some(NewSender {
         issuer,
-        actor_ref,
+        session_ref,
         answer,
     }))
 }
 
 /// 答えの送り手の欄。
 fn sender_output(sender: &NewSender) -> Result<Sender, String> {
-    let (actor, resolved_at) = match &sender.answer {
+    let (session, resolved_at) = match &sender.answer {
         None => (None, None),
         Some(answer) => (
             Some(ActorSummary {
-                id: answer.actor.id.clone(),
-                name: answer.actor.name.clone(),
-                kind: answer.actor.kind.clone(),
+                id: answer.session.id.clone(),
+                name: answer.session.name.clone(),
+                kind: answer.session.kind.clone(),
             }),
             Some(crate::datetime(&answer.as_of)?),
         ),
     };
-    Ok(Sender {
-        issuer: sender.issuer.clone(),
-        r#ref: sender.actor_ref.clone(),
-        actor,
+    Ok(crate::record::sender_model(
+        sender.issuer.clone(),
+        sender.session_ref.clone(),
+        session,
         resolved_at,
-    })
+    ))
 }
 
 /// 取り込みの時刻を、残す字（UTC・ミリ秒まで・24 字）にする。ミリ秒より細かい時刻と、0001〜9999 年の外は断る
@@ -182,11 +184,18 @@ fn stamp_of(name: &str, t: &aws_smithy_types::DateTime) -> Result<String, String
         .ok_or_else(|| text_with("time-range", &[("name", &name)]))
 }
 
+/// 送り手の古い名の組（生成した層では deprecated。2.0.0 で断る）。
+#[allow(deprecated)]
+fn old_sender(input: &CreatePageInput) -> (Option<&String>, Option<&String>) {
+    (input.actor_issuer.as_ref(), input.actor_ref.as_ref())
+}
+
 /// ページを 1 枚置く。
 /// 検査の順: 引数（400）→ 付随する id（400）→ castlist（400・503）→ DB。
 pub async fn create_page(
     db: Arc<Db>,
     castlist: Option<Castlist>,
+    legacy: Legacy,
     events: Events,
     input: CreatePageInput,
     Extension(RequestHost(host)): Extension<RequestHost>,
@@ -194,16 +203,23 @@ pub async fn create_page(
     let Checked {
         n,
         created_at,
-        actor,
+        sender,
     } = check(
         &input.project,
         &input.key,
         input.n.as_deref(),
         input.created_at.as_ref(),
-        (input.actor_issuer.as_ref(), input.actor_ref.as_ref()),
+        || {
+            legacy::pair(
+                "CreatePage",
+                &legacy,
+                (input.session_issuer.as_ref(), input.session_ref.as_ref()),
+                old_sender(&input),
+            )
+        },
     )
     .map_err(PutFailure::Invalid)?;
-    let sender = ask(castlist.as_ref(), actor).await?;
+    let sender = ask(castlist.as_ref(), sender).await?;
     let workspace = input.workspace.as_deref().unwrap_or("");
     let body = input.body.as_ref();
     let html = String::from_utf8_lossy(body);
