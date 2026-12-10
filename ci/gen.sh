@@ -42,17 +42,18 @@ sha_for() {
     *) return 1 ;;
   esac
 }
-# castlist の定義（ai.common と ai.castlist）を固める所。ここだけに書く。上げる時は tag と 2 つの digest を一緒に替え、
+# castlist の定義（CASTLIST_FILES の file）を固める所。ここだけに書く。上げる時は tag と file ごとの digest を一緒に替え、
 # ci/gen.sh を流して取った定義と 3 つの crate を作り直し、同じ commit に入れる。
-CASTLIST_TAG=v1.0.0
+CASTLIST_TAG=v4.1.0
 castlist_sha_for() {
   case "$1" in
-    common.smithy) echo 6425614b79d58d7149f17396cebc3eb30e0e6c511516957d82004eb329fb66d0 ;;
-    castlist.smithy) echo 4024e240205b3ca9018432e87ce2e91abc3306784426a6569839579f3abe3b41 ;;
+    common.smithy) echo 83d057757319de160f6a3e429558b640a5316edf4bdc1443c00bb386dd484df1 ;;
+    castlist.smithy) echo 3ec3bb6e80a9553b5322f402129fec2f847d667b4f4fe9e50b36e2b7cfdfe975 ;;
+    sessions.smithy) echo ed594f7d4c658185a65f44f37eb8ce3a3c91eeec82ca08684ea27293ce7d29ed ;;
     *) return 1 ;;
   esac
 }
-CASTLIST_FILES="common.smithy castlist.smithy"
+CASTLIST_FILES="common.smithy castlist.smithy sessions.smithy"
 CASTLIST_RAW="https://raw.githubusercontent.com/uraitakahito/castlist/$CASTLIST_TAG/model/model"
 MIN_AGE_SECONDS=$((2 * 24 * 60 * 60))
 # つなぎの一時の失敗（github.com や Maven Central への時間切れ）は、少し待って送り直す（castlist の AI-36 の台帳 #153 と同じ）。
@@ -100,7 +101,7 @@ for f in $CASTLIST_FILES; do
   want=$(castlist_sha_for "$f")
   [ "$got" = "$want" ] || ng "model/castlist/$f が castlist の $CASTLIST_TAG の物と違う（${got}。$want のはず）"
 done
-extra=$(cd "$copies" && ls | grep -vx -e common.smithy -e castlist.smithy || true)
+extra=$(cd "$copies" && ls | grep -vxF "$(printf '%s\n' $CASTLIST_FILES)" || true)
 [ -z "$extra" ] || ng "model/castlist/ に、取った定義のほかの file がある: $extra"
 
 # 2. Smithy の CLI を取る（版と digest を確かめ、cache に置く）。
