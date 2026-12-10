@@ -8,6 +8,8 @@ pub struct GetHealthOutput {
     pub status: ::std::string::String,
     /// artifact-shelf の版。
     pub version: ::std::string::String,
+    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`・絞りの `actor`）で来た要求の数。
+    pub legacy_sender_queries: i64,
 }
 impl GetHealthOutput {
     /// いつも `ok`。
@@ -19,6 +21,10 @@ impl GetHealthOutput {
     pub fn version(&self) -> &str {
         use std::ops::Deref;
         self.version.deref()
+    }
+    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`・絞りの `actor`）で来た要求の数。
+    pub fn legacy_sender_queries(&self) -> i64 {
+        self.legacy_sender_queries
     }
 }
 impl GetHealthOutput {
@@ -725,7 +731,7 @@ pub struct GetPageFacetsOutput {
     pub review_waiting: i64,
     /// TPM 担当に上げて、まだ決まっていないページ（レビューのページ）の数。
     pub escalated: i64,
-    /// 送り手（castlist のアクター）ごとの数。
+    /// 送り手（castlist のセッション）ごとの数。
     pub senders: ::std::vec::Vec<crate::model::FacetCount>,
     /// 役割ごとの数。
     pub roles: ::std::vec::Vec<crate::model::FacetCount>,
@@ -757,7 +763,7 @@ impl GetPageFacetsOutput {
     pub fn escalated(&self) -> i64 {
         self.escalated
     }
-    /// 送り手（castlist のアクター）ごとの数。
+    /// 送り手（castlist のセッション）ごとの数。
     pub fn senders(&self) -> &[crate::model::FacetCount] {
         use std::ops::Deref;
         self.senders.deref()
@@ -888,6 +894,7 @@ pub mod get_health_output {
     pub struct Builder {
         pub(crate) status: ::std::option::Option<::std::string::String>,
         pub(crate) version: ::std::option::Option<::std::string::String>,
+        pub(crate) legacy_sender_queries: ::std::option::Option<i64>,
     }
     impl Builder {
         /// いつも `ok`。
@@ -898,6 +905,11 @@ pub mod get_health_output {
         /// artifact-shelf の版。
         pub fn version(mut self, input: ::std::string::String) -> Self {
             self.version = Some(input);
+            self
+        }
+        /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`・絞りの `actor`）で来た要求の数。
+        pub fn legacy_sender_queries(mut self, input: i64) -> Self {
+            self.legacy_sender_queries = Some(input);
             self
         }
         /// Consumes the builder and constructs a [`GetHealthOutput`](crate::output::GetHealthOutput).
@@ -913,6 +925,7 @@ pub mod get_health_output {
             Ok(crate::output::GetHealthOutput {
                 status: self.status.ok_or(ConstraintViolation::MissingStatus)?,
                 version: self.version.ok_or(ConstraintViolation::MissingVersion)?,
+                legacy_sender_queries: self.legacy_sender_queries.unwrap_or(0i64),
             })
         }
     }
@@ -2059,7 +2072,7 @@ pub mod get_page_facets_output {
             self.escalated = Some(input);
             self
         }
-        /// 送り手（castlist のアクター）ごとの数。
+        /// 送り手（castlist のセッション）ごとの数。
         pub fn senders(mut self, input: ::std::vec::Vec<crate::model::FacetCount>) -> Self {
             self.senders = Some(input);
             self

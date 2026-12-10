@@ -22,7 +22,7 @@ impl crate::operation::put_event::builders::PutEventInputBuilder {
 }
 /// Fluent builder constructing a request to `PutEvent`.
 ///
-/// 出来事を足す。id は送り手が決める。同じ id で同じ本文（写しは docs/src/next.md の「データ」）なら、足さずに前の行を 200 で返し、 本文が違えば 409（前の行はそのまま）。同じ id かは `by` を引くより先に見る。新しく足せば 201。 `by` は出し手の中の鍵の付随する id で引き、引けなければ 400。`detail` は JSON の物（無ければ `{}`）で、ほかの形は 400。
+/// 出来事を足す。id は送り手が決める。同じ id で同じ本文（写しは docs/src/api.md の「データ」）なら、足さずに前の行を 200 で返し、 本文が違えば 409（前の行はそのまま）。同じ id かは `by` を引くより先に見る。新しく足せば 201。 `by` は出し手の中の鍵の付随する id で引き、引けなければ 400。`detail` は JSON の物（無ければ `{}`）で、ほかの形は 400。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct PutEventFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,
@@ -142,17 +142,17 @@ impl PutEventFluentBuilder {
     pub fn get_issuer(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_issuer()
     }
-    /// 出来事のアクター（鍵の付随する id）。
+    /// 出来事のセッション（鍵の付随する id）。
     pub fn by(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.by(input.into());
         self
     }
-    /// 出来事のアクター（鍵の付随する id）。
+    /// 出来事のセッション（鍵の付随する id）。
     pub fn set_by(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_by(input);
         self
     }
-    /// 出来事のアクター（鍵の付随する id）。
+    /// 出来事のセッション（鍵の付随する id）。
     pub fn get_by(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_by()
     }

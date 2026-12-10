@@ -8,6 +8,7 @@ use artifact_shelf_sdk::output::ListPagesOutput;
 use crate::db::{Db, Party, Reply};
 use crate::errors::{Failure, invalid};
 use crate::i18n::text;
+use crate::legacy::{self, Legacy};
 use crate::record::Record;
 use crate::search::{LIMIT, PageQuery};
 use crate::token;
@@ -19,9 +20,10 @@ const TOKEN_KIND: &str = "pages";
 
 pub async fn list_pages(
     db: Arc<Db>,
+    legacy: Legacy,
     input: ListPagesInput,
 ) -> Result<ListPagesOutput, ListPagesError> {
-    let query = query(input)?;
+    let query = query(input, &legacy)?;
     let page = db
         .list(&query)
         .await
@@ -44,7 +46,10 @@ pub async fn list_pages(
 }
 
 /// 引数を探す条件にする。
-fn query(input: ListPagesInput) -> Result<PageQuery, ListPagesError> {
+fn query(input: ListPagesInput, legacy: &Legacy) -> Result<PageQuery, ListPagesError> {
+    #[allow(deprecated)]
+    let actor = input.actor;
+    let session = legacy::filter(OPERATION, legacy, input.session, actor).map_err(invalid)?;
     // 形（waiting・answered と pm・review・tpm）は定義が見てある。
     let reply = input.reply.as_deref().and_then(Reply::parse);
     let on = input.on.as_deref().and_then(Party::parse);
@@ -70,7 +75,7 @@ fn query(input: ListPagesInput) -> Result<PageQuery, ListPagesError> {
         q: input.q,
         reply,
         verdict: input.verdict,
-        actor: input.actor,
+        session,
         oldest,
         after,
         // 1〜1000 は定義が見てある。

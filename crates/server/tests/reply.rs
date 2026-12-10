@@ -331,7 +331,7 @@ async fn the_answer_has_the_sender_when_the_page_has_one() {
         "p",
         "k",
         "confirm",
-        "role=tpm&actorIssuer=tpm&actorRef=claude.session%3Aa",
+        "role=tpm&sessionIssuer=tpm&sessionRef=claude.session%3Aa",
         "<p>x</p>",
     )
     .await;

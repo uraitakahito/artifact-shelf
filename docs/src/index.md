@@ -34,19 +34,19 @@ flowchart LR
 | 道 | 中身 |
 |---|---|
 | `POST /api/projects/<project>/keys/<key>/kinds/<kind>/pages?role=&workspace=` | ページを置く（`CreatePage`）。本文は HTML。番号を決めて `201` と JSON を返す。`n`・`createdAt` は取り込みの時だけ付け、番号が使われていれば `409` |
-| `GET /api/pages` | ページを探す（`ListPages`）。`project`・`key`・`kind`・`role`・`workspace`・`q`・`reply`・`on`・`verdict`・`actor`・`sort` で絞る。`maxResults` と `nextToken` で頁を送る。`{"pages":[…]}` |
+| `GET /api/pages` | ページを探す（`ListPages`）。`project`・`key`・`kind`・`role`・`workspace`・`q`・`reply`・`on`・`verdict`・`session`・`sort` で絞る。`maxResults` と `nextToken` で頁を送る。`{"pages":[…]}` |
 | `PUT /api/projects/<project>/keys/<key>/kinds/<kind>/pages/<n>/reply` | 返事の状態を書く（`SetReplyState`） |
 | `POST /api/projects/<project>/keys/<key>/kinds/<kind>/pages/<n>/review` | レビューの印を書く（`AddReviewMarks`） |
 | `DELETE /api/pages?project=[&key=][&kind=][&n=]` | 合うページを消し（`DeletePages`）、番号を表 `removed` に残して、消した path の一覧を返す。`n` には `key` と `kind` が要る。人は見分けない（だれが消してよいかは、呼ぶ側が決める） |
 | `GET /<project>/<key>/<kind>-<n>.html` | 本文。無ければ `404`、消したページは `410` |
 | `POST /api/projects/<project>/keys/<key>/files?name=&role=&workspace=` | file を置く（`CreateFile`）。本文は file の中身（`Content-Type` が要る）。`name` は `<語>.<拡張子>` で、番号を決めて `201` と JSON を返す。受けない種類は `415`、16 MiB を超えれば `413` |
-| `GET /api/files` | file を探す（`ListFiles`）。`project`・`key`・`role`・`workspace`・`q`・`actor`・`sort` で絞る。`{"files":[…]}` |
+| `GET /api/files` | file を探す（`ListFiles`）。`project`・`key`・`role`・`workspace`・`q`・`session`・`sort` で絞る。`{"files":[…]}` |
 | `DELETE /api/files?project=[&key=][&name=][&n=]` | 合う file を消し（`DeleteFiles`）、番号を表 `files_removed` に残して、消した path の一覧を返す。人は見分けない |
 | `GET /<project>/<key>/files/<語>-<n>.<拡張子>` | file の中身。無ければ `404`、消した file は `410` |
 | `GET /api/events` | 置かれるたび・書かれるたびに 1 件を push（SSE。file は `event: file`、返事は `event: reply`、印は `event: review`） |
 | `GET /api/backup` | DB の写し |
 | `GET /api/logs` | 残した記録 |
-| `GET /healthz` | 生きているかと、サーバーの版（`{"status":"ok","version":"<version>"}`） |
+| `GET /healthz` | 生きているかと、サーバーの版（`{"status":"ok","version":"<version>","legacySenderQueries":<数>}`。数は、送り手の古い名で来た要求の数） |
 
 - **この Mac の中からだけ**: `Host` が `127.0.0.1`・`localhost` でない要求と、`Origin` の付いた書く要求は断る（例外は無い。[API の仕様](api.md) の「守りの層」）。
 - **誤りの文の言語**: 誤りの `message` は、頼みの `Accept-Language` の言語（`ja` か `en`）で返す（pagetray 2.1.0 から）。言語を付けない頼みには、英語。CLI（`artifact-shelf`）の help と出力は、`--lang` か環境変数 `ARTIFACT_SHELF_LANG` の言語で出て、無ければ環境の言語、それも無ければ英語（[CLI](cli.md) の「言語」）。

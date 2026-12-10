@@ -1,6 +1,6 @@
 //! castlist（送り手の本当の id と名を持つ、artifact-shelf を動かす機械の中の別のサーバー）に、送り手を聞く。
 //!
-//! - 聞くのは `ResolveActors`（`POST /api/resolve`）の 1 つ。castlist の定義から作った client（crates/castlist-client/）で呼ぶ。
+//! - 聞くのは `ResolveSessions`（`POST /api/sessions/resolve`）の 1 つ。castlist の定義から作った client（crates/castlist-client/）で呼ぶ。
 //! - HTTP の client は、TLS の無い HTTP/1.1（`aws-smithy-http-client` の hyper の作りの `build_http`）。castlist は同じ機械の中の
 //!   `http://` だけなので、TLS の crate を build しない。接続は使い回さない（1 度ごとにつなぐ。古い接続で落ちて送り直す、が起きない）。
 //! - 待つのは 1 度に [`TIMEOUT`]（つなぐ・送る・答えを読み終えるまでの全部）。送り直さない。
@@ -27,9 +27,9 @@ pub struct Castlist {
     client: Client,
 }
 
-/// castlist が答えたアクター（形は見てある）。
+/// castlist が答えたセッション（形は見てある）。
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Actor {
+pub struct Session {
     pub id: String,
     pub name: String,
     pub kind: String,
@@ -38,7 +38,7 @@ pub struct Actor {
 /// castlist の答え（登録のある送り手）。
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Answer {
-    pub actor: Actor,
+    pub session: Session,
     /// castlist が答えた時刻（答えの `asOf`。[`crate::db::stamp`] の字）。
     pub as_of: String,
 }
@@ -133,7 +133,7 @@ impl Castlist {
     ) -> Result<Option<Answer>, Unreachable> {
         let output = self
             .client
-            .resolve_actors()
+            .resolve_sessions()
             .issuer(issuer)
             .refs(actor_ref)
             .customize()
@@ -164,21 +164,21 @@ impl Castlist {
             .find(|r| r.r#ref() == actor_ref)
             .ok_or(Unreachable::Missing)?;
         let as_of = as_of(output.as_of()).ok_or_else(unreadable)?;
-        let Some(actor) = found.actor() else {
+        let Some(session) = found.session() else {
             return Ok(None);
         };
-        let ok = is_actor_id(actor.id())
-            && matches!(actor.kind(), "ai" | "human")
-            && (1..=128).contains(&actor.name().chars().count())
-            && !actor.name().chars().any(char::is_control);
+        let ok = is_session_id(session.id())
+            && matches!(session.kind(), "ai" | "human")
+            && (1..=128).contains(&session.name().chars().count())
+            && !session.name().chars().any(char::is_control);
         if !ok {
             return Err(unreadable());
         }
         Ok(Some(Answer {
-            actor: Actor {
-                id: actor.id().to_owned(),
-                name: actor.name().to_owned(),
-                kind: actor.kind().to_owned(),
+            session: Session {
+                id: session.id().to_owned(),
+                name: session.name().to_owned(),
+                kind: session.kind().to_owned(),
             },
             as_of,
         }))
@@ -197,8 +197,8 @@ fn as_of(t: &aws_smithy_types::DateTime) -> Option<String> {
         .map(crate::db::stamp)
 }
 
-/// castlist のアクターの id の形（`ai.common#ActorId`: 小文字の 16 進の UUID の字）。答えに入れて返すので見る。
-pub(crate) fn is_actor_id(s: &str) -> bool {
+/// castlist のセッションの id の形（`ai.common#ActorId`: 小文字の 16 進の UUID の字）。答えに入れて返すので見る。
+pub(crate) fn is_session_id(s: &str) -> bool {
     let groups: Vec<&str> = s.split('-').collect();
     groups.len() == 5
         && groups.iter().zip([8, 4, 4, 4, 12]).all(|(g, len)| {
@@ -232,7 +232,7 @@ mod tests {
 
     #[test]
     fn actor_ids_are_lowercase_uuids() {
-        assert!(is_actor_id("019a0000-0000-7000-8000-00000000000a"));
+        assert!(is_session_id("019a0000-0000-7000-8000-00000000000a"));
         for ng in [
             "",
             "019A0000-0000-7000-8000-00000000000a",
@@ -241,7 +241,7 @@ mod tests {
             "../0000-0000-7000-8000-00000000000a",
             "019a00000000-7000-8000-00000000000a",
         ] {
-            assert!(!is_actor_id(ng), "{ng}");
+            assert!(!is_session_id(ng), "{ng}");
         }
     }
 

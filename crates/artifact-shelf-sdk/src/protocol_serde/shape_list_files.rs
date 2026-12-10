@@ -28,6 +28,7 @@ where
         let mut project_seen = false;
         let mut q_seen = false;
         let mut role_seen = false;
+        let mut session_seen = false;
         let mut sort_seen = false;
         let mut workspace_seen = false;
         for (k, v) in pairs {
@@ -65,6 +66,12 @@ where
             if !role_seen && k == "role" {
                 input = input.set_role(crate::protocol_serde::shape_list_files_input::de_role(&v)?);
                 role_seen = true;
+            }
+            if !session_seen && k == "session" {
+                input = input.set_session(
+                    crate::protocol_serde::shape_list_files_input::de_session(&v)?,
+                );
+                session_seen = true;
             }
             if !sort_seen && k == "sort" {
                 input = input.set_sort(crate::protocol_serde::shape_list_files_input::de_sort(&v)?);

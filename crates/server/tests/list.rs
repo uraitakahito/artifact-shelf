@@ -399,8 +399,8 @@ async fn bad_list_arguments_are_refused() {
         "kind=Plan",
         "role=T",
         "workspace=a%20b",
-        // 送り手は castlist のアクターの id の形。
-        "actor=019a-nobody",
+        // 送り手は castlist のセッションの id の形。
+        "session=019a-nobody",
         "maxResults=abc",
     ] {
         let (status, headers, json) = app.json(&format!("/api/pages?{query}")).await;
@@ -420,13 +420,13 @@ async fn bad_list_arguments_are_refused() {
     );
 }
 
-/// `actor=<castlist のアクターの id>` で、その送り手のページだけ（castlist の答えの無い送り手は当たらない）。
+/// `session=<castlist のセッションの id>` で、その送り手のページだけ（castlist の答えの無い送り手は当たらない）。
 #[tokio::test]
 async fn the_actor_filter_keeps_only_that_senders_pages() {
     let fake = Fake::start().await;
     let app = App::with_castlist(&fake.url).await;
-    let as_a = "role=tpm&actorIssuer=tpm&actorRef=claude.session%3Aa";
-    let as_pm = "role=tpm&actorIssuer=tpm&actorRef=tpm.person%3Apm";
+    let as_a = "role=tpm&sessionIssuer=tpm&sessionRef=claude.session%3Aa";
+    let as_pm = "role=tpm&sessionIssuer=tpm&sessionRef=tpm.person%3Apm";
     app.place("p", "SKILLS-14", "plan", as_a, "<title>a の計画</title>")
         .await;
     app.place("p", "SKILLS-14", "brief", as_pm, "<title>pm の依頼</title>")
@@ -440,20 +440,20 @@ async fn the_actor_filter_keeps_only_that_senders_pages() {
     )
     .await;
     assert_eq!(
-        app.paths(&format!("actor={ACTOR_A}")).await,
+        app.paths(&format!("session={ACTOR_A}")).await,
         ["/p/SKILLS-14/plan-1.html"]
     );
     assert_eq!(
-        app.paths(&format!("actor={ACTOR_B}&kind=brief")).await,
+        app.paths(&format!("session={ACTOR_B}&kind=brief")).await,
         ["/p/SKILLS-14/brief-1.html"]
     );
     assert!(
-        app.paths(&format!("actor={ACTOR_B}&kind=plan"))
+        app.paths(&format!("session={ACTOR_B}&kind=plan"))
             .await
             .is_empty()
     );
     assert!(
-        app.paths("actor=019a0000-0000-7000-8000-0000000000ff")
+        app.paths("session=019a0000-0000-7000-8000-0000000000ff")
             .await
             .is_empty()
     );
@@ -474,11 +474,11 @@ async fn a_sender_without_an_answer_is_not_found_by_actor() {
         "p",
         "k",
         "plan",
-        "role=tpm&actorIssuer=tpm&actorRef=claude.session%3Aa",
+        "role=tpm&sessionIssuer=tpm&sessionRef=claude.session%3Aa",
         "<p>x</p>",
     )
     .await;
-    assert!(app.paths(&format!("actor={ACTOR_A}")).await.is_empty());
+    assert!(app.paths(&format!("session={ACTOR_A}")).await.is_empty());
     let json = list(&app, "").await;
     assert_eq!(
         keys(&json["pages"][0]["sender"]),
@@ -533,7 +533,7 @@ async fn the_list_sql_reads_pages_by_an_index() {
         "project",
         "project_key",
         "project_key_kind",
-        "actor",
+        "session",
         "waiting",
         "waiting_review",
         "after",

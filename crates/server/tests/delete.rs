@@ -177,7 +177,7 @@ async fn removing_needs_a_project_and_a_full_name_for_one_page() {
 #[tokio::test]
 async fn removing_a_page_keeps_its_sender() {
     let app = App::start().await;
-    let as_a = "role=tpm&actorIssuer=tpm&actorRef=claude.session%3Aa";
+    let as_a = "role=tpm&sessionIssuer=tpm&sessionRef=claude.session%3Aa";
     app.place("p", "k", "plan", as_a, "<p>x</p>").await;
     app.place("p", "k", "plan", as_a, "<p>y</p>").await;
     let (status, _, json) = app.remove("project=p").await;

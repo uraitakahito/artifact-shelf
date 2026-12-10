@@ -157,7 +157,7 @@ fn 処理の中の_warn_の行は記録の_file_と_stdout_に出る() {
     let url = closed_url();
     let mut server = Server::start_with(&db, &[("ARTIFACT_SHELF_CASTLIST_URL", url.as_str())]);
     let answer = server.post(
-        "/api/projects/p/keys/k/kinds/plan/pages?role=tpm&actorIssuer=tpm&actorRef=claude.session%3Aa",
+        "/api/projects/p/keys/k/kinds/plan/pages?role=tpm&sessionIssuer=tpm&sessionRef=claude.session%3Aa",
         "text/html",
         b"<title>a</title>",
     );

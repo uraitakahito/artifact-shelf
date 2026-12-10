@@ -15,7 +15,7 @@ pub struct Count {
 /// 絞り込みの候補と待ちの数。DB にある値から作る。
 #[derive(Debug)]
 pub struct Facets {
-    /// 送り手（値は castlist のアクターの id、添える字はその名）。castlist の答えのある送り手だけを、ページの多い順に 100 まで。
+    /// 送り手（値は castlist のセッションの id、添える字はその名）。castlist の答えのある送り手だけを、ページの多い順に 100 まで。
     pub senders: Vec<Count>,
     pub roles: Vec<Count>,
     pub workspaces: Vec<Count>,

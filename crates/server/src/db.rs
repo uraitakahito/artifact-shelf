@@ -69,7 +69,7 @@ pub struct NewPage<'a> {
 /// 足す送り手の行: 付随する id と、castlist の答え（castlist に聞かなかった時は無い）。
 pub struct NewSender {
     pub issuer: String,
-    pub actor_ref: String,
+    pub session_ref: String,
     pub answer: Option<crate::castlist::Answer>,
 }
 
@@ -99,19 +99,20 @@ pub struct PageRow {
     pub waits_on: Option<String>,
     pub verdict: Option<String>,
     pub targets: Option<String>,
-    pub actor_issuer: Option<String>,
-    pub actor_ref: Option<String>,
-    pub actor_id: Option<String>,
-    pub actor_name: Option<String>,
-    pub actor_kind: Option<String>,
+    pub session_issuer: Option<String>,
+    pub session_ref: Option<String>,
+    pub session_id: Option<String>,
+    pub session_name: Option<String>,
+    pub session_kind: Option<String>,
     pub resolved_at: Option<String>,
 }
 
-/// [`PageRow`] を読む select（`pages p` と `senders s`。後ろに where を繋ぐ）。
+/// [`PageRow`] を読む select（`pages p` と `senders s`。後ろに where を繋ぐ）。senders の列の名は 2.0.0 の 0004 で session_* に替える。
 pub const PAGE_ROW: &str = "select p.id, p.project, p.key, p.kind, p.n, p.title, p.role, p.workspace, p.created_at,
         length(p.body) as size, p.asked_at, p.answered_at, p.waits_on, p.verdict,
         (select group_concat(t.target, char(10) order by t.rowid) from page_targets t where t.page_id = p.id) as targets,
-        s.actor_issuer, s.actor_ref, s.actor_id, s.actor_name, s.actor_kind, s.resolved_at
+        s.actor_issuer as session_issuer, s.actor_ref as session_ref, s.actor_id as session_id,
+        s.actor_name as session_name, s.actor_kind as session_kind, s.resolved_at
  from pages p left join senders s on s.id = p.sender_id";
 
 /// 置く file の中身（形・種類・中身は定義と handler が見てある）。
@@ -151,11 +152,11 @@ pub struct FileRow {
     pub role: String,
     pub workspace: String,
     pub created_at: String,
-    pub actor_issuer: Option<String>,
-    pub actor_ref: Option<String>,
-    pub actor_id: Option<String>,
-    pub actor_name: Option<String>,
-    pub actor_kind: Option<String>,
+    pub session_issuer: Option<String>,
+    pub session_ref: Option<String>,
+    pub session_id: Option<String>,
+    pub session_name: Option<String>,
+    pub session_kind: Option<String>,
     pub resolved_at: Option<String>,
 }
 
@@ -163,7 +164,8 @@ pub struct FileRow {
 pub const FILE_ROW: &str =
     "select f.id, f.project, f.key, f.name, f.ext, f.n, f.type as content_type, f.size, f.sha256,
         f.role, f.workspace, f.created_at,
-        s.actor_issuer, s.actor_ref, s.actor_id, s.actor_name, s.actor_kind, s.resolved_at
+        s.actor_issuer as session_issuer, s.actor_ref as session_ref, s.actor_id as session_id,
+        s.actor_name as session_name, s.actor_kind as session_kind, s.resolved_at
  from files f left join senders s on s.id = f.sender_id";
 
 /// 名指した file（project・Key・語・拡張子・番号）。
@@ -360,10 +362,10 @@ async fn add_sender(tx: &mut SqliteConnection, sender: &NewSender) -> Result<i64
          returning id",
     )
     .bind(&sender.issuer)
-    .bind(&sender.actor_ref)
-    .bind(answer.map(|a| a.actor.id.as_str()))
-    .bind(answer.map(|a| a.actor.name.as_str()))
-    .bind(answer.map(|a| a.actor.kind.as_str()))
+    .bind(&sender.session_ref)
+    .bind(answer.map(|a| a.session.id.as_str()))
+    .bind(answer.map(|a| a.session.name.as_str()))
+    .bind(answer.map(|a| a.session.kind.as_str()))
     .bind(answer.map(|a| a.as_of.as_str()))
     .bind(now())
     .fetch_one(tx)

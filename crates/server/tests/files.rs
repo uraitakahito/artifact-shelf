@@ -309,11 +309,11 @@ async fn bad_file_arguments_are_refused() {
             "role=tpm&name=a.png&createdAt=2026-11-20T01%3A02%3A03.1234Z".to_owned(),
         ),
         // 送り手の付随する id は、両方書くか、両方書かない。
-        ("p", "k", "role=tpm&name=a.png&actorIssuer=tpm".to_owned()),
+        ("p", "k", "role=tpm&name=a.png&sessionIssuer=tpm".to_owned()),
         (
             "p",
             "k",
-            "role=tpm&name=a.png&actorRef=claude.session%3Aa".to_owned(),
+            "role=tpm&name=a.png&sessionRef=claude.session%3Aa".to_owned(),
         ),
     ] {
         let (status, headers, json) = app
@@ -436,7 +436,7 @@ async fn the_messages_say_what_is_wrong() {
         (
             "p",
             "k",
-            "role=tpm&name=a.png&actorIssuer=tpm",
+            "role=tpm&name=a.png&sessionIssuer=tpm",
             "image/png",
             PNG,
             StatusCode::BAD_REQUEST,
@@ -1182,7 +1182,7 @@ async fn the_file_list_sql_reads_files_by_an_index() {
     let app = App::start().await;
     let plans = artifact_shelf_server::search::file_plans();
     let names: Vec<&str> = plans.iter().map(|(name, _)| *name).collect();
-    let searched = ["project", "project_key", "actor", "after", "after_oldest"];
+    let searched = ["project", "project_key", "session", "after", "after_oldest"];
     let ordered = ["plain", "oldest", "after", "after_oldest"];
     let others = ["role", "workspace", "q", "all"];
     for name in searched.iter().chain(&ordered).chain(&others) {

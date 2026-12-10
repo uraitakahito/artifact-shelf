@@ -25,6 +25,7 @@ use crate::errors::{Failure, PutFailure, internal, invalid, reply};
 use crate::events::{Events, Note};
 use crate::guard::RequestHost;
 use crate::i18n::{text, text_with};
+use crate::legacy::{self, Legacy};
 use crate::pages::{self, Checked, is_dot, is_segment};
 use crate::record::FileRecord;
 use crate::search::{FileQuery, LIMIT};
@@ -140,6 +141,7 @@ fn split_name(name: &str) -> (&str, &str) {
 pub async fn create_file(
     db: Arc<Db>,
     castlist: Option<Castlist>,
+    legacy: Legacy,
     events: Events,
     input: CreateFileInput,
     Extension(RequestHost(host)): Extension<RequestHost>,
@@ -152,13 +154,20 @@ pub async fn create_file(
     let Checked {
         n,
         created_at,
-        actor,
+        sender,
     } = pages::check(
         &input.project,
         &input.key,
         input.n.as_deref(),
         input.created_at.as_ref(),
-        (input.actor_issuer.as_ref(), input.actor_ref.as_ref()),
+        || {
+            legacy::pair(
+                "CreateFile",
+                &legacy,
+                (input.session_issuer.as_ref(), input.session_ref.as_ref()),
+                old_sender(&input),
+            )
+        },
     )
     .map_err(PutFailure::Invalid)?;
     let (name, ext) = split_name(&input.name);
@@ -170,7 +179,7 @@ pub async fn create_file(
         .map(|b| format!("{b:02x}"))
         .collect();
     // castlist には、断る物を見終えてから、書く取引を始める前に聞く（待つ間、書く接続を握らない）。
-    let sender = pages::ask(castlist.as_ref(), actor).await?;
+    let sender = pages::ask(castlist.as_ref(), sender).await?;
     let row = db
         .put_file(&NewFile {
             project: &input.project,
@@ -201,12 +210,22 @@ pub async fn create_file(
     Ok(record.created(url))
 }
 
+/// 送り手の古い名の組（生成した層では deprecated。2.0.0 で断る）。
+#[allow(deprecated)]
+fn old_sender(input: &CreateFileInput) -> (Option<&String>, Option<&String>) {
+    (input.actor_issuer.as_ref(), input.actor_ref.as_ref())
+}
+
 /// file を探す（`GET /api/files`）。値の形は定義が見てあるので、ここでは頁の印を見る。
 pub async fn list_files(
     db: Arc<Db>,
+    legacy: Legacy,
     input: ListFilesInput,
 ) -> Result<ListFilesOutput, ListFilesError> {
     const OPERATION: &str = "ListFiles";
+    #[allow(deprecated)]
+    let actor = input.actor;
+    let session = legacy::filter(OPERATION, &legacy, input.session, actor).map_err(invalid)?;
     let oldest = input.sort.as_deref() == Some("createdAt");
     let after = input
         .next_token
@@ -219,7 +238,7 @@ pub async fn list_files(
         role: input.role,
         workspace: input.workspace,
         q: input.q,
-        actor: input.actor,
+        session,
         oldest,
         after,
         // 1〜1000 は定義が見てある。

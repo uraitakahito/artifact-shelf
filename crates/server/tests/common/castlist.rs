@@ -1,5 +1,5 @@
-//! 偽の castlist。試験の中で 127.0.0.1 の空いている port に待ち受け、新しい castlist の `POST /api/resolve`
-//! （restJson1。`{issuer, refs}` → `{asOf, results:[{ref, actor?}]}`）に決まった答えを返す。
+//! 偽の castlist。試験の中で 127.0.0.1 の空いている port に待ち受け、新しい castlist の `POST /api/sessions/resolve`
+//! （restJson1。`{issuer, refs}` → `{asOf, results:[{ref, session?}]}`）に決まった答えを返す。
 //! 受けた要求は、そのまま残す（頭も本文も）。HTTP は TCP の上で直に話す（client が送った頭を、そのまま見るため）。
 
 use std::sync::{Arc, Mutex};
@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 
-/// castlist が知っている送り手（付随する id → アクター）。ほかの付随する id は、答えに `actor` が無い。
+/// castlist が知っている送り手（付随する id → セッション）。ほかの付随する id は、答えに `session` が無い。
 pub const ACTOR_A: &str = "019a0000-0000-7000-8000-00000000000a";
 pub const ACTOR_B: &str = "019a0000-0000-7000-8000-00000000000b";
 pub const NAME_A: &str = "t-23zs.swe.1";
@@ -19,7 +19,7 @@ pub const AS_OF: &str = "2026-11-22T04:00:02Z";
 /// `AS_OF` を artifact-shelf が残す字（UTC・ミリ秒まで・24 字）。
 pub const AS_OF_STORED: &str = "2026-11-22T04:00:02.000Z";
 
-/// 知っている送り手のアクター（知らなければ無い）。
+/// 知っている送り手のセッション（知らなければ無い）。
 pub fn actor(actor_ref: &str) -> Option<Value> {
     match actor_ref {
         "claude.session:a" => Some(json!({ "id": ACTOR_A, "name": NAME_A, "kind": "ai" })),
@@ -28,7 +28,7 @@ pub fn actor(actor_ref: &str) -> Option<Value> {
     }
 }
 
-/// 要求の本文の `refs` ごとに、知っているアクターを入れた答え（知らない物は `actor` が無い）。
+/// 要求の本文の `refs` ごとに、知っているセッションを入れた答え（知らない物は `session` が無い）。
 pub fn answer(asked: &Value) -> Value {
     let results: Vec<Value> = asked["refs"]
         .as_array()
@@ -36,7 +36,7 @@ pub fn answer(asked: &Value) -> Value {
         .unwrap_or_default()
         .iter()
         .map(|r| match actor(r.as_str().unwrap_or("")) {
-            Some(actor) => json!({ "ref": r, "actor": actor }),
+            Some(session) => json!({ "ref": r, "session": session }),
             None => json!({ "ref": r }),
         })
         .collect();

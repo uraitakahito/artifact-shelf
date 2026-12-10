@@ -11,26 +11,39 @@ use crate::files::file_path;
 use crate::pages::page_path;
 
 /// 送り手の列（senders を left join した物）を、答えの送り手の欄にする。付随する id が無ければ無い。
-/// castlist の答え（アクターと答えた時刻）は、ある時だけ。
+/// castlist の答え（セッションと答えた時刻）は、ある時だけ。
 fn sender(
     issuer: Option<String>,
     r#ref: Option<String>,
-    actor: (Option<String>, Option<String>, Option<String>),
+    session: (Option<String>, Option<String>, Option<String>),
     resolved_at: Option<&str>,
 ) -> Result<Option<Sender>, String> {
     let (Some(issuer), Some(r#ref)) = (issuer, r#ref) else {
         return Ok(None);
     };
-    let actor = match actor {
+    let session = match session {
         (Some(id), Some(name), Some(kind)) => Some(ActorSummary { id, name, kind }),
         _ => None,
     };
-    Ok(Some(Sender {
+    let resolved_at = session.as_ref().and(resolved_at.map(datetime).transpose()?);
+    Ok(Some(sender_model(issuer, r#ref, session, resolved_at)))
+}
+
+/// 答えの送り手の欄。castlist の答えは `session` と古い名 `actor` の両方に載せる（2.0.0 で `actor` を落とす）。
+#[allow(deprecated)]
+pub(crate) fn sender_model(
+    issuer: String,
+    r#ref: String,
+    session: Option<ActorSummary>,
+    resolved_at: Option<DateTime>,
+) -> Sender {
+    Sender {
         issuer,
         r#ref,
-        resolved_at: actor.as_ref().and(resolved_at.map(datetime).transpose()?),
-        actor,
-    }))
+        actor: session.clone(),
+        session,
+        resolved_at,
+    }
 }
 
 /// 答えのページの記録の欄。直せなければ（DB の時刻が読めない）、その訳の字。
@@ -60,9 +73,9 @@ impl TryFrom<PageRow> for Record {
     fn try_from(r: PageRow) -> Result<Self, String> {
         let time = |t: Option<&str>| t.map(datetime).transpose();
         let sender = sender(
-            r.actor_issuer,
-            r.actor_ref,
-            (r.actor_id, r.actor_name, r.actor_kind),
+            r.session_issuer,
+            r.session_ref,
+            (r.session_id, r.session_name, r.session_kind),
             r.resolved_at.as_deref(),
         )?;
         Ok(Self {
@@ -145,9 +158,9 @@ impl TryFrom<FileRow> for FileRecord {
             path: file_path(&r.project, &r.key, &r.name, &r.ext, r.n),
             created_at: datetime(&r.created_at)?,
             sender: sender(
-                r.actor_issuer,
-                r.actor_ref,
-                (r.actor_id, r.actor_name, r.actor_kind),
+                r.session_issuer,
+                r.session_ref,
+                (r.session_id, r.session_name, r.session_kind),
                 r.resolved_at.as_deref(),
             )?,
             project: r.project,
