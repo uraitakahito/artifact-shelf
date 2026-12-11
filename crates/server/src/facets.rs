@@ -54,10 +54,10 @@ struct Replies {
     escalated: i64,
 }
 
-const SENDERS: &str = "select s.actor_id as value, count(*) as count, max(s.actor_name) as note
+const SENDERS: &str = "select s.session_id as value, count(*) as count, max(s.session_name) as note
  from pages p join senders s on s.id = p.sender_id
- where s.actor_id is not null
- group by s.actor_id order by 2 desc, 3 limit 100";
+ where s.session_id is not null
+ group by s.session_id order by 2 desc, 3 limit 100";
 const ROLES: &str = "select role as value, count(*) as count, '' as note
  from pages group by role order by 2 desc, 1";
 // workspace の ID だけでは何の居場所かわからないので、その ID で置かれた Key を添える。

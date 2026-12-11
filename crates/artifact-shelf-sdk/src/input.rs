@@ -33,10 +33,10 @@ pub struct CreatePageInput {
     pub n: ::std::option::Option<::std::string::String>,
     /// 取り込みの時だけ: 置いた時刻（UTC・ミリ秒まで）。無ければ artifact-shelf の今。
     pub created_at: ::std::option::Option<::aws_smithy_types::DateTime>,
-    /// 古い名（`sessionIssuer` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    /// 古い名（今の `sessionIssuer`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
     #[deprecated(note = "sessionIssuer を使う", since = "1.1.0")]
     pub actor_issuer: ::std::option::Option<::std::string::String>,
-    /// 古い名（`sessionRef` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    /// 古い名（今の `sessionRef`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
     #[deprecated(note = "sessionRef を使う", since = "1.1.0")]
     pub actor_ref: ::std::option::Option<::std::string::String>,
     /// ページの HTML（空は 400）。UTF-8 でなくても受ける（題と検索の字は、読めない byte を置き換えて取る）。
@@ -79,12 +79,12 @@ impl CreatePageInput {
     pub fn created_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.created_at.as_ref()
     }
-    /// 古い名（`sessionIssuer` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    /// 古い名（今の `sessionIssuer`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
     #[deprecated(note = "sessionIssuer を使う", since = "1.1.0")]
     pub fn actor_issuer(&self) -> ::std::option::Option<&str> {
         self.actor_issuer.as_deref()
     }
-    /// 古い名（`sessionRef` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    /// 古い名（今の `sessionRef`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
     #[deprecated(note = "sessionRef を使う", since = "1.1.0")]
     pub fn actor_ref(&self) -> ::std::option::Option<&str> {
         self.actor_ref.as_deref()
@@ -135,9 +135,6 @@ pub struct ListPagesInput {
     pub on: ::std::option::Option<::std::string::String>,
     /// レビューの判定。
     pub verdict: ::std::option::Option<::std::string::String>,
-    /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
-    #[deprecated(note = "session を使う", since = "1.1.0")]
-    pub actor: ::std::option::Option<::std::string::String>,
     /// `-createdAt`（新しい順。既定）か `createdAt`（古い順）。同じ時刻は置いた順（新しい順なら後に置いた物が先）。
     pub sort: ::std::option::Option<::std::string::String>,
     /// 1 頁の数（既定 100）。
@@ -146,6 +143,9 @@ pub struct ListPagesInput {
     pub next_token: ::std::option::Option<::std::string::String>,
     /// 送り手の castlist のセッションの id。
     pub session: ::std::option::Option<::std::string::String>,
+    /// 古い名（今の `session`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
+    #[deprecated(note = "session を使う", since = "1.1.0")]
+    pub actor: ::std::option::Option<::std::string::String>,
 }
 impl ListPagesInput {
     /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -184,11 +184,6 @@ impl ListPagesInput {
     pub fn verdict(&self) -> ::std::option::Option<&str> {
         self.verdict.as_deref()
     }
-    /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
-    #[deprecated(note = "session を使う", since = "1.1.0")]
-    pub fn actor(&self) -> ::std::option::Option<&str> {
-        self.actor.as_deref()
-    }
     /// `-createdAt`（新しい順。既定）か `createdAt`（古い順）。同じ時刻は置いた順（新しい順なら後に置いた物が先）。
     pub fn sort(&self) -> ::std::option::Option<&str> {
         self.sort.as_deref()
@@ -204,6 +199,11 @@ impl ListPagesInput {
     /// 送り手の castlist のセッションの id。
     pub fn session(&self) -> ::std::option::Option<&str> {
         self.session.as_deref()
+    }
+    /// 古い名（今の `session`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
+    #[deprecated(note = "session を使う", since = "1.1.0")]
+    pub fn actor(&self) -> ::std::option::Option<&str> {
+        self.actor.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::ListPagesInput {
@@ -395,10 +395,10 @@ pub struct CreateFileInput {
     pub n: ::std::option::Option<::std::string::String>,
     /// 取り込みの時だけ: 置いた時刻（UTC・ミリ秒まで）。無ければ artifact-shelf の今。
     pub created_at: ::std::option::Option<::aws_smithy_types::DateTime>,
-    /// 古い名（`sessionIssuer` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    /// 古い名（今の `sessionIssuer`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
     #[deprecated(note = "sessionIssuer を使う", since = "1.1.0")]
     pub actor_issuer: ::std::option::Option<::std::string::String>,
-    /// 古い名（`sessionRef` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    /// 古い名（今の `sessionRef`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
     #[deprecated(note = "sessionRef を使う", since = "1.1.0")]
     pub actor_ref: ::std::option::Option<::std::string::String>,
     /// 中身の種類。拡張子の種類と同じ物（`;` の後ろと大小は問わない）。
@@ -442,12 +442,12 @@ impl CreateFileInput {
     pub fn created_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.created_at.as_ref()
     }
-    /// 古い名（`sessionIssuer` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    /// 古い名（今の `sessionIssuer`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
     #[deprecated(note = "sessionIssuer を使う", since = "1.1.0")]
     pub fn actor_issuer(&self) -> ::std::option::Option<&str> {
         self.actor_issuer.as_deref()
     }
-    /// 古い名（`sessionRef` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    /// 古い名（今の `sessionRef`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
     #[deprecated(note = "sessionRef を使う", since = "1.1.0")]
     pub fn actor_ref(&self) -> ::std::option::Option<&str> {
         self.actor_ref.as_deref()
@@ -495,9 +495,6 @@ pub struct ListFilesInput {
     pub workspace: ::std::option::Option<::std::string::String>,
     /// 名（`&lt;語&gt;.&lt;拡張子&gt;`）に含まれる字（大小を問わない）。
     pub q: ::std::option::Option<::std::string::String>,
-    /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
-    #[deprecated(note = "session を使う", since = "1.1.0")]
-    pub actor: ::std::option::Option<::std::string::String>,
     /// `-createdAt`（新しい順。既定）か `createdAt`（古い順）。同じ時刻は置いた順。
     pub sort: ::std::option::Option<::std::string::String>,
     /// 1 頁の数（既定 100）。
@@ -506,6 +503,9 @@ pub struct ListFilesInput {
     pub next_token: ::std::option::Option<::std::string::String>,
     /// 送り手の castlist のセッションの id。
     pub session: ::std::option::Option<::std::string::String>,
+    /// 古い名（今の `session`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
+    #[deprecated(note = "session を使う", since = "1.1.0")]
+    pub actor: ::std::option::Option<::std::string::String>,
 }
 impl ListFilesInput {
     /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -528,11 +528,6 @@ impl ListFilesInput {
     pub fn q(&self) -> ::std::option::Option<&str> {
         self.q.as_deref()
     }
-    /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
-    #[deprecated(note = "session を使う", since = "1.1.0")]
-    pub fn actor(&self) -> ::std::option::Option<&str> {
-        self.actor.as_deref()
-    }
     /// `-createdAt`（新しい順。既定）か `createdAt`（古い順）。同じ時刻は置いた順。
     pub fn sort(&self) -> ::std::option::Option<&str> {
         self.sort.as_deref()
@@ -548,6 +543,11 @@ impl ListFilesInput {
     /// 送り手の castlist のセッションの id。
     pub fn session(&self) -> ::std::option::Option<&str> {
         self.session.as_deref()
+    }
+    /// 古い名（今の `session`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
+    #[deprecated(note = "session を使う", since = "1.1.0")]
+    pub fn actor(&self) -> ::std::option::Option<&str> {
+        self.actor.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::ListFilesInput {
@@ -760,7 +760,7 @@ pub(crate) mod create_page_input_internal {
         ActorIssuer(crate::model::issuer_internal::ConstraintViolation),
         /// Constraint violation occurred building member `actor_ref` when building `CreatePageInput`.
         #[doc(hidden)]
-        ActorRef(crate::model::actor_ref_internal::ConstraintViolation),
+        ActorRef(crate::model::session_ref_internal::ConstraintViolation),
         /// `body` was not provided but it is required when building `CreatePageInput`.
         MissingBody,
         /// Constraint violation occurred building member `session_issuer` when building `CreatePageInput`.
@@ -768,7 +768,7 @@ pub(crate) mod create_page_input_internal {
         SessionIssuer(crate::model::issuer_internal::ConstraintViolation),
         /// Constraint violation occurred building member `session_ref` when building `CreatePageInput`.
         #[doc(hidden)]
-        SessionRef(crate::model::actor_ref_internal::ConstraintViolation),
+        SessionRef(crate::model::session_ref_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -883,12 +883,12 @@ pub(crate) mod create_page_input_internal {
         pub(crate) actor_issuer:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Issuer>>,
         pub(crate) actor_ref:
-            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ActorRef>>,
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionRef>>,
         pub(crate) body: ::std::option::Option<::aws_smithy_types::Blob>,
         pub(crate) session_issuer:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Issuer>>,
         pub(crate) session_ref:
-            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ActorRef>>,
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionRef>>,
     }
     impl Builder {
         /// 状態の folder の名（URL の 1 段目）。`api`・`.`・`..` は置けない（server が 400）。
@@ -957,7 +957,7 @@ pub(crate) mod create_page_input_internal {
             self.created_at = input.map(|v| v.into());
             self
         }
-        /// 古い名（`sessionIssuer` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+        /// 古い名（今の `sessionIssuer`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
         pub(crate) fn set_actor_issuer(
             mut self,
             input: Option<
@@ -967,11 +967,13 @@ pub(crate) mod create_page_input_internal {
             self.actor_issuer = input.map(|v| v.into());
             self
         }
-        /// 古い名（`sessionRef` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+        /// 古い名（今の `sessionRef`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
         pub(crate) fn set_actor_ref(
             mut self,
             input: Option<
-                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::ActorRef>>,
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::SessionRef>,
+                >,
             >,
         ) -> Self {
             self.actor_ref = input.map(|v| v.into());
@@ -999,7 +1001,9 @@ pub(crate) mod create_page_input_internal {
         pub(crate) fn set_session_ref(
             mut self,
             input: Option<
-                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::ActorRef>>,
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::SessionRef>,
+                >,
             >,
         ) -> Self {
             self.session_ref = input.map(|v| v.into());
@@ -1093,7 +1097,7 @@ pub(crate) mod create_page_input_internal {
                     })
                     .map(|res| res.map_err(ConstraintViolation::ActorRef))
                     .transpose()?
-                    .map(|v: crate::model::ActorRef| v.into()),
+                    .map(|v: crate::model::SessionRef| v.into()),
                 body: self.body.ok_or(ConstraintViolation::MissingBody)?,
                 session_issuer: self
                     .session_issuer
@@ -1112,7 +1116,7 @@ pub(crate) mod create_page_input_internal {
                     })
                     .map(|res| res.map_err(ConstraintViolation::SessionRef))
                     .transpose()?
-                    .map(|v: crate::model::ActorRef| v.into()),
+                    .map(|v: crate::model::SessionRef| v.into()),
             })
         }
     }
@@ -1224,13 +1228,13 @@ pub mod create_page_input {
             self.created_at = input;
             self
         }
-        /// 古い名（`sessionIssuer` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+        /// 古い名（今の `sessionIssuer`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
         #[deprecated(note = "sessionIssuer を使う", since = "1.1.0")]
         pub fn actor_issuer(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.actor_issuer = input;
             self
         }
-        /// 古い名（`sessionRef` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+        /// 古い名（今の `sessionRef`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
         #[deprecated(note = "sessionRef を使う", since = "1.1.0")]
         pub fn actor_ref(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.actor_ref = input;
@@ -1313,9 +1317,6 @@ pub(crate) mod list_pages_input_internal {
         /// Constraint violation occurred building member `verdict` when building `ListPagesInput`.
         #[doc(hidden)]
         Verdict(crate::model::verdict_internal::ConstraintViolation),
-        /// Constraint violation occurred building member `actor` when building `ListPagesInput`.
-        #[doc(hidden)]
-        Actor(crate::model::actor_id_internal::ConstraintViolation),
         /// Constraint violation occurred building member `sort` when building `ListPagesInput`.
         #[doc(hidden)]
         Sort(crate::model::page_sort_internal::ConstraintViolation),
@@ -1327,7 +1328,10 @@ pub(crate) mod list_pages_input_internal {
         NextToken(crate::model::next_token_internal::ConstraintViolation),
         /// Constraint violation occurred building member `session` when building `ListPagesInput`.
         #[doc(hidden)]
-        Session(crate::model::actor_id_internal::ConstraintViolation),
+        Session(crate::model::session_id_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `actor` when building `ListPagesInput`.
+        #[doc(hidden)]
+        Actor(crate::model::session_id_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -1340,11 +1344,11 @@ pub(crate) mod list_pages_input_internal {
                 ConstraintViolation::Reply(_) => write!(f, "constraint violation occurred building member `reply` when building `ListPagesInput`"),
                 ConstraintViolation::On(_) => write!(f, "constraint violation occurred building member `on` when building `ListPagesInput`"),
                 ConstraintViolation::Verdict(_) => write!(f, "constraint violation occurred building member `verdict` when building `ListPagesInput`"),
-                ConstraintViolation::Actor(_) => write!(f, "constraint violation occurred building member `actor` when building `ListPagesInput`"),
                 ConstraintViolation::Sort(_) => write!(f, "constraint violation occurred building member `sort` when building `ListPagesInput`"),
                 ConstraintViolation::MaxResults(_) => write!(f, "constraint violation occurred building member `max_results` when building `ListPagesInput`"),
                 ConstraintViolation::NextToken(_) => write!(f, "constraint violation occurred building member `next_token` when building `ListPagesInput`"),
                 ConstraintViolation::Session(_) => write!(f, "constraint violation occurred building member `session` when building `ListPagesInput`"),
+                ConstraintViolation::Actor(_) => write!(f, "constraint violation occurred building member `actor` when building `ListPagesInput`"),
             }
         }
     }
@@ -1377,9 +1381,6 @@ pub(crate) mod list_pages_input_internal {
                 ConstraintViolation::Verdict(inner) => {
                     inner.as_validation_exception_field(path + "/verdict")
                 }
-                ConstraintViolation::Actor(inner) => {
-                    inner.as_validation_exception_field(path + "/actor")
-                }
                 ConstraintViolation::Sort(inner) => {
                     inner.as_validation_exception_field(path + "/sort")
                 }
@@ -1391,6 +1392,9 @@ pub(crate) mod list_pages_input_internal {
                 }
                 ConstraintViolation::Session(inner) => {
                     inner.as_validation_exception_field(path + "/session")
+                }
+                ConstraintViolation::Actor(inner) => {
+                    inner.as_validation_exception_field(path + "/actor")
                 }
             }
         }
@@ -1448,8 +1452,6 @@ pub(crate) mod list_pages_input_internal {
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Party>>,
         pub(crate) verdict:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Verdict>>,
-        pub(crate) actor:
-            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ActorId>>,
         pub(crate) sort:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::PageSort>>,
         pub(crate) max_results:
@@ -1457,7 +1459,9 @@ pub(crate) mod list_pages_input_internal {
         pub(crate) next_token:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
         pub(crate) session:
-            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ActorId>>,
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionId>>,
+        pub(crate) actor:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionId>>,
     }
     impl Builder {
         /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -1550,16 +1554,6 @@ pub(crate) mod list_pages_input_internal {
             self.verdict = input.map(|v| v.into());
             self
         }
-        /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
-        pub(crate) fn set_actor(
-            mut self,
-            input: Option<
-                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::ActorId>>,
-            >,
-        ) -> Self {
-            self.actor = input.map(|v| v.into());
-            self
-        }
         /// `-createdAt`（新しい順。既定）か `createdAt`（古い順）。同じ時刻は置いた順（新しい順なら後に置いた物が先）。
         pub(crate) fn set_sort(
             mut self,
@@ -1596,10 +1590,20 @@ pub(crate) mod list_pages_input_internal {
         pub(crate) fn set_session(
             mut self,
             input: Option<
-                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::ActorId>>,
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::SessionId>>,
             >,
         ) -> Self {
             self.session = input.map(|v| v.into());
+            self
+        }
+        /// 古い名（今の `session`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
+        pub(crate) fn set_actor(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::SessionId>>,
+            >,
+        ) -> Self {
+            self.actor = input.map(|v| v.into());
             self
         }
         /// Consumes the builder and constructs a [`ListPagesInput`](crate::input::ListPagesInput).
@@ -1687,15 +1691,6 @@ pub(crate) mod list_pages_input_internal {
                     .map(|res| res.map_err(ConstraintViolation::Verdict))
                     .transpose()?
                     .map(|v: crate::model::Verdict| v.into()),
-                actor: self
-                    .actor
-                    .map(|v| match v {
-                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
-                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
-                    })
-                    .map(|res| res.map_err(ConstraintViolation::Actor))
-                    .transpose()?
-                    .map(|v: crate::model::ActorId| v.into()),
                 sort: self
                     .sort
                     .map(|v| match v {
@@ -1731,7 +1726,16 @@ pub(crate) mod list_pages_input_internal {
                     })
                     .map(|res| res.map_err(ConstraintViolation::Session))
                     .transpose()?
-                    .map(|v: crate::model::ActorId| v.into()),
+                    .map(|v: crate::model::SessionId| v.into()),
+                actor: self
+                    .actor
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Actor))
+                    .transpose()?
+                    .map(|v: crate::model::SessionId| v.into()),
             })
         }
     }
@@ -1756,11 +1760,11 @@ pub mod list_pages_input {
         pub(crate) reply: ::std::option::Option<::std::string::String>,
         pub(crate) on: ::std::option::Option<::std::string::String>,
         pub(crate) verdict: ::std::option::Option<::std::string::String>,
-        pub(crate) actor: ::std::option::Option<::std::string::String>,
         pub(crate) sort: ::std::option::Option<::std::string::String>,
         pub(crate) max_results: ::std::option::Option<i32>,
         pub(crate) next_token: ::std::option::Option<::std::string::String>,
         pub(crate) session: ::std::option::Option<::std::string::String>,
+        pub(crate) actor: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -1808,12 +1812,6 @@ pub mod list_pages_input {
             self.verdict = input;
             self
         }
-        /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
-        #[deprecated(note = "session を使う", since = "1.1.0")]
-        pub fn actor(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
-            self.actor = input;
-            self
-        }
         /// `-createdAt`（新しい順。既定）か `createdAt`（古い順）。同じ時刻は置いた順（新しい順なら後に置いた物が先）。
         pub fn sort(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.sort = input;
@@ -1834,6 +1832,12 @@ pub mod list_pages_input {
             self.session = input;
             self
         }
+        /// 古い名（今の `session`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
+        #[deprecated(note = "session を使う", since = "1.1.0")]
+        pub fn actor(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.actor = input;
+            self
+        }
         /// Consumes the builder and constructs a [`ListPagesInput`](crate::input::ListPagesInput).
         pub fn build(self) -> crate::input::ListPagesInput {
             self.build_enforcing_required_and_enum_traits()
@@ -1849,11 +1853,11 @@ pub mod list_pages_input {
                 reply: self.reply,
                 on: self.on,
                 verdict: self.verdict,
-                actor: self.actor,
                 sort: self.sort,
                 max_results: self.max_results,
                 next_token: self.next_token,
                 session: self.session,
+                actor: self.actor,
             }
         }
     }
@@ -2881,7 +2885,7 @@ pub(crate) mod create_file_input_internal {
         ActorIssuer(crate::model::issuer_internal::ConstraintViolation),
         /// Constraint violation occurred building member `actor_ref` when building `CreateFileInput`.
         #[doc(hidden)]
-        ActorRef(crate::model::actor_ref_internal::ConstraintViolation),
+        ActorRef(crate::model::session_ref_internal::ConstraintViolation),
         /// `content_type` was not provided but it is required when building `CreateFileInput`.
         MissingContentType,
         /// `body` was not provided but it is required when building `CreateFileInput`.
@@ -2891,7 +2895,7 @@ pub(crate) mod create_file_input_internal {
         SessionIssuer(crate::model::issuer_internal::ConstraintViolation),
         /// Constraint violation occurred building member `session_ref` when building `CreateFileInput`.
         #[doc(hidden)]
-        SessionRef(crate::model::actor_ref_internal::ConstraintViolation),
+        SessionRef(crate::model::session_ref_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -3006,13 +3010,13 @@ pub(crate) mod create_file_input_internal {
         pub(crate) actor_issuer:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Issuer>>,
         pub(crate) actor_ref:
-            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ActorRef>>,
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionRef>>,
         pub(crate) content_type: ::std::option::Option<::std::string::String>,
         pub(crate) body: ::std::option::Option<::aws_smithy_types::Blob>,
         pub(crate) session_issuer:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Issuer>>,
         pub(crate) session_ref:
-            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ActorRef>>,
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionRef>>,
     }
     impl Builder {
         /// 状態の folder の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -3085,7 +3089,7 @@ pub(crate) mod create_file_input_internal {
             self.created_at = input.map(|v| v.into());
             self
         }
-        /// 古い名（`sessionIssuer` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+        /// 古い名（今の `sessionIssuer`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
         pub(crate) fn set_actor_issuer(
             mut self,
             input: Option<
@@ -3095,11 +3099,13 @@ pub(crate) mod create_file_input_internal {
             self.actor_issuer = input.map(|v| v.into());
             self
         }
-        /// 古い名（`sessionRef` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+        /// 古い名（今の `sessionRef`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
         pub(crate) fn set_actor_ref(
             mut self,
             input: Option<
-                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::ActorRef>>,
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::SessionRef>,
+                >,
             >,
         ) -> Self {
             self.actor_ref = input.map(|v| v.into());
@@ -3135,7 +3141,9 @@ pub(crate) mod create_file_input_internal {
         pub(crate) fn set_session_ref(
             mut self,
             input: Option<
-                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::ActorRef>>,
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::SessionRef>,
+                >,
             >,
         ) -> Self {
             self.session_ref = input.map(|v| v.into());
@@ -3228,7 +3236,7 @@ pub(crate) mod create_file_input_internal {
                     })
                     .map(|res| res.map_err(ConstraintViolation::ActorRef))
                     .transpose()?
-                    .map(|v: crate::model::ActorRef| v.into()),
+                    .map(|v: crate::model::SessionRef| v.into()),
                 content_type: self
                     .content_type
                     .ok_or(ConstraintViolation::MissingContentType)?,
@@ -3250,7 +3258,7 @@ pub(crate) mod create_file_input_internal {
                     })
                     .map(|res| res.map_err(ConstraintViolation::SessionRef))
                     .transpose()?
-                    .map(|v: crate::model::ActorRef| v.into()),
+                    .map(|v: crate::model::SessionRef| v.into()),
             })
         }
     }
@@ -3348,13 +3356,13 @@ pub mod create_file_input {
             self.created_at = input;
             self
         }
-        /// 古い名（`sessionIssuer` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+        /// 古い名（今の `sessionIssuer`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
         #[deprecated(note = "sessionIssuer を使う", since = "1.1.0")]
         pub fn actor_issuer(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.actor_issuer = input;
             self
         }
-        /// 古い名（`sessionRef` と同じ。2.0.0 で断る）。新しい名と両方あって値が違えば 400。
+        /// 古い名（今の `sessionRef`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
         #[deprecated(note = "sessionRef を使う", since = "1.1.0")]
         pub fn actor_ref(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.actor_ref = input;
@@ -3433,9 +3441,6 @@ pub(crate) mod list_files_input_internal {
         /// Constraint violation occurred building member `workspace` when building `ListFilesInput`.
         #[doc(hidden)]
         Workspace(crate::model::workspace_internal::ConstraintViolation),
-        /// Constraint violation occurred building member `actor` when building `ListFilesInput`.
-        #[doc(hidden)]
-        Actor(crate::model::actor_id_internal::ConstraintViolation),
         /// Constraint violation occurred building member `sort` when building `ListFilesInput`.
         #[doc(hidden)]
         Sort(crate::model::page_sort_internal::ConstraintViolation),
@@ -3447,7 +3452,10 @@ pub(crate) mod list_files_input_internal {
         NextToken(crate::model::next_token_internal::ConstraintViolation),
         /// Constraint violation occurred building member `session` when building `ListFilesInput`.
         #[doc(hidden)]
-        Session(crate::model::actor_id_internal::ConstraintViolation),
+        Session(crate::model::session_id_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `actor` when building `ListFilesInput`.
+        #[doc(hidden)]
+        Actor(crate::model::session_id_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -3456,11 +3464,11 @@ pub(crate) mod list_files_input_internal {
                 ConstraintViolation::Key(_) => write!(f, "constraint violation occurred building member `key` when building `ListFilesInput`"),
                 ConstraintViolation::Role(_) => write!(f, "constraint violation occurred building member `role` when building `ListFilesInput`"),
                 ConstraintViolation::Workspace(_) => write!(f, "constraint violation occurred building member `workspace` when building `ListFilesInput`"),
-                ConstraintViolation::Actor(_) => write!(f, "constraint violation occurred building member `actor` when building `ListFilesInput`"),
                 ConstraintViolation::Sort(_) => write!(f, "constraint violation occurred building member `sort` when building `ListFilesInput`"),
                 ConstraintViolation::MaxResults(_) => write!(f, "constraint violation occurred building member `max_results` when building `ListFilesInput`"),
                 ConstraintViolation::NextToken(_) => write!(f, "constraint violation occurred building member `next_token` when building `ListFilesInput`"),
                 ConstraintViolation::Session(_) => write!(f, "constraint violation occurred building member `session` when building `ListFilesInput`"),
+                ConstraintViolation::Actor(_) => write!(f, "constraint violation occurred building member `actor` when building `ListFilesInput`"),
             }
         }
     }
@@ -3483,9 +3491,6 @@ pub(crate) mod list_files_input_internal {
                 ConstraintViolation::Workspace(inner) => {
                     inner.as_validation_exception_field(path + "/workspace")
                 }
-                ConstraintViolation::Actor(inner) => {
-                    inner.as_validation_exception_field(path + "/actor")
-                }
                 ConstraintViolation::Sort(inner) => {
                     inner.as_validation_exception_field(path + "/sort")
                 }
@@ -3497,6 +3502,9 @@ pub(crate) mod list_files_input_internal {
                 }
                 ConstraintViolation::Session(inner) => {
                     inner.as_validation_exception_field(path + "/session")
+                }
+                ConstraintViolation::Actor(inner) => {
+                    inner.as_validation_exception_field(path + "/actor")
                 }
             }
         }
@@ -3546,8 +3554,6 @@ pub(crate) mod list_files_input_internal {
         pub(crate) workspace:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Workspace>>,
         pub(crate) q: ::std::option::Option<::std::string::String>,
-        pub(crate) actor:
-            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ActorId>>,
         pub(crate) sort:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::PageSort>>,
         pub(crate) max_results:
@@ -3555,7 +3561,9 @@ pub(crate) mod list_files_input_internal {
         pub(crate) next_token:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
         pub(crate) session:
-            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ActorId>>,
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionId>>,
+        pub(crate) actor:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionId>>,
     }
     impl Builder {
         /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -3606,16 +3614,6 @@ pub(crate) mod list_files_input_internal {
             self.q = input.map(|v| v.into());
             self
         }
-        /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
-        pub(crate) fn set_actor(
-            mut self,
-            input: Option<
-                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::ActorId>>,
-            >,
-        ) -> Self {
-            self.actor = input.map(|v| v.into());
-            self
-        }
         /// `-createdAt`（新しい順。既定）か `createdAt`（古い順）。同じ時刻は置いた順。
         pub(crate) fn set_sort(
             mut self,
@@ -3652,10 +3650,20 @@ pub(crate) mod list_files_input_internal {
         pub(crate) fn set_session(
             mut self,
             input: Option<
-                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::ActorId>>,
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::SessionId>>,
             >,
         ) -> Self {
             self.session = input.map(|v| v.into());
+            self
+        }
+        /// 古い名（今の `session`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
+        pub(crate) fn set_actor(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::SessionId>>,
+            >,
+        ) -> Self {
+            self.actor = input.map(|v| v.into());
             self
         }
         /// Consumes the builder and constructs a [`ListFilesInput`](crate::input::ListFilesInput).
@@ -3707,15 +3715,6 @@ pub(crate) mod list_files_input_internal {
                     .transpose()?
                     .map(|v: crate::model::Workspace| v.into()),
                 q: self.q,
-                actor: self
-                    .actor
-                    .map(|v| match v {
-                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
-                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
-                    })
-                    .map(|res| res.map_err(ConstraintViolation::Actor))
-                    .transpose()?
-                    .map(|v: crate::model::ActorId| v.into()),
                 sort: self
                     .sort
                     .map(|v| match v {
@@ -3751,7 +3750,16 @@ pub(crate) mod list_files_input_internal {
                     })
                     .map(|res| res.map_err(ConstraintViolation::Session))
                     .transpose()?
-                    .map(|v: crate::model::ActorId| v.into()),
+                    .map(|v: crate::model::SessionId| v.into()),
+                actor: self
+                    .actor
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Actor))
+                    .transpose()?
+                    .map(|v: crate::model::SessionId| v.into()),
             })
         }
     }
@@ -3772,11 +3780,11 @@ pub mod list_files_input {
         pub(crate) role: ::std::option::Option<::std::string::String>,
         pub(crate) workspace: ::std::option::Option<::std::string::String>,
         pub(crate) q: ::std::option::Option<::std::string::String>,
-        pub(crate) actor: ::std::option::Option<::std::string::String>,
         pub(crate) sort: ::std::option::Option<::std::string::String>,
         pub(crate) max_results: ::std::option::Option<i32>,
         pub(crate) next_token: ::std::option::Option<::std::string::String>,
         pub(crate) session: ::std::option::Option<::std::string::String>,
+        pub(crate) actor: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -3804,12 +3812,6 @@ pub mod list_files_input {
             self.q = input;
             self
         }
-        /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
-        #[deprecated(note = "session を使う", since = "1.1.0")]
-        pub fn actor(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
-            self.actor = input;
-            self
-        }
         /// `-createdAt`（新しい順。既定）か `createdAt`（古い順）。同じ時刻は置いた順。
         pub fn sort(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.sort = input;
@@ -3830,6 +3832,12 @@ pub mod list_files_input {
             self.session = input;
             self
         }
+        /// 古い名（今の `session`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
+        #[deprecated(note = "session を使う", since = "1.1.0")]
+        pub fn actor(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.actor = input;
+            self
+        }
         /// Consumes the builder and constructs a [`ListFilesInput`](crate::input::ListFilesInput).
         pub fn build(self) -> crate::input::ListFilesInput {
             self.build_enforcing_required_and_enum_traits()
@@ -3841,11 +3849,11 @@ pub mod list_files_input {
                 role: self.role,
                 workspace: self.workspace,
                 q: self.q,
-                actor: self.actor,
                 sort: self.sort,
                 max_results: self.max_results,
                 next_token: self.next_token,
                 session: self.session,
+                actor: self.actor,
             }
         }
     }

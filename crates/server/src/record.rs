@@ -1,7 +1,7 @@
 //! DB のページの行（[`crate::db::PageRow`]）を、答えのページの記録にする（ListPages の行と、SetReplyState・AddReviewMarks の答えで同じ形）。
 //! 返事・判定・見た物・送り手の欄は、ある時だけ（Product Manager の待ちに `waitsOn` は無い）。
 //! file の行（[`crate::db::FileRow`]）も同じく、ListFiles の行と CreateFile の答えで同じ形にする（[`FileRecord`]）。
-use artifact_shelf_sdk::model::{ActorSummary, File, Page, Sender};
+use artifact_shelf_sdk::model::{File, Page, Sender, SessionSummary};
 use artifact_shelf_sdk::output::{AddReviewMarksOutput, CreateFileOutput, SetReplyStateOutput};
 use aws_smithy_types::DateTime;
 
@@ -22,25 +22,23 @@ fn sender(
         return Ok(None);
     };
     let session = match session {
-        (Some(id), Some(name), Some(kind)) => Some(ActorSummary { id, name, kind }),
+        (Some(id), Some(name), Some(kind)) => Some(SessionSummary { id, name, kind }),
         _ => None,
     };
     let resolved_at = session.as_ref().and(resolved_at.map(datetime).transpose()?);
     Ok(Some(sender_model(issuer, r#ref, session, resolved_at)))
 }
 
-/// 答えの送り手の欄。castlist の答えは `session` と古い名 `actor` の両方に載せる（2.0.0 で `actor` を落とす）。
-#[allow(deprecated)]
+/// 答えの送り手の欄。castlist の答えは `session` に載せる（古い名 `actor` は 2.0.0 で落とした）。
 pub(crate) fn sender_model(
     issuer: String,
     r#ref: String,
-    session: Option<ActorSummary>,
+    session: Option<SessionSummary>,
     resolved_at: Option<DateTime>,
 ) -> Sender {
     Sender {
         issuer,
         r#ref,
-        actor: session.clone(),
         session,
         resolved_at,
     }

@@ -111,7 +111,7 @@ file は、ページから参照する画像・PDF・字の file。置ける種�
 
 - 本文の種類は `--content-type`（既定 `application/json`。返事と印は JSON の本文のため）。ページは `text/html`、file は file の種類を書く。header にできない値（改行など）は code 2。
 - 断られれば、本文を出して code 1（`置き場が 400 ValidationException を返した` など）。知らない道（404 `UnknownOperationException`）も、打ち間違いが多いので code 4 にせず、ほかの断りと同じく code 1（code 4 にするのは、生成した操作と、CLI が自分で組む手の道だけ。下の「終わりの code」）。
-- 送り手は、命令からは書かない。`api` で `sessionIssuer`・`sessionRef` を書くと、castlist に登録の無い送り手なら 400 `ValidationException`（`fieldList` に `/sessionRef`。古い名 `actorIssuer`・`actorRef` で書いたら `/actorRef`）で code 1。出力の送り手は `session` と、古い名 `actor` の両方（2.0.0 で `actor` を落とす）。
+- 送り手は、命令からは書かない。`api` で `sessionIssuer`・`sessionRef` を書くと、castlist に登録の無い送り手なら 400 `ValidationException`（`fieldList` に `/sessionRef`）で code 1。古い名 `actorIssuer`・`actorRef` で書くと 400（`fieldList` に `/actorRef` か `/actorIssuer`）で code 1。出力の送り手は `session`（古い名 `actor` は 2.0.0 で落とした）。
 
 ## 設定
 

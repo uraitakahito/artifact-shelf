@@ -3,7 +3,7 @@
 mod common;
 
 use axum::http::StatusCode;
-use common::castlist::{ACTOR_A, ACTOR_B, Fake};
+use common::castlist::{Fake, SESSION_A, SESSION_B};
 use common::{App, error_type, html, keys, page_paths};
 use serde_json::Value;
 
@@ -422,7 +422,7 @@ async fn bad_list_arguments_are_refused() {
 
 /// `session=<castlist のセッションの id>` で、その送り手のページだけ（castlist の答えの無い送り手は当たらない）。
 #[tokio::test]
-async fn the_actor_filter_keeps_only_that_senders_pages() {
+async fn the_session_filter_keeps_only_that_senders_pages() {
     let fake = Fake::start().await;
     let app = App::with_castlist(&fake.url).await;
     let as_a = "role=tpm&sessionIssuer=tpm&sessionRef=claude.session%3Aa";
@@ -440,15 +440,15 @@ async fn the_actor_filter_keeps_only_that_senders_pages() {
     )
     .await;
     assert_eq!(
-        app.paths(&format!("session={ACTOR_A}")).await,
+        app.paths(&format!("session={SESSION_A}")).await,
         ["/p/SKILLS-14/plan-1.html"]
     );
     assert_eq!(
-        app.paths(&format!("session={ACTOR_B}&kind=brief")).await,
+        app.paths(&format!("session={SESSION_B}&kind=brief")).await,
         ["/p/SKILLS-14/brief-1.html"]
     );
     assert!(
-        app.paths(&format!("session={ACTOR_B}&kind=plan"))
+        app.paths(&format!("session={SESSION_B}&kind=plan"))
             .await
             .is_empty()
     );
@@ -460,7 +460,7 @@ async fn the_actor_filter_keeps_only_that_senders_pages() {
     assert_eq!(app.paths("").await.len(), 3);
     // 記録に送り手が出る（送り手の無いページには欄が無い）。
     let json = list(&app, "kind=plan").await;
-    assert_eq!(json["pages"][0]["sender"]["actor"]["id"], ACTOR_A);
+    assert_eq!(json["pages"][0]["sender"]["session"]["id"], SESSION_A);
     assert_eq!(json["pages"][0]["sender"]["ref"], "claude.session:a");
     let json = list(&app, "kind=note").await;
     assert!(json["pages"][0].get("sender").is_none(), "{json}");
@@ -468,7 +468,7 @@ async fn the_actor_filter_keeps_only_that_senders_pages() {
 
 /// castlist の無い artifact-shelf が置いたページ（送り手の答えが無い）は、送り手で絞っても当たらない。
 #[tokio::test]
-async fn a_sender_without_an_answer_is_not_found_by_actor() {
+async fn a_sender_without_an_answer_is_not_found_by_session() {
     let app = App::start().await;
     app.place(
         "p",
@@ -478,7 +478,7 @@ async fn a_sender_without_an_answer_is_not_found_by_actor() {
         "<p>x</p>",
     )
     .await;
-    assert!(app.paths(&format!("session={ACTOR_A}")).await.is_empty());
+    assert!(app.paths(&format!("session={SESSION_A}")).await.is_empty());
     let json = list(&app, "").await;
     assert_eq!(
         keys(&json["pages"][0]["sender"]),

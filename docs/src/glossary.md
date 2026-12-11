@@ -31,8 +31,8 @@ artifact-shelf の文書と code で使う語を、1 か所に並べる。語を
 | 役割（role） | `role` | ページを置いた人の役割の名（`tpm`・`human` など） | — |
 | workspace | `workspace` | ページを置いた人の居場所の ID | — |
 | castlist | `ARTIFACT_SHELF_CASTLIST_URL` | artifact-shelf を動かす機械で、別の container として動くサーバー。セッション（Claude Code の session 1 つ・Product Manager）ごとに、本当の id と名を持つ。置き場は、置かれる時に、送り手が誰かを castlist に聞く（聞く先は `ARTIFACT_SHELF_CASTLIST_URL`） | — |
-| セッション（session） | `session` | castlist が本当の id と名を付けた、置く人 1 人（Claude Code の session 1 つか、Product Manager） | 「アクター」（前の名。古い名 `actor` は 2.0.0 まで受ける） |
-| 付随する id（attached id） | `sessionIssuer`・`sessionRef`（DB の列は `actor_issuer`・`actor_ref`。2.0.0 で `session_*`） | ほかの道具が持つ、セッションを指す id（`<種類>:<値>`。`claude.session:…` など）と、それを出した物（`tpm` など）。本当の id への引き当ては castlist がする | — |
+| セッション（session） | `session` | castlist が本当の id と名を付けた、置く人 1 人（Claude Code の session 1 つか、Product Manager） | 「アクター」（前の名。古い名 `actor` は 2.0.0 で落とした） |
+| 付随する id（attached id） | `sessionIssuer`・`sessionRef`（DB の列は `session_issuer`・`session_ref`。1.x までは `actor_*`） | ほかの道具が持つ、セッションを指す id（`<種類>:<値>`。`claude.session:…` など）と、それを出した物（`tpm` など）。本当の id への引き当ては castlist がする | — |
 | 送り手（sender） | `senders` | ページか file を置いた時の、付随する id と、その時に castlist が答えたセッション（id・名・種類）。castlist に聞かなかった送り手は「未確認」。足すだけで、書き換えも消しもしない | — |
 | file | `files` | ページから参照する file（画像・PDF・字の file）1 つ。置き直すと、別の番号の別の file になる | — |
 | 消した番号（removed number） | `removed`・`files_removed` | 消したページと file の番号。本文は持たない。同じ番号を 2 度使わないためと、消した URL に `410` を返すために残す | — |

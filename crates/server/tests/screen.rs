@@ -4,7 +4,7 @@
 mod common;
 
 use axum::http::StatusCode;
-use common::castlist::{ACTOR_A, Fake, NAME_A};
+use common::castlist::{Fake, NAME_A, SESSION_A};
 use common::{App, html, refused};
 use serde_json::{Value, json};
 
@@ -155,14 +155,14 @@ async fn the_page_facets_count_the_whole_store() {
 
 /// 送り手の候補は、castlist の答えのある送り手だけ。値はセッションの id、添える字はその名。
 #[tokio::test]
-async fn the_sender_facet_carries_the_actor_and_its_name() {
+async fn the_sender_facet_carries_the_session_and_its_name() {
     let fake = Fake::start().await;
     let app = App::with_castlist(&fake.url).await;
     place(&app, "p", "A-1", "plan", &format!("{SE}&{AS_A}")).await;
     place(&app, "p", "A-1", "plan", &format!("{SE}&{AS_A}")).await;
     place(&app, "p", "A-1", "plan", SE).await;
     let json = ok(&app, "/api/pages/facets").await;
-    assert_eq!(counts(&json, "senders"), triples([(ACTOR_A, 2, NAME_A)]));
+    assert_eq!(counts(&json, "senders"), triples([(SESSION_A, 2, NAME_A)]));
 }
 
 /// 引数は無い（書いても読まない）。書く method は無い。

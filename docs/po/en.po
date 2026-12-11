@@ -1894,15 +1894,16 @@ msgstr ""
 msgid ""
 "送り手は、命令からは書かない。`api` で `sessionIssuer`・`sessionRef` を書く"
 "と、castlist に登録の無い送り手なら 400 `ValidationException`（`fieldList` "
-"に `/sessionRef`。古い名 `actorIssuer`・`actorRef` で書いたら `/actorRef`）"
-"で code 1。出力の送り手は `session` と、古い名 `actor` の両方（2.0.0 で "
-"`actor` を落とす）。"
+"に `/sessionRef`）で code 1。古い名 `actorIssuer`・`actorRef` で書くと 400"
+"（`fieldList` に `/actorRef` か `/actorIssuer`）で code 1。出力の送り手は "
+"`session`（古い名 `actor` は 2.0.0 で落とした）。"
 msgstr ""
 "No command writes the sender. If `sessionIssuer` and `sessionRef` are given "
 "through `api` and castlist has no such sender, it exits with code 1 on 400 "
-"`ValidationException` (`/sessionRef` in `fieldList`; `/actorRef` when the "
-"old names `actorIssuer` and `actorRef` were used). The sender in the output "
-"has both `session` and the old name `actor` (`actor` is dropped in 2.0.0)."
+"`ValidationException` (`/sessionRef` in `fieldList`). Using the old names "
+"`actorIssuer` and `actorRef` gives 400 (`/actorRef` or `/actorIssuer` in "
+"`fieldList`) and exits with code 1. The sender in the output has `session` "
+"(the old name `actor` was dropped in 2.0.0)."
 
 #: src/cli.md
 msgid "旗が環境変数より先、環境変数が既定より先。"
@@ -2852,17 +2853,17 @@ msgstr "`sessionIssuer`, `sessionRef`"
 msgid ""
 "送り手の付随する id。両方書くか、両方書かない（片方だけは 400）。"
 "`sessionIssuer` は英小文字・数字・`-`・`.` で 1〜64 字、`sessionRef` の形は "
-"`ai.common#ActorRef`（castlist と同じ。`種類:値` で、値は制御字の無い 1〜256 "
-"字。空白や `/` も通る）。castlist に聞く所は下の「送り手」。古い名 "
-"`actorIssuer`・`actorRef` も受ける（下の「送り手の古い名」）"
+"`ai.common#SessionRef`（castlist と同じ。`種類:値` で、値は制御字の無い 1〜"
+"256 字。空白や `/` も通る）。castlist に聞く所は下の「送り手」。古い名 "
+"`actorIssuer`・`actorRef` は 400（下の「送り手の古い名」）"
 msgstr ""
 "The sender's attached id. Give both or neither (only one is 400). "
 "`sessionIssuer` is 1 to 64 lowercase letters, digits, `-`, and `.`; "
-"`sessionRef` has the shape `ai.common#ActorRef` (same as castlist: "
+"`sessionRef` has the shape `ai.common#SessionRef` (same as castlist: "
 "`kind:value`, where the value is 1 to 256 characters without control "
 "characters; spaces and `/` pass). How castlist is asked is under \"Senders\" "
-"below. The old names `actorIssuer` and `actorRef` are also accepted (\"Old "
-"sender names\" below)"
+"below. The old names `actorIssuer` and `actorRef` are 400 (\"Old sender "
+"names\" below)"
 
 #: src/api.md
 msgid "本文"
@@ -2910,12 +2911,14 @@ msgstr ""
 
 #: src/api.md
 msgid ""
-"検査の順: 引数の形（400）→ 付随する id の組（400）→ castlist（400・503）→ DB"
-"（409・503）。前で断れば、後は見ない（castlist に聞かない・何も残さない）。"
+"検査の順: 引数の形（400）→ 送り手の古い名（400）→ 付随する id の組（400）→ "
+"castlist（400・503）→ DB（409・503）。前で断れば、後は見ない（castlist に聞か"
+"ない・何も残さない）。"
 msgstr ""
-"Order of checks: parameter shapes (400) → the attached id pair (400) → "
-"castlist (400, 503) → DB (409, 503). A refusal at an earlier step skips the "
-"later ones (castlist is not asked and nothing is stored)."
+"Order of checks: parameter shapes (400) → old sender names (400) → the "
+"attached id pair (400) → castlist (400, 503) → DB (409, 503). A refusal at "
+"an earlier step skips the later ones (castlist is not asked and nothing is "
+"stored)."
 
 #: src/api.md
 msgid ""
@@ -3039,18 +3042,18 @@ msgstr ""
 msgid ""
 "答えの見方: 聞いた `ref` の答えが無い・`asOf` が無い（生成した client は、答"
 "えに無い `@required` の欄を既定の値で埋めるので、1970 年の初めの時刻は無い物"
-"とする）・セッションの `id` が `ai.common#ActorId` の形でない（答えに入れて返"
-"す）・`kind` が `ai`・`human` でない・`name` が 1〜128 字でないか制御字を持"
+"とする）・セッションの `id` が `ai.common#SessionId` の形でない（答えに入れて"
+"返す）・`kind` が `ai`・`human` でない・`name` が 1〜128 字でないか制御字を持"
 "つ、のどれかなら読めない答えとする。答えの大きさの上限は持たず、1 秒の時間切"
 "れに任せる。"
 msgstr ""
 "Checking the answer: it is treated as unreadable if there is no result for "
 "the asked `ref`, `asOf` is missing (the generated client fills missing "
 "`@required` fields with default values, so the start of 1970 is treated as "
-"missing), the session's `id` is not in the `ai.common#ActorId` shape (it is "
-"returned in the answer), `kind` is not `ai` or `human`, or `name` is not 1 "
-"to 128 characters or has control characters. There is no limit on the answer "
-"size; the 1-second timeout bounds it instead."
+"missing), the session's `id` is not in the `ai.common#SessionId` shape (it "
+"is returned in the answer), `kind` is not `ai` or `human`, or `name` is not "
+"1 to 128 characters or has control characters. There is no limit on the "
+"answer size; the 1-second timeout bounds it instead."
 
 #: src/api.md
 msgid "castlist の答え"
@@ -3071,11 +3074,10 @@ msgstr "Knows the sender"
 #: src/api.md
 msgid ""
 "201。`sender` に `issuer`・`ref`・`session`（`id`・`name`・`kind`）・"
-"`resolvedAt`（答えの `asOf`）。古い名 `actor` にも同じ物を載せる"
+"`resolvedAt`（答えの `asOf`）"
 msgstr ""
 "201. `sender` has `issuer`, `ref`, `session` (`id`, `name`, `kind`), and "
-"`resolvedAt` (the answer's `asOf`). The same object is also given under the "
-"old name `actor`"
+"`resolvedAt` (the answer's `asOf`)"
 
 #: src/api.md
 msgid "ページと、送り手の行（答えた時刻は残す字の 24 字）"
@@ -3089,12 +3091,10 @@ msgstr "Does not know the sender (no `session`)"
 #: src/api.md
 msgid ""
 "400 `ValidationException`（`message` は、日本語なら「castlist に登録の無い送"
-"り手（…）」。`fieldList` の path は、要求が使った名（`/sessionRef`。古い名で"
-"来たら `/actorRef`））"
+"り手（…）」。`fieldList` の path は `/sessionRef`）"
 msgstr ""
 "400 `ValidationException` (`message` says the sender is not registered in "
-"castlist, in the request's language; the `fieldList` path is the name the "
-"request used: `/sessionRef`, or `/actorRef` for the old names)"
+"castlist, in the request's language; the `fieldList` path is `/sessionRef`)"
 
 #: src/api.md
 msgid "何も残さない"
@@ -3139,13 +3139,13 @@ msgstr "The page and a sender row with empty answer columns"
 
 #: src/api.md
 msgid ""
-"呼び手は、`fieldList` に `/sessionRef`（古い名なら `/actorRef`）のある 400 を"
-"「castlist に登録が無い送り手（session が castlist に登録されてから打ち直"
-"す）」と見分ける。503 は、少し待ってから送り直す。"
+"呼び手は、`fieldList` に `/sessionRef` のある 400 を「castlist に登録が無い送"
+"り手（session が castlist に登録されてから打ち直す）」と見分ける。503 は、少"
+"し待ってから送り直す。"
 msgstr ""
-"Callers tell a 400 with `/sessionRef` (or `/actorRef` for the old names) in "
-"`fieldList` apart as \"a sender not registered in castlist (resend once the "
-"session is registered in castlist)\". On a 503, wait a little and resend."
+"Callers tell a 400 with `/sessionRef` in `fieldList` apart as \"a sender not "
+"registered in castlist (resend once the session is registered in castlist)"
+"\". On a 503, wait a little and resend."
 
 #: src/api.md
 msgid ""
@@ -3169,17 +3169,16 @@ msgstr ""
 
 #: src/api.md
 msgid ""
-"`sender` は `ai.artifactshelf#Sender`（`session` と古い名 `actor` は "
-"castlist と同じ `ai.common#ActorSummary`。castlist 4.1.0 の定義を写したら "
-"`SessionSummary` にする）。server の骨は、答えにだけ使う形の決まり"
-"（`ActorSummary` の `id`・`kind` の `@pattern`）にも使わない検査の関数を作る"
-"ので、`ci/gen.sh` が骨の `lib.rs` の頭に `#![allow(dead_code)]` を足す。"
+"`sender` は `ai.artifactshelf#Sender`（`ref` は castlist と同じ "
+"`ai.common#SessionRef`、`session` は `ai.common#SessionSummary`）。server の"
+"骨は、答えにだけ使う形の決まり（`SessionSummary` の `id`・`kind` の "
+"`@pattern`）にも使わない検査の関数を作るので、`ci/gen.sh` が骨の `lib.rs` の"
+"頭に `#![allow(dead_code)]` を足す。"
 msgstr ""
-"`sender` is `ai.artifactshelf#Sender` (`session` and the old name `actor` "
-"are `ai.common#ActorSummary`, the same as castlist; this becomes "
-"`SessionSummary` once the castlist 4.1.0 model is copied). The server "
+"`sender` is `ai.artifactshelf#Sender` (`ref` is `ai.common#SessionRef` and "
+"`session` is `ai.common#SessionSummary`, the same as castlist). The server "
 "skeleton generates unused validation functions even for constraints used "
-"only in responses (the `@pattern` of `ActorSummary`'s `id` and `kind`), so "
+"only in responses (the `@pattern` of `SessionSummary`'s `id` and `kind`), so "
 "`ci/gen.sh` adds `#![allow(dead_code)]` at the top of the skeleton's "
 "`lib.rs`."
 
@@ -3189,15 +3188,13 @@ msgstr "Old sender names"
 
 #: src/api.md
 msgid ""
-"1.1.0 で、送り手の名を「アクター」から「セッション」に替えた（castlist 4.1.0 "
-"と同じ。t-2gjz）。1.1.0 は、古い名と新しい名の両方を受ける。古い名は 2.0.0 で"
-"断る（置く時の `actorIssuer`・`actorRef` は 400、一覧の絞りの `actor` は読ま"
-"ない）。"
+"1.1.0 で、送り手の名を「アクター」から「セッション」に替えた（castlist "
+"4.1.0・pagetray 3.1.0 と同じ。t-2gjz）。1.1.0 は古い名と新しい名の両方を受け"
+"た。2.0.0 は古い名を断る（pagetray 4.0.0 と同じ）。"
 msgstr ""
 "In 1.1.0 the sender names changed from \"actor\" to \"session\" (the same as "
-"castlist 4.1.0; t-2gjz). 1.1.0 accepts both the old and the new names. The "
-"old names are refused in 2.0.0 (`actorIssuer` and `actorRef` when putting "
-"are 400, and the list filter `actor` is not read)."
+"castlist 4.1.0 and pagetray 3.1.0; t-2gjz). 1.1.0 accepted both the old and "
+"the new names. 2.0.0 refuses the old names (the same as pagetray 4.0.0)."
 
 #: src/api.md
 msgid "古い名"
@@ -3212,17 +3209,24 @@ msgid "1.1.0"
 msgstr "1.1.0"
 
 #: src/api.md
+msgid "2.0.0"
+msgstr "2.0.0"
+
+#: src/api.md
 msgid "引数 `actorIssuer`・`actorRef`（`CreatePage`・`CreateFile`）"
 msgstr "Parameters `actorIssuer`, `actorRef` (`CreatePage`, `CreateFile`)"
 
 #: src/api.md
+msgid "両方受けた"
+msgstr "Both accepted"
+
+#: src/api.md
 msgid ""
-"両方受ける。両方書いて値が違えば 400 `ValidationException`。片方の組だけ（例"
-"えば `sessionIssuer` と `actorRef`）も 400"
+"古い名が 1 つでもあれば（新しい名と同じ値でも）400 `ValidationException`"
+"（下）"
 msgstr ""
-"Both are accepted. If both are given with different values, 400 "
-"`ValidationException`. A pair split across the names (for example "
-"`sessionIssuer` with `actorRef`) is also 400"
+"400 `ValidationException` if any old name is present, even with the same "
+"value as the new name (below)"
 
 #: src/api.md
 msgid "引数 `actor`（`ListPages`・`ListFiles`）"
@@ -3233,45 +3237,91 @@ msgid "`session`"
 msgstr "`session`"
 
 #: src/api.md
-msgid "両方受ける。両方書いて値が違えば 400"
-msgstr "Both are accepted. If both are given with different values, 400"
+msgid ""
+"あれば（`session` と並べても、同じ値でも）400 `ValidationException`（下）"
+msgstr ""
+"400 `ValidationException` if present, even alongside `session` or with the "
+"same value (below)"
 
 #: src/api.md
-msgid "答えの `sender.actor`"
-msgstr "`sender.actor` in answers"
+msgid "答えと新着の知らせの `sender.actor`"
+msgstr "`sender.actor` in answers and new-item notifications"
 
 #: src/api.md
 msgid "`sender.session`"
 msgstr "`sender.session`"
 
 #: src/api.md
-msgid "両方載せる（同じ物）。CLI の出力（`--json`）も同じ"
+msgid "両方載せた（同じ物）。CLI の出力（`--json`）も同じ"
 msgstr ""
-"Both are given (the same object). The CLI output (`--json`) does the same"
+"Both were given (the same object). The CLI output (`--json`) did the same"
+
+#: src/api.md
+msgid "`session` だけ。CLI の出力も同じ"
+msgstr "Only `session`. The CLI output is the same"
+
+#: src/api.md
+msgid "DB の列 `senders.actor_*`・索引 `senders_actor`"
+msgstr "DB columns `senders.actor_*` and index `senders_actor`"
+
+#: src/api.md
+msgid "`session_*`・`senders_session`"
+msgstr "`session_*`, `senders_session`"
+
+#: src/api.md
+msgid "替えない"
+msgstr "Unchanged"
+
+#: src/api.md
+msgid "移行 `0004_rename_session.sql` で替える（[DB](db.md) の `senders`）"
+msgstr ""
+"Renamed by migration `0004_rename_session.sql` (`senders` in [DB](db.md))"
 
 #: src/api.md
 msgid ""
-"古い名で来た要求は、`logs/server.log` に `legacy-sender-query` の warn の行"
-"を 1 行書き（`operation=<操作の名> issuer=<送り手の issuer か ->`。ref と id "
-"の値は書かない）、`/healthz` の `legacySenderQueries` を 1 足す（起きてからの"
-"数。server.log は回るので、数は `/healthz` で見る）。2.0.0 を出す前に、これ"
-"が 0 のままなのを見る。"
+"古い名の断り: 何も置かず、castlist にも聞かない。`message` は、日本語なら「古"
+"い名 actorIssuer・actorRef は、2.0.0 から受けない。sessionIssuer と "
+"sessionRef を使う」。`fieldList` の path は古い名（`actorRef` があれば `/"
+"actorRef`、無ければ `/actorIssuer`）。一覧の絞りの `actor` は、`message` が"
+"「古い名 actor は、2.0.0 から受けない。session を使う」、`fieldList` の path "
+"は `/actor`（黙って読み捨てると、古い呼び手が絞れたと思ってみなの行を読むので"
+"断る。castlist 5.0.0 と同じ）。"
 msgstr ""
-"A request that uses an old name writes one `legacy-sender-query` warn line "
-"to `logs/server.log` (`operation=<operation name> issuer=<sender issuer or "
-"->`; the ref and id values are not written) and adds 1 to "
-"`legacySenderQueries` in `/healthz` (the count since start; server.log "
-"rotates, so read the count from `/healthz`). Before releasing 2.0.0, check "
-"that it stays at 0."
+"Refusing old names: nothing is put and castlist is not asked. In Japanese, "
+"`message` says that the old names actorIssuer and actorRef are refused from "
+"2.0.0 and that sessionIssuer and sessionRef should be used. The `fieldList` "
+"path is the old name (`/actorRef` if `actorRef` is present, otherwise `/"
+"actorIssuer`). For the list filter `actor`, `message` says that the old name "
+"actor is refused from 2.0.0 and that session should be used, and the "
+"`fieldList` path is `/actor` (it is refused rather than silently ignored, "
+"because an old caller would otherwise read every row believing it was "
+"filtered; the same as castlist 5.0.0)."
 
 #: src/api.md
 msgid ""
-"定義（`model/model/artifact-shelf.smithy`）では、古い名に `@deprecated` を付"
-"けた。生成した client で古い名を使う所は、`-D warnings` の lint で見える。"
+"断った要求は、`logs/server.log` に `legacy-sender-query` の warn の行を 1 行"
+"書き（`operation=<CreatePage・CreateFile・ListPages・ListFiles> issuer=<送り"
+"手の issuer か ->`。一覧の絞りは `-`。ref と id の値は書かない）、`/healthz` "
+"の `legacySenderQueries` を 1 足す（起きてからの数。server.log は回るので、数"
+"は `/healthz` で見る）。呼ぶ側に古い名が残っていないかを、この数で見る。"
 msgstr ""
-"In the model (`model/model/artifact-shelf.smithy`) the old names carry "
-"`@deprecated`. Code that uses an old name through the generated client shows "
-"up in the `-D warnings` lint."
+"A refused request writes one `legacy-sender-query` warn line to `logs/"
+"server.log` (`operation=<CreatePage, CreateFile, ListPages, or ListFiles> "
+"issuer=<sender issuer or ->`; `-` for the list filter; the ref and id values "
+"are not written) and adds 1 to `legacySenderQueries` in `/healthz` (the "
+"count since start; server.log rotates, so read the count from `/healthz`). "
+"Use this count to see whether callers still use the old names."
+
+#: src/api.md
+msgid ""
+"定義（`model/model/artifact-shelf.smithy`）には、断るために古い名の引数（置く"
+"要求の `actorIssuer`・`actorRef`、一覧の絞りの `actor`）を `@deprecated` のま"
+"ま残した（形を持たないと、生成した層が知らない引数として読み捨てる）。"
+msgstr ""
+"The model (`model/model/artifact-shelf.smithy`) keeps the old parameters "
+"(`actorIssuer` and `actorRef` when putting, and the list filter `actor`) "
+"with `@deprecated` so that they can be refused (without a shape, the "
+"generated layer would drop them as unknown parameters)."
 
 #: src/api.md
 msgid "ページの記録"
@@ -3301,13 +3351,11 @@ msgstr ""
 
 #: src/api.md
 msgid ""
-"送り手は、castlist の答えがあれば `session`（古い名 `actor` にも同じ物）と "
-"`resolvedAt` も。castlist の無い artifact-shelf が置いたページは `issuer`・"
-"`ref` だけ。"
+"送り手は、castlist の答えがあれば `session` と `resolvedAt` も。castlist の無"
+"い artifact-shelf が置いたページは `issuer`・`ref` だけ。"
 msgstr ""
-"The sender also has `session` (the same object under the old name `actor` "
-"too) and `resolvedAt` when castlist answered. A page put by an artifact-"
-"shelf without castlist has only `issuer` and `ref`."
+"The sender also has `session` and `resolvedAt` when castlist answered. A "
+"page put by an artifact-shelf without castlist has only `issuer` and `ref`."
 
 #: src/api.md
 msgid ""
@@ -3379,13 +3427,13 @@ msgstr "`approve`, `concerns`, `reject`, `not-assessed`"
 
 #: src/api.md
 msgid ""
-"送り手の castlist のセッションの id（`ai.common#ActorId` の形）。castlist の"
-"答えの無い送り手のページには当たらない。古い名 `actor` も受ける（下の「送り手"
+"送り手の castlist のセッションの id（`ai.common#SessionId` の形）。castlist "
+"の答えの無い送り手のページには当たらない。古い名 `actor` は 400（上の「送り手"
 "の古い名」）"
 msgstr ""
-"The castlist session id of the sender (the shape of `ai.common#ActorId`). "
+"The castlist session id of the sender (the shape of `ai.common#SessionId`). "
 "Pages whose sender has no castlist answer do not match. The old name `actor` "
-"is also accepted (\"Old sender names\" below)"
+"is 400 (\"Old sender names\" above)"
 
 #: src/api.md
 msgid "`sort`"
@@ -4194,10 +4242,10 @@ msgstr ""
 #: src/api.md
 msgid ""
 "送り手の castlist のセッションの id。castlist の答えの無い送り手の file には"
-"当たらない。古い名 `actor` も受ける"
+"当たらない。古い名 `actor` は 400"
 msgstr ""
 "The castlist session id of the sender. Files whose sender has no castlist "
-"answer do not match. The old name `actor` is also accepted"
+"answer do not match. The old name `actor` is 400"
 
 #: src/api.md
 msgid "`sort`・`maxResults`・`nextToken`"
@@ -7268,39 +7316,39 @@ msgstr "`senders` — senders"
 #: src/db.md
 msgid ""
 "ページか file を置いた時の送り手 1 つが 1 行（pagetray 0.6.0 から）。置く時"
-"に、呼ぶ側が付随する id（`actor_issuer`・`actor_ref`）を書けば、置くたびに 1 "
-"行足す。置き場に castlist の URL（[動かす](run.md) の表の「設定」）があれば、"
-"その時に castlist に聞いた答え（セッションの id・名・種類）も残す。"
+"に、呼ぶ側が付随する id（`session_issuer`・`session_ref`）を書けば、置くたび"
+"に 1 行足す。置き場に castlist の URL（[動かす](run.md) の表の「設定」）があ"
+"れば、その時に castlist に聞いた答え（セッションの id・名・種類）も残す。"
 msgstr ""
 "One row per sender of a put page or file (since pagetray 0.6.0). When the "
-"caller writes an attached id (`actor_issuer`, `actor_ref`) at put time, one "
-"row is added for each put. If the store has a castlist URL (\"Settings\" in "
-"the table in [Running](run.md)), the answer castlist gave at that time (the "
-"session's id, name, and kind) is recorded too."
+"caller writes an attached id (`session_issuer`, `session_ref`) at put time, "
+"one row is added for each put. If the store has a castlist URL (\"Settings\" "
+"in the table in [Running](run.md)), the answer castlist gave at that time "
+"(the session's id, name, and kind) is recorded too."
 
 #: src/db.md
 msgid "行の番号。`pages.sender_id`・`files.sender_id` が指す"
 msgstr "Row number. Referenced by `pages.sender_id` and `files.sender_id`"
 
 #: src/db.md
-msgid "`actor_issuer`"
-msgstr "`actor_issuer`"
+msgid "`session_issuer`"
+msgstr "`session_issuer`"
 
 #: src/db.md
 msgid "付随する id を出した物（`tpm` など）"
 msgstr "What issued the attached id (such as `tpm`)"
 
 #: src/db.md
-msgid "`actor_ref`"
-msgstr "`actor_ref`"
+msgid "`session_ref`"
+msgstr "`session_ref`"
 
 #: src/db.md
 msgid "付随する id（`<種類>:<値>`。`claude.session:…` など）"
 msgstr "The attached id (`<type>:<value>`, such as `claude.session:…`)"
 
 #: src/db.md
-msgid "`actor_id`"
-msgstr "`actor_id`"
+msgid "`session_id`"
+msgstr "`session_id`"
 
 #: src/db.md
 msgid ""
@@ -7311,8 +7359,8 @@ msgstr ""
 "no castlist URL)"
 
 #: src/db.md
-msgid "`actor_name`"
-msgstr "`actor_name`"
+msgid "`session_name`"
+msgstr "`session_name`"
 
 #: src/db.md
 msgid "castlist のセッションの名（その時の物）。聞かなかった時は空"
@@ -7321,8 +7369,8 @@ msgstr ""
 "asked"
 
 #: src/db.md
-msgid "`actor_kind`"
-msgstr "`actor_kind`"
+msgid "`session_kind`"
+msgstr "`session_kind`"
 
 #: src/db.md
 msgid "castlist のセッションの種類（`ai`・`human`）。聞かなかった時は空"
@@ -7344,8 +7392,8 @@ msgid "行を足した時刻"
 msgstr "Time the row was added"
 
 #: src/db.md
-msgid "索引: `senders_actor` `(actor_id)`"
-msgstr "Index: `senders_actor` `(actor_id)`"
+msgid "索引: `senders_session` `(session_id)`"
+msgstr "Index: `senders_session` `(session_id)`"
 
 #: src/db.md
 msgid ""
@@ -7370,20 +7418,39 @@ msgstr ""
 
 #: src/db.md
 msgid ""
-"**聞けた・聞かなかった**: `actor_id`・`actor_name`・`actor_kind`・"
+"**列の名（2.0.0）**: 1.x までの列の名は `actor_issuer`・`actor_ref`・"
+"`actor_id`・`actor_name`・`actor_kind`、索引は `senders_actor`。2.0.0 の移行 "
+"`0004_rename_session.sql` が、行の中身を替えずに `session_*` に替え、索引を "
+"`senders_session` に作り直した（trigger は列を名指さないので、そのまま。"
+"`pages.sender_id`・`files.sender_id` の外のキーも替わらない）。当てた後の DB "
+"は、1.x の image では開かない（1.x の server は、自分の知らない移行 4 を当て"
+"た DB を断る）。"
+msgstr ""
+"**Column names (2.0.0)**: up to 1.x the columns were `actor_issuer`, "
+"`actor_ref`, `actor_id`, `actor_name`, and `actor_kind`, and the index was "
+"`senders_actor`. The 2.0.0 migration `0004_rename_session.sql` renamed them "
+"to `session_*` without changing the row contents, and rebuilt the index as "
+"`senders_session` (the triggers do not name columns, so they stay as they "
+"are; the foreign keys `pages.sender_id` and `files.sender_id` do not change "
+"either). A migrated DB cannot be opened by a 1.x image (a 1.x server refuses "
+"a DB with migration 4, which it does not know)."
+
+#: src/db.md
+msgid ""
+"**聞けた・聞かなかった**: `session_id`・`session_name`・`session_kind`・"
 "`resolved_at` が空の行は、castlist に聞かなかった送り手（「未確認」）。"
 "castlist に聞けなかった時・castlist が知らない送り手の時は、ページも file も"
 "送り手の行も、何も残さない（[API の仕様](api.md) の「送り手」）。"
 msgstr ""
-"**Asked or not asked**: a row whose `actor_id`, `actor_name`, `actor_kind`, "
-"and `resolved_at` are null is a sender for which castlist was not asked "
-"(\"unconfirmed\"). When castlist could not be asked, or castlist does not "
-"know the sender, nothing is kept: no page, no file, and no sender row "
-"(\"Senders\" in the [API specification](api.md))."
+"**Asked or not asked**: a row whose `session_id`, `session_name`, "
+"`session_kind`, and `resolved_at` are null is a sender for which castlist "
+"was not asked (\"unconfirmed\"). When castlist could not be asked, or "
+"castlist does not know the sender, nothing is kept: no page, no file, and no "
+"sender row (\"Senders\" in the [API specification](api.md))."
 
 #: src/db.md
-msgid "`actor_id` に外部キーは無い（セッションは castlist の DB にある）。"
-msgstr "`actor_id` has no foreign key (sessions live in castlist's DB)."
+msgid "`session_id` に外部キーは無い（セッションは castlist の DB にある）。"
+msgstr "`session_id` has no foreign key (sessions live in castlist's DB)."
 
 #: src/db.md
 msgid "`page_targets` — 見た物"
@@ -7802,9 +7869,8 @@ msgstr ""
 "Code session, or the Product Manager)"
 
 #: src/glossary.md
-msgid "「アクター」（前の名。古い名 `actor` は 2.0.0 まで受ける）"
-msgstr ""
-"\"Actor\" (the former name; the old name `actor` is accepted until 2.0.0)"
+msgid "「アクター」（前の名。古い名 `actor` は 2.0.0 で落とした）"
+msgstr "\"Actor\" (the former name; the old name `actor` was dropped in 2.0.0)"
 
 #: src/glossary.md
 msgid "付随する id（attached id）"
@@ -7812,11 +7878,11 @@ msgstr "attached id"
 
 #: src/glossary.md
 msgid ""
-"`sessionIssuer`・`sessionRef`（DB の列は `actor_issuer`・`actor_ref`。2.0.0 "
-"で `session_*`）"
+"`sessionIssuer`・`sessionRef`（DB の列は `session_issuer`・`session_ref`。"
+"1.x までは `actor_*`）"
 msgstr ""
-"`sessionIssuer`, `sessionRef` (the DB columns are `actor_issuer`, "
-"`actor_ref`; `session_*` in 2.0.0)"
+"`sessionIssuer`, `sessionRef` (the DB columns are `session_issuer`, "
+"`session_ref`; `actor_*` up to 1.x)"
 
 #: src/glossary.md
 msgid ""

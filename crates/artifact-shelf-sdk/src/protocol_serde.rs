@@ -103,4 +103,4 @@ pub(crate) mod shape_sender;
 
 pub(crate) mod shape_validation_exception_field;
 
-pub(crate) mod shape_actor_summary;
+pub(crate) mod shape_session_summary;

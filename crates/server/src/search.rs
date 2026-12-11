@@ -152,7 +152,7 @@ impl PageQuery {
             };
         }
         if let Some(session) = &self.session {
-            q.push(" and p.sender_id in (select id from senders where actor_id = ")
+            q.push(" and p.sender_id in (select id from senders where session_id = ")
                 .push_bind(session.clone())
                 .push(")");
         }
@@ -182,7 +182,7 @@ impl FileQuery {
                 .push(")) > 0");
         }
         if let Some(session) = &self.session {
-            q.push(" and f.sender_id in (select id from senders where actor_id = ")
+            q.push(" and f.sender_id in (select id from senders where session_id = ")
                 .push_bind(session.clone())
                 .push(")");
         }

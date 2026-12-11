@@ -129,13 +129,13 @@ impl Castlist {
     pub async fn resolve(
         &self,
         issuer: &str,
-        actor_ref: &str,
+        session_ref: &str,
     ) -> Result<Option<Answer>, Unreachable> {
         let output = self
             .client
             .resolve_sessions()
             .issuer(issuer)
-            .refs(actor_ref)
+            .refs(session_ref)
             .customize()
             .mutate_request(|request| {
                 request.headers_mut().insert("host", "127.0.0.1");
@@ -161,7 +161,7 @@ impl Castlist {
         let found = output
             .results()
             .iter()
-            .find(|r| r.r#ref() == actor_ref)
+            .find(|r| r.r#ref() == session_ref)
             .ok_or(Unreachable::Missing)?;
         let as_of = as_of(output.as_of()).ok_or_else(unreadable)?;
         let Some(session) = found.session() else {
@@ -197,7 +197,7 @@ fn as_of(t: &aws_smithy_types::DateTime) -> Option<String> {
         .map(crate::db::stamp)
 }
 
-/// castlist のセッションの id の形（`ai.common#ActorId`: 小文字の 16 進の UUID の字）。答えに入れて返すので見る。
+/// castlist のセッションの id の形（`ai.common#SessionId`: 小文字の 16 進の UUID の字）。答えに入れて返すので見る。
 pub(crate) fn is_session_id(s: &str) -> bool {
     let groups: Vec<&str> = s.split('-').collect();
     groups.len() == 5
@@ -231,7 +231,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn actor_ids_are_lowercase_uuids() {
+    fn session_ids_are_lowercase_uuids() {
         assert!(is_session_id("019a0000-0000-7000-8000-00000000000a"));
         for ng in [
             "",

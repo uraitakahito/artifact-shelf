@@ -2202,15 +2202,15 @@ impl<Body, L, HttpPl, ModelPl> ArtifactShelfBuilder<Body, L, HttpPl, ModelPl> {
             crate::model::Workspace::compile_regex();
             crate::model::PageNumber::compile_regex();
             crate::model::Issuer::compile_regex();
-            crate::model::ActorRef::compile_regex();
+            crate::model::SessionRef::compile_regex();
             crate::model::ReplyState::compile_regex();
             crate::model::Party::compile_regex();
             crate::model::Verdict::compile_regex();
-            crate::model::ActorId::compile_regex();
             crate::model::PageSort::compile_regex();
+            crate::model::SessionId::compile_regex();
             crate::model::FileName::compile_regex();
             crate::model::FileStem::compile_regex();
-            crate::model::ActorKind::compile_regex();
+            crate::model::SessionKind::compile_regex();
 
             ::aws_smithy_http_server::protocol::rest::router::RestRouter::from_iter([
                 (

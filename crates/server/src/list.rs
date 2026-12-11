@@ -47,9 +47,7 @@ pub async fn list_pages(
 
 /// 引数を探す条件にする。
 fn query(input: ListPagesInput, legacy: &Legacy) -> Result<PageQuery, ListPagesError> {
-    #[allow(deprecated)]
-    let actor = input.actor;
-    let session = legacy::filter(OPERATION, legacy, input.session, actor).map_err(invalid)?;
+    legacy::filter(OPERATION, legacy, old_filter(&input))?;
     // 形（waiting・answered と pm・review・tpm）は定義が見てある。
     let reply = input.reply.as_deref().and_then(Reply::parse);
     let on = input.on.as_deref().and_then(Party::parse);
@@ -75,7 +73,7 @@ fn query(input: ListPagesInput, legacy: &Legacy) -> Result<PageQuery, ListPagesE
         q: input.q,
         reply,
         verdict: input.verdict,
-        session,
+        session: input.session,
         oldest,
         after,
         // 1〜1000 は定義が見てある。
@@ -141,4 +139,10 @@ pub async fn list_reviews(
         })
         .collect();
     Ok(artifact_shelf_sdk::output::ListReviewsOutput { reviews })
+}
+
+/// 一覧の絞りの古い名（生成した層では deprecated。2.0.0 から、あれば断る）。
+#[allow(deprecated)]
+fn old_filter(input: &ListPagesInput) -> Option<&String> {
+    input.actor.as_ref()
 }

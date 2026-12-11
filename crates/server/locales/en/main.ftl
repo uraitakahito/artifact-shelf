@@ -25,9 +25,9 @@ project-reserved = project cannot be ., .. or api
 project-dots = project cannot be . or ..
 key-dots = key cannot be . or ..
 n-positive = n must be a number 1 or greater
-session-pair = Give both sessionIssuer and sessionRef (the sender), or neither (the same for the old names actorIssuer and actorRef)
-session-mismatch = sessionIssuer and sessionRef differ from the old names actorIssuer and actorRef. Give only sessionIssuer and sessionRef
-session-filter-mismatch = session differs from the old name actor. Give only session
+session-pair = Give both sessionIssuer and sessionRef (the sender), or neither
+session-legacy = The old names actorIssuer and actorRef are refused from 2.0.0. Use sessionIssuer and sessionRef
+session-filter-legacy = The old name actor is refused from 2.0.0. Use session
 time-milliseconds = { $name } must not be finer than milliseconds
 time-range = { $name } must be a time between year 0001 and year 9999
 
