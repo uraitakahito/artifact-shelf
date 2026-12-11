@@ -204,10 +204,18 @@ fn chunked(bytes: Vec<u8>, parts: usize) -> Body {
 /// 本文の上限は 16 MiB（ページも file も。0.8.x の server と同じ）。超えれば、守りの層が 413 `PayloadTooLarge`
 /// （restJson1 の形）で断り、何も置かない。`Content-Length` の付いた要求も、大きさを言わずに流す要求も同じ。
 /// ちょうど 16 MiB は通る。
+///
+/// 時間切れは長くして起こす（見るのは大きさの上限で、時間切れは上の 2 つの試験が見る）。debug の build で 16 MiB の
+/// ページを置くと、全文の索引（trigram）に入れるだけで 1 秒ほどかかり、機械が混んでいると既定の
+/// [`artifact_shelf_server::REQUEST_TIMEOUT`]（5 秒）を越えて 503 になる（t-qmys。台帳 #1353）。
 #[tokio::test]
 async fn a_body_over_16_mib_is_too_large_for_pages_and_files() {
     assert_eq!(artifact_shelf_server::MAX_BODY, 16 * 1024 * 1024);
-    let app = App::start().await;
+    let app = App::start_with(artifact_shelf_server::Config {
+        timeout: Duration::from_secs(120),
+        ..Default::default()
+    })
+    .await;
     let page = |len: usize| vec![b'a'; len];
     let file = |len: usize| {
         let mut bytes = common::PNG.to_vec();
