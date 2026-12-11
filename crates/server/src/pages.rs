@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use artifact_shelf_sdk::error::CreatePageError;
 use artifact_shelf_sdk::input::CreatePageInput;
-use artifact_shelf_sdk::model::{ActorSummary, Page, Sender};
+use artifact_shelf_sdk::model::{Page, Sender, SessionSummary};
 use artifact_shelf_sdk::output::CreatePageOutput;
 use artifact_shelf_sdk::server::request::extension::Extension;
 use axum::extract::{Path, State};
@@ -67,34 +67,37 @@ pub(crate) fn parse_page_path(path: &str) -> Option<(&str, &str, &str, i64)> {
 pub(crate) struct Checked {
     pub n: Option<i64>,
     pub created_at: Option<String>,
-    /// 送り手の付随する id（出した物・参照・要求が使った名）。
+    /// 送り手の付随する id（出した物・参照）。
     pub sender: Option<SenderQuery>,
 }
 
 /// 置く引数（ページと file に共通の物）の、定義の形では言えない決まりを見る。合わなければ、その訳。
-/// 空の本文は、生成した層が先に断る（`/body` が無い）。付随する id の形（`Issuer`・`ActorRef`）は、定義が見てある。
-/// 送り手は新しい名（`session`）と古い名（`actor`）の組で受ける（[`legacy::pair`]）。
+/// 空の本文は、生成した層が先に断る（`/body` が無い）。付随する id の形（`Issuer`・`SessionRef`）は、定義が見てある。
+/// 送り手は新しい名（`session`）の組で受け、古い名（`actor`）が 1 つでもあれば断る（[`legacy::pair`]）。
 pub(crate) fn check(
     project: &str,
     key: &str,
     n: Option<&str>,
     created_at: Option<&aws_smithy_types::DateTime>,
-    sender: impl FnOnce() -> Result<Option<SenderQuery>, String>,
-) -> Result<Checked, String> {
+    sender: impl FnOnce() -> Result<Option<SenderQuery>, PutFailure>,
+) -> Result<Checked, PutFailure> {
     if is_dot(project) || project == "api" {
-        return Err(text("project-reserved"));
+        return Err(PutFailure::Invalid(text("project-reserved")));
     }
     if is_dot(key) {
-        return Err(text("key-dots"));
+        return Err(PutFailure::Invalid(text("key-dots")));
     }
     let n = match n {
         None => None,
         // 形（頭に 0 の無い 18 桁まで）は定義が見てある。
-        Some(n) => Some(n.parse::<i64>().map_err(|_| text("n-positive"))?),
+        Some(n) => Some(
+            n.parse::<i64>()
+                .map_err(|_| PutFailure::Invalid(text("n-positive")))?,
+        ),
     };
     let created_at = match created_at {
         None => None,
-        Some(t) => Some(self::created_at(t)?),
+        Some(t) => Some(self::created_at(t).map_err(PutFailure::Invalid)?),
     };
     let sender = sender()?;
     Ok(Checked {
@@ -105,7 +108,7 @@ pub(crate) fn check(
 }
 
 /// 付随する id があれば、足す送り手の行を作る。castlist があれば聞いて答えを入れ（無ければ付随する id だけ）、
-/// castlist に登録の無い送り手は 400（欄の path は要求が使った名）、聞けなければ 503。書く取引を始める前に呼ぶ
+/// castlist に登録の無い送り手は 400（欄の path は `/sessionRef`）、聞けなければ 503。書く取引を始める前に呼ぶ
 /// （待つ間、書く接続を握らない）。
 pub(crate) async fn ask(
     castlist: Option<&Castlist>,
@@ -114,7 +117,6 @@ pub(crate) async fn ask(
     let Some(SenderQuery {
         issuer,
         r#ref: session_ref,
-        name,
     }) = sender
     else {
         return Ok(None);
@@ -125,9 +127,9 @@ pub(crate) async fn ask(
             Ok(Some(answer)) => Some(answer),
             Ok(None) => {
                 // roster が、この文の日本語の字の頭で見分けている（locales/ja/main.ftl の注）。
-                return Err(PutFailure::UnknownSender(
+                return Err(PutFailure::Field(
                     text_with("sender-unregistered", &[("ref", &session_ref)]),
-                    name,
+                    "/sessionRef",
                 ));
             }
             Err(why) => {
@@ -149,7 +151,7 @@ fn sender_output(sender: &NewSender) -> Result<Sender, String> {
     let (session, resolved_at) = match &sender.answer {
         None => (None, None),
         Some(answer) => (
-            Some(ActorSummary {
+            Some(SessionSummary {
                 id: answer.session.id.clone(),
                 name: answer.session.name.clone(),
                 kind: answer.session.kind.clone(),
@@ -184,7 +186,7 @@ fn stamp_of(name: &str, t: &aws_smithy_types::DateTime) -> Result<String, String
         .ok_or_else(|| text_with("time-range", &[("name", &name)]))
 }
 
-/// 送り手の古い名の組（生成した層では deprecated。2.0.0 で断る）。
+/// 送り手の古い名の組（生成した層では deprecated。2.0.0 から、あれば断る）。
 #[allow(deprecated)]
 fn old_sender(input: &CreatePageInput) -> (Option<&String>, Option<&String>) {
     (input.actor_issuer.as_ref(), input.actor_ref.as_ref())
@@ -217,8 +219,7 @@ pub async fn create_page(
                 old_sender(&input),
             )
         },
-    )
-    .map_err(PutFailure::Invalid)?;
+    )?;
     let sender = ask(castlist.as_ref(), sender).await?;
     let workspace = input.workspace.as_deref().unwrap_or("");
     let body = input.body.as_ref();

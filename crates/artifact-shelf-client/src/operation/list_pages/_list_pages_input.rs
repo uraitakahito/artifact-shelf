@@ -21,9 +21,6 @@ pub struct ListPagesInput {
     pub on: ::std::option::Option<::std::string::String>,
     /// レビューの判定。
     pub verdict: ::std::option::Option<::std::string::String>,
-    /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
-    #[deprecated(note = "session を使う", since = "1.1.0")]
-    pub actor: ::std::option::Option<::std::string::String>,
     /// `-createdAt`（新しい順。既定）か `createdAt`（古い順）。同じ時刻は置いた順（新しい順なら後に置いた物が先）。
     pub sort: ::std::option::Option<::std::string::String>,
     /// 1 頁の数（既定 100）。
@@ -70,11 +67,6 @@ impl ListPagesInput {
     pub fn verdict(&self) -> ::std::option::Option<&str> {
         self.verdict.as_deref()
     }
-    /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
-    #[deprecated(note = "session を使う", since = "1.1.0")]
-    pub fn actor(&self) -> ::std::option::Option<&str> {
-        self.actor.as_deref()
-    }
     /// `-createdAt`（新しい順。既定）か `createdAt`（古い順）。同じ時刻は置いた順（新しい順なら後に置いた物が先）。
     pub fn sort(&self) -> ::std::option::Option<&str> {
         self.sort.as_deref()
@@ -114,7 +106,6 @@ pub struct ListPagesInputBuilder {
     pub(crate) reply: ::std::option::Option<::std::string::String>,
     pub(crate) on: ::std::option::Option<::std::string::String>,
     pub(crate) verdict: ::std::option::Option<::std::string::String>,
-    pub(crate) actor: ::std::option::Option<::std::string::String>,
     pub(crate) sort: ::std::option::Option<::std::string::String>,
     pub(crate) max_results: ::std::option::Option<i32>,
     pub(crate) next_token: ::std::option::Option<::std::string::String>,
@@ -247,23 +238,6 @@ impl ListPagesInputBuilder {
     pub fn get_verdict(&self) -> &::std::option::Option<::std::string::String> {
         &self.verdict
     }
-    /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
-    #[deprecated(note = "session を使う", since = "1.1.0")]
-    pub fn actor(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
-        self.actor = ::std::option::Option::Some(input.into());
-        self
-    }
-    /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
-    #[deprecated(note = "session を使う", since = "1.1.0")]
-    pub fn set_actor(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
-        self.actor = input;
-        self
-    }
-    /// 古い名（`session` と同じ。2.0.0 で消す）。`session` と両方あって値が違えば 400。
-    #[deprecated(note = "session を使う", since = "1.1.0")]
-    pub fn get_actor(&self) -> &::std::option::Option<::std::string::String> {
-        &self.actor
-    }
     /// `-createdAt`（新しい順。既定）か `createdAt`（古い順）。同じ時刻は置いた順（新しい順なら後に置いた物が先）。
     pub fn sort(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.sort = ::std::option::Option::Some(input.into());
@@ -337,7 +311,6 @@ impl ListPagesInputBuilder {
             reply: self.reply,
             on: self.on,
             verdict: self.verdict,
-            actor: self.actor,
             sort: self.sort,
             max_results: self.max_results,
             next_token: self.next_token,

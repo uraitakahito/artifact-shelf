@@ -131,18 +131,14 @@ macro_rules! file_record {
 }
 pub(crate) use file_record;
 
-/// 送り手の欄（castlist の答えがあれば `session` と `resolvedAt` も）。castlist の答えは、古い名 `actor` にも同じ物を
-/// 出す（2.0.0 で落とす）。1.0.x の server は `actor` だけを答えるので、`session` が無ければ `actor` を読む。
+/// 送り手の欄（castlist の答えがあれば `session` と `resolvedAt` も）。
 pub fn sender(sender: &Sender) -> Value {
     let mut m = Map::new();
     m.insert("issuer".into(), sender.issuer().into());
     m.insert("ref".into(), sender.r#ref().into());
-    #[allow(deprecated)]
-    let session = sender.session().or(sender.actor());
-    if let Some(session) = session {
+    if let Some(session) = sender.session() {
         let session = json!({"id": session.id(), "name": session.name(), "kind": session.kind()});
-        m.insert("session".into(), session.clone());
-        m.insert("actor".into(), session);
+        m.insert("session".into(), session);
     }
     if let Some(t) = sender.resolved_at() {
         m.insert("resolvedAt".into(), time(t).into());

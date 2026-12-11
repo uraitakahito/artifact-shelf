@@ -8,7 +8,7 @@ pub struct GetHealthOutput {
     pub status: ::std::string::String,
     /// artifact-shelf の版。
     pub version: ::std::string::String,
-    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`・絞りの `actor`）で来た要求の数。
+    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来て、断った要求の数（2.0.0 から断る。1.x では、絞りの `actor` も含めて受けた数）。
     pub legacy_sender_queries: i64,
 }
 impl GetHealthOutput {
@@ -22,7 +22,7 @@ impl GetHealthOutput {
         use std::ops::Deref;
         self.version.deref()
     }
-    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`・絞りの `actor`）で来た要求の数。
+    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来て、断った要求の数（2.0.0 から断る。1.x では、絞りの `actor` も含めて受けた数）。
     pub fn legacy_sender_queries(&self) -> i64 {
         self.legacy_sender_queries
     }
@@ -907,7 +907,7 @@ pub mod get_health_output {
             self.version = Some(input);
             self
         }
-        /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`・絞りの `actor`）で来た要求の数。
+        /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来て、断った要求の数（2.0.0 から断る。1.x では、絞りの `actor` も含めて受けた数）。
         pub fn legacy_sender_queries(mut self, input: i64) -> Self {
             self.legacy_sender_queries = Some(input);
             self

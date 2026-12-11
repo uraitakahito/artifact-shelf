@@ -107,12 +107,12 @@ pub struct PageRow {
     pub resolved_at: Option<String>,
 }
 
-/// [`PageRow`] を読む select（`pages p` と `senders s`。後ろに where を繋ぐ）。senders の列の名は 2.0.0 の 0004 で session_* に替える。
+/// [`PageRow`] を読む select（`pages p` と `senders s`。後ろに where を繋ぐ）。
 pub const PAGE_ROW: &str = "select p.id, p.project, p.key, p.kind, p.n, p.title, p.role, p.workspace, p.created_at,
         length(p.body) as size, p.asked_at, p.answered_at, p.waits_on, p.verdict,
         (select group_concat(t.target, char(10) order by t.rowid) from page_targets t where t.page_id = p.id) as targets,
-        s.actor_issuer as session_issuer, s.actor_ref as session_ref, s.actor_id as session_id,
-        s.actor_name as session_name, s.actor_kind as session_kind, s.resolved_at
+        s.session_issuer, s.session_ref, s.session_id,
+        s.session_name, s.session_kind, s.resolved_at
  from pages p left join senders s on s.id = p.sender_id";
 
 /// 置く file の中身（形・種類・中身は定義と handler が見てある）。
@@ -164,8 +164,8 @@ pub struct FileRow {
 pub const FILE_ROW: &str =
     "select f.id, f.project, f.key, f.name, f.ext, f.n, f.type as content_type, f.size, f.sha256,
         f.role, f.workspace, f.created_at,
-        s.actor_issuer as session_issuer, s.actor_ref as session_ref, s.actor_id as session_id,
-        s.actor_name as session_name, s.actor_kind as session_kind, s.resolved_at
+        s.session_issuer, s.session_ref, s.session_id,
+        s.session_name, s.session_kind, s.resolved_at
  from files f left join senders s on s.id = f.sender_id";
 
 /// 名指した file（project・Key・語・拡張子・番号）。
@@ -357,7 +357,7 @@ pub fn now() -> String {
 async fn add_sender(tx: &mut SqliteConnection, sender: &NewSender) -> Result<i64, sqlx::Error> {
     let answer = sender.answer.as_ref();
     sqlx::query_scalar(
-        "insert into senders(actor_issuer, actor_ref, actor_id, actor_name, actor_kind, resolved_at, created_at)
+        "insert into senders(session_issuer, session_ref, session_id, session_name, session_kind, resolved_at, created_at)
          values(?1, ?2, ?3, ?4, ?5, ?6, ?7)
          returning id",
     )

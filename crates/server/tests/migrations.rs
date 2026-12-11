@@ -29,8 +29,8 @@ const RELEASED: [(&str, &str); 3] = [
         "21681a319afb99f146f7d3798e46b87b5410aabf3e2ad655bfb9245f6b54fd51",
     ),
 ];
-/// 足したが、まだ出していない移行の file。出したら [`RELEASED`] に移す（今は無い）。
-const UNRELEASED: [&str; 0] = [];
+/// 足したが、まだ出していない移行の file。出したら [`RELEASED`] に移す。
+const UNRELEASED: [&str; 1] = ["0004_rename_session.sql"];
 
 fn migrations_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations")
@@ -55,13 +55,86 @@ async fn names(dir: &Path) -> Vec<String> {
     found
 }
 
-/// この server の `0001_init.sql` の checksum（sqlx の SHA-384）の 16 進。
-async fn ours() -> String {
+/// 移行の file の checksum（sqlx の SHA-384）の 16 進。
+async fn checksum(file: &str) -> String {
     hex(&Sha384::digest(
-        tokio::fs::read(migrations_dir().join("0001_init.sql"))
-            .await
-            .unwrap(),
+        tokio::fs::read(migrations_dir().join(file)).await.unwrap(),
     ))
+}
+
+/// この server の `0001_init.sql` の checksum。
+async fn ours() -> String {
+    checksum("0001_init.sql").await
+}
+
+/// 出した版が書いた DB の形を作る: 出した移行の file（[`RELEASED`]）の初めの `upto` 個を当て、当てた印を移行の表に書く
+/// （sqlx が当てた時と同じ版と checksum）。`rows` の SQL で行を置いてから閉じる。
+async fn released_db(tag: &str, upto: usize, rows: &[&str]) -> PathBuf {
+    let path = temp_db(tag);
+    let pool = SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect_with(
+            SqliteConnectOptions::new()
+                .filename(&path)
+                .create_if_missing(true)
+                .foreign_keys(true),
+        )
+        .await
+        .expect("DB を作る");
+    sqlx::query(
+        "create table _sqlx_migrations (version bigint primary key, description text not null, \
+         installed_on timestamp not null default current_timestamp, success boolean not null, \
+         checksum blob not null, execution_time bigint not null)",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    for (i, (file, _)) in RELEASED.iter().take(upto).enumerate() {
+        let sql = tokio::fs::read_to_string(migrations_dir().join(file))
+            .await
+            .unwrap();
+        sqlx::raw_sql(sqlx::AssertSqlSafe(sql))
+            .execute(&pool)
+            .await
+            .unwrap_or_else(|e| panic!("{file}: {e}"));
+        let (version, description) = file.trim_end_matches(".sql").split_once('_').unwrap();
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "insert into _sqlx_migrations (version, description, success, checksum, execution_time) \
+             values ({}, '{description}', true, x'{}', 1)",
+            version.parse::<i64>().unwrap(),
+            checksum(file).await,
+        )))
+        .execute(&pool)
+        .await
+        .unwrap();
+        assert_eq!(i + 1, version.parse::<usize>().unwrap(), "{file}");
+    }
+    for sql in rows {
+        sqlx::query(sqlx::AssertSqlSafe((*sql).to_owned()))
+            .execute(&pool)
+            .await
+            .unwrap_or_else(|e| panic!("{sql}: {e}"));
+    }
+    pool.close().await;
+    path
+}
+
+/// 読むだけの接続で、1 つの値を読む。
+async fn read_scalar<T>(path: &Path, sql: &str) -> T
+where
+    T: for<'r> sqlx::Decode<'r, sqlx::Sqlite> + sqlx::Type<sqlx::Sqlite> + Send + Unpin,
+{
+    let pool = SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect_with(SqliteConnectOptions::new().filename(path).read_only(true))
+        .await
+        .unwrap();
+    let value = sqlx::query_scalar(sqlx::AssertSqlSafe(sql.to_owned()))
+        .fetch_one(&pool)
+        .await
+        .unwrap_or_else(|e| panic!("{sql}: {e}"));
+    pool.close().await;
+    value
 }
 
 /// 移行の表の行（版・名・checksum の 16 進）と表を 1 つ持つ DB を作る。
@@ -138,31 +211,23 @@ async fn released_migrations_stay_byte_for_byte() {
     }
 }
 
-/// pagetray（2.1.x。移行は 0001 と 0002）が書いた DB は、開く時に次の移行（0003。メッセージの記録の表を外す）を当て、
+/// pagetray（2.1.x。移行は 0001 と 0002）が書いた DB は、開く時に次の移行（0003。メッセージの記録の表を外す。続けて 0004）を当て、
 /// ページと送り手の行を保つ（メッセージの記録は pagetray に残す）。
 #[tokio::test]
 async fn a_database_from_pagetray_drops_the_messages_table_and_keeps_its_pages() {
-    let path = temp_db("upgrade");
-    // pagetray 2.1.x の DB の形にする: この server で作り、0003 の印を消して、0002 の表を作り直し、記録を 1 件置く。
-    let db = Db::open(&path).await.expect("この server の DB を作る");
-    sqlx::query("delete from _sqlx_migrations where version = 3")
-        .execute(db.write())
-        .await
-        .unwrap();
-    sqlx::raw_sql(include_str!("../migrations/0002_messages.sql"))
-        .execute(db.write())
-        .await
-        .unwrap();
-    for sql in [
-        "insert into senders(actor_issuer, actor_ref, created_at) values('tpm', 'role:tpm', '2026-11-24T00:00:00.000Z')",
-        "insert into pages(project, key, kind, n, title, role, workspace, created_at, body, sender_id)
-         values('p', 'K-1', 'plan', 1, '計画', 'tpm', '', '2026-11-24T00:00:00.000Z', x'3c703e783c2f703e', 1)",
-        "insert into messages(project, message_id, heading, from_name, to_name, text, sent_at, state, created_at, updated_at, sender_id)
-         values('p', 'm-1', 'request', 'a', 'b', 'x', '2026-11-24T00:00:00.000Z', 'waiting', '2026-11-24T00:00:00.000Z', '2026-11-24T00:00:00.000Z', 1)",
-    ] {
-        sqlx::query(sql).execute(db.write()).await.unwrap();
-    }
-    db.close().await;
+    // pagetray 2.1.x の DB の形にする: 出した 0001 と 0002 を当て、記録を 1 件置く。
+    let path = released_db(
+        "upgrade",
+        2,
+        &[
+            "insert into senders(actor_issuer, actor_ref, created_at) values('tpm', 'role:tpm', '2026-11-24T00:00:00.000Z')",
+            "insert into pages(project, key, kind, n, title, role, workspace, created_at, body, sender_id)
+             values('p', 'K-1', 'plan', 1, '計画', 'tpm', '', '2026-11-24T00:00:00.000Z', x'3c703e783c2f703e', 1)",
+            "insert into messages(project, message_id, heading, from_name, to_name, text, sent_at, state, created_at, updated_at, sender_id)
+             values('p', 'm-1', 'request', 'a', 'b', 'x', '2026-11-24T00:00:00.000Z', 'waiting', '2026-11-24T00:00:00.000Z', '2026-11-24T00:00:00.000Z', 1)",
+        ],
+    )
+    .await;
     let (tables, versions) = contents(&path).await;
     assert!(tables.contains(&"messages".to_owned()), "{tables:?}");
     assert_eq!(versions, [1, 2]);
@@ -171,7 +236,7 @@ async fn a_database_from_pagetray_drops_the_messages_table_and_keeps_its_pages()
     db.close().await;
     let (tables, versions) = contents(&path).await;
     assert!(!tables.contains(&"messages".to_owned()), "{tables:?}");
-    assert_eq!(versions, [1, 2, 3]);
+    assert_eq!(versions, [1, 2, 3, 4]);
     let pool = SqlitePoolOptions::new()
         .max_connections(1)
         .connect_with(SqliteConnectOptions::new().filename(&path))
@@ -198,14 +263,97 @@ async fn a_database_from_pagetray_drops_the_messages_table_and_keeps_its_pages()
     remove_db(&path);
 }
 
+/// artifact-shelf 1.x の DB（移行は 0001〜0003）にページ・file・送り手の行があっても、開く時に 0004 を当てて、送り手の列の名を
+/// `actor_*` から `session_*` に替える。行の数と中身は替わらず、索引は `senders_actor` から `senders_session` に替わり、
+/// 書き換えを断る trigger も残る。ページと file から送り手への外のキーも崩れない。
+#[tokio::test]
+async fn a_database_from_1_x_renames_the_sender_columns_and_keeps_the_rows() {
+    let at = "'2026-11-24T00:00:00.000Z'";
+    let path = released_db(
+        "upgrade-1-x",
+        3,
+        &[
+            &format!(
+                "insert into senders(actor_issuer, actor_ref, actor_id, actor_name, actor_kind, resolved_at, created_at)
+                 values('tpm', 'claude.session:a', 'id-a', 't-1.swe.1', 'ai', {at}, {at}),
+                       ('tpm', 'tpm.person:pm', null, null, null, null, {at})"
+            ),
+            &format!(
+                "insert into pages(project, key, kind, n, title, role, workspace, created_at, body, sender_id)
+                 values('p', 'K-1', 'plan', 1, '計画', 'tpm', '', {at}, x'3c703e783c2f703e', 1)"
+            ),
+            &format!(
+                "insert into files(project, key, name, ext, n, type, size, sha256, role, workspace, created_at, body,
+                                   sender_id)
+                 values('p', 'K-1', 'shot', 'png', 1, 'image/png', 1, '00', 'tpm', '', {at}, x'00', 2)"
+            ),
+        ],
+    )
+    .await;
+    let rows = "select group_concat(id || ':' || {p}issuer || ':' || {p}ref || ':' || coalesce({p}id, '-') || ':' ||
+                coalesce({p}name, '-') || ':' || coalesce({p}kind, '-') || ':' || coalesce(resolved_at, '-') || ':' ||
+                created_at, ',' order by id) from senders";
+    let before: String = read_scalar(&path, &rows.replace("{p}", "actor_")).await;
+    assert_eq!(contents(&path).await.1, [1, 2, 3]);
+
+    let db = Db::open(&path).await.expect("1.x の DB を開く");
+    db.close().await;
+    assert_eq!(contents(&path).await.1, [1, 2, 3, 4]);
+    let after: String = read_scalar(&path, &rows.replace("{p}", "session_")).await;
+    assert_eq!(after, before);
+    let columns: String = read_scalar(
+        &path,
+        "select group_concat(name, ',' order by cid) from pragma_table_info('senders')",
+    )
+    .await;
+    assert_eq!(
+        columns,
+        "id,session_issuer,session_ref,session_id,session_name,session_kind,resolved_at,created_at"
+    );
+    let indexes: String = read_scalar(
+        &path,
+        "select group_concat(name, ',' order by name) from sqlite_master
+         where type = 'index' and tbl_name = 'senders' and name not like 'sqlite_autoindex_%'",
+    )
+    .await;
+    assert_eq!(indexes, "senders_session");
+    let triggers: String = read_scalar(
+        &path,
+        "select group_concat(name, ',' order by name) from sqlite_master
+         where type = 'trigger' and tbl_name = 'senders'",
+    )
+    .await;
+    assert_eq!(triggers, "senders_no_delete,senders_no_update");
+    let senders: String = read_scalar(
+        &path,
+        "select (select group_concat(title || ':' || sender_id) from pages) || ',' ||
+                (select group_concat(name || ':' || sender_id) from files)",
+    )
+    .await;
+    assert_eq!(senders, "計画:1,shot:2");
+    let broken: i64 = read_scalar(&path, "select count(*) from pragma_foreign_key_check").await;
+    assert_eq!(broken, 0);
+    // trigger は、名を替えた後も書き換えと消しを断る。
+    let db = Db::open(&path).await.expect("開き直す");
+    for sql in [
+        "update senders set session_ref = 'x' where id = 1",
+        "delete from senders where id = 1",
+    ] {
+        assert!(sqlx::query(sql).execute(db.write()).await.is_err(), "{sql}");
+    }
+    db.close().await;
+    assert_eq!(contents(&path).await.1, [1, 2, 3, 4]);
+    remove_db(&path);
+}
+
 /// 後の版（移行を足した版）が書いた DB は、書いた版で起こすよう言って断り、移行を 1 つも当てない
-/// （この server の版 1 を当てていない DB でも、当てる前に断る）。この server の移行は 3 つなので、後の版の移行は 4。
+/// （この server の版 1 を当てていない DB でも、当てる前に断る）。この server の移行は 4 つなので、後の版の移行は 5。
 #[tokio::test]
 async fn a_database_from_a_later_version_is_refused_without_applying_migrations() {
     let ours = ours().await;
     for rows in [
-        vec![(1, "init", ours.clone()), (4, "later", "00".repeat(48))],
-        vec![(4, "later", "00".repeat(48))],
+        vec![(1, "init", ours.clone()), (5, "later", "00".repeat(48))],
+        vec![(5, "later", "00".repeat(48))],
     ] {
         let path = ledger_db("refuse-later", &rows).await;
         let before = contents(&path).await;
@@ -214,14 +362,14 @@ async fn a_database_from_a_later_version_is_refused_without_applying_migrations(
             Err(e) => e,
         };
         assert!(
-            matches!(&e, OpenError::Migrate(MigrateError::VersionMissing(4))),
+            matches!(&e, OpenError::Migrate(MigrateError::VersionMissing(5))),
             "{e}"
         );
         assert!(
             e.to_string().contains("この server より新しい版の DB"),
             "{e}"
         );
-        assert!(e.to_string().contains("移行 4"), "{e}");
+        assert!(e.to_string().contains("移行 5"), "{e}");
         assert_eq!(contents(&path).await, before, "{rows:?}");
         remove_db(&path);
     }

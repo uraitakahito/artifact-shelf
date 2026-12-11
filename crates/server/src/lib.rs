@@ -110,8 +110,7 @@ pub fn app_with(db: Arc<Db>, config: Config) -> Router {
         })
         .list_pages({
             let db = db.clone();
-            let legacy = legacy.clone();
-            move |input| list::list_pages(db.clone(), legacy.clone(), input)
+            move |input| list::list_pages(db.clone(), input)
         })
         .set_reply_state({
             let db = db.clone();
@@ -145,8 +144,7 @@ pub fn app_with(db: Arc<Db>, config: Config) -> Router {
         })
         .list_files({
             let db = db.clone();
-            let legacy = legacy.clone();
-            move |input| files::list_files(db.clone(), legacy.clone(), input)
+            move |input| files::list_files(db.clone(), input)
         })
         .delete_files({
             let db = db.clone();

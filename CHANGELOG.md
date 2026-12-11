@@ -2,6 +2,19 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 2.0.0
+
+API の版: 無い。**壊す変わり**: 送り手の古い名（「アクター」）を落とした（t-2gjz。pagetray 4.0.0 と同じ決まり。[API](docs/src/api.md) の「送り手の古い名」）。新しい名（`sessionIssuer`・`sessionRef`・絞りの `session`・`sender.session`）だけを使う呼び手は、そのまま動く。
+
+- **`CreatePage`・`CreateFile` の古い名 `actorIssuer`・`actorRef` を断る**: 1 つでもあれば（新しい名と同じ値でも）、何も置かず castlist にも聞かずに 400 `ValidationException`。`message` は「古い名 actorIssuer・actorRef は、2.0.0 から受けない。sessionIssuer と sessionRef を使う」（英語の訳もある）、`fieldList` の path は `/actorRef`（無ければ `/actorIssuer`）。定義には、断るために形だけ `@deprecated` のまま残した。
+- **一覧の絞りの古い名 `actor`（`ListPages`・`ListFiles`）を定義から外した**: 書いても読まない（絞らず、数えない。1.1.0 の docs に書いたとおり）。`session` で絞る。
+- **答えの `sender.actor` を落とした**: 送り手は `sender.session`（`ai.common#SessionSummary`）だけ。一覧の行・新着の知らせ（SSE）・CLI の出力（`--json`）も同じ。`sender.ref` の型は `ai.common#SessionRef`（形は同じ）。CLI は、`session` の無い 1.0.x の server の答えに `actor` を読み替えなくなった。
+- 断った古い名の要求は、今までどおり `logs/server.log` に `legacy-sender-query` の warn の行を書き、`/healthz` の `legacySenderQueries` を 1 足す（1.1.0 では受けた数、2.0.0 からは断った数）。
+- 片方だけの組の 400 の文（`session-pair`）から、古い名の話を外した。新旧の値の違いの文（`session-mismatch`・`session-filter-mismatch`）は、もう出ないので消した。castlist に登録の無い送り手の 400 の `fieldList` は、いつも `/sessionRef`。
+- **DB の移行 `0004_rename_session.sql` を足した**: `senders` の列 `actor_issuer`・`actor_ref`・`actor_id`・`actor_name`・`actor_kind` を `session_*` に替え、索引 `senders_actor` を `senders_session` に作り直す。行の中身と、`pages.sender_id`・`files.sender_id` の外のキーは替えない。書き換えと消しを断る trigger は列を名指さないので、そのまま残る。**当てた後は 1.x の image で開けない**（1.x は自分の知らない移行 4 を当てた DB を断る）。戻すなら、上げる前に `GET /api/backup` で写しを取っておく。
+- CLI の help の英語の字の「the actor that put it」を「the member that put it」にした。
+- docs（API・DB・用語集・CLI）を 2.0.0 の形にした。
+
 ## 1.1.0
 
 API の版: 無い（1.0.0 に、引数と答えの欄を足し、古い名に `@deprecated` を付けた。前からある引数・欄は替えず、今までの呼び手はそのまま動く。定義の release の tag との `smithy diff`（`ci/gen.sh --diff`）は、壊す変わり無しで通る）。

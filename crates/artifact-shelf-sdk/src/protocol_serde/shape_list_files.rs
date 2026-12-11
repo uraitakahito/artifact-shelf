@@ -21,7 +21,6 @@ where
         } = ::aws_smithy_runtime_api::http::Request::try_from(request)?.into_parts();
         let query_string = uri.query().unwrap_or("");
         let pairs = ::form_urlencoded::parse(query_string.as_bytes());
-        let mut actor_seen = false;
         let mut key_seen = false;
         let mut max_results_seen = false;
         let mut next_token_seen = false;
@@ -32,11 +31,6 @@ where
         let mut sort_seen = false;
         let mut workspace_seen = false;
         for (k, v) in pairs {
-            if !actor_seen && k == "actor" {
-                input =
-                    input.set_actor(crate::protocol_serde::shape_list_files_input::de_actor(&v)?);
-                actor_seen = true;
-            }
             if !key_seen && k == "key" {
                 input = input.set_key(crate::protocol_serde::shape_list_files_input::de_key(&v)?);
                 key_seen = true;

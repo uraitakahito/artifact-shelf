@@ -562,94 +562,6 @@ mod create_page_test {
         );
     }
 
-    /// 古い名（actorIssuer・actorRef。2.0.0 で断る）も受ける
-    /// Test ID: ArtifactShelfCreatePageSenderRequest
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn artifact_shelf_create_page_sender_request_request() {
-        #[allow(unused_mut)]
-        let mut http_request = ::http_1x::Request::builder()
-            .uri("/api/projects/ai/keys/AI-36/kinds/plan/pages")
-            .method("POST")
-            .header("Content-Type", "text/html")
-            .body(::aws_smithy_http_server::body::boxed(
-                ::http_body_util::Full::new(::bytes::Bytes::copy_from_slice(
-                    &::aws_smithy_protocol_test::decode_body_data(
-                        "<p>本文</p>".as_bytes(),
-                        ::aws_smithy_protocol_test::MediaType::from("text/html"),
-                    ),
-                )),
-            ))
-            .unwrap();
-        *http_request.uri_mut() = "/api/projects/ai/keys/AI-36/kinds/plan/pages?role=tpm&actorIssuer=tpm&actorRef=cmux.workspace.ref%3Aworkspace%3A3".parse().unwrap();
-        #[allow(unused_mut)]
-        let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
-        let config = crate::service::ArtifactShelfConfig::builder().build();
-        let service = crate::service::ArtifactShelf::builder::<
-            ::aws_smithy_http_server::body::BoxBody,
-            _,
-            _,
-            _,
-        >(config)
-        .create_page(
-            // Rust 1.94+ flags the moved `sender` as "value captured is never read"
-            // since `send()` only borrows it.
-            #[allow(unused_assignments)]
-            move |input: crate::input::CreatePageInput| {
-                let sender = sender.clone();
-                async move {
-                    let result = {
-                        let expected = crate::input::CreatePageInput {
-                            project: "ai".to_owned(),
-                            key: "AI-36".to_owned(),
-                            kind: "plan".to_owned(),
-                            role: "tpm".to_owned(),
-                            actor_issuer: ::std::option::Option::Some("tpm".to_owned()),
-                            actor_ref: ::std::option::Option::Some(
-                                "cmux.workspace.ref:workspace:3".to_owned(),
-                            ),
-                            body: ::aws_smithy_types::Blob::new("<p>本文</p>"),
-                            workspace: ::std::option::Option::None,
-                            n: ::std::option::Option::None,
-                            created_at: ::std::option::Option::None,
-                            session_issuer: ::std::option::Option::None,
-                            session_ref: ::std::option::Option::None,
-                        };
-                        ::pretty_assertions::assert_eq!(input, expected);
-                        let output = crate::output::CreatePageOutput {
-                            project: "".to_owned(),
-                            key: "".to_owned(),
-                            kind: "".to_owned(),
-                            n: "".to_owned(),
-                            title: "".to_owned(),
-                            role: "".to_owned(),
-                            workspace: "".to_owned(),
-                            created_at: ::aws_smithy_types::DateTime::from_fractional_secs(
-                                0, 0_f64,
-                            ),
-                            size: 0,
-                            path: "".to_owned(),
-                            url: "".to_owned(),
-                            location: "".to_owned(),
-                            sender: ::std::option::Option::None,
-                        };
-                        Ok(output)
-                    };
-                    sender.send(()).await.expect("receiver dropped early");
-                    result
-                }
-            },
-        )
-        .build_unchecked();
-        let http_response = ::tower::ServiceExt::oneshot(service, http_request)
-            .await
-            .expect("unable to make an HTTP request");
-        assert!(
-            receiver.recv().await.is_some(),
-            "we expected operation handler to be invoked but it was not entered"
-        );
-    }
-
     /// 置けば 201 で、ページの記録（本文は無い）と、要求の Host で組んだ URL を返す
     /// Test ID: ArtifactShelfCreatePageCreated
     #[::tokio::test]
@@ -696,7 +608,7 @@ mod create_page_test {
         );
     }
 
-    /// 付随する id を書いて置けば、送り手（castlist の答えと、答えた時刻）も返す。答えは session と古い名 actor の両方（2.0.0 で actor を落とす）
+    /// 付随する id を書いて置けば、送り手（castlist の答えと、答えた時刻）も返す。答えのセッションは `session`
     /// Test ID: ArtifactShelfCreatePageCreatedWithSender
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -715,12 +627,7 @@ mod create_page_test {
             sender: ::std::option::Option::Some(crate::model::Sender {
                 issuer: "tpm".to_owned(),
                 r#ref: "claude.session:s-1".to_owned(),
-                session: ::std::option::Option::Some(crate::model::ActorSummary {
-                    id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                    name: "se.1".to_owned(),
-                    kind: "ai".to_owned(),
-                }),
-                actor: ::std::option::Option::Some(crate::model::ActorSummary {
+                session: ::std::option::Option::Some(crate::model::SessionSummary {
                     id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                     name: "se.1".to_owned(),
                     kind: "ai".to_owned(),
@@ -754,7 +661,7 @@ mod create_page_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"project\":\"ai\",\"key\":\"AI-36\",\"kind\":\"plan\",\"n\":\"1\",\"title\":\"\",\"role\":\"tpm\",\"workspace\":\"\",\"createdAt\":\"2026-11-24T00:00:00Z\",\"size\":1,\"path\":\"/ai/AI-36/plan-1.html\",\"sender\":{\"issuer\":\"tpm\",\"ref\":\"claude.session:s-1\",\"session\":{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\"},\"actor\":{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\"},\"resolvedAt\":\"2026-11-24T00:00:00Z\"},\"url\":\"http://127.0.0.1:8801/ai/AI-36/plan-1.html\"}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"project\":\"ai\",\"key\":\"AI-36\",\"kind\":\"plan\",\"n\":\"1\",\"title\":\"\",\"role\":\"tpm\",\"workspace\":\"\",\"createdAt\":\"2026-11-24T00:00:00Z\",\"size\":1,\"path\":\"/ai/AI-36/plan-1.html\",\"sender\":{\"issuer\":\"tpm\",\"ref\":\"claude.session:s-1\",\"session\":{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\"},\"resolvedAt\":\"2026-11-24T00:00:00Z\"},\"url\":\"http://127.0.0.1:8801/ai/AI-36/plan-1.html\"}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
@@ -875,7 +782,7 @@ mod list_pages_test {
                 ::http_body_util::Empty::new(),
             ))
             .unwrap();
-        *http_request.uri_mut() = "/api/pages?project=ai&key=AI-36&kind=plan&role=tpm&workspace=workspace%3A1&q=%E8%A8%88%E7%94%BB&reply=waiting&on=review&verdict=approve&session=019abcde-0000-7000-8000-000000000001&actor=019abcde-0000-7000-8000-000000000001&sort=createdAt&maxResults=10&nextToken=abc".parse().unwrap();
+        *http_request.uri_mut() = "/api/pages?project=ai&key=AI-36&kind=plan&role=tpm&workspace=workspace%3A1&q=%E8%A8%88%E7%94%BB&reply=waiting&on=review&verdict=approve&session=019abcde-0000-7000-8000-000000000001&sort=createdAt&maxResults=10&nextToken=abc".parse().unwrap();
         #[allow(unused_mut)]
         let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
         let config = crate::service::ArtifactShelfConfig::builder().build();
@@ -904,9 +811,6 @@ mod list_pages_test {
                             on: ::std::option::Option::Some("review".to_owned()),
                             verdict: ::std::option::Option::Some("approve".to_owned()),
                             session: ::std::option::Option::Some(
-                                "019abcde-0000-7000-8000-000000000001".to_owned(),
-                            ),
-                            actor: ::std::option::Option::Some(
                                 "019abcde-0000-7000-8000-000000000001".to_owned(),
                             ),
                             sort: ::std::option::Option::Some("createdAt".to_owned()),
@@ -976,7 +880,6 @@ mod list_pages_test {
                             reply: ::std::option::Option::None,
                             on: ::std::option::Option::None,
                             verdict: ::std::option::Option::None,
-                            actor: ::std::option::Option::None,
                             sort: ::std::option::Option::None,
                             max_results: ::std::option::Option::None,
                             next_token: ::std::option::Option::None,
@@ -2179,7 +2082,7 @@ mod list_files_test {
                 ::http_body_util::Empty::new(),
             ))
             .unwrap();
-        *http_request.uri_mut() = "/api/files?project=ai&key=AI-36&role=tpm&workspace=workspace%3A1&q=screen&session=019abcde-0000-7000-8000-000000000001&actor=019abcde-0000-7000-8000-000000000001&sort=createdAt&maxResults=10&nextToken=abc".parse().unwrap();
+        *http_request.uri_mut() = "/api/files?project=ai&key=AI-36&role=tpm&workspace=workspace%3A1&q=screen&session=019abcde-0000-7000-8000-000000000001&sort=createdAt&maxResults=10&nextToken=abc".parse().unwrap();
         #[allow(unused_mut)]
         let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
         let config = crate::service::ArtifactShelfConfig::builder().build();
@@ -2204,9 +2107,6 @@ mod list_files_test {
                             workspace: ::std::option::Option::Some("workspace:1".to_owned()),
                             q: ::std::option::Option::Some("screen".to_owned()),
                             session: ::std::option::Option::Some(
-                                "019abcde-0000-7000-8000-000000000001".to_owned(),
-                            ),
-                            actor: ::std::option::Option::Some(
                                 "019abcde-0000-7000-8000-000000000001".to_owned(),
                             ),
                             sort: ::std::option::Option::Some("createdAt".to_owned()),

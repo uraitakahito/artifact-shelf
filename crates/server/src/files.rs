@@ -168,8 +168,7 @@ pub async fn create_file(
                 old_sender(&input),
             )
         },
-    )
-    .map_err(PutFailure::Invalid)?;
+    )?;
     let (name, ext) = split_name(&input.name);
     let body = input.body.as_ref();
     let content_type = accept(ext, &input.content_type, body)
@@ -210,7 +209,7 @@ pub async fn create_file(
     Ok(record.created(url))
 }
 
-/// 送り手の古い名の組（生成した層では deprecated。2.0.0 で断る）。
+/// 送り手の古い名の組（生成した層では deprecated。2.0.0 から、あれば断る）。
 #[allow(deprecated)]
 fn old_sender(input: &CreateFileInput) -> (Option<&String>, Option<&String>) {
     (input.actor_issuer.as_ref(), input.actor_ref.as_ref())
@@ -219,13 +218,9 @@ fn old_sender(input: &CreateFileInput) -> (Option<&String>, Option<&String>) {
 /// file を探す（`GET /api/files`）。値の形は定義が見てあるので、ここでは頁の印を見る。
 pub async fn list_files(
     db: Arc<Db>,
-    legacy: Legacy,
     input: ListFilesInput,
 ) -> Result<ListFilesOutput, ListFilesError> {
     const OPERATION: &str = "ListFiles";
-    #[allow(deprecated)]
-    let actor = input.actor;
-    let session = legacy::filter(OPERATION, &legacy, input.session, actor).map_err(invalid)?;
     let oldest = input.sort.as_deref() == Some("createdAt");
     let after = input
         .next_token
@@ -238,7 +233,7 @@ pub async fn list_files(
         role: input.role,
         workspace: input.workspace,
         q: input.q,
-        session,
+        session: input.session,
         oldest,
         after,
         // 1〜1000 は定義が見てある。
