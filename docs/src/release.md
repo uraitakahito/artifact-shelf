@@ -56,7 +56,7 @@ CLI（`artifact-shelf`。macOS の arm64 用）も外に出す物なので、ima
 | build | home と repo の path を、決まった名に付け替えて作る（Rust は source の path を binary に埋め込むので、そのままだと build した人の home の path が出る）。秘密は渡さない | `ci/build-cli.sh` |
 | binary の形 | macOS の arm64 の実行 file。つながる library は OS の物だけ。`--version` が `Cargo.toml` の版と同じ | `ci/check-cli.sh`・`ci/cli-libs.txt` |
 | binary の中の字 | image の binary と同じ決まり（home の path・mail の形・秘密の鍵や token の頭が無い。gitleaks も掛ける）。同じ script を使う | `ci/scan-binary.sh`・`ci/strings-deny.txt`・`ci/strings-allow.txt` |
-| tar の中身 | `artifact-shelf`・`LICENSE`・許しの文（第三者の crate の一覧 `artifact-shelf.third-party.txt`・`rust-std-COPYRIGHT.html`・`third-party-holders.txt`。image と同じ作り方。macOS の binary は musl を入れないので、musl の COPYRIGHT は無い）だけ。持ち主は `root`/`wheel` に固定し、macOS が足す付け足しの file を入れない | `ci/pack-cli.sh`・`ci/cli-contents.txt` |
+| tar の中身 | `artifact-shelf`・`LICENSE`・許しの文（第三者の crate の一覧 `artifact-shelf.third-party.txt`・`rust-std-COPYRIGHT.html`・`third-party-holders.txt`。image と同じ作り方。macOS の binary は musl を入れないので、musl の COPYRIGHT は無い）だけ。持ち主は `root`/`wheel` に固定し、macOS が足す付け足しの file を入れない | `ci/pack-cli.sh`・`ci/cli-contents.txt`・`ci/about-cli.sh` |
 | 動くか | その binary を、同じ commit の新しい server に向けて打つ（CLI の試験。`ARTIFACT_SHELF_TEST_BIN` に出す binary を渡す） | `crates/cli/tests/` |
 
 - `check-cli` は、書き込みの権限も秘密も持たない。`push` は、渡された tar の checksum を見てから、作り直さずに release に付ける。

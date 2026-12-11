@@ -5551,8 +5551,8 @@ msgstr ""
 "fixed to `root`/`wheel`, and the extra files macOS adds are left out"
 
 #: src/release.md
-msgid "`ci/pack-cli.sh`・`ci/cli-contents.txt`"
-msgstr "`ci/pack-cli.sh`, `ci/cli-contents.txt`"
+msgid "`ci/pack-cli.sh`・`ci/cli-contents.txt`・`ci/about-cli.sh`"
+msgstr "`ci/pack-cli.sh`, `ci/cli-contents.txt`, `ci/about-cli.sh`"
 
 #: src/release.md
 msgid "動くか"

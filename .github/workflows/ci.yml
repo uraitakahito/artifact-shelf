@@ -211,14 +211,19 @@ jobs:
               fi
               ;;
             failure | cancelled)
-              if [ "$RESULT" = failure ]; then what="落ちた"; else what="取り消された（runner が付かなかったか、止められた）"; fi
-              body="cli-macos が${what}。ref: ${REF}（${SHA}）。run: ${RUN_URL}"
+              if [ "$RESULT" = failure ]; then
+                what="落ちた"; next="release の check-cli も同じ所で落ちる見込みなので、tag を打つ前に直す。"
+              else
+                what="取り消された（runner が付かなかったか、止められた）"; next="流し直して通れば閉じる。"
+              fi
+              body="cli-macos が${what}。ref: ${REF}（${SHA}）。run: ${RUN_URL}
+          ${next}"
               if [ -n "$num" ]; then
                 gh issue comment "$num" --body "$body"
               else
                 gh label create "$label" --color d93f0b --description "毎日の cli-macos（macOS で CLI を確かめる）が通らない" --force
                 gh issue create --title "$title" --label "$label" --body "${body}
-          形・つながる library・tar の中身は、macOS でしか見られない。release の check-cli も同じ所で落ちるので、tag を打つ前に直す。"
+          形・つながる library・tar の中身は、macOS でしか見られない。"
               fi
               ;;
             *) echo "cli-macos は ${RESULT}。何もしない" ;;
