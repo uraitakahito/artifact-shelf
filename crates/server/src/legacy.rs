@@ -2,9 +2,13 @@
 //! が 1 つでもあれば、何も置かずに 400 で断る（`fieldList` は古い名。訳は新しい名 `sessionIssuer`・`sessionRef` を使うよう言う）。
 //! 断る時も、記録に決まった語 `legacy-sender-query` の warn の行を 1 行書き（操作の名と出した物だけ。参照の値は書かない）、
 //! 起きてからの数を足す（`/healthz` の `legacySenderQueries`。呼ぶ側に古い名が残っていないかを、断った数で見るため）。
-//! 一覧の絞りの古い名 `actor` は、2.0.0 で定義から外した（読まない）。pagetray 4.0.0 と同じ。
+//! 一覧の絞り（ListPages・ListFiles）の古い名 `actor` も、あれば同じく数えて 400 で断る（castlist 5.0.0 と同じ。黙って読み捨てると、
+//! 古い呼び手が絞れたと思ってみなの行を読むため）。
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
+
+use artifact_shelf_sdk::error::ValidationException;
+use artifact_shelf_sdk::model::ValidationExceptionField;
 
 use crate::errors::PutFailure;
 use crate::i18n::text;
@@ -61,4 +65,24 @@ pub fn pair(
         })),
         _ => Err(PutFailure::Invalid(text("session-pair"))),
     }
+}
+
+/// 一覧の絞りの古い名 `actor` を見る。あれば数えて断る（`session` と並べても、同じ値でも）。
+pub fn filter(
+    operation: &str,
+    legacy: &Legacy,
+    actor: Option<&String>,
+) -> Result<(), ValidationException> {
+    if actor.is_none() {
+        return Ok(());
+    }
+    legacy.note(operation, None);
+    let message = text("session-filter-legacy");
+    Err(ValidationException {
+        field_list: Some(vec![ValidationExceptionField {
+            path: "/actor".to_owned(),
+            message: message.clone(),
+        }]),
+        message,
+    })
 }

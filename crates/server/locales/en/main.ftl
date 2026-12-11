@@ -27,6 +27,7 @@ key-dots = key cannot be . or ..
 n-positive = n must be a number 1 or greater
 session-pair = Give both sessionIssuer and sessionRef (the sender), or neither
 session-legacy = The old names actorIssuer and actorRef are refused from 2.0.0. Use sessionIssuer and sessionRef
+session-filter-legacy = The old name actor is refused from 2.0.0. Use session
 time-milliseconds = { $name } must not be finer than milliseconds
 time-range = { $name } must be a time between year 0001 and year 9999
 

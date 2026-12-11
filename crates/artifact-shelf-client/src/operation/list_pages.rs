@@ -239,6 +239,11 @@ impl ::aws_smithy_runtime_api::client::interceptors::Intercept
                 captured.insert("session", value);
             }
         }
+        if requested.should_capture("actor") {
+            if let ::std::option::Option::Some(value) = input.actor.as_deref() {
+                captured.insert("actor", value);
+            }
+        }
 
         cfg.interceptor_state().store_put(captured);
         ::std::result::Result::Ok(())
@@ -379,6 +384,11 @@ impl ::aws_smithy_runtime_api::client::ser_de::SerializeRequest for ListPagesReq
                 if let ::std::option::Option::Some(inner_13) = &_input.session {
                     {
                         query.push_kv("session", &::aws_smithy_http::query::fmt_string(inner_13));
+                    }
+                }
+                if let ::std::option::Option::Some(inner_14) = &_input.actor {
+                    {
+                        query.push_kv("actor", &::aws_smithy_http::query::fmt_string(inner_14));
                     }
                 }
                 ::std::result::Result::Ok(())

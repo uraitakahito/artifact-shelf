@@ -17,6 +17,7 @@ impl super::Client {
     ///   - [`max_results(i32)`](crate::operation::list_pages::builders::ListPagesFluentBuilder::max_results) / [`set_max_results(Option<i32>)`](crate::operation::list_pages::builders::ListPagesFluentBuilder::set_max_results):<br>required: **false**<br>1 頁の数（既定 100）。<br>
     ///   - [`next_token(impl Into<String>)`](crate::operation::list_pages::builders::ListPagesFluentBuilder::next_token) / [`set_next_token(Option<String>)`](crate::operation::list_pages::builders::ListPagesFluentBuilder::set_next_token):<br>required: **false**<br>前の答えの `nextToken`。<br>
     ///   - [`session(impl Into<String>)`](crate::operation::list_pages::builders::ListPagesFluentBuilder::session) / [`set_session(Option<String>)`](crate::operation::list_pages::builders::ListPagesFluentBuilder::set_session):<br>required: **false**<br>送り手の castlist のセッションの id。<br>
+    ///   - [`actor(impl Into<String>)`](crate::operation::list_pages::builders::ListPagesFluentBuilder::actor) / [`set_actor(Option<String>)`](crate::operation::list_pages::builders::ListPagesFluentBuilder::set_actor):<br>required: **false**<br>古い名（今の `session`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。<br>
     /// - On success, responds with [`ListPagesOutput`](crate::operation::list_pages::ListPagesOutput) with field(s):
     ///   - [`pages(Vec::<Page>)`](crate::operation::list_pages::ListPagesOutput::pages): (undocumented)
     ///   - [`next_token(Option<String>)`](crate::operation::list_pages::ListPagesOutput::next_token): 次の頁の印。終わりなら無い。

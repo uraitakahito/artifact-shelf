@@ -1,7 +1,7 @@
 //! 送り手の新しい名（`sessionIssuer`・`sessionRef`・絞りの `session`）と、古い名（`actorIssuer`・`actorRef`・絞りの
 //! `actor`）。1.1.0 は両方を受けた。2.0.0 は、置く要求（CreatePage・CreateFile）に古い名が 1 つでもあれば 400 で断り
 //! （何も置かず、castlist にも聞かない）、断った要求を数えて（`/healthz` の `legacySenderQueries`）server.log に
-//! `legacy-sender-query` の行を書く。一覧の絞りの `actor` は定義から外したので読まない（絞らず、数えない）。答えと新着の
+//! `legacy-sender-query` の行を書く。一覧の絞り（ListPages・ListFiles）の `actor` も、同じく 400 で断って数える。答えと新着の
 //! 知らせの `sender` は `session` だけを載せる（古い名 `actor` は落とした）。pagetray 4.0.0 と同じ決まり。
 mod common;
 
@@ -20,6 +20,7 @@ const NEW_A: &str = "sessionIssuer=tpm&sessionRef=claude.session%3Aa";
 const OLD_A: &str = "actorIssuer=tpm&actorRef=claude.session%3Aa";
 const REFUSED: &str =
     "古い名 actorIssuer・actorRef は、2.0.0 から受けない。sessionIssuer と sessionRef を使う";
+const FILTER_REFUSED: &str = "古い名 actor は、2.0.0 から受けない。session を使う";
 
 fn query(sender: &str) -> String {
     format!("{SE}&{sender}")
@@ -104,9 +105,10 @@ async fn any_old_name_is_refused_without_placing_anything() {
     assert_eq!(app.count("senders").await, 0);
 }
 
-/// 一覧の絞りの古い名 `actor` は読まない: 書いても絞らず（書かない時と同じ物を返し）、数えない。`session` は絞る。
+/// 一覧の絞りの古い名 `actor` は、あれば 400 で断って数える（`session` と並べても、同じ値でも）。`fieldList` は `/actor`。
+/// `session` は今までどおり絞る。
 #[tokio::test]
-async fn the_old_list_filter_is_ignored() {
+async fn the_old_list_filter_is_refused_and_counted() {
     let fake = Fake::start().await;
     let app = App::with_castlist(&fake.url).await;
     app.place("p", "k", "plan", &query(NEW_A), "<p>x</p>").await;
@@ -119,30 +121,32 @@ async fn the_old_list_filter_is_ignored() {
         PNG,
     )
     .await;
-    app.place_file("p", "k", &format!("{SE}&name=b.png"), "image/png", PNG)
-        .await;
     let other = "019a0000-0000-7000-8000-0000000000ff";
-    assert_eq!(app.paths("").await.len(), 2);
-    assert_eq!(app.file_paths("").await.len(), 2);
+    let mut refused = 0;
+    for list in ["/api/pages", "/api/files"] {
+        for filter in [
+            format!("actor={other}"),
+            format!("actor={SESSION_A}"),
+            format!("session={SESSION_A}&actor={SESSION_A}"),
+            format!("session={SESSION_A}&actor={other}"),
+        ] {
+            let (status, _, json) = app.json(&format!("{list}?{filter}")).await;
+            assert_eq!(status, StatusCode::BAD_REQUEST, "{list}?{filter}: {json}");
+            assert_eq!(json["fieldList"][0]["path"], "/actor", "{json}");
+            assert_eq!(json["fieldList"][0]["message"], FILTER_REFUSED, "{json}");
+            refused += 1;
+            assert_eq!(legacy_count(&app).await, refused, "{list}?{filter}");
+        }
+    }
     assert_eq!(
-        app.paths(&format!("actor={other}")).await,
-        app.paths("").await
-    );
-    assert_eq!(
-        app.file_paths(&format!("actor={other}")).await,
-        app.file_paths("").await
-    );
-    assert_eq!(
-        app.paths(&format!("session={SESSION_A}&actor={other}"))
-            .await,
+        app.paths(&format!("session={SESSION_A}")).await,
         ["/p/k/plan-1.html"]
     );
     assert_eq!(
-        app.file_paths(&format!("session={SESSION_A}&actor={other}"))
-            .await,
+        app.file_paths(&format!("session={SESSION_A}")).await,
         ["/p/k/files/a-1.png"]
     );
-    assert_eq!(legacy_count(&app).await, 0);
+    assert_eq!(legacy_count(&app).await, refused);
 }
 
 /// 新着の知らせ（SSE）の `sender` も、`session` だけを載せる。
@@ -178,7 +182,7 @@ async fn the_event_carries_only_the_session() {
 }
 
 /// 古い名で来て断った要求は、server.log に `legacy-sender-query` の行を 1 行残す（操作と issuer。ref の値は書かない）。
-/// 新しい名の要求と、一覧の絞りの `actor` は、行も数も足さない。
+/// 一覧の絞りの `actor` も同じ（issuer は無いので `-`）。新しい名の要求は、行も数も足さない。
 #[test]
 fn a_legacy_query_leaves_a_warn_line_and_is_counted() {
     let db = temp_db("legacy");
@@ -193,18 +197,19 @@ fn a_legacy_query_leaves_a_warn_line_and_is_counted() {
             .status
     };
     assert_eq!(put(NEW_A), 201);
-    let id = "019a0000-0000-7000-8000-0000000000cc";
-    assert_eq!(server.get(&format!("/api/pages?actor={id}")).status, 200);
     assert_eq!(server.get("/healthz").json()["legacySenderQueries"], 0);
     assert_eq!(put(OLD_A), 400);
     assert_eq!(server.get("/healthz").json()["legacySenderQueries"], 1);
+    let id = "019a0000-0000-7000-8000-0000000000cc";
+    assert_eq!(server.get(&format!("/api/pages?actor={id}")).status, 400);
+    assert_eq!(server.get("/healthz").json()["legacySenderQueries"], 2);
     let log =
         std::fs::read_to_string(db.with_file_name("logs").join("server.log")).unwrap_or_default();
     let lines: Vec<&str> = log
         .lines()
         .filter(|l| l.contains("legacy-sender-query"))
         .collect();
-    assert_eq!(lines.len(), 1, "{log}");
+    assert_eq!(lines.len(), 2, "{log}");
     assert!(lines[0].contains(" WARN "), "{}", lines[0]);
     assert!(
         lines[0].contains("operation=CreatePage issuer=tpm"),
@@ -214,6 +219,12 @@ fn a_legacy_query_leaves_a_warn_line_and_is_counted() {
     // 行の字（request の span の後）に、ref の値は書かない（span の uri は、どの要求の行にも前から付く）。
     let after = lines[0].split("legacy-sender-query").nth(1).unwrap_or("");
     assert!(!after.contains("claude.session"), "{}", lines[0]);
+    assert!(lines[1].contains(" WARN "), "{}", lines[1]);
+    assert!(
+        lines[1].contains("operation=ListPages issuer=-"),
+        "{}",
+        lines[1]
+    );
     server.stop();
     remove_db(&db);
 }

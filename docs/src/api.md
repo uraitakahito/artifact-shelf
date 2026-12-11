@@ -99,13 +99,13 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | 古い名 | 新しい名 | 1.1.0 | 2.0.0 |
 |---|---|---|---|
 | 引数 `actorIssuer`・`actorRef`（`CreatePage`・`CreateFile`） | `sessionIssuer`・`sessionRef` | 両方受けた | 古い名が 1 つでもあれば（新しい名と同じ値でも）400 `ValidationException`（下） |
-| 引数 `actor`（`ListPages`・`ListFiles`） | `session` | 両方受けた | 定義から外した。書いても読まない（絞らず、数えない） |
+| 引数 `actor`（`ListPages`・`ListFiles`） | `session` | 両方受けた | あれば（`session` と並べても、同じ値でも）400 `ValidationException`（下） |
 | 答えと新着の知らせの `sender.actor` | `sender.session` | 両方載せた（同じ物）。CLI の出力（`--json`）も同じ | `session` だけ。CLI の出力も同じ |
 | DB の列 `senders.actor_*`・索引 `senders_actor` | `session_*`・`senders_session` | 替えない | 移行 `0004_rename_session.sql` で替える（[DB](db.md) の `senders`） |
 
-- 古い名の断り: 何も置かず、castlist にも聞かない。`message` は、日本語なら「古い名 actorIssuer・actorRef は、2.0.0 から受けない。sessionIssuer と sessionRef を使う」。`fieldList` の path は古い名（`actorRef` があれば `/actorRef`、無ければ `/actorIssuer`）。
-- 断った要求は、`logs/server.log` に `legacy-sender-query` の warn の行を 1 行書き（`operation=<CreatePage か CreateFile> issuer=<送り手の issuer か ->`。ref の値は書かない）、`/healthz` の `legacySenderQueries` を 1 足す（起きてからの数。server.log は回るので、数は `/healthz` で見る）。呼ぶ側に古い名が残っていないかを、この数で見る。
-- 定義（`model/model/artifact-shelf.smithy`）には、断るために置く要求の古い名の引数を `@deprecated` のまま残した（形を持たないと、生成した層が知らない引数として読み捨てる）。一覧の絞りの `actor` は、読み捨ててよいので外した。
+- 古い名の断り: 何も置かず、castlist にも聞かない。`message` は、日本語なら「古い名 actorIssuer・actorRef は、2.0.0 から受けない。sessionIssuer と sessionRef を使う」。`fieldList` の path は古い名（`actorRef` があれば `/actorRef`、無ければ `/actorIssuer`）。一覧の絞りの `actor` は、`message` が「古い名 actor は、2.0.0 から受けない。session を使う」、`fieldList` の path は `/actor`（黙って読み捨てると、古い呼び手が絞れたと思ってみなの行を読むので断る。castlist 5.0.0 と同じ）。
+- 断った要求は、`logs/server.log` に `legacy-sender-query` の warn の行を 1 行書き（`operation=<CreatePage・CreateFile・ListPages・ListFiles> issuer=<送り手の issuer か ->`。一覧の絞りは `-`。ref と id の値は書かない）、`/healthz` の `legacySenderQueries` を 1 足す（起きてからの数。server.log は回るので、数は `/healthz` で見る）。呼ぶ側に古い名が残っていないかを、この数で見る。
+- 定義（`model/model/artifact-shelf.smithy`）には、断るために古い名の引数（置く要求の `actorIssuer`・`actorRef`、一覧の絞りの `actor`）を `@deprecated` のまま残した（形を持たないと、生成した層が知らない引数として読み捨てる）。
 
 ## ページの記録
 
@@ -123,7 +123,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | `q` | 前後の空白を落とし、空なら絞らない。どの語も 3 字以上なら、語ごとに引用符で囲んだ trigram の全文検索（どの語も含む物。大小を問わない。`"`・`*`・`AND` などはただの字）。3 字に満たない語があれば、`q` 全体を題と本文の字で探す（`instr`。大小を分ける） |
 | `reply`・`on` | `reply` は `waiting`（求めて、まだ答えていない）か `answered`（答えた）。`on` はその待ちの相手（`pm`・`review`・`tpm`。既定 `pm`）。`reply` の無い `on` は 400 |
 | `verdict` | `approve`・`concerns`・`reject`・`not-assessed` |
-| `session` | 送り手の castlist のセッションの id（`ai.common#SessionId` の形）。castlist の答えの無い送り手のページには当たらない。古い名 `actor` は読まない（上の「送り手の古い名」） |
+| `session` | 送り手の castlist のセッションの id（`ai.common#SessionId` の形）。castlist の答えの無い送り手のページには当たらない。古い名 `actor` は 400（上の「送り手の古い名」） |
 | `sort` | `-createdAt`（新しい順。既定）か `createdAt`（古い順）。同じ時刻は置いた順（新しい順なら、後に置いた物が先） |
 | `maxResults`・`nextToken` | 1 頁は既定 100。1〜1000 の外は、生成した層が 400 |
 
@@ -242,7 +242,7 @@ callboard のページの一覧の画面が、絞り込みの列と操作の帯�
 |---|---|
 | `project`・`key`・`role`・`workspace` | 同じ値の物。形は置く時と同じ（違えば 400）。`workspace=`（空）も条件 |
 | `q` | 前後の空白を落とし、空なら絞らない。名（`<語>.<拡張子>`）に、小文字にした `q` を含む物 |
-| `session` | 送り手の castlist のセッションの id。castlist の答えの無い送り手の file には当たらない。古い名 `actor` は読まない |
+| `session` | 送り手の castlist のセッションの id。castlist の答えの無い送り手の file には当たらない。古い名 `actor` は 400 |
 | `sort`・`maxResults`・`nextToken` | `ListPages` と同じ（keyset。印の頭は `files` で、ページの検索の印は 400） |
 
 - 行は file の記録（`ai.artifactshelf#File`。中身と `url` は入らない）。送り手の欄は、付随する id を書いて置いた時だけ。置いた答えと一覧の行は、`url` のほかは同じ欄・同じ値。

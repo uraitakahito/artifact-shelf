@@ -8,6 +8,7 @@ use artifact_shelf_sdk::output::ListPagesOutput;
 use crate::db::{Db, Party, Reply};
 use crate::errors::{Failure, invalid};
 use crate::i18n::text;
+use crate::legacy::{self, Legacy};
 use crate::record::Record;
 use crate::search::{LIMIT, PageQuery};
 use crate::token;
@@ -19,9 +20,10 @@ const TOKEN_KIND: &str = "pages";
 
 pub async fn list_pages(
     db: Arc<Db>,
+    legacy: Legacy,
     input: ListPagesInput,
 ) -> Result<ListPagesOutput, ListPagesError> {
-    let query = query(input)?;
+    let query = query(input, &legacy)?;
     let page = db
         .list(&query)
         .await
@@ -44,7 +46,8 @@ pub async fn list_pages(
 }
 
 /// 引数を探す条件にする。
-fn query(input: ListPagesInput) -> Result<PageQuery, ListPagesError> {
+fn query(input: ListPagesInput, legacy: &Legacy) -> Result<PageQuery, ListPagesError> {
+    legacy::filter(OPERATION, legacy, old_filter(&input))?;
     // 形（waiting・answered と pm・review・tpm）は定義が見てある。
     let reply = input.reply.as_deref().and_then(Reply::parse);
     let on = input.on.as_deref().and_then(Party::parse);
@@ -136,4 +139,10 @@ pub async fn list_reviews(
         })
         .collect();
     Ok(artifact_shelf_sdk::output::ListReviewsOutput { reviews })
+}
+
+/// 一覧の絞りの古い名（生成した層では deprecated。2.0.0 から、あれば断る）。
+#[allow(deprecated)]
+fn old_filter(input: &ListPagesInput) -> Option<&String> {
+    input.actor.as_ref()
 }

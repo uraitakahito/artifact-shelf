@@ -29,6 +29,9 @@ pub struct ListPagesInput {
     pub next_token: ::std::option::Option<::std::string::String>,
     /// 送り手の castlist のセッションの id。
     pub session: ::std::option::Option<::std::string::String>,
+    /// 古い名（今の `session`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
+    #[deprecated(note = "session を使う", since = "1.1.0")]
+    pub actor: ::std::option::Option<::std::string::String>,
 }
 impl ListPagesInput {
     /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -83,6 +86,11 @@ impl ListPagesInput {
     pub fn session(&self) -> ::std::option::Option<&str> {
         self.session.as_deref()
     }
+    /// 古い名（今の `session`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
+    #[deprecated(note = "session を使う", since = "1.1.0")]
+    pub fn actor(&self) -> ::std::option::Option<&str> {
+        self.actor.as_deref()
+    }
 }
 impl ListPagesInput {
     /// Creates a new builder-style object to manufacture [`ListPagesInput`](crate::operation::list_pages::ListPagesInput).
@@ -110,6 +118,7 @@ pub struct ListPagesInputBuilder {
     pub(crate) max_results: ::std::option::Option<i32>,
     pub(crate) next_token: ::std::option::Option<::std::string::String>,
     pub(crate) session: ::std::option::Option<::std::string::String>,
+    pub(crate) actor: ::std::option::Option<::std::string::String>,
 }
 impl ListPagesInputBuilder {
     /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -294,6 +303,23 @@ impl ListPagesInputBuilder {
     pub fn get_session(&self) -> &::std::option::Option<::std::string::String> {
         &self.session
     }
+    /// 古い名（今の `session`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
+    #[deprecated(note = "session を使う", since = "1.1.0")]
+    pub fn actor(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
+        self.actor = ::std::option::Option::Some(input.into());
+        self
+    }
+    /// 古い名（今の `session`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
+    #[deprecated(note = "session を使う", since = "1.1.0")]
+    pub fn set_actor(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+        self.actor = input;
+        self
+    }
+    /// 古い名（今の `session`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。
+    #[deprecated(note = "session を使う", since = "1.1.0")]
+    pub fn get_actor(&self) -> &::std::option::Option<::std::string::String> {
+        &self.actor
+    }
     /// Consumes the builder and constructs a [`ListPagesInput`](crate::operation::list_pages::ListPagesInput).
     pub fn build(
         self,
@@ -315,6 +341,7 @@ impl ListPagesInputBuilder {
             max_results: self.max_results,
             next_token: self.next_token,
             session: self.session,
+            actor: self.actor,
         })
     }
 }

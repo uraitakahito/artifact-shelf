@@ -215,12 +215,20 @@ fn old_sender(input: &CreateFileInput) -> (Option<&String>, Option<&String>) {
     (input.actor_issuer.as_ref(), input.actor_ref.as_ref())
 }
 
+/// 一覧の絞りの古い名（生成した層では deprecated。2.0.0 から、あれば断る）。
+#[allow(deprecated)]
+fn old_filter(input: &ListFilesInput) -> Option<&String> {
+    input.actor.as_ref()
+}
+
 /// file を探す（`GET /api/files`）。値の形は定義が見てあるので、ここでは頁の印を見る。
 pub async fn list_files(
     db: Arc<Db>,
+    legacy: Legacy,
     input: ListFilesInput,
 ) -> Result<ListFilesOutput, ListFilesError> {
     const OPERATION: &str = "ListFiles";
+    legacy::filter(OPERATION, &legacy, old_filter(&input))?;
     let oldest = input.sort.as_deref() == Some("createdAt");
     let after = input
         .next_token

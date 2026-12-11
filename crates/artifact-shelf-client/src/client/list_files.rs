@@ -13,6 +13,7 @@ impl super::Client {
     ///   - [`max_results(i32)`](crate::operation::list_files::builders::ListFilesFluentBuilder::max_results) / [`set_max_results(Option<i32>)`](crate::operation::list_files::builders::ListFilesFluentBuilder::set_max_results):<br>required: **false**<br>1 頁の数（既定 100）。<br>
     ///   - [`next_token(impl Into<String>)`](crate::operation::list_files::builders::ListFilesFluentBuilder::next_token) / [`set_next_token(Option<String>)`](crate::operation::list_files::builders::ListFilesFluentBuilder::set_next_token):<br>required: **false**<br>前の答えの `nextToken`。<br>
     ///   - [`session(impl Into<String>)`](crate::operation::list_files::builders::ListFilesFluentBuilder::session) / [`set_session(Option<String>)`](crate::operation::list_files::builders::ListFilesFluentBuilder::set_session):<br>required: **false**<br>送り手の castlist のセッションの id。<br>
+    ///   - [`actor(impl Into<String>)`](crate::operation::list_files::builders::ListFilesFluentBuilder::actor) / [`set_actor(Option<String>)`](crate::operation::list_files::builders::ListFilesFluentBuilder::set_actor):<br>required: **false**<br>古い名（今の `session`）。2.0.0 から、あれば 400 で断る（断るために形だけ残す）。<br>
     /// - On success, responds with [`ListFilesOutput`](crate::operation::list_files::ListFilesOutput) with field(s):
     ///   - [`files(Vec::<File>)`](crate::operation::list_files::ListFilesOutput::files): (undocumented)
     ///   - [`next_token(Option<String>)`](crate::operation::list_files::ListFilesOutput::next_token): 次の頁の印。終わりなら無い。

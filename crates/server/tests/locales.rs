@@ -162,6 +162,11 @@ const JA: &[Copied] = &[
         "古い名 actorIssuer・actorRef は、2.0.0 から受けない。sessionIssuer と sessionRef を使う",
     ),
     (
+        "session-filter-legacy",
+        &[],
+        "古い名 actor は、2.0.0 から受けない。session を使う",
+    ),
+    (
         "time-milliseconds",
         &[("name", "sentAt")],
         "sentAt はミリ秒まで",

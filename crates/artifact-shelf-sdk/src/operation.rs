@@ -816,6 +816,7 @@ mod list_pages_test {
                             sort: ::std::option::Option::Some("createdAt".to_owned()),
                             max_results: ::std::option::Option::Some(10),
                             next_token: ::std::option::Option::Some("abc".to_owned()),
+                            actor: ::std::option::Option::None,
                         };
                         ::pretty_assertions::assert_eq!(input, expected);
                         let output = crate::output::ListPagesOutput {
@@ -884,6 +885,7 @@ mod list_pages_test {
                             max_results: ::std::option::Option::None,
                             next_token: ::std::option::Option::None,
                             session: ::std::option::Option::None,
+                            actor: ::std::option::Option::None,
                         };
                         ::pretty_assertions::assert_eq!(input, expected);
                         let output = crate::output::ListPagesOutput {
@@ -2112,6 +2114,7 @@ mod list_files_test {
                             sort: ::std::option::Option::Some("createdAt".to_owned()),
                             max_results: ::std::option::Option::Some(10),
                             next_token: ::std::option::Option::Some("abc".to_owned()),
+                            actor: ::std::option::Option::None,
                         };
                         ::pretty_assertions::assert_eq!(input, expected);
                         let output = crate::output::ListFilesOutput {
