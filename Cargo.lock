@@ -69,7 +69,7 @@ dependencies = [
 
 [[package]]
 name = "artifact-shelf"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "artifact-shelf-server",
  "artifact_shelf_client",
@@ -88,7 +88,7 @@ dependencies = [
 
 [[package]]
 name = "artifact-shelf-server"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "artifact_shelf_sdk",
  "aws-smithy-http-client",
