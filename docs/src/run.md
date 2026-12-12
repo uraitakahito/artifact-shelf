@@ -95,7 +95,7 @@ container stop artifact-shelf.box
 container run --rm \
   -v artifact-shelf-data-v1:/data -v "$HOME/artifact-shelf-backups:/in:ro" \
   docker.io/library/rust:1.100.0-alpine \
-  sh -c 'rm -f /data/pages.db-wal /data/pages.db-shm && cp /in/artifact-shelf-<日時>.db /data/pages.db'
+  sh -c 'rm -f /data/pages.db-wal /data/pages.db-shm && cp /in/artifact-shelf-<timestamp>.db /data/pages.db'
 container start artifact-shelf.box
 ```
 
