@@ -45,7 +45,7 @@ artifact-shelf page list -q plan --json=key,title,url      # 題と本文から�
 artifact-shelf page view http://127.0.0.1:8801/p/AI-22/plan-1.html | less
 artifact-shelf page put report.html --project p --key AI-22 --kind result
 artifact-shelf file put shot.png --project p --key AI-24 --reviewed
-artifact-shelf backup -o ~/artifact-shelf-$(date +%Y%m%d-%H%M).db
+(umask 077 && artifact-shelf backup -o ~/artifact-shelf-backups/artifact-shelf-$(date +%Y%m%d-%H%M).db)    # 600 で作る（2.0.1 より後の版は umask 077 が無くても）。置き場は run.md の「DB の写しを取る」
 ```
 
 ### 探す（`page list`）

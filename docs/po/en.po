@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: artifact-shelf\n"
-"POT-Creation-Date: 2026-12-12T08:33:31+09:00\n"
+"POT-Creation-Date: 2026-12-12T18:39:31+09:00\n"
 "Last-Translator: artifact-shelf contributors\n"
 "Language-Team: none\n"
 "Language: en\n"
@@ -801,9 +801,42 @@ msgstr ""
 "taken while the server is running."
 
 #: src/run.md
-msgid "'select count(*) from pages'    # 開けて、件数が合うか\n"
+msgid "~/artifact-shelf-backups/artifact-shelf-$(date +%Y%m%d-%H%M).db"
+msgstr "~/artifact-shelf-backups/artifact-shelf-$(date +%Y%m%d-%H%M).db"
+
+#: src/run.md
+msgid "\"$B\""
+msgstr "\"$B\""
+
+#: src/run.md
+msgid "\"$B\" 'select count(*) from pages'    # 開けて、件数が合うか\n"
 msgstr ""
-"'select count(*) from pages'    # does it open, and does the count match?\n"
+"\"$B\" 'select count(*) from pages'    # does it open, and does the count "
+"match?\n"
+
+#: src/run.md
+msgid ""
+"置き場は `~/artifact-shelf-backups/`（無ければ本人だけが入れる 700 で作る）。"
+"file は `umask 077` で、作る時から本人だけが読める 600 にする（中身は置かれた"
+"ページの本文と、上げられた file）。CLI の `artifact-shelf backup -o <file>` "
+"も、2.0.1 より後の版は file を作る時から 600 にする（2.0.1 までは umask のま"
+"まの mode なので、`(umask 077 && artifact-shelf backup -o \"$B\")` と打つ）。"
+"CLI は folder を作らないので、先に上の `mkdir` を打つ。"
+msgstr ""
+"The backups go in `~/artifact-shelf-backups/` (if it does not exist, create "
+"it as 700, which only you can enter). With `umask 077`, each file is 600 "
+"from the moment it is created, readable only by you (it holds the bodies of "
+"the pages put and the files uploaded). The CLI's `artifact-shelf backup -o "
+"<file>` also creates the file as 600 in versions after 2.0.1 (up to 2.0.1 it "
+"uses the mode the umask gives, so type `(umask 077 && artifact-shelf backup "
+"-o \"$B\")`). The CLI does not create the folder, so run the `mkdir` above "
+"first."
+
+#: src/run.md
+msgid "名に日時を入れるのは、写しを取り直した時に前の物を上書きしないため。"
+msgstr ""
+"The date and time are in the name so that taking a new backup does not "
+"overwrite an earlier one."
 
 #: src/run.md
 msgid ""
@@ -828,13 +861,15 @@ msgid ""
 "秘密（token・鍵・個人の情報など）が写った file を上げてしまったら、TPM 担当"
 "に URL を送って消してもらう（`roster file delete <URL> --yes`）。消しても、**"
 "消す前に取った写しには残る**。消した後に写しを取り直し、それより前の写し（`~/"
+"artifact-shelf-backups/artifact-shelf-*.db`。2026-12 より前に取った物は `~/"
 "artifact-shelf-*.db`）を消す。秘密そのもの（token・鍵）は、すぐ替える。"
 msgstr ""
 "If you uploaded a file that shows a secret (a token, a key, personal "
 "information, and so on), send its URL to the TPM and have it deleted "
 "(`roster file delete <URL> --yes`). Even after deletion, **it stays in any "
 "backup taken before the deletion**. After deleting, take a new backup and "
-"delete the older backups (`~/artifact-shelf-*.db`). Replace the secret "
+"delete the older backups (`~/artifact-shelf-backups/artifact-shelf-*.db`; "
+"those taken before 2026-12 are `~/artifact-shelf-*.db`). Replace the secret "
 "itself (token or key) right away."
 
 #: src/run.md
@@ -1445,6 +1480,14 @@ msgstr "# pages with the Key AI-22 in the project of the current folder\n"
 #: src/cli.md
 msgid "# 題と本文から探し、名指した欄だけを JSON で\n"
 msgstr "# search titles and bodies, and print only the named fields as JSON\n"
+
+#: src/cli.md
+msgid ""
+"# 600 で作る（2.0.1 より後の版は umask 077 が無くても）。置き場は run.md の"
+"「DB の写しを取る」\n"
+msgstr ""
+"# created as 600 (versions after 2.0.1 do so even without umask 077). For "
+"the folder, see \"Back up the DB\" in run.md\n"
 
 #: src/cli.md
 msgid "探す（`page list`）"
