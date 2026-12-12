@@ -69,9 +69,14 @@ container run -d --name artifact-shelf.box \
 **版を上げる前と、volume に触る前**に取る。動かしたまま取れる。
 
 ```sh
-curl -fsS -o ~/artifact-shelf-$(date +%Y%m%d-%H%M).db http://127.0.0.1:8801/api/backup
-sqlite3 ~/artifact-shelf-<timestamp>.db 'select count(*) from pages'    # 開けて、件数が合うか
+mkdir -p -m 700 ~/artifact-shelf-backups
+B=~/artifact-shelf-backups/artifact-shelf-$(date +%Y%m%d-%H%M).db
+(umask 077 && curl -fsS -o "$B" http://127.0.0.1:8801/api/backup)
+sqlite3 "$B" 'select count(*) from pages'    # 開けて、件数が合うか
 ```
+
+- 置き場は `~/artifact-shelf-backups/`（無ければ本人だけが入れる 700 で作る）。file は `umask 077` で、作る時から本人だけが読める 600 にする（中身は置かれたページの本文と、上げられた file）。CLI の `artifact-shelf backup -o <file>` も、2.0.1 より後の版は file を作る時から 600 にする（2.0.1 までは umask のままの mode なので、`(umask 077 && artifact-shelf backup -o "$B")` と打つ）。CLI は folder を作らないので、先に上の `mkdir` を打つ。
+- 名に日時を入れるのは、写しを取り直した時に前の物を上書きしないため。
 
 写しには、置かれたページの本文と、上げられた file（pagetray 0.4.0 から）がみな入っている。file の分だけ大きくなる。この repo にも CI にも置かない。
 
@@ -79,7 +84,7 @@ sqlite3 ~/artifact-shelf-<timestamp>.db 'select count(*) from pages'    # 開け
 
 ### 上げてはいけない file を上げてしまった時
 
-秘密（token・鍵・個人の情報など）が写った file を上げてしまったら、TPM 担当に URL を送って消してもらう（`roster file delete <URL> --yes`）。消しても、**消す前に取った写しには残る**。消した後に写しを取り直し、それより前の写し（`~/artifact-shelf-*.db`）を消す。秘密そのもの（token・鍵）は、すぐ替える。
+秘密（token・鍵・個人の情報など）が写った file を上げてしまったら、TPM 担当に URL を送って消してもらう（`roster file delete <URL> --yes`）。消しても、**消す前に取った写しには残る**。消した後に写しを取り直し、それより前の写し（`~/artifact-shelf-backups/artifact-shelf-*.db`。2026-12 より前に取った物は `~/artifact-shelf-*.db`）を消す。秘密そのもの（token・鍵）は、すぐ替える。
 
 ## 写しから戻す
 
