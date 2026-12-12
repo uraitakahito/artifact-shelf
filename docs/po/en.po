@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: artifact-shelf\n"
-"POT-Creation-Date: 2026-12-12T18:31:13+09:00\n"
+"POT-Creation-Date: 2026-12-12T18:39:31+09:00\n"
 "Last-Translator: artifact-shelf contributors\n"
 "Language-Team: none\n"
 "Language: en\n"
@@ -1483,10 +1483,11 @@ msgstr "# search titles and bodies, and print only the named fields as JSON\n"
 
 #: src/cli.md
 msgid ""
-"# 2.0.1 より後の版は 600 で作る。置き場は run.md の「DB の写しを取る」\n"
+"# 600 で作る（2.0.1 より後の版は umask 077 が無くても）。置き場は run.md の"
+"「DB の写しを取る」\n"
 msgstr ""
-"# versions after 2.0.1 create it as 600. For the folder, see \"Back up the "
-"DB\" in run.md\n"
+"# created as 600 (versions after 2.0.1 do so even without umask 077). For "
+"the folder, see \"Back up the DB\" in run.md\n"
 
 #: src/cli.md
 msgid "探す（`page list`）"
