@@ -206,7 +206,7 @@ fn chunked(bytes: Vec<u8>, parts: usize) -> Body {
 /// ちょうど 16 MiB は通る。
 ///
 /// 時間切れは長くして起こす（見るのは大きさの上限で、時間切れは上の 2 つの試験が見る）。debug の build で 16 MiB の
-/// ページを置くと、全文の索引（trigram）に入れるだけで 1 秒ほどかかり、機械が混んでいると既定の
+/// ページを置くと、全文の索引（trigram）に入れるだけで 1 秒ほどかかり、負荷が高いと既定の
 /// [`artifact_shelf_server::REQUEST_TIMEOUT`]（5 秒）を越えて 503 になる（t-qmys。台帳 #1353）。
 #[tokio::test]
 async fn a_body_over_16_mib_is_too_large_for_pages_and_files() {

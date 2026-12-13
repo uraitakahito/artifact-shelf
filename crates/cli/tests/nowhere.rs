@@ -1,4 +1,4 @@
-//! 試験の道具の「だれも待ち受けていない所」（`closed_url`）が、この機械で使えるか（AI-56）。
+//! 試験の道具の「だれも待ち受けていない所」（`closed_url`）が、この環境で使えるか（AI-56）。
 mod common;
 
 use std::time::{Duration, Instant};

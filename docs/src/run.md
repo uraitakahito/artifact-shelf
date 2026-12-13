@@ -125,11 +125,11 @@ container run --rm -v artifact-shelf-data-v1:/data docker.io/library/rust:1.100.
 | 行 | 前回に起きたこと | 次に見る所 |
 |---|---|---|
 | `previous: none (first start)` | 印が無い。初めて起きた | — |
-| `previous: stopped cleanly (…)` | 止める合図（`container stop` など）を受けて、閉じ終えた | 誰が止めたかは、artifact-shelf からは見えない。機械の側の記録を見る |
+| `previous: stopped cleanly (…)` | 止める合図（`container stop` など）を受けて、閉じ終えた | 誰が止めたかは、artifact-shelf からは見えない。host の側の記録を見る |
 | `previous: got a stop signal but did not finish (…)` | 止める合図は受けたが、閉じ終える前に切られた | 同じ |
 | `previous: panicked (…)` | artifact-shelf の中の誤り。行に、場所（file と行の番号）と文が入る | その場所と、`server.log` のその時刻の前の行 |
 | `previous: failed (…)` | 起きられずに終わった（DB を開けない・移行に落ちた・待ち受けられない）。行に訳が入る | 行の訳 |
-| `previous: no stop mark (…; last alive …)` | 合図も来ず、何も書けずに終わった（SIGKILL・メモリ不足・VM ごと切られた）。`last alive` は最後に生きていた時刻で、落ちたのはその後の 30 秒の内 | `server.log` のその時刻の前の行と、機械の側の記録 |
+| `previous: no stop mark (…; last alive …)` | 合図も来ず、何も書けずに終わった（SIGKILL・メモリ不足・VM ごと切られた）。`last alive` は最後に生きていた時刻で、落ちたのはその後の 30 秒の内 | `server.log` のその時刻の前の行と、host の側の記録 |
 
 - 4 MiB に入るのは、問い合わせの行でおよそ 2 万行。
 - 記録を書けない時（volume が満ちた、など）も artifact-shelf は動く。行は捨て、`container logs` には、書けなくなった時と戻った時に 1 行ずつ出る。

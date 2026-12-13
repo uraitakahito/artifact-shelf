@@ -223,7 +223,7 @@ os=$(uname -s | tr '[:upper:]' '[:lower:]')
 arch=$(uname -m)
 [ "$arch" = arm64 ] && arch=aarch64
 platform="$os-$arch"
-want=$(sha_for "$platform") || ng "Smithy の CLI の無い機械: $platform"
+want=$(sha_for "$platform") || ng "Smithy の CLI の無い platform: $platform"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/artifact-shelf-smithy/$SMITHY_VERSION-$platform"
 cli="$cache/smithy-cli-$platform"
 smithy="$cli/bin/smithy"
@@ -441,7 +441,7 @@ for pair in $crates; do
     { echo '#![allow(dead_code)]'; cat "$lib"; } >"$lib.new" && mv "$lib.new" "$lib"
   fi
   # 呼ぶ側の crate は、既定で https の client（rustls と aws-lc）を引く。artifact-shelf が castlist を呼ぶのも、人が打つ CLI が
-  # artifact-shelf を呼ぶのも、同じ機械の中の http:// だけなので、既定の features から外し、その 2 つの features
+  # artifact-shelf を呼ぶのも、同じ host の中の http:// だけなので、既定の features から外し、その 2 つの features
   # （rustls・default-https-client）も消す（TLS の crate を build せず、license の見張りにも入れない）。features を残すと、
   # workspace の member の features はみな Cargo.lock の解決に入るので、build しない古い rustls（0.21。features の
   # rustls が引く）の名が Cargo.lock に載り、GitHub の弱点の知らせと、Dependabot の上げられない回が出た（t-x5y5）。
