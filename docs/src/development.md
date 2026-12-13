@@ -122,7 +122,7 @@ python3 -m http.server -d docs/book
   # 初めの 1 度だけ。試験用の Chromium を入れる
   pnpm exec playwright install chromium
   pnpm test:docs
-  # この機械の Chrome を使う（Chromium を入れなくてよい）
+  # この環境の Chrome を使う（Chromium を入れなくてよい）
   ARTIFACT_SHELF_E2E_CHANNEL=chrome pnpm test:docs
   ```
 

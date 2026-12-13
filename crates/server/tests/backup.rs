@@ -216,7 +216,7 @@ async fn logs_are_the_marks_and_the_lines_as_text() {
     assert!(body.starts_with("== runs.log\n"), "{body}");
     assert!(body.contains(" start version=9.9.9\n"), "{body}");
     assert!(body.contains("== server.log (oldest first)\n"), "{body}");
-    // 機械の外からの名では断る。
+    // host の外からの名では断る。
     let request = Request::get("/api/logs")
         .header(header::HOST, "evil.example")
         .body(Body::empty())
