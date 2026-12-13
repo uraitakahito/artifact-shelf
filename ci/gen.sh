@@ -49,11 +49,11 @@ sha_for() {
 }
 # castlist の定義（CASTLIST_FILES の file）を固める所。ここだけに書く。上げる時は tag と file ごとの digest を一緒に替え、
 # ci/gen.sh を流して取った定義と 3 つの crate を作り直し、同じ commit に入れる。
-CASTLIST_TAG=v5.0.0
+CASTLIST_TAG=v5.1.1
 castlist_sha_for() {
   case "$1" in
-    common.smithy) echo c6adf457af7fe18ce1a748ea23fe68a80b9ee46ceec7f263aa41e9911268e1f7 ;;
-    castlist.smithy) echo 6a2114348c167a625e4947de8fda481394cb995b8e2f1481cf48adaccdf5e0db ;;
+    common.smithy) echo 376053f4fa78dbe6d7657217759f803d8cac07222bbeaec70ca563704f4d6bc0 ;;
+    castlist.smithy) echo 566916703c227931054e8118dabc8d15f529372d734cc28e9b0b403157b8c03e ;;
     sessions.smithy) echo 6e4f5716817879ab93e51c1964d06f49c1437eac7ac81c97d0ec34066b058777 ;;
     *) return 1 ;;
   esac
