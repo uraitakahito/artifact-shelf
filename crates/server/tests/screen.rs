@@ -4,13 +4,14 @@
 mod common;
 
 use axum::http::StatusCode;
-use common::castlist::{Fake, NAME_A, SESSION_A};
+use common::castlist::{Fake, NAME_A, NAME_B, SESSION_A, SESSION_B};
 use common::{App, html, refused};
 use serde_json::{Value, json};
 
 const SE: &str = "role=software-engineer&workspace=workspace:1";
 const TPM: &str = "role=tpm&workspace=workspace:2";
 const AS_A: &str = "sessionIssuer=tpm&sessionRef=claude.session%3Aa";
+const AS_PM: &str = "sessionIssuer=tpm&sessionRef=tpm.person%3Apm";
 
 async fn ok(app: &App, uri: &str) -> Value {
     let (status, _, json) = app.json(uri).await;
@@ -57,7 +58,7 @@ async fn place(app: &App, project: &str, key: &str, kind: &str, query: &str) -> 
 // --- GetPageFacets ---
 
 /// 候補と待ちの数は、置き場の全部（絞らない）。役割・種類・project・判定は件数の多い順（同じなら名の順）、
-/// workspace と Key は新しく置かれた順。workspace には、その ID で置かれた Key を添える。件数が 0 の値は出さない。
+/// workspace と Key と送り手は新しく置かれた順。workspace には、その ID で置かれた Key を添える。件数が 0 の値は出さない。
 #[tokio::test]
 async fn the_page_facets_count_the_whole_store() {
     let app = App::start().await;
@@ -163,6 +164,28 @@ async fn the_sender_facet_carries_the_session_and_its_name() {
     place(&app, "p", "A-1", "plan", SE).await;
     let json = ok(&app, "/api/pages/facets").await;
     assert_eq!(counts(&json, "senders"), triples([(SESSION_A, 2, NAME_A)]));
+}
+
+/// 送り手の候補は、新しくページを置いた順（件数の多い順ではない）。同じ時刻なら、後に置いた方が先。
+#[tokio::test]
+async fn the_sender_facet_lists_the_latest_sender_first() {
+    let fake = Fake::start().await;
+    let app = App::with_castlist(&fake.url).await;
+    place(&app, "p", "A-1", "plan", &format!("{SE}&{AS_A}")).await;
+    place(&app, "p", "A-1", "plan", &format!("{SE}&{AS_A}")).await;
+    place(&app, "p", "B-2", "plan", &format!("{TPM}&{AS_PM}")).await;
+    let json = ok(&app, "/api/pages/facets").await;
+    assert_eq!(
+        counts(&json, "senders"),
+        triples([(SESSION_B, 1, NAME_B), (SESSION_A, 2, NAME_A)])
+    );
+    // 前からの送り手が後に置くと、頭に戻る。
+    place(&app, "p", "A-1", "plan", &format!("{SE}&{AS_A}")).await;
+    let json = ok(&app, "/api/pages/facets").await;
+    assert_eq!(
+        counts(&json, "senders"),
+        triples([(SESSION_A, 3, NAME_A), (SESSION_B, 1, NAME_B)])
+    );
 }
 
 /// 引数は無い（書いても読まない）。書く method は無い。

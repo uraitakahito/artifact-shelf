@@ -2,6 +2,13 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 2.1.0
+
+API の版: 無い。API の形（URL・引数・JSON の欄）は変わらない。`GET /api/pages/facets` の `senders` の並びだけが変わる（t-rb62）。
+
+- `GET /api/pages/facets` の `senders`（送り手の候補）を、新しくページを置いた順に返す（前はページの多い順）。同じ時刻なら、後に置いた方が先。100 までなのは同じ。`keys`・`workspaces` と同じ並びにそろえた。callboard のページの一覧が、今動いている送り手を絞り込みの列の頭に出すため。件数（`count`）と添える名（`note`）は変わらない。
+- 前の release（2.0.1）の後に入った、API の形を変えない直しも入る: `artifact-shelf backup -o <file>` が file を作る時から 600 にする（t-9z75）・castlist の定義の留めを v5.1.1 に上げて作り直した（t-3xtr）・ci の script と `ci/gen.sh` を bash 3.2 の `set -u` の誤りで 0 で終わらないようにした（t-4qug）。
+
 ## 2.0.1
 
 API の版: 無い。API の形は変わらない（t-2gjz。pagetray 4.0.1 と同じ）。
