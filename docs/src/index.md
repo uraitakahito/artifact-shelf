@@ -1,7 +1,7 @@
 # artifact-shelf
 
 ページ（HTML）の置き場のサーバー。置かれたページを DB（SQLite）に持ち、番号を付け、API で絞って探せるようにする。artifact-shelf は画面を持たず、一覧の画面は callboard（castlist と artifact-shelf の画面を出すサーバー）が出す。
-この Mac の中（`127.0.0.1`）だけで使う物で、`roster page` の命令（[roster](https://github.com/uraitakahito/roster)）が、ここの API を呼ぶ。
+`roster page` の命令（[roster](https://github.com/uraitakahito/roster)）が、ここの API を呼ぶ。
 AI の担当どうしのメッセージの記録は、ここには無く、[pagetray](https://github.com/uraitakahito/pagetray) が持つ。画面は callboard が出す。
 artifact-shelf は、2026-12 に pagetray 2.1.1 から分けた（AI-59）。この本の「（pagetray 2.1.0 から）」のような版の注は、分ける前の pagetray の版（[CHANGELOG.md](https://github.com/uraitakahito/artifact-shelf/blob/main/CHANGELOG.md) の「pagetray の版」）。artifact-shelf の版は、「（artifact-shelf 1.1.0 から）」のように名を付けて書く。
 
