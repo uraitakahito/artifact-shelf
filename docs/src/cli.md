@@ -33,7 +33,7 @@ artifact-shelf status
 | `artifact-shelf file view <file>` | file の中身を出す（手の道）。`-o <file>` で file に |
 | `artifact-shelf file put <file>` | file を置く（`CreateFile`）。置いた file の URL と、ページからの参照を出す |
 | `artifact-shelf file delete <file>…` | file を消す（`DeleteFiles`。戻せない。`--yes` の時だけ） |
-| `artifact-shelf backup -o <file>` | DB の写し（SQLite の file 1 つ）を取る（`GET /api/backup`。手の道） |
+| `artifact-shelf backup -o <file>` | DB のバックアップ（SQLite の file 1 つ）を取る（`GET /api/backup`。手の道） |
 | `artifact-shelf api <path>` | API を直に呼ぶ（手の道）。`-X <method>`・`-f <name>=<value>`・`--input <file>`・`--content-type <type>` |
 | `artifact-shelf completion <shell>` | shell の補完の script を出す（`bash`・`zsh`・`fish` など） |
 
@@ -45,7 +45,7 @@ artifact-shelf page list -q plan --json=key,title,url      # 題と本文から�
 artifact-shelf page view http://127.0.0.1:8801/p/AI-22/plan-1.html | less
 artifact-shelf page put report.html --project p --key AI-22 --kind result
 artifact-shelf file put shot.png --project p --key AI-24 --reviewed
-(umask 077 && artifact-shelf backup -o ~/artifact-shelf-backups/artifact-shelf-$(date +%Y%m%d-%H%M).db)    # 600 で作る（2.1.0 からは umask 077 が無くても）。置き場は run.md の「DB の写しを取る」
+(umask 077 && artifact-shelf backup -o ~/artifact-shelf-backups/artifact-shelf-$(date +%Y%m%d-%H%M).db)    # 600 で作る（2.1.0 からは umask 077 が無くても）。置き場は run.md の「DB のバックアップを取る」
 ```
 
 ### 探す（`page list`）
@@ -102,7 +102,7 @@ file は、ページから参照する画像・PDF・字の file。置ける種�
   - JPEG に EXIF があれば、止めずに「位置情報が入っているかもしれない」と stderr に出す。消すなら、`exiftool -all= <file>` などで消してから置く。
 - **消す**（`file delete`）: `page delete` と同じく、まず消す file を一覧で出し、`--yes` を付けた時だけ消す。消す先は、file の名指し（いくつでも）か、`--project <name> [--key <key> [--name <語>.<拡張子>]]`（`--name` は、その名のどの番号も）。ページを消しても file は消えず、file を消してもページは消えない。`ARTIFACT_SHELF_NO_DELETE` が付いていれば、何もせずに code 1 で止まる。
 
-### DB の写し（`backup`）
+### DB のバックアップ（`backup`）
 
 - 書きかけの `<file>.part-<pid>` に読みながら書き、SQLite の頭を見てから名を付け替える。落ちれば書きかけを消す。止める合図（Ctrl-C の SIGINT・SIGTERM）で止めた時も、書きかけを消してから 130（SIGTERM は 143）で終わる（書きかけには、ページの本文がみな入る）。
 - 待つのは下の「呼び方」の形。途中で止まった・読めない答えは code 3（置き場が応えない）。
@@ -150,9 +150,9 @@ ARTIFACT_SHELF_LANG=ja artifact-shelf status
 ## 呼び方
 
 - 生成した操作（`GetHealth`・`ListPages` などの定義の道）は、定義から作った client（`crates/artifact-shelf-client/`）で呼ぶ。
-- 手の道（ページの本文・file の中身・新着の知らせ・DB の写し・`api` の命令）は、生成した client に無いので、同じ HTTP の client（`aws-smithy-http-client` の hyper の作りの connector。`Connector::builder().build_http()`）で直に呼ぶ。ureq は使わない。訳: 生成した client が hyper と tokio を引くので、ureq を足すと HTTP の client が 2 つになり、TLS の無い HTTP/1.1・接続を使い回さない・proxy を使わない・`Host` の決まりを 2 か所で守ることになる。1 つにすれば、決まりは `crates/cli/src/client.rs` の 1 か所で、依存も増えない。
+- 手の道（ページの本文・file の中身・新着の知らせ・DB のバックアップ・`api` の命令）は、生成した client に無いので、同じ HTTP の client（`aws-smithy-http-client` の hyper の作りの connector。`Connector::builder().build_http()`）で直に呼ぶ。ureq は使わない。訳: 生成した client が hyper と tokio を引くので、ureq を足すと HTTP の client が 2 つになり、TLS の無い HTTP/1.1・接続を使い回さない・proxy を使わない・`Host` の決まりを 2 か所で守ることになる。1 つにすれば、決まりは `crates/cli/src/client.rs` の 1 か所で、依存も増えない。
 - HTTP の設定は、置き場が castlist を呼ぶ時（[API の仕様](api.md) の「送り手」）と同じ: TLS の無い HTTP/1.1（features は `default-client` だけ）・接続を使い回さない（`pool_max_idle_per_host(0)`）・送り直さない（`RetryConfig::disabled()`）・環境変数の proxy を使わない・`Host: 127.0.0.1:<port>`（port は `--url` の物。無ければ付けない）で送り `Origin` は付けない（置き場は `Host` の port を外して 127.0.0.1・localhost でない要求を断る。CLI は browser でないので、つなぐ先の名がどうでも届くようにする。置き場は答えの `url`・`Location` を `Host` で組むので、port を付けて開ける link にする）。
-- 待つのは 1 度に 10 秒（つなぐ・送る・答えを読み終えるまで）。`page watch` だけは、答えの頭も本文も待ち続ける。`backup` は、答えの頭まで（置き場が写しを作る間。置き場は 5 秒で 503 を返す）を 10 秒と数え、本文は切れ目ごとに 10 秒（10 秒何も届かなければ、止まった置き場として code 3）で、全部で何秒かかってもよい。訳: 置き場の時間切れも答えの頭までで、送る間は数えない。DB の写しは大きく、読み終えるまでを 10 秒と数えると、大きな DB の写しが取れなくなる。待ち続けると、途中で止まった置き場を待って戻らないので、届かない間だけを数える。
+- 待つのは 1 度に 10 秒（つなぐ・送る・答えを読み終えるまで）。`page watch` だけは、答えの頭も本文も待ち続ける。`backup` は、答えの頭まで（置き場がバックアップを作る間。置き場は 5 秒で 503 を返す）を 10 秒と数え、本文は切れ目ごとに 10 秒（10 秒何も届かなければ、止まった置き場として code 3）で、全部で何秒かかってもよい。訳: 置き場の時間切れも答えの頭までで、送る間は数えない。DB のバックアップは大きく、読み終えるまでを 10 秒と数えると、大きな DB のバックアップが取れなくなる。待ち続けると、途中で止まった置き場を待って戻らないので、届かない間だけを数える。
 
 ## 終わりの code
 
@@ -163,7 +163,7 @@ ARTIFACT_SHELF_LANG=ja artifact-shelf status
 | `2` | 使い方の誤り（`file put` の、置けない種類・大きすぎる・中身が拡張子と合わない file を含む） |
 | `3` | 置き場が応えない（つながらない・10 秒で答えない・答えが読めない・`backup` の本文が 10 秒届かない・`page watch` の流れが途中で切れた） |
 | `4` | 置き場の API が、この CLI の話す形でない: 生成した操作か、CLI が自分で組む手の道に、生成した層が 404 `UnknownOperationException` を返した（この CLI の呼ぶ操作を知らない、定義より古い置き場）。`api` の命令の道では code 1（上の「直に呼ぶ」） |
-| `130`・`143` | `backup` を止める合図（SIGINT・SIGTERM）で止めた（書きかけの写しは消した） |
+| `130`・`143` | `backup` を止める合図（SIGINT・SIGTERM）で止めた（書きかけのバックアップは消した） |
 
 誤りの訳は stderr に 1 行で出る。stdout には、頼んだ物だけが出る。
 

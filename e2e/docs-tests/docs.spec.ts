@@ -70,7 +70,7 @@ for (const { lang, root } of LANGS) {
 
 test('ja: 検索の枠が開き、日本語の語が章に当たる。無い語は当たらない', async ({ page }) => {
   await page.goto('/index.html');
-  for (const word of ['置き場', '写し', '起こす']) {
+  for (const word of ['置き場', 'バックアップ', '起こす']) {
     const hits = await search(page, word);
     await expect(hits.first(), word).toBeVisible();
     // 日本語の本の検索は、日本語の章だけを出す。
@@ -87,7 +87,7 @@ test('ja: 「/」のキーでも検索の枠が開く。当たった章へ行け
   await page.goto('/index.html');
   await page.locator('main').press('/');
   await expect(page.locator('dialog.search-dialog')).toBeVisible();
-  const hits = await search(page, 'DB の写し');
+  const hits = await search(page, 'DB のバックアップ');
   await hits.first().click();
   await expect(page).toHaveURL(/\/[a-z]+\.html/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja');

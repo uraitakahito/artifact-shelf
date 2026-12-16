@@ -64,7 +64,7 @@ container run -d --name artifact-shelf.box \
 4. `container logs artifact-shelf.box` の頭の 2 行が、前回の終わり方（`previous: …`。下の「落ちた後に調べる」）と、`artifact-shelf <version> listen=0.0.0.0:8080 db=/data/pages.db` で終わる行（pagetray 0.7.0 から、どの行も頭に時刻と `INFO` などの重さが付く。castlist に聞く時は、後ろに ` castlist=http://castlist.box:8080`）。
 5. `container stats --no-stream artifact-shelf.box` のメモリが数 MiB〜20 MiB ほど（初めて起こした直後と、たくさん置いた直後は、OS が file を覚えている分で 50 MiB を超えることがある。起こし直すと戻る）。
 
-## DB の写しを取る
+## DB のバックアップを取る
 
 **版を上げる前と、volume に触る前**に取る。動かしたまま取れる。
 
@@ -76,17 +76,17 @@ sqlite3 "$B" 'select count(*) from pages'    # 開けて、件数が合うか
 ```
 
 - 置き場は `~/artifact-shelf-backups/`（無ければ本人だけが入れる 700 で作る）。file は `umask 077` で、作る時から本人だけが読める 600 にする（中身は置かれたページの本文と、上げられた file）。CLI の `artifact-shelf backup -o <file>` も、2.1.0 からは file を作る時から 600 にする（2.0.1 までは umask のままの mode なので、`(umask 077 && artifact-shelf backup -o "$B")` と打つ）。CLI は folder を作らないので、先に上の `mkdir` を打つ。
-- 名に日時を入れるのは、写しを取り直した時に前の物を上書きしないため。
+- 名に日時を入れるのは、バックアップを取り直した時に前の物を上書きしないため。
 
-写しには、置かれたページの本文と、上げられた file（pagetray 0.4.0 から）がみな入っている。file の分だけ大きくなる。この repo にも CI にも置かない。
+バックアップには、置かれたページの本文と、上げられた file（pagetray 0.4.0 から）がみな入っている。file の分だけ大きくなる。この repo にも CI にも置かない。
 
-写しの中の表と列は [DB の作り](db.md) にある。
+バックアップの中の表と列は [DB の作り](db.md) にある。
 
 ### 上げてはいけない file を上げてしまった時
 
-秘密（token・鍵・個人の情報など）が写った file を上げてしまったら、TPM 担当に URL を送って消してもらう（`roster file delete <URL> --yes`）。消しても、**消す前に取った写しには残る**。消した後に写しを取り直し、それより前の写し（`~/artifact-shelf-backups/artifact-shelf-*.db`。2026-12 より前に取った物は `~/artifact-shelf-*.db`）を消す。秘密そのもの（token・鍵）は、すぐ替える。
+秘密（token・鍵・個人の情報など）が写った file を上げてしまったら、TPM 担当に URL を送って消してもらう（`roster file delete <URL> --yes`）。消しても、**消す前に取ったバックアップには残る**。消した後にバックアップを取り直し、それより前のバックアップ（`~/artifact-shelf-backups/artifact-shelf-*.db`。2026-12 より前に取った物は `~/artifact-shelf-*.db`）を消す。秘密そのもの（token・鍵）は、すぐ替える。
 
-## 写しから戻す
+## バックアップから戻す
 
 volume を失った・DB が壊れた時。戻す間、ページは置けない。
 
@@ -101,7 +101,7 @@ container start artifact-shelf.box
 
 - 動かす image は空で `cp` も無いので、file を volume に入れる時だけ、shell のある image を借りる（上は `Containerfile` の build の段と同じ物。何でもよい）。
 - 起こしたら「確かめる」をし、`curl -s 'http://127.0.0.1:8801/api/pages?maxResults=1'` で一番新しいページを見る。
-- 写しが無ければ、空の volume で起こす。`roster page import` が、控えの folder のページを同じ番号で入れ直す（置いた役割の記録は戻らない）。
+- バックアップが無ければ、空の volume で起こす。`roster page import` が、控えの folder のページを同じ番号で入れ直す（置いた役割の記録は戻らない）。
 
 ## 落ちた後に調べる
 
@@ -133,7 +133,7 @@ container run --rm -v artifact-shelf-data-v1:/data docker.io/library/rust:1.100.
 
 - 4 MiB に入るのは、問い合わせの行でおよそ 2 万行。
 - 記録を書けない時（volume が満ちた、など）も artifact-shelf は動く。行は捨て、`container logs` には、書けなくなった時と戻った時に 1 行ずつ出る。
-- 「DB の写しを取る」の写しに、記録は入らない。
+- 「DB のバックアップを取る」のバックアップに、記録は入らない。
 
 ## 止める・Mac を起こし直した後
 
@@ -145,16 +145,16 @@ container run --rm -v artifact-shelf-data-v1:/data docker.io/library/rust:1.100.
 
 1. [CHANGELOG.md](https://github.com/uraitakahito/artifact-shelf/blob/main/CHANGELOG.md) で、API の形が替わるか・移行の SQL が足されるか・先に上げておく呼び手があるかを見る（pagetray 2.1.0 は、言語を付けない頼みの誤りの文が英語に変わったので、roster と callboard を先に上げた。移行が足された版は、当てた後に前の版へ戻せない。どの版の server も、自分より新しい版が移行を足した DB では起きない）。
 2. 新しい版の image を pull し、digest を release の値と見比べる。
-3. 「DB の写しを取る」をする。
+3. 「DB のバックアップを取る」をする。
 4. `container stop artifact-shelf.box`・`container delete artifact-shelf.box` の後、新しい版で「起こす」の `container run` を打ち、「確かめる」をする（volume はそのまま付く）。
-5. 駄目なら、`container delete artifact-shelf.box` の後、前の版で `container run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、3 の写しから戻す）。
+5. 駄目なら、`container delete artifact-shelf.box` の後、前の版で `container run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、3 のバックアップから戻す）。
 6. 古い image は `container image delete` で消す。
 
 ## pagetray の DB から移る
 
 pagetray（2.1.1 まで）が置いたページと file を、artifact-shelf に移す時（1 度だけ）。メッセージの記録は移さない（pagetray に残す）。
 
-1. 戻すための控えに、pagetray で「DB の写しを取る」をする（同じ `GET /api/backup`）。動いている間の写しなので、移すのには使わない（止めるまでに置かれた物が入らない）。
+1. 戻すための控えに、pagetray で「DB のバックアップを取る」をする（同じ `GET /api/backup`）。動いている間のバックアップなので、移すのには使わない（止めるまでに置かれた物が入らない）。
 2. pagetray の container を止めて消す（volume は残す。pagetray の動かし方は、pagetray の docs）。ここから、ページは置けない。
 3. `container volume create artifact-shelf-data-v1` の後、shell のある image を借りて、pagetray の volume を読むだけ（`:ro`）で付け、`pages.db`（と `-wal`・`-shm` があれば一緒に）を写す:
 
@@ -164,4 +164,4 @@ pagetray（2.1.1 まで）が置いたページと file を、artifact-shelf に
    ```
 
 4. 「起こす」の `container run` で起こし、「確かめる」をする。起きる時に、移行 0003 が表 `messages` を外す（ページ・file・送り手の行は残る。[DB の作り](db.md)）。
-5. pagetray は、新しい口（`127.0.0.1:8806`）で、自分の volume の写しから起こし直す（pagetray の docs）。
+5. pagetray は、新しい口（`127.0.0.1:8806`）で、自分の volume のバックアップから起こし直す（pagetray の docs）。
