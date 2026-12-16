@@ -202,23 +202,23 @@ mod tests {
         (
             "out-backup-refused",
             &[],
-            "置き場が DB の写しを返さなかった",
+            "置き場が DB のバックアップを返さなかった",
         ),
         (
             "out-backup-cannot-write",
             &[("file", "a.db"), ("error", "E")],
-            "写しを書けない（a.db）: E",
+            "バックアップを書けない（a.db）: E",
         ),
         ("out-backup-not-sqlite", &[], "SQLite の file でない"),
         (
             "out-backup-stopped",
             &[("signal", "SIGINT"), ("file", "a.db")],
-            "合図（SIGINT）で止めた。書きかけの写しは消した（a.db）",
+            "合図（SIGINT）で止めた。書きかけのバックアップは消した（a.db）",
         ),
         (
             "out-backup-done",
             &[("file", "a.db"), ("size", "1234567")],
-            "写した: a.db（1234567 bytes）",
+            "バックアップを取った: a.db（1234567 bytes）",
         ),
         (
             "out-signal-unavailable",

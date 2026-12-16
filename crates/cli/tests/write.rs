@@ -971,9 +971,13 @@ fn backup_writes_a_sqlite_file_and_leaves_no_partial_file() {
     assert!(bytes.starts_with(b"SQLite format 3\0"));
     assert_eq!(
         ran.stdout,
-        format!("写した: {}（{} bytes）\n", file.display(), bytes.len())
+        format!(
+            "バックアップを取った: {}（{} bytes）\n",
+            file.display(),
+            bytes.len()
+        )
     );
-    // 写しは作る時から持ち主だけが読める（t-9z75）。
+    // バックアップは作る時から持ち主だけが読める（t-9z75）。
     assert_eq!(mode(&file), 0o600);
     // 前からある 644 の file に書いても、600 の新しい file に替わる。
     std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o644)).unwrap();
@@ -985,7 +989,11 @@ fn backup_writes_a_sqlite_file_and_leaves_no_partial_file() {
     // 書けない先。
     let ran = s.run(&["backup", "-o", "/nonexistent/dir/backup.db"]);
     assert_eq!(ran.code, 1, "{}", ran.stderr);
-    assert!(ran.stderr.contains("写しを書けない"), "{}", ran.stderr);
+    assert!(
+        ran.stderr.contains("バックアップを書けない"),
+        "{}",
+        ran.stderr
+    );
     // 置き場が応えなければ、file を作らない。
     let ran = run_with(
         &closed_url(),
@@ -1086,7 +1094,7 @@ fn backup_refused_or_not_sqlite_leaves_no_file() {
     let ran = run_with(&url, &["backup", "-o", file.to_str().unwrap()], &[], None);
     assert_eq!(ran.code, 1, "{}", ran.stderr);
     assert!(ran.stderr.contains("（503 Unavailable）"), "{}", ran.stderr);
-    // SQLite の file でない答えは、写しにしない。
+    // SQLite の file でない答えは、バックアップにしない。
     let (url, _) = common::canned(
         "HTTP/1.1 200 OK\r\nContent-Type: application/vnd.sqlite3\r\nContent-Length: 28\r\nConnection: close\r\n\r\nSQLite でない字の並び",
     );

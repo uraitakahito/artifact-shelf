@@ -97,8 +97,8 @@ help-file-delete-key = この Key の file だけ
 help-file-delete-name = この名（`<語>.<拡張子>`）の file だけ（どの番号も）
 help-file-delete-yes = 一覧を見せるだけでなく、本当に消す
 
-help-backup = DB の写し（SQLite の file 1 つ）を取る
-help-backup-output = 写しを書く file（置かれたページの本文がみな入る。repo にも CI にも置かない）
+help-backup = DB のバックアップ（SQLite の file 1 つ）を取る
+help-backup-output = バックアップを書く file（置かれたページの本文がみな入る。repo にも CI にも置かない）
 
 help-api = 置き場の API を直に呼ぶ（命令がまだ無い操作にも届く）
 help-api-path = 置き場の中の path（`/api/pages` など）
@@ -178,11 +178,11 @@ out-status-server-version = サーバーの版: { $version }
 out-status-cli-version = artifact-shelf の版: { $version }
 
 # backup
-out-backup-refused = 置き場が DB の写しを返さなかった
-out-backup-cannot-write = 写しを書けない（{ $file }）: { $error }
+out-backup-refused = 置き場が DB のバックアップを返さなかった
+out-backup-cannot-write = バックアップを書けない（{ $file }）: { $error }
 out-backup-not-sqlite = SQLite の file でない
-out-backup-stopped = 合図（{ $signal }）で止めた。書きかけの写しは消した（{ $file }）
-out-backup-done = 写した: { $file }（{ $size } bytes）
+out-backup-stopped = 合図（{ $signal }）で止めた。書きかけのバックアップは消した（{ $file }）
+out-backup-done = バックアップを取った: { $file }（{ $size } bytes）
 out-signal-unavailable = 止める合図を受けられない: { $error }
 
 # api

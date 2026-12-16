@@ -1,4 +1,4 @@
-//! 手の道（Smithy の定義の外）のうち、DB の写しと記録の物。0.8.x の server の `GET /api/backup`・`GET /api/logs` と同じ振る舞い
+//! 手の道（Smithy の定義の外）のうち、DB のバックアップと記録の物。0.8.x の server の `GET /api/backup`・`GET /api/logs` と同じ振る舞い
 //! （castlist の server の crates/server/src/hand.rs と同じ作り）。
 //! - `GET /api/backup`: 動かしたまま、DB の揃ったバックアップを 1 つの SQLite の file で返す
 //!   （`(umask 077 && curl -fsS -o ~/artifact-shelf-backups/artifact-shelf-<日時>.db http://127.0.0.1:8801/api/backup)`。
@@ -30,7 +30,7 @@ pub fn routes(db: Arc<Db>, runlog: Option<RunLog>) -> Router {
         .route("/api/logs", get(move || logs(runlog.clone())))
 }
 
-/// バックアップを作って開いた file を送る（作り方は [`Db::backup`]）。守りの層の時間切れは送り始めるまで（写しを作る間）を
+/// バックアップを作って開いた file を送る（作り方は [`Db::backup`]）。守りの層の時間切れは送り始めるまで（バックアップを作る間）を
 /// 数えるので、作るのに 5 秒を過ぎれば 503 になる（一時の file は残らない）。送る間は数えないので、大きな DB でも切らない。
 async fn backup(State(db): State<Arc<Db>>) -> Response {
     let file = match db.backup().await {

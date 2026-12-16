@@ -282,7 +282,7 @@ impl Reply {
     }
 
     /// 本文を、届いた分ずつ読む。`idle` のあいだ何も届かなければ、止まった置き場として code 3。終われば `None`。
-    /// 頼んだ時の期限（本文を読み終えるまで）は見ない（大きな DB の写しは、送り終えるまで長くかかってよい）。
+    /// 頼んだ時の期限（本文を読み終えるまで）は見ない（大きな DB のバックアップは、送り終えるまで長くかかってよい）。
     pub async fn chunk_within(&mut self, idle: Duration) -> Result<Option<Vec<u8>>, Failure> {
         let seconds = idle.as_secs();
         loop {

@@ -212,10 +212,10 @@ async fn status(store: &Store, args: &StatusArgs) -> Result<Vec<u8>, Failure> {
     Ok(out.into_bytes())
 }
 
-/// DB の写し（`GET /api/backup`）を file に書く。答えは読みながら、隣の書きかけの file に書き、書き終えて SQLite の file と
+/// DB のバックアップ（`GET /api/backup`）を file に書く。答えは読みながら、隣の書きかけの file に書き、書き終えて SQLite の file と
 /// 確かめてから名を付け替える（0.8.x までの CLI と同じ）。途中で落ちれば、書きかけの file を消す。止める合図（SIGINT・SIGTERM）で
 /// 止めた時も、書きかけを消してから 130・143 で終わる（書きかけには、ページの本文がみな入るため）。
-/// 待つのは、答えの頭まで 10 秒（置き場が写しを作る間）と、本文の切れ目ごとに 10 秒（届き続ける間は、全部で何秒でもよい）。
+/// 待つのは、答えの頭まで 10 秒（置き場がバックアップを作る間）と、本文の切れ目ごとに 10 秒（届き続ける間は、全部で何秒でもよい）。
 async fn backup(store: &Store, args: &BackupArgs) -> Result<Vec<u8>, Failure> {
     let mut reply = store
         .send(Route::Own, "GET", "/api/backup", &[], None, Some(TIMEOUT))
@@ -237,7 +237,7 @@ async fn backup(store: &Store, args: &BackupArgs) -> Result<Vec<u8>, Failure> {
         )
     };
     let written = async {
-        // 写しには本文がみな入るので、作る時から持ち主だけが読める 600 にする（後から chmod しない。t-9z75）。
+        // バックアップには本文がみな入るので、作る時から持ち主だけが読める 600 にする（後から chmod しない。t-9z75）。
         // 同じ名の書きかけ（落ちた前の回の残り）は消してから create_new で作る（開き直すと前の mode のまま）。
         let _ = std::fs::remove_file(&partial);
         let mut file = std::fs::OpenOptions::new()
@@ -252,7 +252,7 @@ async fn backup(store: &Store, args: &BackupArgs) -> Result<Vec<u8>, Failure> {
             size += chunk.len() as u64;
         }
         file.sync_all().map_err(cannot_write)?;
-        // SQLite の file は、決まった 16 字で始まる。違えば、写しではない。
+        // SQLite の file は、決まった 16 字で始まる。違えば、バックアップではない。
         let mut head = [0u8; 16];
         let sqlite = std::fs::File::open(&partial)
             .and_then(|mut f| f.read_exact(&mut head))

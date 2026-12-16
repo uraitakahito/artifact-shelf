@@ -34,9 +34,9 @@ fn newest_migration() -> i64 {
 /// [`Db::backup`] の失敗。
 #[derive(Debug)]
 pub enum BackupError {
-    /// 写しを作れない（混んでいる・DB の誤り）。
+    /// バックアップを作れない（混んでいる・DB の誤り）。
     Db(sqlx::Error),
-    /// 作った写しを開けない。
+    /// 作ったバックアップを開けない。
     Io(std::io::Error),
 }
 
@@ -455,7 +455,7 @@ impl Db {
 
     /// 揃ったバックアップを、DB の隣の一時の file（`<DB>.backup-<pid>-<番号>`）に `VACUUM INTO` で作って開き、名を消してから
     /// 開いた file を返す（開いた後は名が要らず、消しても読み終えるまで中身は残る）。
-    /// 読む接続で作る（0.8.x の server は書く接続。書く物を、写しを作る間ずっと待たせない）。
+    /// 読む接続で作る（0.8.x の server は書く接続。書く物を、バックアップを作る間ずっと待たせない）。
     /// 作る・開く・名を消すは、別の task でする。呼んだ側が待つのをやめても（守りの層の時間切れ・client が切った）、
     /// 終わりまで走って名を消すので、一時の file が DB の隣に残らない。
     pub async fn backup(&self) -> Result<std::fs::File, BackupError> {

@@ -151,11 +151,11 @@ async fn backup_body_is_not_cut_by_the_request_timeout() {
     common::remove_db(&copy);
 }
 
-/// 写しを作る間に時間切れで待つのをやめても、一時の file は DB の隣に残らない（作る task が終わりまで走って名を消す）。
+/// バックアップを作る間に時間切れで待つのをやめても、一時の file は DB の隣に残らない（作る task が終わりまで走って名を消す）。
 #[tokio::test]
 async fn backup_cut_by_the_timeout_leaves_no_file_beside_the_db() {
     let app = App::start().await;
-    // 写しを作るのに 1 ms より長くかかる大きさにする。
+    // バックアップを作るのに 1 ms より長くかかる大きさにする。
     let big = format!("<p>{}</p>", "x".repeat(4 * 1024 * 1024));
     for _ in 0..4 {
         app.place("p", "k", "plan", SE, &big).await;
