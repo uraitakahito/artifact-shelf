@@ -35,6 +35,10 @@ async function search(page: Page, word: string) {
   await input.fill(word);
   // 結果は少し遅れて替わる。この語の結果になったのを待つ（前の語の結果を読まない）。
   await expect(dialog.locator('.pagefind-ui__message')).toContainText(word);
+  // 上の字は、探している間（結果の一覧がまだ無い）と、各行の中身を読んでいる間（行は仮の字で、link が無い）にも出る。
+  // 行の中身は別々に届くので、みな届くのを待つ。待たないと、初めの link が、1 位の当たりでなく、先に届いた行になる（AI-93）。
+  await expect(dialog.locator('.pagefind-ui__results')).toBeAttached();
+  await expect(dialog.locator('.pagefind-ui__loading')).toHaveCount(0);
   return dialog.locator('.pagefind-ui__result-link');
 }
 
@@ -133,8 +137,10 @@ test('ja: 「/」のキーでも検索の枠が開く。当たった章へ行け
   await page.locator('main').press('/');
   await expect(page.locator('dialog.search-dialog')).toBeVisible();
   const hits = await search(page, 'DB のバックアップ');
+  // 行き先は、押した当たりの link と比べる（URL の形だけを見ると、移る前の /index.html にも合ってしまう）。
+  const href = (await hits.first().getAttribute('href'))!;
   await hits.first().click();
-  await expect(page).toHaveURL(/\/[a-z]+\.html/);
+  await expect(page).toHaveURL(href);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
 });
 
