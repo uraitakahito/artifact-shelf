@@ -6,7 +6,7 @@ Commands:
   status      置き場が生きているかと、サーバーの版を見る
   page        ページを探す・読む・置く・消す
   file        file（画像・PDF・字の file）を探す・読む・置く・消す
-  backup      DB の写し（SQLite の file 1 つ）を取る
+  backup      DB のバックアップ（SQLite の file 1 つ）を取る
   api         置き場の API を直に呼ぶ（命令がまだ無い操作にも届く）
   completion  shell の補完の script を出す
 
