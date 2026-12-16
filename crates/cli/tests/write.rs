@@ -971,7 +971,11 @@ fn backup_writes_a_sqlite_file_and_leaves_no_partial_file() {
     assert!(bytes.starts_with(b"SQLite format 3\0"));
     assert_eq!(
         ran.stdout,
-        format!("バックアップを取った: {}（{} bytes）\n", file.display(), bytes.len())
+        format!(
+            "バックアップを取った: {}（{} bytes）\n",
+            file.display(),
+            bytes.len()
+        )
     );
     // バックアップは作る時から持ち主だけが読める（t-9z75）。
     assert_eq!(mode(&file), 0o600);
@@ -985,7 +989,11 @@ fn backup_writes_a_sqlite_file_and_leaves_no_partial_file() {
     // 書けない先。
     let ran = s.run(&["backup", "-o", "/nonexistent/dir/backup.db"]);
     assert_eq!(ran.code, 1, "{}", ran.stderr);
-    assert!(ran.stderr.contains("バックアップを書けない"), "{}", ran.stderr);
+    assert!(
+        ran.stderr.contains("バックアップを書けない"),
+        "{}",
+        ran.stderr
+    );
     // 置き場が応えなければ、file を作らない。
     let ran = run_with(
         &closed_url(),
