@@ -38,7 +38,7 @@ artifact-shelf の文書と code で使う語を、1 か所に並べる。語を
 | 消した番号（removed number） | `removed`・`files_removed` | 消したページと file の番号。本文は持たない。同じ番号を 2 度使わないためと、消した URL に `410` を返すために残す | — |
 | 全文の索引（full-text index） | `pages_fts` | ページの題と本文の字を、3 字ずつに切って引けるようにした索引（SQLite の FTS5）。探す欄の語は、ここで引く | — |
 | 移行（migration） | `crates/server/migrations/` | DB の表を作る・変える SQL。サーバーが起きる時に、まだ当てていない物を番号の順に当てる。当てた物は変えない | — |
-| 写し（backup） | `artifact-shelf backup` | DB をそのまま写した、SQLite の file 1 つ | バックアップ |
+| バックアップ（backup） | `artifact-shelf backup` | DB をそのまま写した、SQLite の file 1 つ | 写し |
 
 ## 外に出す文
 

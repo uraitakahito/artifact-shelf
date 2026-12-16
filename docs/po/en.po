@@ -127,7 +127,9 @@ msgid "[動かす](run.md)"
 msgstr "[Running](run.md)"
 
 #: src/index.md
-msgid "起こす・確かめる・DB の写しを取る・写しから戻す・止める・版を上げる"
+msgid ""
+"起こす・確かめる・DB のバックアップを取る・バックアップから戻す・止める・版を"
+"上げる"
 msgstr "Start, verify, back up the DB, restore from a backup, stop, upgrade"
 
 #: src/index.md
@@ -333,7 +335,7 @@ msgid "`GET /api/backup`"
 msgstr "`GET /api/backup`"
 
 #: src/index.md
-msgid "DB の写し"
+msgid "DB のバックアップ"
 msgstr "DB backup"
 
 #: src/index.md
@@ -789,7 +791,7 @@ msgstr ""
 "brings it back down)."
 
 #: src/run.md
-msgid "DB の写しを取る"
+msgid "DB のバックアップを取る"
 msgstr "Back up the DB"
 
 #: src/run.md
@@ -831,22 +833,24 @@ msgstr ""
 "first."
 
 #: src/run.md
-msgid "名に日時を入れるのは、写しを取り直した時に前の物を上書きしないため。"
+msgid ""
+"名に日時を入れるのは、バックアップを取り直した時に前の物を上書きしないため。"
 msgstr ""
 "The date and time are in the name so that taking a new backup does not "
 "overwrite an earlier one."
 
 #: src/run.md
 msgid ""
-"写しには、置かれたページの本文と、上げられた file（pagetray 0.4.0 から）がみ"
-"な入っている。file の分だけ大きくなる。この repo にも CI にも置かない。"
+"バックアップには、置かれたページの本文と、上げられた file（pagetray 0.4.0 か"
+"ら）がみな入っている。file の分だけ大きくなる。この repo にも CI にも置かな"
+"い。"
 msgstr ""
 "The backup contains the bodies of all stored pages and all uploaded files "
 "(from pagetray 0.4.0), so it grows by the size of the files. Do not put it "
 "in this repo or in CI."
 
 #: src/run.md
-msgid "写しの中の表と列は [DB の作り](db.md) にある。"
+msgid "バックアップの中の表と列は [DB の作り](db.md) にある。"
 msgstr ""
 "The tables and columns inside the backup are described in [DB schema](db.md)."
 
@@ -858,9 +862,10 @@ msgstr "If you uploaded a file you should not have"
 msgid ""
 "秘密（token・鍵・個人の情報など）が写った file を上げてしまったら、TPM 担当"
 "に URL を送って消してもらう（`roster file delete <URL> --yes`）。消しても、**"
-"消す前に取った写しには残る**。消した後に写しを取り直し、それより前の写し（`~/"
-"artifact-shelf-backups/artifact-shelf-*.db`。2026-12 より前に取った物は `~/"
-"artifact-shelf-*.db`）を消す。秘密そのもの（token・鍵）は、すぐ替える。"
+"消す前に取ったバックアップには残る**。消した後にバックアップを取り直し、それ"
+"より前のバックアップ（`~/artifact-shelf-backups/artifact-shelf-*.db`。"
+"2026-12 より前に取った物は `~/artifact-shelf-*.db`）を消す。秘密そのもの"
+"（token・鍵）は、すぐ替える。"
 msgstr ""
 "If you uploaded a file that shows a secret (a token, a key, personal "
 "information, and so on), send its URL to the TPM and have it deleted "
@@ -871,7 +876,7 @@ msgstr ""
 "itself (token or key) right away."
 
 #: src/run.md
-msgid "写しから戻す"
+msgid "バックアップから戻す"
 msgstr "Restore from a backup"
 
 #: src/run.md
@@ -900,8 +905,8 @@ msgstr ""
 
 #: src/run.md
 msgid ""
-"写しが無ければ、空の volume で起こす。`roster page import` が、控えの folder "
-"のページを同じ番号で入れ直す（置いた役割の記録は戻らない）。"
+"バックアップが無ければ、空の volume で起こす。`roster page import` が、控え"
+"の folder のページを同じ番号で入れ直す（置いた役割の記録は戻らない）。"
 msgstr ""
 "If there is no backup, start with an empty volume. `roster page import` puts "
 "the pages in the local copy folder back under the same numbers (the record "
@@ -1108,7 +1113,7 @@ msgstr ""
 "line when writing stops working and one when it works again."
 
 #: src/run.md
-msgid "「DB の写しを取る」の写しに、記録は入らない。"
+msgid "「DB のバックアップを取る」のバックアップに、記録は入らない。"
 msgstr "The backup made by \"Back up the DB\" does not include the logs."
 
 #: src/run.md
@@ -1165,7 +1170,7 @@ msgstr ""
 "the release."
 
 #: src/run.md
-msgid "「DB の写しを取る」をする。"
+msgid "「DB のバックアップを取る」をする。"
 msgstr "Do \"Back up the DB\"."
 
 #: src/run.md
@@ -1182,7 +1187,7 @@ msgstr ""
 msgid ""
 "駄目なら、`container delete artifact-shelf.box` の後、前の版で `container "
 "run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、"
-"3 の写しから戻す）。"
+"3 のバックアップから戻す）。"
 msgstr ""
 "If it fails, run `container delete artifact-shelf.box` and then `container "
 "run` with the previous version (if no migrations were added, it starts with "
@@ -1207,9 +1212,9 @@ msgstr ""
 
 #: src/run.md
 msgid ""
-"戻すための控えに、pagetray で「DB の写しを取る」をする（同じ `GET /api/"
-"backup`）。動いている間の写しなので、移すのには使わない（止めるまでに置かれた"
-"物が入らない）。"
+"戻すための控えに、pagetray で「DB のバックアップを取る」をする（同じ `GET "
+"/api/backup`）。動いている間のバックアップなので、移すのには使わない（止める"
+"までに置かれた物が入らない）。"
 msgstr ""
 "As a copy to roll back to, do \"Take a copy of the DB\" on pagetray (the "
 "same `GET /api/backup`). It is a copy taken while the server runs, so do not "
@@ -1249,8 +1254,8 @@ msgstr ""
 
 #: src/run.md
 msgid ""
-"pagetray は、新しい口（`127.0.0.1:8806`）で、自分の volume の写しから起こし直"
-"す（pagetray の docs）。"
+"pagetray は、新しい口（`127.0.0.1:8806`）で、自分の volume のバックアップから"
+"起こし直す（pagetray の docs）。"
 msgstr ""
 "Restart pagetray on its new port (`127.0.0.1:8806`) from a copy of its own "
 "volume (pagetray's docs)."
@@ -1431,7 +1436,8 @@ msgid "`artifact-shelf backup -o <file>`"
 msgstr "`artifact-shelf backup -o <file>`"
 
 #: src/cli.md
-msgid "DB の写し（SQLite の file 1 つ）を取る（`GET /api/backup`。手の道）"
+msgid ""
+"DB のバックアップ（SQLite の file 1 つ）を取る（`GET /api/backup`。手の道）"
 msgstr ""
 "Takes a copy of the DB (a single SQLite file) (`GET /api/backup`; hand-"
 "written route)"
@@ -1482,7 +1488,7 @@ msgstr "# search titles and bodies, and print only the named fields as JSON\n"
 #: src/cli.md
 msgid ""
 "# 600 で作る（2.1.0 からは umask 077 が無くても）。置き場は run.md の「DB の"
-"写しを取る」\n"
+"バックアップを取る」\n"
 msgstr ""
 "# created as 600 (from 2.1.0 on, even without umask 077). For "
 "the folder, see \"Back up the DB\" in run.md\n"
@@ -1878,7 +1884,7 @@ msgstr ""
 "anything."
 
 #: src/cli.md
-msgid "DB の写し（`backup`）"
+msgid "DB のバックアップ（`backup`）"
 msgstr "Copying the DB (`backup`)"
 
 #: src/cli.md
@@ -2175,13 +2181,14 @@ msgstr ""
 
 #: src/cli.md
 msgid ""
-"手の道（ページの本文・file の中身・新着の知らせ・DB の写し・`api` の命令）"
-"は、生成した client に無いので、同じ HTTP の client（`aws-smithy-http-"
-"client` の hyper の作りの connector。`Connector::builder().build_http()`）で"
-"直に呼ぶ。ureq は使わない。訳: 生成した client が hyper と tokio を引くので、"
-"ureq を足すと HTTP の client が 2 つになり、TLS の無い HTTP/1.1・接続を使い回"
-"さない・proxy を使わない・`Host` の決まりを 2 か所で守ることになる。1 つにす"
-"れば、決まりは `crates/cli/src/client.rs` の 1 か所で、依存も増えない。"
+"手の道（ページの本文・file の中身・新着の知らせ・DB のバックアップ・`api` の"
+"命令）は、生成した client に無いので、同じ HTTP の client"
+"（`aws-smithy-http-client` の hyper の作りの connector。"
+"`Connector::builder().build_http()`）で直に呼ぶ。ureq は使わない。訳: 生成し"
+"た client が hyper と tokio を引くので、ureq を足すと HTTP の client が 2 つ"
+"になり、TLS の無い HTTP/1.1・接続を使い回さない・proxy を使わない・`Host` の"
+"決まりを 2 か所で守ることになる。1 つにすれば、決まりは "
+"`crates/cli/src/client.rs` の 1 か所で、依存も増えない。"
 msgstr ""
 "Hand-written routes (page bodies, file contents, new-arrival notices, the DB "
 "copy, and the `api` command) are not in the generated client, so they are "
@@ -2219,12 +2226,13 @@ msgstr ""
 #: src/cli.md
 msgid ""
 "待つのは 1 度に 10 秒（つなぐ・送る・答えを読み終えるまで）。`page watch` だ"
-"けは、答えの頭も本文も待ち続ける。`backup` は、答えの頭まで（置き場が写しを作"
-"る間。置き場は 5 秒で 503 を返す）を 10 秒と数え、本文は切れ目ごとに 10 秒"
-"（10 秒何も届かなければ、止まった置き場として code 3）で、全部で何秒かかって"
-"もよい。訳: 置き場の時間切れも答えの頭までで、送る間は数えない。DB の写しは大"
-"きく、読み終えるまでを 10 秒と数えると、大きな DB の写しが取れなくなる。待ち"
-"続けると、途中で止まった置き場を待って戻らないので、届かない間だけを数える。"
+"けは、答えの頭も本文も待ち続ける。`backup` は、答えの頭まで（置き場がバックア"
+"ップを作る間。置き場は 5 秒で 503 を返す）を 10 秒と数え、本文は切れ目ごとに "
+"10 秒（10 秒何も届かなければ、止まった置き場として code 3）で、全部で何秒かか"
+"ってもよい。訳: 置き場の時間切れも答えの頭までで、送る間は数えない。DB のバッ"
+"クアップは大きく、読み終えるまでを 10 秒と数えると、大きな DB のバックアップ"
+"が取れなくなる。待ち続けると、途中で止まった置き場を待って戻らないので、届か"
+"ない間だけを数える。"
 msgstr ""
 "Each call waits up to 10 seconds (connecting, sending, and reading the whole "
 "answer). Only `page watch` waits indefinitely for both the head and the body "
@@ -2321,7 +2329,8 @@ msgstr "`130`, `143`"
 
 #: src/cli.md
 msgid ""
-"`backup` を止める合図（SIGINT・SIGTERM）で止めた（書きかけの写しは消した）"
+"`backup` を止める合図（SIGINT・SIGTERM）で止めた（書きかけのバックアップは消"
+"した）"
 msgstr ""
 "`backup` was stopped by a stop signal (SIGINT, SIGTERM); the partial copy "
 "was removed"
@@ -2786,14 +2795,15 @@ msgstr ""
 msgid ""
 "`GET /api/backup`（`crates/server/src/hand.rs`）: DB の隣の一時の file"
 "（`<DB>.backup-<pid>-<番号>`）に `VACUUM INTO` で揃ったバックアップを作り、開"
-"いてから名を消し（作る・開く・名を消すは別の task でするので、写しを作る間に"
-"時間切れで 503 を返しても、client が切っても、一時の file は残らない。止める"
-"合図で、写しを作る途中に process が終わった時だけは残り得る）、`application/"
-"vnd.sqlite3`（`Content-Disposition: attachment; filename=\"pages.db\"`）で読"
-"みながら送る。読む接続で作る（写しを作る間、書く物を待たせない）。誤りは "
-"restJson1 の形の 503 `Unavailable`・500 `InternalError`。時間切れは答えの頭ま"
-"で（写しを作る間）を数え、送る間は数えない（下の「守りの層」）。写しを作るの"
-"に 5 秒を過ぎれば 503 `Unavailable`。"
+"いてから名を消し（作る・開く・名を消すは別の task でするので、バックアップを"
+"作る間に時間切れで 503 を返しても、client が切っても、一時の file は残らな"
+"い。止める合図で、バックアップを作る途中に process が終わった時だけは残り得"
+"る）、`application/vnd.sqlite3`（`Content-Disposition: attachment; "
+"filename=\"pages.db\"`）で読みながら送る。読む接続で作る（バックアップを作る"
+"間、書く物を待たせない）。誤りは restJson1 の形の 503 `Unavailable`・500 "
+"`InternalError`。時間切れは答えの頭まで（バックアップを作る間）を数え、送る間"
+"は数えない（下の「守りの層」）。バックアップを作るのに 5 秒を過ぎれば 503 "
+"`Unavailable`。"
 msgstr ""
 "`GET /api/backup` (`crates/server/src/hand.rs`): it makes a consistent "
 "backup with `VACUUM INTO` in a temporary file next to the DB (`<DB>.backup-"
@@ -4656,8 +4666,8 @@ msgid ""
 "（`SHUTDOWN_WAIT`。問い合わせの時間切れ 5 秒と、container を止める命令が "
 "SIGKILL を送るまでの待ちより短い）まで。過ぎたら記録に `stop wait exceeded "
 "wait=3s` を書き、DB を閉じて 0 で終わる（印は `stopped`。固まって切られた時と"
-"見分けられる）。ただし backup の写しを作っている間に合図が来ると、DB を閉じる"
-"のは写しを作り終えるまで待つ（その分は上限に入らない）。"
+"見分けられる）。ただし、バックアップを作っている間に合図が来ると、DB を閉じる"
+"のはバックアップを作り終えるまで待つ（その分は上限に入らない）。"
 msgstr ""
 "On SIGTERM and SIGINT it refuses new requests, closes the new-arrival "
 "streams, and finishes what is running before closing (marks `signal` and "
@@ -5494,8 +5504,8 @@ msgstr ""
 
 #: src/release.md
 msgid ""
-"本物の DB やその写しを、この repo にも CI にも置かない（`.gitignore` と "
-"`.dockerignore` が `*.db` を外す）。"
+"本物の DB やそのバックアップを、この repo にも CI にも置かない（`.gitignore` "
+"と `.dockerignore` が `*.db` を外す）。"
 msgstr ""
 "Never put a real DB or a backup of one in this repo or in CI (`.gitignore` "
 "and `.dockerignore` exclude `*.db`)."
@@ -5721,7 +5731,8 @@ msgid "`crates/server/src/hand.rs`"
 msgstr "`crates/server/src/hand.rs`"
 
 #: src/development.md
-msgid "手の道の DB の写し（`GET /api/backup`）と記録（`GET /api/logs`）"
+msgid ""
+"手の道の DB のバックアップ（`GET /api/backup`）と記録（`GET /api/logs`）"
 msgstr ""
 "The hand-written routes for the DB copy (`GET /api/backup`) and the logs "
 "(`GET /api/logs`)"
@@ -6780,14 +6791,14 @@ msgstr ""
 msgid ""
 "置き場は、ページと file を SQLite の file 1 つに持つ（置き場所は [動かす]"
 "(run.md) の表の「DB」）。この章は、その中の表・列・一意と索引と、表どうしの結"
-"びを書く。読む人は、SQL を直す人と、[写し](run.md#db-の写しを取る) を "
-"`sqlite3` で開いて調べる人。"
+"びを書く。想定読者: migration の SQL を変更する人、DB の [バックアップ]"
+"(run.md#db-のバックアップを取る) を `sqlite3` で調べる人。"
 msgstr ""
 "The store keeps pages and files in a single SQLite file (where it lives is "
 "in the \"DB\" row of the table in [Running](run.md)). This chapter describes "
 "its tables, columns, unique constraints and indexes, and how the tables "
-"relate. It is for people who change the SQL and for people who open a "
-"[backup](run.md#back-up-the-db) with `sqlite3` to look into it."
+"relate. Intended readers: people who change the migration SQL, and people "
+"who examine a DB [backup](run.md#back-up-the-db) with `sqlite3`."
 
 #: src/db.md
 msgid ""
@@ -8056,7 +8067,7 @@ msgstr ""
 "those not yet applied, in number order. Applied ones are never edited"
 
 #: src/glossary.md
-msgid "写し（backup）"
+msgid "バックアップ（backup）"
 msgstr "backup"
 
 #: src/glossary.md
@@ -8068,7 +8079,7 @@ msgid "DB をそのまま写した、SQLite の file 1 つ"
 msgstr "A single SQLite file that is a copy of the DB as it is"
 
 #: src/glossary.md
-msgid "バックアップ"
+msgid "写し"
 msgstr "—"
 
 #: src/glossary.md

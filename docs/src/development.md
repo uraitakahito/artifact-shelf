@@ -8,7 +8,7 @@
 | `crates/server/src/db.rs` | 接続・移行・SQL。ほかの版の server の DB を断る所も |
 | `crates/server/src/pages.rs`・`files.rs`・`list.rs`・`search.rs`・`marks.rs`・`remove.rs`・`facets.rs` | ページと file を置く・探す・印を書く・消す・絞り込みの候補を数える・ページを見たレビューを探す・受ける file の種類を返す（生成した操作の handler）と、ページの本文・file の中身を返す道 |
 | `crates/server/src/castlist.rs` | 置かれる時に、送り手を castlist に聞く（castlist の定義から作った client で。1 秒まで待つ）。聞く先の設定を読む |
-| `crates/server/src/hand.rs` | 手の道の DB の写し（`GET /api/backup`）と記録（`GET /api/logs`） |
+| `crates/server/src/hand.rs` | 手の道の DB のバックアップ（`GET /api/backup`）と記録（`GET /api/logs`） |
 | `crates/server/src/events.rs` | 新着の push（SSE） |
 | `crates/server/src/text.rs` | HTML から題と検索用の字を取り出す |
 | `crates/server/locales/`・`crates/cli/locales/` | 外に出す文（誤りの文・CLI の help と出力）の、日本語と英語の file。引くのは `crates/server/src/i18n.rs`・`crates/cli/src/i18n.rs`（下の「外に出す文」） |

@@ -19,7 +19,7 @@ flowchart LR
 
 | 章 | 中身 |
 |---|---|
-| [動かす](run.md) | 起こす・確かめる・DB の写しを取る・写しから戻す・止める・版を上げる |
+| [動かす](run.md) | 起こす・確かめる・DB のバックアップを取る・バックアップから戻す・止める・版を上げる |
 | [CLI](cli.md) | 置き場を端末から操作する命令の入れ方と一覧 |
 | [API の仕様](api.md) | 呼ぶ側が頼ってよい形（操作・誤り・守りの層） |
 | [release を出す](release.md) | image を出す手順と、image に入ってよい物 |
@@ -44,7 +44,7 @@ flowchart LR
 | `DELETE /api/files?project=[&key=][&name=][&n=]` | 合う file を消し（`DeleteFiles`）、番号を表 `files_removed` に残して、消した path の一覧を返す。人は見分けない |
 | `GET /<project>/<key>/files/<語>-<n>.<拡張子>` | file の中身。無ければ `404`、消した file は `410` |
 | `GET /api/events` | 置かれるたび・書かれるたびに 1 件を push（SSE。file は `event: file`、返事は `event: reply`、印は `event: review`） |
-| `GET /api/backup` | DB の写し |
+| `GET /api/backup` | DB のバックアップ |
 | `GET /api/logs` | 残した記録 |
 | `GET /healthz` | 生きているかと、サーバーの版（`{"status":"ok","version":"<version>","legacySenderQueries":<数>}`。数は、送り手の古い名で来た要求の数） |
 
