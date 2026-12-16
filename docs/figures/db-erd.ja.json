@@ -15,8 +15,8 @@
       "id": "pages",
       "label": "pages",
       "sublabel": "ページ",
-      "row": 0,
-      "col": 1,
+      "row": 1,
+      "col": 0,
       "attributes": [
         {
           "name": "id",
@@ -92,7 +92,7 @@
       "label": "pages_fts",
       "sublabel": "全文の索引",
       "row": 0,
-      "col": 2,
+      "col": 1,
       "attributes": [
         {
           "name": "title"
@@ -139,8 +139,8 @@
       "id": "files",
       "label": "files",
       "sublabel": "file",
-      "row": 1,
-      "col": 2,
+      "row": 2,
+      "col": 1,
       "attributes": [
         {
           "name": "id",
@@ -212,8 +212,8 @@
       "id": "files_removed",
       "label": "files_removed",
       "sublabel": "消した file の番号",
-      "row": 2,
-      "col": 2,
+      "row": 3,
+      "col": 1,
       "attributes": [
         {
           "name": "project",
@@ -250,8 +250,8 @@
       "id": "senders",
       "label": "senders",
       "sublabel": "送り手",
-      "row": 1,
-      "col": 1,
+      "row": 2,
+      "col": 0,
       "attributes": [
         {
           "name": "id",
@@ -293,7 +293,7 @@
       "label": "page_targets",
       "sublabel": "見た物",
       "row": 1,
-      "col": 0,
+      "col": 1,
       "attributes": [
         {
           "name": "page_id",
