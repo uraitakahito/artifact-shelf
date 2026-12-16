@@ -1,0 +1,394 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "artifact-shelf tables",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "entities": [
+    {
+      "id": "pages",
+      "label": "pages",
+      "sublabel": "pages",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "project",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "key",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "n",
+          "type": "integer",
+          "key": "uk"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "role",
+          "type": "text"
+        },
+        {
+          "name": "workspace",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "text"
+        },
+        {
+          "name": "body",
+          "type": "blob"
+        },
+        {
+          "name": "asked_at",
+          "type": "text"
+        },
+        {
+          "name": "answered_at",
+          "type": "text"
+        },
+        {
+          "name": "sender_id",
+          "type": "integer",
+          "key": "fk",
+          "references": "senders.id"
+        },
+        {
+          "name": "waits_on",
+          "type": "text"
+        },
+        {
+          "name": "verdict",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "pages_fts",
+      "label": "pages_fts",
+      "sublabel": "full-text index",
+      "row": 0,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "title"
+        },
+        {
+          "name": "text"
+        }
+      ]
+    },
+    {
+      "id": "removed",
+      "label": "removed",
+      "sublabel": "numbers of removed pages",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "project",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "key",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "n",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "removed_at",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "label": "files",
+      "sublabel": "files",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "project",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "key",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "ext",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "n",
+          "type": "integer",
+          "key": "uk"
+        },
+        {
+          "name": "type",
+          "type": "text"
+        },
+        {
+          "name": "size",
+          "type": "integer"
+        },
+        {
+          "name": "sha256",
+          "type": "text"
+        },
+        {
+          "name": "role",
+          "type": "text"
+        },
+        {
+          "name": "workspace",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "text"
+        },
+        {
+          "name": "body",
+          "type": "blob"
+        },
+        {
+          "name": "sender_id",
+          "type": "integer",
+          "key": "fk",
+          "references": "senders.id"
+        }
+      ]
+    },
+    {
+      "id": "files_removed",
+      "label": "files_removed",
+      "sublabel": "numbers of removed files",
+      "row": 2,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "project",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "key",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "ext",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "n",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "removed_at",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "senders",
+      "label": "senders",
+      "sublabel": "senders",
+      "row": 1,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "session_issuer",
+          "type": "text"
+        },
+        {
+          "name": "session_ref",
+          "type": "text"
+        },
+        {
+          "name": "session_id",
+          "type": "text"
+        },
+        {
+          "name": "session_name",
+          "type": "text"
+        },
+        {
+          "name": "session_kind",
+          "type": "text"
+        },
+        {
+          "name": "resolved_at",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "page_targets",
+      "label": "page_targets",
+      "sublabel": "targets",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "page_id",
+          "type": "integer",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "pages.id"
+        },
+        {
+          "name": "target",
+          "type": "text",
+          "key": "pk"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "pages_fts",
+      "from": "pages",
+      "to": "pages_fts",
+      "label": "id = rowid",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "identifying": true
+    },
+    {
+      "id": "pages_removed",
+      "from": "pages",
+      "to": "removed",
+      "label": "share numbers per project, Key, and kind",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true,
+      "identifying": false,
+      "variant": "dashed"
+    },
+    {
+      "id": "pages_files",
+      "from": "pages",
+      "to": "files",
+      "label": "same project and Key",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true,
+      "identifying": false,
+      "variant": "dashed"
+    },
+    {
+      "id": "files_removed",
+      "from": "files",
+      "to": "files_removed",
+      "label": "share numbers per project, Key, name, and extension",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true,
+      "identifying": false,
+      "variant": "dashed"
+    },
+    {
+      "id": "senders_pages",
+      "from": "senders",
+      "to": "pages",
+      "label": "pages.sender_id = id",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true,
+      "identifying": true
+    },
+    {
+      "id": "senders_files",
+      "from": "senders",
+      "to": "files",
+      "label": "files.sender_id = id",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true,
+      "identifying": true
+    },
+    {
+      "id": "pages_targets",
+      "from": "pages",
+      "to": "page_targets",
+      "label": "page_targets.page_id = id",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "identifying": true
+    }
+  ]
+}

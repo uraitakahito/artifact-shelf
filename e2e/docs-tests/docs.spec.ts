@@ -1,11 +1,13 @@
 // 文書の本を、本物の browser で見る。build と訳の検査（ci/docs-build.sh・ci/docs-po.sh）では見えない、
-// docs/theme/site.js が足す物（検索の枠・言葉の切り替え）と、図（Mermaid）が描けるかを見る。
+// docs/theme/site.js が足す物（検索の枠・言葉の切り替え）と、図（Mermaid）が描けるかと、DB のページ（Archify）が開くかを見る。
 import { expect, test, type Page } from '@playwright/test';
 
 /** 目次（docs/src/SUMMARY.md）の章。章を足したら、ここにも足す（下の試験が、目次と合っているかを見る）。 */
 const CHAPTERS = ['index', 'run', 'cli', 'api', 'glossary', 'development', 'release', 'db'];
 /** 図（Mermaid）のある章。図を足したら、ここにも足す。 */
-const FIGURES = ['index', 'db'];
+const FIGURES = ['index'];
+/** DB のページ（docs/figures/ の Archify の explainer）の、表ごとのパネルの id。 */
+const TABLES = ['pages', 'pages_fts', 'removed', 'files', 'files_removed', 'senders', 'page_targets'];
 const LANGS = [
   { lang: 'ja', root: '/' },
   { lang: 'en', root: '/en/' },
@@ -66,7 +68,38 @@ for (const { lang, root } of LANGS) {
       expect(errors).toEqual([]);
     });
   }
+
+  test(`${lang}: DB の章から DB のページ（Archify）へ行け、図と表ごとのパネルがある`, async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto(`${root}db.html`);
+    await page.locator('main a[href="figures/db.html"]').first().click();
+    await expect(page).toHaveURL(new RegExp(`${root}figures/db\\.html$`));
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    // 表どうしの結びの図（ERD）に、表がみな描けている。
+    for (const table of TABLES) {
+      await expect(page.locator(`#relations svg [data-node-id="${table}"]`).first(), table).toBeVisible();
+    }
+    // 表ごとのパネルと、ほかの表のパネル。
+    for (const id of [...TABLES, 'others']) {
+      await expect(page.locator(`section#${id}`), id).toHaveCount(1);
+    }
+    expect(errors).toEqual([]);
+  });
 }
+
+test('検索: DB のページの中の語が、それぞれの言葉の本の DB のページに当たる', async ({ page }) => {
+  // 「影の表」「shadow tables」は、DB のページ（pages_fts のパネル）にしか無い語。
+  for (const { root, word } of [
+    { root: '/', word: '影' },
+    { root: '/en/', word: 'shadow' },
+  ]) {
+    await page.goto(`${root}index.html`);
+    const hits = await search(page, word);
+    await expect(hits.first(), word).toBeVisible();
+    const hrefs = await hits.evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
+    expect(hrefs.some((href) => href.includes(`${root}figures/db.html`)), `${word}: ${hrefs}`).toBe(true);
+  }
+});
 
 test('ja: 検索の枠が開き、日本語の語が章に当たる。無い語は当たらない', async ({ page }) => {
   await page.goto('/index.html');

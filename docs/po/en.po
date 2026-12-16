@@ -5998,16 +5998,9 @@ msgstr ""
 
 #: src/development.md
 msgid ""
-"**表を変えたら、章も直す**: 表・列・型・空を許すか・主キーと一意と索引を変え"
-"たら、同じ PR で [DB の作り](db.md) と、表を足したなら [用語集](glossary.md) "
-"も直す。`crates/server/tests/schema_doc.rs` が、移行を当てた DB と章を突き合"
-"わせ、食い違えば落ちる。"
+"**表を変えたら、DB のページも直す**: 表・列・型・空を許すか・主キーと一意と索引を変えたら、同じ PR で DB のページの元（`docs/figures/` の `db.ja.archify.md`・`db.en.archify.md`・`db-erd.ja.json`・`db-erd.en.json`）を直して描き直し（下の「DB のページを描き直す」）、表を足したなら [用語集](glossary.md) も直す。`crates/server/tests/schema_doc.rs` が、移行を当てた DB と元を突き合わせ、食い違えば落ちる。"
 msgstr ""
-"**When you change a table, update the chapter too**: When you change tables, "
-"columns, types, nullability, primary keys, unique constraints, or indexes, "
-"update [DB schema](db.md) in the same PR, and the [Glossary](glossary.md) "
-"too if you add a table. `crates/server/tests/schema_doc.rs` compares the "
-"migrated DB with the chapter and fails if they differ."
+"**When you change a table, update the DB page too**: When you change tables, columns, types, nullability, primary keys, unique constraints, or indexes, update the DB page's sources (`db.ja.archify.md`, `db.en.archify.md`, `db-erd.ja.json`, and `db-erd.en.json` in `docs/figures/`) in the same PR and redraw it (\"Redraw the DB page\" below), and the [Glossary](glossary.md) too if you add a table. `crates/server/tests/schema_doc.rs` compares the migrated DB with the sources and fails if they differ."
 
 #: src/development.md
 msgid ""
@@ -6611,6 +6604,25 @@ msgstr ""
 "they match"
 
 #: src/development.md
+msgid "`docs/figures/`"
+msgstr "`docs/figures/`"
+
+#: src/development.md
+msgid ""
+"DB のページ（[DB の作り](db.md)）の元（Archify の explainer の Markdown と ERD の JSON。日本語と英語）と、描いた HTML（`db.ja.html`・`db.en.html`）"
+msgstr ""
+"Sources of the DB page ([DB schema](db.md)): the Archify explainer Markdown and the ERD JSON, in Japanese and English, and the drawn HTML (`db.ja.html`, `db.en.html`)"
+
+#: src/development.md
+msgid "`ci/docs-figures.sh`"
+msgstr "`ci/docs-figures.sh`"
+
+#: src/development.md
+msgid "DB のページを元から描く。`--check` を付けると、描いた物が元の今の中身から描いた物かを見るだけ（CI も流す）"
+msgstr ""
+"Draws the DB page from its sources. With `--check`, it only checks that the drawn pages were drawn from the current sources (CI runs this too)"
+
+#: src/development.md
 msgid "`ci/docs-build.sh`"
 msgstr "`ci/docs-build.sh`"
 
@@ -6802,858 +6814,110 @@ msgstr ""
 "that the search box still opens and that the language still switches after "
 "mdBook is updated."
 
-#: src/db.md
-msgid ""
-"置き場は、ページと file を SQLite の file 1 つに持つ（置き場所は [動かす]"
-"(run.md) の表の「DB」）。この章は、その中の表・列・一意と索引と、表どうしの結"
-"びを書く。想定読者: migration の SQL を変更する人、DB の [バックアップ]"
-"(run.md#db-のバックアップを取る) を `sqlite3` で調べる人。"
-msgstr ""
-"The store keeps pages and files in a single SQLite file (where it lives is "
-"in the \"DB\" row of the table in [Running](run.md)). This chapter describes "
-"its tables, columns, unique constraints and indexes, and how the tables "
-"relate. Intended readers: people who change the migration SQL, and people "
-"who examine a DB [backup](run.md#back-up-the-db) with `sqlite3`."
+#: src/development.md
+msgid "DB のページを描き直す"
+msgstr "Redraw the DB page"
 
-#: src/db.md
+#: src/development.md
 msgid ""
-"**表を作るのは `crates/server/migrations/` の SQL**: サーバーが起きる時に、ま"
-"だ当てていない物を当てる。当てた SQL は変えず、次の番号の file を足す（[開発]"
-"(development.md) の「当てた移行の SQL は変えない」）。"
+"[DB の作り](db.md) の表と結びは、[Archify](https://github.com/tt-a1i/archify) の explainer（1 つの file で閉じた、操作できるページ）にしてある。元は `docs/figures/` に置き、描いた HTML も同じ所に commit する（Pages に出す時に node と Archify を要らなくするため）。`ci/docs-build.sh` が、日本語を本の `figures/db.html` に、英語を英語の本の `figures/db.html` に置く。"
 msgstr ""
-"**The SQL in `crates/server/migrations/` creates the tables**: On startup, "
-"the server applies those not yet applied. Applied SQL is never edited; add a "
-"file with the next number instead (\"Never change an applied migration\" in "
-"[Development](development.md))."
+"The tables and relations of [DB schema](db.md) are an [Archify](https://github.com/tt-a1i/archify) explainer (a self-contained, interactive page). The sources are in `docs/figures/`, and the drawn HTML is committed next to them (so that publishing to Pages needs neither node nor Archify). `ci/docs-build.sh` puts the Japanese page at `figures/db.html` in the book and the English page at `figures/db.html` in the English book."
 
-#: src/db.md
+#: src/development.md
+msgid "`docs/figures/db.ja.archify.md`・`db.en.archify.md`"
+msgstr "`docs/figures/db.ja.archify.md`, `db.en.archify.md`"
+
+#: src/development.md
 msgid ""
-"**この章と本物の DB は、試験が突き合わせる**: `crates/server/tests/"
-"schema_doc.rs` が、移行を当てた DB の表・列・型・空を許すか・主キーと一意と索"
-"引を、この章と比べる。表や列を変えたら、同じ PR でこの章も直す。試験が読むの"
-"で、表ごとの節の形（見出し・列の表・「主キー:」「一意:」「索引:」の行）は崩さ"
-"ない。"
+"ページの文。題と初めの段落が上の答え、箇条が理由、`## 題 {#id}` が 1 つのパネル。表ごとのパネルは、見出し・列の表・「主キー:」「一意:」「索引:」の行の形を崩さない（`schema_doc.rs` が読む）"
 msgstr ""
-"**A test compares this chapter with the real DB**: `crates/server/tests/"
-"schema_doc.rs` compares the tables, columns, types, nullability, primary "
-"keys, unique constraints, and indexes of the migrated DB with this chapter. "
-"When you change a table or a column, update this chapter in the same PR. The "
-"test reads the Japanese source, so keep the shape of each table's section "
-"(the heading, the column table, and the primary key, unique, and index "
-"lines)."
+"The page text. The title and first paragraph are the answer at the top, the bullets are the reasons, and each `## Title {#id}` is one panel. Keep the shape of each table's panel (the heading, the column table, and the primary key, unique, and index lines), because `schema_doc.rs` reads it"
 
-#: src/db.md
+#: src/development.md
+msgid "`docs/figures/db-erd.ja.json`・`db-erd.en.json`"
+msgstr "`docs/figures/db-erd.ja.json`, `db-erd.en.json`"
+
+#: src/development.md
+msgid "表どうしの結びの図（ERD）。表・列・キーと、結び（実線は外部キーか `rowid`、点線は同じ値で結ぶだけ）"
+msgstr ""
+"The diagram of how the tables relate (ERD): tables, columns, keys, and relations (solid lines are foreign keys or `rowid`; dashed lines only share values)"
+
+#: src/development.md
+msgid "`docs/figures/db.ja.html`・`db.en.html`"
+msgstr "`docs/figures/db.ja.html`, `db.en.html`"
+
+#: src/development.md
+msgid "描いた物。手で直さない"
+msgstr "The drawn pages. Do not edit them by hand"
+
+#: src/development.md
 msgid ""
-"どの表も `strict`（列の型に合わない値は入らない）。時刻はみな UTC の ISO の形"
-"の字（`2026-11-21T12:34:56.789Z`）。"
+"描くには node と、`ci/docs-figures.sh` の `ARCHIFY_VERSION` の版の Archify が要る（手元だけ。image にも CLI にも入らない）。"
 msgstr ""
-"Every table is `strict` (a value that does not match the column type is "
-"rejected). All times are UTC ISO strings (`2026-11-21T12:34:56.789Z`)."
+"Drawing needs node and Archify at the version in `ARCHIFY_VERSION` in `ci/docs-figures.sh` (only on your machine; neither goes into the image or the CLI)."
 
-#: src/db.md
-msgid "表どうしの結び"
-msgstr "How the tables relate"
+#: src/development.md
+msgid "# 元を直したら、誤りが無いかを見る\n"
+msgstr "# After editing the sources, check them for errors\n"
 
-#: src/db.md
+#: src/development.md
+msgid "# 描き直す（日本語と英語の両方）\n"
+msgstr "# Redraw (both Japanese and English)\n"
+
+#: src/development.md
 msgid ""
-"```mermaid\n"
-"erDiagram\n"
-"  pages ||--|| pages_fts : \"id = rowid\"\n"
-"  pages }o..o{ removed : \"同じ project・Key・種類で番号を分ける\"\n"
-"  pages }o..o{ files : \"同じ project・Key\"\n"
-"  files }o..o{ files_removed : \"同じ project・Key・名・拡張子で番号を分ける"
-"\"\n"
-"  senders |o--o{ pages : \"pages.sender_id = id\"\n"
-"  senders |o--o{ files : \"files.sender_id = id\"\n"
-"  pages ||--o{ page_targets : \"page_targets.page_id = id\"\n"
-"```"
+"**描いた物の 2 行目の注**: `ci/docs-figures.sh` が、元の Markdown と、それが読む ERD の JSON の hash を書く。CI（job `docs`）の `ci/docs-figures.sh --check` が、この注と元の今の中身を比べ、元を直して描き直していなければ落ちる。"
 msgstr ""
-"```mermaid\n"
-"erDiagram\n"
-"  pages ||--|| pages_fts : \"id = rowid\"\n"
-"  pages }o..o{ removed : \"share numbers per project, Key, and kind\"\n"
-"  pages }o..o{ files : \"same project and Key\"\n"
-"  files }o..o{ files_removed : \"share numbers per project, Key, name, and "
-"extension\"\n"
-"  senders |o--o{ pages : \"pages.sender_id = id\"\n"
-"  senders |o--o{ files : \"files.sender_id = id\"\n"
-"  pages ||--o{ page_targets : \"page_targets.page_id = id\"\n"
-"```"
+"**The note on the second line of a drawn page**: `ci/docs-figures.sh` writes the hash of the source Markdown and the ERD JSON it reads. `ci/docs-figures.sh --check` in CI (job `docs`) compares this note with the current sources, and fails if the sources were changed without redrawing."
 
-#: src/db.md
+#: src/development.md
 msgid ""
-"**外部キーは 3 つだけ**: `pages.sender_id` と `files.sender_id` が "
-"`senders.id` を指す（`on delete restrict on update restrict`。pagetray 0.6.0 "
-"から）。`page_targets.page_id` が `pages.id` を指す（`on delete cascade on "
-"update restrict`。ページを消すと、見た物の行も消える。pagetray 0.8.0 から）。"
-"ほかの表どうしは、同じ値（project・Key など）で結ぶだけで、結びは `crates/"
-"server/src/db.rs` の SQL が守る。"
+"**日本語と英語をそろえる**: 2 つの元は、パネルの id（`#pages` など）と表の中身をそろえる。英語は、列の表の「空」を `no`・`yes`、「主キー:」「一意:」「索引:」を `Primary key:`・`Unique:`・`Index:` と書く。本の `docs/po/en.po` は通らない（このページは mdBook の外）。"
 msgstr ""
-"**There are only three foreign keys**: `pages.sender_id` and "
-"`files.sender_id` reference `senders.id` (`on delete restrict on update "
-"restrict`; since pagetray 0.6.0). `page_targets.page_id` references "
-"`pages.id` (`on delete cascade on update restrict`: deleting a page deletes "
-"its target rows too; since pagetray 0.8.0). Other tables relate only by "
-"sharing values (project, Key, and so on), and the SQL in `crates/server/src/"
-"db.rs` keeps them consistent."
+"**Keep Japanese and English in step**: the two sources have the same panel ids (`#pages` and so on) and the same table contents. In English, write the null column of the column tables as `no` or `yes`, and the primary key, unique, and index lines as `Primary key:`, `Unique:`, and `Index:`. The book's `docs/po/en.po` is not used (this page is outside mdBook)."
+
+#: src/development.md
+msgid ""
+"**ページの中の link**: Archify は、文の中の link に `https://` の URL しか受けない。本の章は `https://uraitakahito.github.io/artifact-shelf/<章>.html`（英語は `/en/` の下）で書く。"
+msgstr ""
+"**Links in the page**: Archify accepts only `https://` URLs for links in text. Write chapters of the book as `https://uraitakahito.github.io/artifact-shelf/<chapter>.html` (under `/en/` for English)."
+
+#: src/development.md
+msgid ""
+"**ページの操作の言葉**: Archify は日本語の画面の字を持たないので、日本語のページでも、図の操作と枠の字（Answer・Sources など）は英語になる。"
+msgstr ""
+"**Words on the page's controls**: Archify has no Japanese text for its screens, so even on the Japanese page the diagram controls and frame labels (Answer, Sources, and so on) are in English."
+
+#: src/development.md
+msgid ""
+"**本の試験**: `e2e/docs-tests/docs.spec.ts` が、日本語と英語の本から DB のページを開き、言葉・図・表ごとのパネルがあることと、console に誤りが無いことを見る。"
+msgstr ""
+"**Book tests**: `e2e/docs-tests/docs.spec.ts` opens the DB page from the Japanese and English books and checks the language, the diagram, the panel for each table, and that the console has no errors."
 
 #: src/db.md
 msgid ""
-"**接続ごとの決まり**: `Db::open` が、読む接続にも書く接続にも `PRAGMA "
-"foreign_keys = ON` と `PRAGMA recursive_triggers = ON` を付ける（SQLite で"
-"は、どちらも接続ごとに効く）。移行を当てた後に `PRAGMA foreign_key_check` を"
-"流し、合わない行が 1 つでもあれば、サーバーは起きない。"
+"置き場の DB（SQLite の file 1 つ。置き場所は [動かす](run.md) の表の「DB」）の表・列・一意と索引と、表どうしの結びは、1 枚のページ **[DB の作り（表と結びの図）](figures/db.html)** にまとめている。想定読者: migration の SQL を変更する人、DB の [バックアップ](run.md#db-のバックアップを取る) を `sqlite3` で調べる人。"
 msgstr ""
-"**Per-connection settings**: `Db::open` sets `PRAGMA foreign_keys = ON` and "
-"`PRAGMA recursive_triggers = ON` on both the reading and the writing "
-"connections (in SQLite, both take effect per connection). After applying the "
-"migrations it runs `PRAGMA foreign_key_check`, and if even one row fails the "
-"check, the server does not start."
+"The tables, columns, unique constraints and indexes of the store's DB (a single SQLite file; where it lives is in the \"DB\" row of the table in [Running](run.md)), and how the tables relate, are on one page: **[DB schema (tables and relations diagram)](figures/db.html)**. Intended readers: people who change the migration SQL, and people who examine a DB [backup](run.md#back-up-the-db) with `sqlite3`."
 
 #: src/db.md
 msgid ""
-"**送り手**: ページや file を置く時に、呼ぶ側が付随する id を書けば、"
-"`senders` に 1 行足し、その行から指す（同じ取引）。`senders` は足すだけの表"
-"で、書き換えも消しも trigger が断る。ページや file を消しても、送り手の行は残"
-"る。"
+"**ページでできること**: 表どうしの結びの図（ERD）で表を押すと、その列と結びが出る。結びをたどる・名で探す・拡大と縮小・明るい色と暗い色の切り替えもできる。下の表ごとのパネル（`pages`・`pages_fts`・`removed`・`files`・`files_removed`・`senders`・`page_targets`・ほかの表）に、列の表と、主キー・一意・索引と、書く所・読む所がある。"
 msgstr ""
-"**Senders**: when a page or a file is put and the caller writes an attached "
-"id, one row is added to `senders` and that row points to it (in the same "
-"transaction). `senders` is an append-only table; triggers reject both "
-"updates and deletes. Deleting a page or a file leaves its sender row."
+"**What the page offers**: select a table in the diagram of how the tables relate (ERD) to see its columns and relations. You can also trace relations, search by name, zoom, and switch between light and dark themes. The panels below it, one per table (`pages`, `pages_fts`, `removed`, `files`, `files_removed`, `senders`, `page_targets`, and other tables), have the column tables, primary keys, unique constraints, indexes, and where each table is written and read."
 
 #: src/db.md
 msgid ""
-"**番号**: ページの番号は、`pages` と `removed` の両方の、同じ project・Key・"
-"種類の番号の最大 ＋ 1。file も同じく、`files` と `files_removed` から取る。だ"
-"から消した番号は 2 度使わない。書く接続は 1 本なので、番号を取る所は 1 列に並"
-"ぶ。"
+"**ページの作り**: 本の外の 1 枚で、左の目次と上の帯は無い（本へは、ブラウザで戻る）。本文は日本語で、英語の本からは英語のページが開く。図の操作の言葉は英語。本の検索でも、ページの中の字を引ける。"
 msgstr ""
-"**Numbers**: A page's number is the largest number for the same project, "
-"Key, and kind across both `pages` and `removed`, plus 1. Files work the same "
-"way, using `files` and `files_removed`. So a removed number is never used "
-"again. There is only one writing connection, so taking numbers happens one "
-"at a time."
+"**How the page is built**: it is a single page outside the book, without the table of contents on the left or the bar at the top (use the browser's back button to return to the book). The English book opens the English page. The words on the diagram controls are in English. The book's search also finds text on the page."
 
 #: src/db.md
 msgid ""
-"**消す**: 1 つの取引で、番号を `removed`（file は `files_removed`）に写し、"
-"`pages_fts` と `pages`（file は `files`）の行を消す。本文は残さない。"
+"**元と試験**: ページの元は `docs/figures/` の `db.ja.archify.md`・`db.en.archify.md`（[Archify](https://github.com/tt-a1i/archify) の explainer の Markdown）と、ERD の `db-erd.ja.json`・`db-erd.en.json`。`crates/server/tests/schema_doc.rs` が、この元と、移行を当てた本物の DB を突き合わせる。表や列を変えたら、同じ PR で元を直し、ページを描き直す（[開発](development.md) の「DB のページを描き直す」）。"
 msgstr ""
-"**Delete**: In a single transaction, copies the number into `removed` "
-"(`files_removed` for files) and deletes the rows in `pages_fts` and `pages` "
-"(`files` for files). The body is not kept."
-
-#: src/db.md
-msgid ""
-"**ページと file**: ページの本文は file を path（`files/<語>-<n>.<拡張子>`）で"
-"参照するだけで、DB の中では結ばない。片方を消しても、もう片方は残る。"
-msgstr ""
-"**Pages and files**: A page body refers to a file only by its path (`files/"
-"<word>-<n>.<extension>`); the DB does not link them. Deleting one leaves the "
-"other."
-
-#: src/db.md
-msgid ""
-"**メッセージの記録の表は無い**: pagetray の 1.1.0〜2.1.1 が持った表 "
-"`messages`（移行 0002）は、移行 0003 が外す（中の行も消える。メッセージの記録"
-"は pagetray に残す）。記録が指していた `senders` の行は残る。"
-msgstr ""
-"**There is no message record table**: the table `messages` that pagetray "
-"1.1.0 to 2.1.1 had (migration 0002) is dropped by migration 0003 (its rows "
-"go with it; message records stay in pagetray). The `senders` rows the "
-"records pointed to remain."
-
-#: src/db.md
-msgid "`pages` — ページ"
-msgstr "`pages` — pages"
-
-#: src/db.md
-msgid ""
-"置かれたページ 1 枚が 1 行。置き直すと、別の番号の別の行になる。置いた後に書"
-"き換わるのは、返事の状態の 3 つの列（`asked_at`・`answered_at`・`waits_on`）"
-"と、レビューの判定（`verdict`）だけ。"
-msgstr ""
-"One row per stored page. Putting it again makes a different row with a "
-"different number. After a page is put, only the three reply-state columns "
-"(`asked_at`, `answered_at`, `waits_on`) and the review verdict (`verdict`) "
-"are ever rewritten."
-
-#: src/db.md
-msgid "列"
-msgstr "Column"
-
-#: src/db.md
-msgid "型"
-msgstr "Type"
-
-#: src/db.md
-msgid "空"
-msgstr "Null"
-
-#: src/db.md src/glossary.md
-msgid "意味"
-msgstr "Meaning"
-
-#: src/db.md
-msgid "`id`"
-msgstr "`id`"
-
-#: src/db.md
-msgid "integer"
-msgstr "integer"
-
-#: src/db.md
-msgid "不可"
-msgstr "no"
-
-#: src/db.md
-msgid "行の番号。`pages_fts` の `rowid` と同じ"
-msgstr "Row number. Same as `rowid` in `pages_fts`"
-
-#: src/db.md src/glossary.md
-msgid "`project`"
-msgstr "`project`"
-
-#: src/db.md
-msgid "text"
-msgstr "text"
-
-#: src/db.md
-msgid "project の名（URL の 1 段目）"
-msgstr "Project name (the first level of the URL)"
-
-#: src/db.md src/glossary.md
-msgid "`key`"
-msgstr "`key`"
-
-#: src/db.md
-msgid "Key（URL の 2 段目）"
-msgstr "Key (the second level of the URL)"
-
-#: src/db.md src/glossary.md
-msgid "`kind`"
-msgstr "`kind`"
-
-#: src/db.md
-msgid "種類の名"
-msgstr "Kind name"
-
-#: src/db.md
-msgid "番号（project・Key・種類ごとに 1 から）"
-msgstr "Number (from 1 per project, Key, and kind)"
-
-#: src/db.md
-msgid "`title`"
-msgstr "`title`"
-
-#: src/db.md
-msgid "本文の `<title>` から取った題"
-msgstr "Title taken from the body's `<title>`"
-
-#: src/db.md
-msgid "置いた人の役割（わからなければ `unknown`）"
-msgstr "Role of whoever put it (`unknown` if not known)"
-
-#: src/db.md
-msgid "置いた人の workspace の ID（わからなければ空の字）"
-msgstr "Workspace ID of whoever put it (an empty string if not known)"
-
-#: src/db.md
-msgid "`created_at`"
-msgstr "`created_at`"
-
-#: src/db.md
-msgid "置いた時刻"
-msgstr "Time it was put"
-
-#: src/db.md src/glossary.md
-msgid "`body`"
-msgstr "`body`"
-
-#: src/db.md
-msgid "blob"
-msgstr "blob"
-
-#: src/db.md
-msgid "本文。置かれた HTML をそのまま"
-msgstr "The body: the HTML exactly as put"
-
-#: src/db.md
-msgid "`asked_at`"
-msgstr "`asked_at`"
-
-#: src/db.md
-msgid "可"
-msgstr "yes"
-
-#: src/db.md
-msgid "返事待ちにした時刻。返事を求めていなければ空（pagetray 0.5.0 から）"
-msgstr ""
-"When the page was marked as waiting for a reply. Null if no reply was asked "
-"for (since pagetray 0.5.0)"
-
-#: src/db.md
-msgid "`answered_at`"
-msgstr "`answered_at`"
-
-#: src/db.md
-msgid "答えた時刻。まだ答えていなければ空（pagetray 0.5.0 から）"
-msgstr "When it was answered. Null if not answered yet (since pagetray 0.5.0)"
-
-#: src/db.md
-msgid "`sender_id`"
-msgstr "`sender_id`"
-
-#: src/db.md
-msgid ""
-"送り手（`senders.id`）。付随する id を書かずに置いたページと、pagetray 0.6.0 "
-"より前に置かれたページは空"
-msgstr ""
-"Sender (`senders.id`). Null for pages put without an attached id and for "
-"pages put before pagetray 0.6.0"
-
-#: src/db.md
-msgid "`waits_on`"
-msgstr "`waits_on`"
-
-#: src/db.md
-msgid ""
-"誰の返事を待つか（`review`・`tpm`）。空は Product Manager（pagetray 0.8.0 か"
-"ら。前からあるページは空）"
-msgstr ""
-"Whose reply the page is waiting for (`review` or `tpm`). Null means the "
-"Product Manager (since pagetray 0.8.0; null on pages that existed before)"
-
-#: src/db.md
-msgid ""
-"レビューの判定（`approve`・`concerns`・`reject`・`not-assessed`）。書いていな"
-"ければ空（pagetray 0.8.0 から）"
-msgstr ""
-"The review verdict (`approve`, `concerns`, `reject`, `not-assessed`). Null "
-"if not written (since pagetray 0.8.0)"
-
-#: src/db.md
-msgid "主キー: `(id)`"
-msgstr "Primary key: `(id)`"
-
-#: src/db.md
-msgid "一意: `(project, key, kind, n)`"
-msgstr "Unique: `(project, key, kind, n)`"
-
-#: src/db.md
-msgid "索引: `pages_created` `(created_at)`"
-msgstr "Index: `pages_created` `(created_at)`"
-
-#: src/db.md
-msgid "索引: `pages_waiting` `(asked_at)`"
-msgstr "Index: `pages_waiting` `(asked_at)`"
-
-#: src/db.md
-msgid "索引: `pages_sender` `(sender_id)`"
-msgstr "Index: `pages_sender` `(sender_id)`"
-
-#: src/db.md
-msgid ""
-"`pages_waiting` は、返事待ち（`asked_at` があり、`answered_at` が空）の行だけ"
-"の索引。"
-msgstr ""
-"`pages_waiting` is an index over only the rows waiting for a reply "
-"(`asked_at` set, `answered_at` null)."
-
-#: src/db.md
-msgid ""
-"書く所: `Db::put_page`・`Db::set_reply`（返事の状態だけ）・`Db::add_marks`"
-"（判定だけ）。読む所: `Db::body`・`Db::list`・`Db::facets`。消す所: "
-"`Db::remove`。"
-msgstr ""
-"Written by `Db::put_page`, `Db::set_reply` (the reply state only), and "
-"`Db::add_marks` (the verdict only). Read by `Db::body`, `Db::list`, "
-"`Db::facets`. Deleted by `Db::remove`."
-
-#: src/db.md
-msgid ""
-"**返事の状態**: `asked_at` も `answered_at` も空なら、返事を求めていないペー"
-"ジ。`asked_at` があり `answered_at` が空なら返事待ち。`answered_at` があれば"
-"答えた。pagetray 0.5.0 より前に置かれたページは、どちらも空。誰の返事かは "
-"`waits_on` で読み、「返事待ち」「答えた」の数と絞り込み（`on` の無い "
-"`reply`）は、`waits_on` が空（Product Manager）の行だけを見る。"
-msgstr ""
-"**Reply state**: with both `asked_at` and `answered_at` null, no reply was "
-"asked for. With `asked_at` set and `answered_at` null, the page is waiting "
-"for a reply. With `answered_at` set, it has been answered. Pages put before "
-"pagetray 0.5.0 have both null. Whose reply it is comes from `waits_on`; the "
-"counts and filters for \"Waiting for reply\" and \"Answered\" (`reply` "
-"without `on`) look only at rows whose `waits_on` is null (the Product "
-"Manager)."
-
-#: src/db.md
-msgid "`waits_on`・`verdict` は、SQL の `check` で上の名だけを受ける。"
-msgstr ""
-"`waits_on` and `verdict` accept only the names above, through an SQL `check`."
-
-#: src/db.md
-msgid "`pages_fts` — 全文の索引"
-msgstr "`pages_fts` — full-text index"
-
-#: src/db.md
-msgid ""
-"[全文の索引](glossary.md)（SQLite の FTS5 の仮想の表）。`tokenize='trigram'` "
-"で字を 3 字ずつに切るので、日本語の語も引ける。ページ 1 枚が 1 行で、`rowid` "
-"が `pages.id`。"
-msgstr ""
-"The [full-text index](glossary.md) (an SQLite FTS5 virtual table). "
-"`tokenize='trigram'` splits text into 3-character pieces, so Japanese words "
-"can be looked up too. One row per page, and `rowid` is `pages.id`."
-
-#: src/db.md
-msgid "`pages.title` の写し"
-msgstr "Copy of `pages.title`"
-
-#: src/db.md
-msgid "`text`"
-msgstr "`text`"
-
-#: src/db.md
-msgid ""
-"本文から tag・script・style を除いた字（`crates/server/src/text.rs`）。本文そ"
-"のものは持たない"
-msgstr ""
-"Body text with tags, scripts, and styles removed (`crates/server/src/"
-"text.rs`). The body itself is not kept here"
-
-#: src/db.md
-msgid ""
-"書く所: `Db::put_page`（`pages` と同じ取引）。読む所: `Db::list`（探す語が 3 "
-"字以上なら索引で引き、短い語があれば端から見る）。消す所: `Db::remove`。"
-msgstr ""
-"Written by `Db::put_page` (in the same transaction as `pages`). Read by "
-"`Db::list` (uses the index when every search word has 3 or more characters, "
-"and scans when a word is shorter). Deleted by `Db::remove`."
-
-#: src/db.md
-msgid ""
-"FTS5 が、中身を持つ影の表（`pages_fts_data`・`pages_fts_idx`・"
-"`pages_fts_content`・`pages_fts_docsize`・`pages_fts_config`）を作る。手で触"
-"らない。"
-msgstr ""
-"FTS5 creates shadow tables that hold the contents (`pages_fts_data`, "
-"`pages_fts_idx`, `pages_fts_content`, `pages_fts_docsize`, "
-"`pages_fts_config`). Do not touch them by hand."
-
-#: src/db.md
-msgid "`removed` — 消したページの番号"
-msgstr "`removed` — numbers of removed pages"
-
-#: src/db.md
-msgid ""
-"消したページ 1 枚が 1 行。本文は持たない。同じ番号を 2 度使わない（古い URL "
-"が別のページを指さない）ためと、消したページの URL に `410` を返すため。"
-msgstr ""
-"One row per removed page, without the body. Kept so that no number is used "
-"twice (an old URL never points to a different page) and so that a removed "
-"page's URL returns `410`."
-
-#: src/db.md
-msgid "消したページの project"
-msgstr "Project of the removed page"
-
-#: src/db.md
-msgid "消したページの Key"
-msgstr "Key of the removed page"
-
-#: src/db.md
-msgid "消したページの種類"
-msgstr "Kind of the removed page"
-
-#: src/db.md
-msgid "消したページの番号"
-msgstr "Number of the removed page"
-
-#: src/db.md
-msgid "`removed_at`"
-msgstr "`removed_at`"
-
-#: src/db.md
-msgid "消した時刻"
-msgstr "Time it was removed"
-
-#: src/db.md
-msgid "主キー: `(project, key, kind, n)`"
-msgstr "Primary key: `(project, key, kind, n)`"
-
-#: src/db.md
-msgid ""
-"書く所: `Db::remove`。読む所: `Db::put_page`（番号を決める時・取り込みで名指"
-"された番号を断る時）・`Db::removed_at`（`410` を返す時）。"
-msgstr ""
-"Written by `Db::remove`. Read by `Db::put_page` (when choosing a number, and "
-"when refusing a number named in an import) and `Db::removed_at` (when "
-"returning `410`)."
-
-#: src/db.md
-msgid "`files` — file"
-msgstr "`files` — files"
-
-#: src/db.md
-msgid ""
-"ページから参照する file（画像・PDF・字の file）1 つが 1 行。置き直すと、別の"
-"番号の別の行になる。"
-msgstr ""
-"One row per file (an image, a PDF, or a text file) referenced from pages. "
-"Putting it again makes a different row with a different number."
-
-#: src/db.md
-msgid "行の番号"
-msgstr "Row number"
-
-#: src/db.md
-msgid "`name`"
-msgstr "`name`"
-
-#: src/db.md
-msgid "名の語（拡張子と番号を除いた所）"
-msgstr "Name word (the part without the extension and number)"
-
-#: src/db.md
-msgid "`ext`"
-msgstr "`ext`"
-
-#: src/db.md
-msgid "拡張子（受ける物の一覧は `crates/api` が持つ）"
-msgstr "Extension (the accepted list is in `crates/api`)"
-
-#: src/db.md
-msgid "番号（project・Key・名・拡張子ごとに 1 から）"
-msgstr "Number (from 1 per project, Key, name, and extension)"
-
-#: src/db.md
-msgid "`type`"
-msgstr "`type`"
-
-#: src/db.md
-msgid "返す時の `Content-Type`（拡張子から決まる）"
-msgstr "`Content-Type` used when serving it (decided by the extension)"
-
-#: src/db.md
-msgid "`size`"
-msgstr "`size`"
-
-#: src/db.md
-msgid "byte の数"
-msgstr "Number of bytes"
-
-#: src/db.md
-msgid "`sha256`"
-msgstr "`sha256`"
-
-#: src/db.md
-msgid "中身の SHA-256（16 進の小文字）"
-msgstr "SHA-256 of the contents (lowercase hex)"
-
-#: src/db.md
-msgid "中身をそのまま"
-msgstr "The contents exactly as put"
-
-#: src/db.md
-msgid ""
-"送り手（`senders.id`）。付随する id を書かずに置いた file・pagetray の 2.0.0 "
-"より前に、その画面から上げた file・pagetray 0.6.0 より前に置かれた file は空"
-msgstr ""
-"Sender (`senders.id`). Null for files put without an attached id, files "
-"uploaded from pagetray's screens before its 2.0.0, and files put before "
-"pagetray 0.6.0"
-
-#: src/db.md
-msgid "一意: `(project, key, name, ext, n)`"
-msgstr "Unique: `(project, key, name, ext, n)`"
-
-#: src/db.md
-msgid "索引: `files_created` `(created_at)`"
-msgstr "Index: `files_created` `(created_at)`"
-
-#: src/db.md
-msgid "索引: `files_sender` `(sender_id)`"
-msgstr "Index: `files_sender` `(sender_id)`"
-
-#: src/db.md
-msgid ""
-"書く所: `Db::put_file`。読む所: `Db::file_body`・`Db::list_files`。消す所: "
-"`Db::remove_files`。"
-msgstr ""
-"Written by `Db::put_file`. Read by `Db::file_body`, `Db::list_files`. "
-"Deleted by `Db::remove_files`."
-
-#: src/db.md
-msgid "`files_removed` — 消した file の番号"
-msgstr "`files_removed` — numbers of removed files"
-
-#: src/db.md
-msgid "消した file 1 つが 1 行。中身は持たない。`removed` と同じ訳で残す。"
-msgstr ""
-"One row per removed file, without the contents. Kept for the same reasons as "
-"`removed`."
-
-#: src/db.md
-msgid "消した file の project"
-msgstr "Project of the removed file"
-
-#: src/db.md
-msgid "消した file の Key"
-msgstr "Key of the removed file"
-
-#: src/db.md
-msgid "消した file の名の語"
-msgstr "Name word of the removed file"
-
-#: src/db.md
-msgid "消した file の拡張子"
-msgstr "Extension of the removed file"
-
-#: src/db.md
-msgid "消した file の番号"
-msgstr "Number of the removed file"
-
-#: src/db.md
-msgid "主キー: `(project, key, name, ext, n)`"
-msgstr "Primary key: `(project, key, name, ext, n)`"
-
-#: src/db.md
-msgid ""
-"書く所: `Db::remove_files`。読む所: `Db::put_file`・`Db::file_removed_at`。"
-msgstr ""
-"Written by `Db::remove_files`. Read by `Db::put_file` and "
-"`Db::file_removed_at`."
-
-#: src/db.md
-msgid "`senders` — 送り手"
-msgstr "`senders` — senders"
-
-#: src/db.md
-msgid ""
-"ページか file を置いた時の送り手 1 つが 1 行（pagetray 0.6.0 から）。置く時"
-"に、呼ぶ側が付随する id（`session_issuer`・`session_ref`）を書けば、置くたび"
-"に 1 行足す。置き場に castlist の URL（[動かす](run.md) の表の「設定」）があ"
-"れば、その時に castlist に聞いた答え（セッションの id・名・種類）も残す。"
-msgstr ""
-"One row per sender of a put page or file (since pagetray 0.6.0). When the "
-"caller writes an attached id (`session_issuer`, `session_ref`) at put time, "
-"one row is added for each put. If the store has a castlist URL (\"Settings\" "
-"in the table in [Running](run.md)), the answer castlist gave at that time "
-"(the session's id, name, and kind) is recorded too."
-
-#: src/db.md
-msgid "行の番号。`pages.sender_id`・`files.sender_id` が指す"
-msgstr "Row number. Referenced by `pages.sender_id` and `files.sender_id`"
-
-#: src/db.md
-msgid "`session_issuer`"
-msgstr "`session_issuer`"
-
-#: src/db.md
-msgid "付随する id を出した物（`tpm` など）"
-msgstr "What issued the attached id (such as `tpm`)"
-
-#: src/db.md
-msgid "`session_ref`"
-msgstr "`session_ref`"
-
-#: src/db.md
-msgid "付随する id（`<種類>:<値>`。`claude.session:…` など）"
-msgstr "The attached id (`<type>:<value>`, such as `claude.session:…`)"
-
-#: src/db.md
-msgid "`session_id`"
-msgstr "`session_id`"
-
-#: src/db.md
-msgid ""
-"castlist のセッションの id。castlist に聞かなかった（置き場に castlist の "
-"URL が無かった）時は空"
-msgstr ""
-"The castlist session's id. Null when castlist was not asked (the store had "
-"no castlist URL)"
-
-#: src/db.md
-msgid "`session_name`"
-msgstr "`session_name`"
-
-#: src/db.md
-msgid "castlist のセッションの名（その時の物）。聞かなかった時は空"
-msgstr ""
-"The castlist session's name (as of that time). Null when castlist was not "
-"asked"
-
-#: src/db.md
-msgid "`session_kind`"
-msgstr "`session_kind`"
-
-#: src/db.md
-msgid "castlist のセッションの種類（`ai`・`human`）。聞かなかった時は空"
-msgstr ""
-"The castlist session's kind (`ai`, `human`). Null when castlist was not asked"
-
-#: src/db.md
-msgid "`resolved_at`"
-msgstr "`resolved_at`"
-
-#: src/db.md
-msgid "castlist が答えた時刻（答えの `as_of`）。聞かなかった時は空"
-msgstr ""
-"When castlist answered (`as_of` in the answer). Null when castlist was not "
-"asked"
-
-#: src/db.md
-msgid "行を足した時刻"
-msgstr "Time the row was added"
-
-#: src/db.md
-msgid "索引: `senders_session` `(session_id)`"
-msgstr "Index: `senders_session` `(session_id)`"
-
-#: src/db.md
-msgid ""
-"書く所: `Db::put_page`・`Db::put_file`（ページ・file と同じ取引）。読む所: "
-"`Db::list`・`Db::list_files`・`Db::set_reply`（記録に添える）・`Db::facets`"
-"（絞り込みの候補）。"
-msgstr ""
-"Written by `Db::put_page` and `Db::put_file` (in the same transaction as the "
-"page or file). Read by `Db::list`, `Db::list_files`, `Db::set_reply` (added "
-"to the record), `Db::facets` (filter choices)."
-
-#: src/db.md
-msgid ""
-"**足すだけ**: trigger `senders_no_update`・`senders_no_delete` が、書き換えと"
-"消しを `append-only: senders` で断る。前からある表（`pages`・`files` など）に"
-"は trigger を付けていない（返事の状態の書き換え・消すは前のまま）。"
-msgstr ""
-"**Append-only**: the triggers `senders_no_update` and `senders_no_delete` "
-"reject updates and deletes with `append-only: senders`. The existing tables "
-"(`pages`, `files`, and so on) have no triggers (rewriting the reply state "
-"and deleting work as before)."
-
-#: src/db.md
-msgid ""
-"**列の名（2.0.0）**: 1.x までの列の名は `actor_issuer`・`actor_ref`・"
-"`actor_id`・`actor_name`・`actor_kind`、索引は `senders_actor`。2.0.0 の移行 "
-"`0004_rename_session.sql` が、行の中身を替えずに `session_*` に替え、索引を "
-"`senders_session` に作り直した（trigger は列を名指さないので、そのまま。"
-"`pages.sender_id`・`files.sender_id` の外のキーも替わらない）。当てた後の DB "
-"は、1.x の image では開かない（1.x の server は、自分の知らない移行 4 を当て"
-"た DB を断る）。"
-msgstr ""
-"**Column names (2.0.0)**: up to 1.x the columns were `actor_issuer`, "
-"`actor_ref`, `actor_id`, `actor_name`, and `actor_kind`, and the index was "
-"`senders_actor`. The 2.0.0 migration `0004_rename_session.sql` renamed them "
-"to `session_*` without changing the row contents, and rebuilt the index as "
-"`senders_session` (the triggers do not name columns, so they stay as they "
-"are; the foreign keys `pages.sender_id` and `files.sender_id` do not change "
-"either). A migrated DB cannot be opened by a 1.x image (a 1.x server refuses "
-"a DB with migration 4, which it does not know)."
-
-#: src/db.md
-msgid ""
-"**聞けた・聞かなかった**: `session_id`・`session_name`・`session_kind`・"
-"`resolved_at` が空の行は、castlist に聞かなかった送り手（「未確認」）。"
-"castlist に聞けなかった時・castlist が知らない送り手の時は、ページも file も"
-"送り手の行も、何も残さない（[API の仕様](api.md) の「送り手」）。"
-msgstr ""
-"**Asked or not asked**: a row whose `session_id`, `session_name`, "
-"`session_kind`, and `resolved_at` are null is a sender for which castlist "
-"was not asked (\"unconfirmed\"). When castlist could not be asked, or "
-"castlist does not know the sender, nothing is kept: no page, no file, and no "
-"sender row (\"Senders\" in the [API specification](api.md))."
-
-#: src/db.md
-msgid "`session_id` に外部キーは無い（セッションは castlist の DB にある）。"
-msgstr "`session_id` has no foreign key (sessions live in castlist's DB)."
-
-#: src/db.md
-msgid "`page_targets` — 見た物"
-msgstr "`page_targets` — targets"
-
-#: src/db.md
-msgid ""
-"ページが見た物（レビューのページ）・見てほしい物（レビューの依頼書）1 つが 1 "
-"行（pagetray 0.8.0 から）。依頼書 1 枚が頼みをいくつも持つので、1 枚に何行で"
-"もある。"
-msgstr ""
-"One row per target of a page: something a review page looked at, or "
-"something a review brief asks to be looked at (since pagetray 0.8.0). One "
-"brief can carry several requests, so a page can have any number of rows."
-
-#: src/db.md
-msgid "`page_id`"
-msgstr "`page_id`"
-
-#: src/db.md
-msgid "見たページ（`pages.id`）"
-msgstr "The page that has the target (`pages.id`)"
-
-#: src/db.md
-msgid "`target`"
-msgstr "`target`"
-
-#: src/db.md
-msgid ""
-"見た物: この置き場のページの path（`/<project>/<key>/<kind>-<n>.html`）か、"
-"`https://` の URL（PR など）"
-msgstr ""
-"The target: a path of a page in this store (`/<project>/<key>/<kind>-"
-"<n>.html`) or an `https://` URL (such as a PR)"
-
-#: src/db.md
-msgid "主キー: `(page_id, target)`"
-msgstr "Primary key: `(page_id, target)`"
-
-#: src/db.md
-msgid "索引: `page_targets_target` `(target)`"
-msgstr "Index: `page_targets_target` `(target)`"
-
-#: src/db.md
-msgid ""
-"書く所: `Db::add_marks`（足すだけ。同じ物は 1 つ）。読む所: `Db::list`（記録"
-"の `targets`。足した順）・`Db::reviews_of`（見られたページの側から、そのペー"
-"ジを見たレビューを引く。`ListReviews`）。消す所: ページを消すと、外部キーの "
-"`on delete cascade` で一緒に消える。"
-msgstr ""
-"Written by `Db::add_marks` (only added; duplicates are kept once). Read by "
-"`Db::list` (the `targets` of the record, in the order added) and "
-"`Db::reviews_of` (from the side of the reviewed page, finds the reviews that "
-"looked at it; `ListReviews`). Deleted together with the page, through the "
-"foreign key's `on delete cascade`."
-
-#: src/db.md
-msgid ""
-"見られたページを消しても、その path を見た物に持つ行は残る（その path の本文"
-"は `410` を返す）。消すのは TPM 担当だけで数も少ないので、そのままにしてい"
-"る。"
-msgstr ""
-"Deleting a reviewed page leaves the rows that hold its path as a target (the "
-"body at that path then returns `410`). Only the TPM deletes pages and "
-"rarely, so this is left as is."
-
-#: src/db.md
-msgid "ほかの表"
-msgstr "Other tables"
-
-#: src/db.md
-msgid ""
-"`_sqlx_migrations`: sqlx が持つ表。当てた移行の番号と、その SQL の SHA-384 を"
-"覚えていて、起きる時に `crates/server/migrations/` の file と突き合わせる（合"
-"わなければ、移行を当てずに断る。後の版が書いた DB など。[API の仕様](api.md) "
-"の「データ」）。手で触らない。"
-msgstr ""
-"`_sqlx_migrations`: A table owned by sqlx. It records the numbers of applied "
-"migrations and the SHA-384 of their SQL, and checks them against the files "
-"in `crates/server/migrations/` on startup (on a mismatch, it refuses without "
-"applying migrations: a database written by a later version, for example; "
-"\"Data\" in the [API specification](api.md)). Do not touch it by hand."
-
-#: src/db.md
-msgid "`pages_fts_` で始まる表: 上の `pages_fts` の影の表。"
-msgstr ""
-"Tables starting with `pages_fts_`: the shadow tables of `pages_fts` above."
+"**Sources and test**: the page's sources are `db.ja.archify.md` and `db.en.archify.md` in `docs/figures/` ([Archify](https://github.com/tt-a1i/archify) explainer Markdown), and the ERDs `db-erd.ja.json` and `db-erd.en.json`. `crates/server/tests/schema_doc.rs` compares these sources with the real, migrated DB. When you change a table or a column, update the sources in the same PR and redraw the page (\"Redraw the DB page\" in [Development](development.md))."
 
 #: src/glossary.md
 msgid ""
@@ -7701,6 +6965,10 @@ msgstr "Term"
 #: src/glossary.md
 msgid "code の名"
 msgstr "Name in code"
+
+#: src/db.md src/glossary.md
+msgid "意味"
+msgstr "Meaning"
 
 #: src/glossary.md
 msgid "使わない言い方"
@@ -7759,6 +7027,10 @@ msgstr "Artifact"
 #: src/glossary.md
 msgid "本文（body）"
 msgstr "body"
+
+#: src/db.md src/glossary.md
+msgid "`body`"
+msgstr "`body`"
 
 #: src/glossary.md
 msgid "ページの HTML そのもの"
@@ -7889,6 +7161,10 @@ msgstr ""
 msgid "project"
 msgstr "project"
 
+#: src/db.md src/glossary.md
+msgid "`project`"
+msgstr "`project`"
+
 #: src/glossary.md
 msgid ""
 "ページをまとめる、いちばん上の名。`roster` は、project の folder の path から"
@@ -7900,6 +7176,10 @@ msgstr ""
 #: src/glossary.md
 msgid "Key"
 msgstr "Key"
+
+#: src/db.md src/glossary.md
+msgid "`key`"
+msgstr "`key`"
 
 #: src/glossary.md
 msgid "課題の名（`AI-22` など）。project の下でページをまとめる"
@@ -7913,6 +7193,10 @@ msgstr "—"
 #: src/glossary.md
 msgid "種類（kind）"
 msgstr "kind"
+
+#: src/db.md src/glossary.md
+msgid "`kind`"
+msgstr "`kind`"
 
 #: src/glossary.md
 msgid "ページの種類の名（`plan`・`result` など）。名の一覧は、呼ぶ側が決める"

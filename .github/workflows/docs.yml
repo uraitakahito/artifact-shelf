@@ -1,7 +1,7 @@
 name: docs
 
 # docs/ の本（mdBook）を作り、GitHub Pages（https://uraitakahito.github.io/artifact-shelf/）に出す。
-#   - PR・main への push: 作れるか・英語の訳が原文と合っているか・browser で検索と言葉の切り替えと図が動くかを見るだけ（job docs）。出さない。
+#   - PR・main への push: 作れるか・英語の訳が原文と合っているか・browser で検索と言葉の切り替えと図と DB のページが動くかを見るだけ（job docs）。出さない。
 #   - release の workflow（release.yml）が image と CLI を置いた後に呼ぶ（workflow_call）・手動の起動: 作った物を Pages に出す（job deploy）。
 #     tag の push では、ここは動かない。release の check・check-cli・push が落ちれば呼ばれず、出ていない版の本は出ない（t-kt48）。
 #     呼ばれた時の github.ref は呼んだ workflow の物（refs/tags/v…）なので、下の if は tag の時に出す、のまま当たる。
@@ -68,6 +68,9 @@ jobs:
             --git https://github.com/google/mdbook-i18n-helpers --rev "$I18N_HELPERS_REV" \
             --root "$HOME/docs-tools/i18n"
       - run: echo "$HOME/docs-tools/i18n/bin" >> "$GITHUB_PATH"
+      - name: DB のページ（docs/figures/*.html）が元（*.archify.md・ERD の JSON）から描いた物か
+        # 描くのは手元（node と Archify が要る）。ここは注の hash を比べるだけ（docs/src/development.md の「DB のページを描き直す」）。
+        run: ci/docs-figures.sh --check
       - name: 本を作る（日本語・英語・検索の索引）
         run: ci/docs-build.sh
       - name: 英語の訳（docs/po/en.po）が原文と合っているか
