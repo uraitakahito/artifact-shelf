@@ -38,7 +38,7 @@ API の形（URL・引数の名・JSON の欄）を変える時は、定義（`m
 
 - **SQL**: SQL は動く時に組む形（`query`・`query_as`）だけを使うので、build の時の検査の file（`.sqlx/`）は要らない。
 - **当てた移行の SQL は変えない**: 動いている DB が、当てた SQL の中身を覚えている。表を変える時は `crates/server/migrations/` に次の番号の file を足し、`crates/server/tests/migrations.rs` の `UNRELEASED` に名を足す（出したら `RELEASED` に移し、SHA-256 を書く）。出した file が 1 byte でも替わるか、どちらにも名指さない file があると、試験が落ちる。
-- **表を変えたら、章も直す**: 表・列・型・空を許すか・主キーと一意と索引を変えたら、同じ PR で [DB の作り](db.md) と、表を足したなら [用語集](glossary.md) も直す。`crates/server/tests/schema_doc.rs` が、移行を当てた DB と章を突き合わせ、食い違えば落ちる。
+- **表を変えたら、DB のページも直す**: 表・列・型・空を許すか・主キーと一意と索引を変えたら、同じ PR で DB のページの元（`docs/figures/` の `db.ja.archify.md`・`db.en.archify.md`・`db-erd.ja.json`・`db-erd.en.json`）を直して描き直し（下の「DB のページを描き直す」）、表を足したなら [用語集](glossary.md) も直す。`crates/server/tests/schema_doc.rs` が、移行を当てた DB と元を突き合わせ、食い違えば落ちる。
 - **記録（`crates/server/src/runlog.rs`）**: 終わり方の印と、大きさで回す記録の file（[動かす](run.md) の「落ちた後に調べる」）。ここだけは、tokio の糸を塞ぐ同期の書き方をする（`panic = "abort"` で、落ちる直前の行を残すため）。上限（`LOG_FILE_MAX`・`LOG_FILES`・`RUNS_MAX`）を変えたら、「落ちた後に調べる」の表も直す。binary を起こして終わり方を見る試験は `crates/server/tests/runlog.rs` と `crates/server/tests/server.rs`（試験ごとに空の folder を作り、その中に DB を置く。記録が DB の隣の `logs/` にできるため）、本物の image での確かめは `ci/smoke-image.sh`。log に出す行は、今までの行と同じく英語の `名=値` の形で書く（頼みの言語の字を書かない。下の「外に出す文」）。
 - **版を上げる**: `Cargo.toml` の `[workspace.package]` の `version` を上げ（server と CLI が同じ版になる。`Cargo.lock` も変わる）、`CHANGELOG.md` に、API の形が替わったかを書く。
 - **crate を上げる**: `.cargo/config.toml` の `global-min-publish-age` が、公開から 2 日たっていない版を選ばせない（Cargo 1.100 から）。上げる時は `cargo update` → 試験 → PR。`cargo install` はこの決まりを見ないので、道具は版を書いて入れる。
@@ -92,6 +92,8 @@ API は Smithy の定義から作る。server は定義から作った骨（`cra
 | `docs/pagefind.yml` | 検索（[Pagefind](https://pagefind.app/)）の索引に入れる物 |
 | `docs/mermaid.min.js`・`mermaid-init.js` | 図（Mermaid）を描く script。`mdbook-mermaid install docs` が置いた物 |
 | `ci/docs-po.sh` | `en.po` を原文に合わせる。`--check` を付けると、合っているかを見るだけ |
+| `docs/figures/` | DB のページ（[DB の作り](db.md)）の元（Archify の explainer の Markdown と ERD の JSON。日本語と英語）と、描いた HTML（`db.ja.html`・`db.en.html`） |
+| `ci/docs-figures.sh` | DB のページを元から描く。`--check` を付けると、描いた物が元の今の中身から描いた物かを見るだけ（CI も流す） |
 | `ci/docs-build.sh` | 日本語の本を `docs/book/` に、英語の本を `docs/book/en/` に作り、検索の索引を `docs/book/pagefind/` に作る（`--no-index` を付けると索引だけを作らない。pagefind の無い手元で、roster の `roster push` が push の前に流す形） |
 
 道具は、workflow の `env` に書いた版を入れる（上げる時は、workflow の版と checksum を一緒に上げる）。
@@ -129,3 +131,30 @@ python3 -m http.server -d docs/book
 - **Node の依存**: 依存は `@playwright/test` の 1 つで、版は `e2e/package.json` にそのまま書く（`^` を付けない）。`pnpm-lock.yaml` を commit し、CI は `--frozen-lockfile` で入れる。`pnpm-workspace.yaml` の `minimumReleaseAge` が、公開から 2 日たっていない版を入れさせない。弱点は、workflow の `advisories` が `pnpm audit` で、PR ごとと毎日 1 度見る。版は手で上げる（Playwright を上げると browser も替わるので、試験が通るのを見る）。`package.json` の版を書き替え、`pnpm install` → 試験 → PR。
 - **図**: ```` ```mermaid ```` の塊で書く。構文を間違えても build は通る。描けるかは、本の試験が見る（図のある章は `docs.spec.ts` の `FIGURES` に並べる。図を足した章は、そこにも足す）。
 - **検索と言葉の切り替え**: `docs/theme/site.js` は、mdBook の画面の `#mdbook-menu-bar` と `path_to_root` に頼っている。mdBook を上げても検索の枠が開くこと・言葉が切り替わることは、本の試験が見る。
+
+## DB のページを描き直す
+
+[DB の作り](db.md) の表と結びは、[Archify](https://github.com/tt-a1i/archify) の explainer（1 つの file で閉じた、操作できるページ）にしてある。元は `docs/figures/` に置き、描いた HTML も同じ所に commit する（Pages に出す時に node と Archify を要らなくするため）。`ci/docs-build.sh` が、日本語を本の `figures/db.html` に、英語を英語の本の `figures/db.html` に置く。
+
+| ファイル | 中身 |
+|---|---|
+| `docs/figures/db.ja.archify.md`・`db.en.archify.md` | ページの文。題と初めの段落が上の答え、箇条が理由、`## 題 {#id}` が 1 つのパネル。表ごとのパネルは、見出し・列の表・「主キー:」「一意:」「索引:」の行の形を崩さない（`schema_doc.rs` が読む） |
+| `docs/figures/db-erd.ja.json`・`db-erd.en.json` | 表どうしの結びの図（ERD）。表・列・キーと、結び（実線は外部キーか `rowid`、点線は同じ値で結ぶだけ） |
+| `docs/figures/db.ja.html`・`db.en.html` | 描いた物。手で直さない |
+
+描くには node と、`ci/docs-figures.sh` の `ARCHIFY_VERSION` の版の Archify が要る（手元だけ。image にも CLI にも入らない）。
+
+```sh
+git clone --depth 1 --branch v3.3.5 https://github.com/tt-a1i/archify.git /tmp/archify
+# 元を直したら、誤りが無いかを見る
+node /tmp/archify/archify/bin/archify.mjs validate explainer docs/figures/db.ja.archify.md --quality showcase
+node /tmp/archify/archify/bin/archify.mjs validate erd docs/figures/db-erd.ja.json --quality showcase
+# 描き直す（日本語と英語の両方）
+ARCHIFY=/tmp/archify/archify/bin/archify.mjs ci/docs-figures.sh
+```
+
+- **描いた物の 2 行目の注**: `ci/docs-figures.sh` が、元の Markdown と、それが読む ERD の JSON の hash を書く。CI（job `docs`）の `ci/docs-figures.sh --check` が、この注と元の今の中身を比べ、元を直して描き直していなければ落ちる。
+- **日本語と英語をそろえる**: 2 つの元は、パネルの id（`#pages` など）と表の中身をそろえる。英語は、列の表の「空」を `no`・`yes`、「主キー:」「一意:」「索引:」を `Primary key:`・`Unique:`・`Index:` と書く。本の `docs/po/en.po` は通らない（このページは mdBook の外）。
+- **ページの中の link**: Archify は、文の中の link に `https://` の URL しか受けない。本の章は `https://uraitakahito.github.io/artifact-shelf/<章>.html`（英語は `/en/` の下）で書く。
+- **ページの操作の言葉**: Archify は日本語の画面の字を持たないので、日本語のページでも、図の操作と枠の字（Answer・Sources など）は英語になる。
+- **本の試験**: `e2e/docs-tests/docs.spec.ts` が、日本語と英語の本から DB のページを開き、言葉・図・表ごとのパネルがあることと、console に誤りが無いことを見る。

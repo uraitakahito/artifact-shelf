@@ -25,7 +25,7 @@ fn files(dir: &Path, out: &mut Vec<PathBuf>) {
 fn retired_terms_stay_out() {
     let retired = ["口の約束", "口の版", "右の枠", "サイドメニュー"];
     let mut paths = vec![root().join("README.md")];
-    for dir in ["docs/src", "crates", "ci"] {
+    for dir in ["docs/src", "docs/figures", "crates", "ci"] {
         files(&root().join(dir), &mut paths);
     }
     let skip = [

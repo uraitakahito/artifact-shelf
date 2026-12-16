@@ -21,6 +21,15 @@ mdbook build
 # 訳は /<言葉>/ に出る。po/<言葉>.po に訳の無い所は、原文のまま出る。
 MDBOOK_BOOK__LANGUAGE=en MDBOOK_OUTPUT__HTML__SITE_URL=/artifact-shelf/en/ mdbook build -d book/en
 
+# DB のページ（Archify の explainer。ci/docs-figures.sh が docs/figures/ に描く）を、それぞれの言葉の本に置く。
+# どちらの本からも figures/db.html で開け、検索の索引も、それぞれの言葉（ページの lang）に入る。
+for lang in ja en; do
+  dest=book/figures
+  if [ "$lang" = en ]; then dest=book/en/figures; fi
+  mkdir -p "$dest"
+  cp "figures/db.$lang.html" "$dest/db.html"
+done
+
 if [ "$index" = 1 ]; then
   # 日本語を語に切れるのは extended の方（Homebrew と npm の pagefind は extended）。
   # 印刷用のページ（全部の章が 1 枚）・目次だけのページ・404 は、索引に入れない。作る間だけ脇へ除ける。
@@ -41,7 +50,7 @@ if [ "$index" = 1 ]; then
 fi
 
 # 出した物に、要る物があるか。
-for f in index.html run.html cli.html api.html glossary.html db.html en/index.html en/run.html en/cli.html en/glossary.html en/db.html; do
+for f in index.html run.html cli.html api.html glossary.html db.html figures/db.html en/index.html en/run.html en/cli.html en/glossary.html en/db.html en/figures/db.html; do
   [ -s "book/$f" ] || { echo "docs/book/$f が無い" >&2; exit 1; }
 done
 if [ "$index" = 1 ]; then
@@ -54,10 +63,10 @@ if [ "$index" = 1 ]; then
 fi
 # 英語の本の本文に、日本語が残っていないか（訳の項に出ない所: コードの塊の中の字など）。
 if perl -CSD -0777 -ne '
-    next unless m{<main>(.*?)</main>}s;
+    next unless m{<main[^>]*>(.*?)</main>}s;
     (my $text = $1) =~ s/<[^>]+>//g;
     for (split /\n/, $text) { if (/[\p{Hiragana}\p{Katakana}\p{Han}]/) { print "$ARGV: $_\n"; $n = 1 } }
-    END { exit !$n }' book/en/*.html; then
+    END { exit !$n }' book/en/*.html book/en/figures/*.html; then
   echo "英語の本に、日本語が残っている（上の行）。訳すか、原文を英字で書く。" >&2
   exit 1
 fi

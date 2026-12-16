@@ -1,17 +1,19 @@
-//! 本の章「DB の作り」（docs/src/db.md）が、本物の DB の作りと合っているか。
+//! 本の DB のページ（docs/figures/ の Archify の explainer。docs/src/db.md から開く）の元が、本物の DB の作りと合っているか。
 //!
-//! 一時の DB に `crates/server/migrations/` を当て、表・列・型・空を許すか・主キーと一意と索引を SQLite から読み、章と比べる。
-//! 章の、表ごとの節の形は次のとおり（ここが読む所。意味の文は読まない）:
+//! 一時の DB に `crates/server/migrations/` を当て、表・列・型・空を許すか・主キーと一意と索引と外部キーを SQLite から読み、
+//! 日本語と英語の元（`db.ja.archify.md`・`db.en.archify.md`）と、表どうしの結びの図（`db-erd.ja.json`・`db-erd.en.json`）と比べる。
+//! 元の、表ごとのパネルの形は次のとおり（ここが読む所。意味の文は読まない。英語は `no`・`yes`・`Primary key:`・`Unique:`・`Index:`）:
 //!
 //! ```text
-//! ## `<表の名>` — <説明>
+//! ## `<表の名>` — <説明> {#<表の名>}
 //! | `<列>` | <型（無ければ —）> | <不可 か 可> | <意味> |
 //! - 主キー: `(<列>, …)`
 //! - 一意: `(<列>, …)`
 //! - 索引: `<索引の名>` `(<列>, …)`
 //! ```
 //!
-//! 図（```` ```mermaid ```` の塊）の結びの線に出る表の名と、用語集（docs/src/glossary.md）に表の名があるかも見る。
+//! 図（ERD の JSON）は、表（entities）・列の名と並びと型・主キー（`pk`）と一意（`uk`）と外部キー（`fk` と `references`）の印・
+//! 結び（relationships）の両端の表を見る。用語集（docs/src/glossary.md）に表の名があるかも見る。
 
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 use sqlx::{Row, SqlitePool};
@@ -19,18 +21,52 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::str::FromStr;
 
-/// 表 1 つの作り。本物から読んだ物と、章から読んだ物を、同じ形にして比べる。
+/// 表 1 つの作り。本物から読んだ物と、元から読んだ物を、同じ形にして比べる。
 #[derive(Debug, Default, PartialEq)]
 struct Table {
-    /// 列の名・型・空を許すか（`不可`・`可`）。列の順。
-    columns: Vec<(String, String, String)>,
+    /// 列の名・型（無ければ `—`）・空を許すか。列の順。
+    columns: Vec<(String, String, bool)>,
     /// 主キーの列（無ければ空）。
     primary_key: Vec<String>,
     /// 一意の列の組。
     unique: BTreeSet<Vec<String>>,
     /// 索引の名と列。
     indexes: BTreeSet<(String, Vec<String>)>,
+    /// 外部キー: 列と、指す先（`<表>.<列>`）。本物から読むだけ（図と比べる）。
+    foreign_keys: BTreeSet<(String, String)>,
 }
+
+/// 元の言葉ごとの、file と、表ごとのパネルの決まった字。
+struct Lang {
+    page: &'static str,
+    erd: &'static str,
+    not_null: &'static str,
+    nullable: &'static str,
+    primary_key: &'static str,
+    unique: &'static str,
+    index: &'static str,
+}
+
+const LANGS: [Lang; 2] = [
+    Lang {
+        page: "docs/figures/db.ja.archify.md",
+        erd: "docs/figures/db-erd.ja.json",
+        not_null: "不可",
+        nullable: "可",
+        primary_key: "- 主キー: ",
+        unique: "- 一意: ",
+        index: "- 索引: ",
+    },
+    Lang {
+        page: "docs/figures/db.en.archify.md",
+        erd: "docs/figures/db-erd.en.json",
+        not_null: "no",
+        nullable: "yes",
+        primary_key: "- Primary key: ",
+        unique: "- Unique: ",
+        index: "- Index: ",
+    },
+];
 
 /// repo の頭（この crate は crates/server）からの path の file。
 fn read(path: &str) -> String {
@@ -62,7 +98,7 @@ async fn index_columns(db: &SqlitePool, index: &str) -> Vec<String> {
         .collect()
 }
 
-/// 本物の表。章に書く物（`tables`）と、名だけを書く物（sqlx の表・仮想の表の影の表。`others`）に分ける。
+/// 本物の表。パネルに書く物（`tables`）と、名だけを書く物（sqlx の表・仮想の表の影の表。`others`）に分ける。
 async fn actual(db: &SqlitePool) -> (BTreeMap<String, Table>, Vec<String>) {
     let rows = sqlx::query(
         "select name, sql from sqlite_schema where type = 'table' and name not like 'sqlite!_%' escape '!' order by name",
@@ -99,17 +135,13 @@ async fn actual(db: &SqlitePool) -> (BTreeMap<String, Table>, Vec<String>) {
             let not_null: i64 = r.get("notnull");
             let pk_seq: i64 = r.get("pk");
             // strict の表では、主キーの列は空にならない。
-            let empty = if not_null == 1 || pk_seq > 0 {
-                "不可"
-            } else {
-                "可"
-            };
+            let nullable = not_null == 0 && pk_seq == 0;
             let ty = if ty.is_empty() {
                 "—".to_owned()
             } else {
                 ty.to_lowercase()
             };
-            table.columns.push((column.clone(), ty, empty.to_owned()));
+            table.columns.push((column.clone(), ty, nullable));
             if pk_seq > 0 {
                 pk.push((pk_seq, column));
             }
@@ -135,6 +167,19 @@ async fn actual(db: &SqlitePool) -> (BTreeMap<String, Table>, Vec<String>) {
                 _ => {} // pk: 主キーの列は pragma_table_info から取った
             }
         }
+        for r in sqlx::query(r#"select "from", "table", "to" from pragma_foreign_key_list(?1)"#)
+            .bind(name)
+            .fetch_all(db)
+            .await
+            .unwrap()
+        {
+            let from: String = r.get("from");
+            let to_table: String = r.get("table");
+            let to: String = r.get("to");
+            table
+                .foreign_keys
+                .insert((from, format!("{to_table}.{to}")));
+        }
         tables.insert(name.clone(), table);
     }
     (tables, others)
@@ -146,11 +191,12 @@ fn column_list(s: &str) -> Option<Vec<String>> {
     Some(inner.split(',').map(|c| c.trim().to_owned()).collect())
 }
 
-/// 章の、表ごとの節。
-fn documented(chapter: &str, errors: &mut Vec<String>) -> BTreeMap<String, Table> {
+/// 元の、表ごとのパネル。
+fn documented(lang: &Lang, page: &str, errors: &mut Vec<String>) -> BTreeMap<String, Table> {
+    let file = lang.page;
     let mut tables = BTreeMap::new();
     let mut current: Option<String> = None;
-    for line in chapter.lines() {
+    for line in page.lines() {
         if let Some(heading) = line.strip_prefix("## ") {
             current = heading
                 .strip_prefix('`')
@@ -159,7 +205,7 @@ fn documented(chapter: &str, errors: &mut Vec<String>) -> BTreeMap<String, Table
             if let Some(name) = &current
                 && tables.insert(name.clone(), Table::default()).is_some()
             {
-                errors.push(format!("章に表 {name} の節が 2 つある"));
+                errors.push(format!("{file} に表 {name} のパネルが 2 つある"));
             }
             continue;
         }
@@ -171,28 +217,32 @@ fn documented(chapter: &str, errors: &mut Vec<String>) -> BTreeMap<String, Table
             let cells: Vec<&str> = row.split('|').map(str::trim).collect();
             let column = cells[0].trim_end_matches('`').to_owned();
             match (cells.get(1), cells.get(2)) {
-                (Some(ty), Some(empty)) => {
+                (Some(ty), Some(empty)) if *empty == lang.not_null || *empty == lang.nullable => {
                     table
                         .columns
-                        .push((column, ty.to_lowercase(), (*empty).to_owned()))
+                        .push((column, ty.to_lowercase(), *empty == lang.nullable))
                 }
+                (Some(_), Some(empty)) => errors.push(format!(
+                    "{file} の {name} の列 {column} の空の欄が「{}」か「{}」でない: {empty}",
+                    lang.not_null, lang.nullable
+                )),
                 _ => errors.push(format!(
-                    "章の {name} の列 {column} の行に、型か空の欄が無い"
+                    "{file} の {name} の列 {column} の行に、型か空の欄が無い"
                 )),
             }
-        } else if let Some(rest) = line.strip_prefix("- 主キー: ") {
+        } else if let Some(rest) = line.strip_prefix(lang.primary_key) {
             match column_list(rest) {
                 Some(c) => table.primary_key = c,
-                None => errors.push(format!("章の {name} の「主キー:」の行が読めない: {line}")),
+                None => errors.push(format!("{file} の {name} の主キーの行が読めない: {line}")),
             }
-        } else if let Some(rest) = line.strip_prefix("- 一意: ") {
+        } else if let Some(rest) = line.strip_prefix(lang.unique) {
             match column_list(rest) {
                 Some(c) => {
                     table.unique.insert(c);
                 }
-                None => errors.push(format!("章の {name} の「一意:」の行が読めない: {line}")),
+                None => errors.push(format!("{file} の {name} の一意の行が読めない: {line}")),
             }
-        } else if let Some(rest) = line.strip_prefix("- 索引: ") {
+        } else if let Some(rest) = line.strip_prefix(lang.index) {
             let parsed = rest
                 .strip_prefix('`')
                 .and_then(|r| r.split_once("` "))
@@ -201,53 +251,140 @@ fn documented(chapter: &str, errors: &mut Vec<String>) -> BTreeMap<String, Table
                 Some(i) => {
                     table.indexes.insert(i);
                 }
-                None => errors.push(format!("章の {name} の「索引:」の行が読めない: {line}")),
+                None => errors.push(format!("{file} の {name} の索引の行が読めない: {line}")),
             }
         }
     }
     tables
 }
 
-/// 図の結びの線（`a ||--o{ b : "…"`）に出る表の名。
-fn diagram_tables(chapter: &str) -> BTreeSet<String> {
-    let mut names = BTreeSet::new();
-    let mut inside = false;
-    for line in chapter.lines() {
-        let line = line.trim();
-        if line.starts_with("```") {
-            inside = line == "```mermaid";
-            continue;
-        }
-        if !inside {
-            continue;
-        }
-        let Some((relation, _)) = line.split_once(" : ") else {
+/// 表どうしの結びの図（ERD の JSON）が、本物の表と合っているか。
+fn compare_erd(file: &str, erd: &str, want: &BTreeMap<String, Table>, errors: &mut Vec<String>) {
+    let erd: serde_json::Value =
+        serde_json::from_str(erd).unwrap_or_else(|e| panic!("{file}: {e}"));
+    let mut drawn = BTreeSet::new();
+    for entity in erd["entities"].as_array().into_iter().flatten() {
+        let Some(name) = entity["id"].as_str() else {
+            errors.push(format!("{file} に id の無い表がある"));
             continue;
         };
-        let words: Vec<&str> = relation.split_whitespace().collect();
-        if let [left, _, right] = words[..] {
-            names.insert(left.to_owned());
-            names.insert(right.to_owned());
+        drawn.insert(name.to_owned());
+        let Some(table) = want.get(name) else {
+            errors.push(format!("{file} の表 {name} は、本物の DB に無い"));
+            continue;
+        };
+        let mut columns = Vec::new();
+        let (mut pk, mut uk, mut fk) = (BTreeSet::new(), BTreeSet::new(), BTreeSet::new());
+        for attribute in entity["attributes"].as_array().into_iter().flatten() {
+            let column = attribute["name"].as_str().unwrap_or_default().to_owned();
+            let ty = attribute["type"].as_str().unwrap_or("—").to_lowercase();
+            // 印（key）は 1 つの字か、字の並び。
+            let keys: Vec<&str> = match &attribute["key"] {
+                serde_json::Value::String(k) => vec![k.as_str()],
+                serde_json::Value::Array(ks) => ks.iter().filter_map(|k| k.as_str()).collect(),
+                _ => Vec::new(),
+            };
+            for key in keys {
+                match key {
+                    "pk" => {
+                        pk.insert(column.clone());
+                    }
+                    "uk" => {
+                        uk.insert(column.clone());
+                    }
+                    "fk" => {
+                        let to = attribute["references"].as_str().unwrap_or_default();
+                        fk.insert((column.clone(), to.to_owned()));
+                    }
+                    _ => {}
+                }
+            }
+            columns.push((column, ty));
+        }
+        let want_columns: Vec<(String, String)> = table
+            .columns
+            .iter()
+            .map(|(c, ty, _)| (c.clone(), ty.clone()))
+            .collect();
+        if columns != want_columns {
+            errors.push(format!(
+                "{file} の {name} の列（名・並び・型）が違う: 本物は {want_columns:?}、図は {columns:?}"
+            ));
+        }
+        let want_pk: BTreeSet<String> = table.primary_key.iter().cloned().collect();
+        if pk != want_pk {
+            errors.push(format!(
+                "{file} の {name} の pk の印が違う: 本物は {want_pk:?}、図は {pk:?}"
+            ));
+        }
+        let want_uk: BTreeSet<String> = table.unique.iter().flatten().cloned().collect();
+        if uk != want_uk {
+            errors.push(format!(
+                "{file} の {name} の uk の印が違う: 本物は {want_uk:?}、図は {uk:?}"
+            ));
+        }
+        if fk != table.foreign_keys {
+            errors.push(format!(
+                "{file} の {name} の fk の印が違う: 本物は {:?}、図は {fk:?}",
+                table.foreign_keys
+            ));
         }
     }
-    names
+    let names: BTreeSet<String> = want.keys().cloned().collect();
+    if drawn != names {
+        errors.push(format!(
+            "{file} の表が違う: 本物は {names:?}、図は {drawn:?}"
+        ));
+    }
+    for relation in erd["relationships"].as_array().into_iter().flatten() {
+        for end in ["from", "to"] {
+            let table = relation[end].as_str().unwrap_or_default();
+            if !names.contains(table) {
+                errors.push(format!(
+                    "{file} の結び {} の {end} の表 {table} は、本物の DB に無い",
+                    relation["id"]
+                ));
+            }
+        }
+    }
+    // 外部キーは、どれも結びの線に出す。
+    for (from_table, table) in want {
+        for (_, to) in &table.foreign_keys {
+            let to_table = to.split_once('.').map_or(to.as_str(), |(t, _)| t);
+            let drawn = erd["relationships"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .any(|r| r["from"] == to_table && r["to"] == from_table.as_str());
+            if !drawn {
+                errors.push(format!(
+                    "{file} に、外部キー {from_table} → {to_table} の結び（from {to_table}、to {from_table}）が無い"
+                ));
+            }
+        }
+    }
 }
 
-fn compare(name: &str, want: &Table, doc: &Table, errors: &mut Vec<String>) {
+/// 空を許すかを、誤りの文に出す字。
+fn allows(nullable: bool) -> &'static str {
+    if nullable { "許す" } else { "許さない" }
+}
+
+fn compare(file: &str, name: &str, want: &Table, doc: &Table, errors: &mut Vec<String>) {
     let want_cols: Vec<&str> = want.columns.iter().map(|c| c.0.as_str()).collect();
     let doc_cols: Vec<&str> = doc.columns.iter().map(|c| c.0.as_str()).collect();
     for c in want_cols.iter().filter(|c| !doc_cols.contains(c)) {
-        errors.push(format!("{name} の列 {c} が章に無い"));
+        errors.push(format!("{name} の列 {c} が {file} に無い"));
     }
     for c in doc_cols.iter().filter(|c| !want_cols.contains(c)) {
-        errors.push(format!("章の {name} の列 {c} は、本物の DB に無い"));
+        errors.push(format!("{file} の {name} の列 {c} は、本物の DB に無い"));
     }
     if want_cols.iter().all(|c| doc_cols.contains(c))
         && want_cols.len() == doc_cols.len()
         && want_cols != doc_cols
     {
         errors.push(format!(
-            "{name} の列の並びが違う: 本物は {want_cols:?}、章は {doc_cols:?}"
+            "{name} の列の並びが違う: 本物は {want_cols:?}、{file} は {doc_cols:?}"
         ));
     }
     for (w, d) in want
@@ -258,76 +395,79 @@ fn compare(name: &str, want: &Table, doc: &Table, errors: &mut Vec<String>) {
     {
         if w.1 != d.1 {
             errors.push(format!(
-                "{name} の列 {} の型が違う: 本物は {}、章は {}",
+                "{name} の列 {} の型が違う: 本物は {}、{file} は {}",
                 w.0, w.1, d.1
             ));
         }
         if w.2 != d.2 {
             errors.push(format!(
-                "{name} の列 {} の空が違う: 本物は {}、章は {}",
-                w.0, w.2, d.2
+                "{name} の列 {} の空を許すかが違う: 本物は {}、{file} は {}",
+                w.0,
+                allows(w.2),
+                allows(d.2)
             ));
         }
     }
     if want.primary_key != doc.primary_key {
         errors.push(format!(
-            "{name} の主キーが違う: 本物は {:?}、章は {:?}",
+            "{name} の主キーが違う: 本物は {:?}、{file} は {:?}",
             want.primary_key, doc.primary_key
         ));
     }
     if want.unique != doc.unique {
         errors.push(format!(
-            "{name} の一意が違う: 本物は {:?}、章は {:?}",
+            "{name} の一意が違う: 本物は {:?}、{file} は {:?}",
             want.unique, doc.unique
         ));
     }
     if want.indexes != doc.indexes {
         errors.push(format!(
-            "{name} の索引が違う: 本物は {:?}、章は {:?}",
+            "{name} の索引が違う: 本物は {:?}、{file} は {:?}",
             want.indexes, doc.indexes
         ));
     }
 }
 
 #[tokio::test]
-async fn the_db_chapter_matches_the_migrated_schema() {
-    let chapter = read("docs/src/db.md");
+async fn the_db_page_matches_the_migrated_schema() {
     let glossary = read("docs/src/glossary.md");
     let db = migrated().await;
     let (want, others) = actual(&db).await;
     let mut errors = Vec::new();
-    let doc = documented(&chapter, &mut errors);
 
-    for (name, table) in &want {
-        match doc.get(name) {
-            Some(d) => compare(name, table, d, &mut errors),
-            None => errors.push(format!(
-                "表 {name} の節が章に無い（見出し ## `{name}` — …）"
-            )),
-        }
+    for name in want.keys() {
         if !glossary.contains(&format!("`{name}`")) {
             errors.push(format!("表 {name} が用語集の code の名に無い"));
         }
     }
-    for name in doc.keys().filter(|n| !want.contains_key(*n)) {
-        errors.push(format!("章の表 {name} は、本物の DB に無い"));
-    }
-    for name in &others {
-        if !chapter.contains(&format!("`{name}`")) {
-            errors.push(format!(
-                "表 {name} の名が章に無い（「ほかの表」か、仮想の表の節に書く）"
-            ));
+    for lang in &LANGS {
+        let file = lang.page;
+        let page = read(file);
+        let doc = documented(lang, &page, &mut errors);
+        for (name, table) in &want {
+            match doc.get(name) {
+                Some(d) => compare(file, name, table, d, &mut errors),
+                None => errors.push(format!(
+                    "表 {name} のパネルが {file} に無い（見出し ## `{name}` — … {{#{name}}}）"
+                )),
+            }
         }
-    }
-    let drawn = diagram_tables(&chapter);
-    let names: BTreeSet<String> = want.keys().cloned().collect();
-    if drawn != names {
-        errors.push(format!("図の表が違う: 本物は {names:?}、図は {drawn:?}"));
+        for name in doc.keys().filter(|n| !want.contains_key(*n)) {
+            errors.push(format!("{file} の表 {name} は、本物の DB に無い"));
+        }
+        for name in &others {
+            if !page.contains(&format!("`{name}`")) {
+                errors.push(format!(
+                    "表 {name} の名が {file} に無い（ほかの表のパネルか、仮想の表のパネルに書く）"
+                ));
+            }
+        }
+        compare_erd(lang.erd, &read(lang.erd), &want, &mut errors);
     }
 
     assert!(
         errors.is_empty(),
-        "docs/src/db.md が本物の DB と合っていない（表を変えたら章も直す）:\n- {}",
+        "DB のページの元（docs/figures/）が本物の DB と合っていない（表を変えたら元も直し、ci/docs-figures.sh で描き直す）:\n- {}",
         errors.join("\n- ")
     );
 }
