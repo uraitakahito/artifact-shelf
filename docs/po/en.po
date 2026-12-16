@@ -5891,6 +5891,38 @@ msgstr ""
 "`cargo` inside this repo installs and uses that version."
 
 #: src/development.md
+msgid ""
+"Rust の版を上げる時は、`Containerfile` の build の段の image（`rust:<版>-alp"
+"ine`）の tag と digest も一緒に替える。この image は、Docker Hub でなく ECR "
+"Public（`public.ecr.aws/docker/library/rust`。Docker の公式の image の写し）"
+"から取る。digest は `docker buildx imagetools inspect public.ecr.aws/docker/"
+"library/rust:<版>-alpine` の `Digest`。"
+msgstr ""
+"When you raise the Rust version, also change the tag and digest of the "
+"build-stage image in `Containerfile` (`rust:<version>-alpine`). The image "
+"comes not from Docker Hub but from ECR Public "
+"(`public.ecr.aws/docker/library/rust`, a mirror of the Docker official "
+"images). The digest is the `Digest` that `docker buildx imagetools inspect "
+"public.ecr.aws/docker/library/rust:<version>-alpine` prints."
+
+#: src/development.md
+msgid ""
+"CI の job `advisories` の cargo-deny は、release の binary を版と checksum "
+"で固定して置く。上げる時は `.github/workflows/ci.yml` の `CARGO_DENY_VERSION"
+"` と `CARGO_DENY_SHA256` を一緒に替える（checksum は、[cargo-deny の release"
+"](https://github.com/EmbarkStudios/cargo-deny/releases) に付いている `…-x86_"
+"64-unknown-linux-musl.tar.gz.sha256` の値）。どちらも自動では上がらない（こ"
+"の repo は Dependabot を使っていない）。"
+msgstr ""
+"The CI job `advisories` installs the cargo-deny release binary, pinned by "
+"version and checksum. To raise it, change `CARGO_DENY_VERSION` and "
+"`CARGO_DENY_SHA256` in `.github/workflows/ci.yml` together (the checksum is "
+"the value in `…-x86_64-unknown-linux-musl.tar.gz.sha256`, attached to the "
+"[cargo-deny "
+"release](https://github.com/EmbarkStudios/cargo-deny/releases)). Neither is "
+"raised automatically (this repo does not use Dependabot)."
+
+#: src/development.md
 msgid "# keg-only。PATH に /opt/homebrew/opt/rustup/bin を足す\n"
 msgstr "# keg-only. Add /opt/homebrew/opt/rustup/bin to PATH\n"
 
