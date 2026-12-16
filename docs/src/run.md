@@ -75,7 +75,7 @@ B=~/artifact-shelf-backups/artifact-shelf-$(date +%Y%m%d-%H%M).db
 sqlite3 "$B" 'select count(*) from pages'    # 開けて、件数が合うか
 ```
 
-- 置き場は `~/artifact-shelf-backups/`（無ければ本人だけが入れる 700 で作る）。file は `umask 077` で、作る時から本人だけが読める 600 にする（中身は置かれたページの本文と、上げられた file）。CLI の `artifact-shelf backup -o <file>` も、2.0.1 より後の版は file を作る時から 600 にする（2.0.1 までは umask のままの mode なので、`(umask 077 && artifact-shelf backup -o "$B")` と打つ）。CLI は folder を作らないので、先に上の `mkdir` を打つ。
+- 置き場は `~/artifact-shelf-backups/`（無ければ本人だけが入れる 700 で作る）。file は `umask 077` で、作る時から本人だけが読める 600 にする（中身は置かれたページの本文と、上げられた file）。CLI の `artifact-shelf backup -o <file>` も、2.1.0 からは file を作る時から 600 にする（2.0.1 までは umask のままの mode なので、`(umask 077 && artifact-shelf backup -o "$B")` と打つ）。CLI は folder を作らないので、先に上の `mkdir` を打つ。
 - 名に日時を入れるのは、写しを取り直した時に前の物を上書きしないため。
 
 写しには、置かれたページの本文と、上げられた file（pagetray 0.4.0 から）がみな入っている。file の分だけ大きくなる。この repo にも CI にも置かない。

@@ -15,7 +15,7 @@ pub struct Count {
 /// 絞り込みの候補と待ちの数。DB にある値から作る。
 #[derive(Debug)]
 pub struct Facets {
-    /// 送り手（値は castlist のセッションの id、添える字はその名）。castlist の答えのある送り手だけを、ページの多い順に 100 まで。
+    /// 送り手（値は castlist のセッションの id、添える字はその名）。castlist の答えのある送り手だけを、新しくページを置いた順に 100 まで（同じ時刻なら、後に置いた方が先）。
     pub senders: Vec<Count>,
     pub roles: Vec<Count>,
     pub workspaces: Vec<Count>,
@@ -54,10 +54,11 @@ struct Replies {
     escalated: i64,
 }
 
+// 並びは、送り手ごとのいちばん新しいページの（時刻・id）の組で決める。`created_at` は決まった幅の字なので、id を 0 で埋めて繋げば、字の順が組の順になる。
 const SENDERS: &str = "select s.session_id as value, count(*) as count, max(s.session_name) as note
  from pages p join senders s on s.id = p.sender_id
  where s.session_id is not null
- group by s.session_id order by 2 desc, 3 limit 100";
+ group by s.session_id order by max(p.created_at || printf('%020d', p.id)) desc limit 100";
 const ROLES: &str = "select role as value, count(*) as count, '' as note
  from pages group by role order by 2 desc, 1";
 // workspace の ID だけでは何の居場所かわからないので、その ID で置かれた Key を添える。
