@@ -6082,6 +6082,21 @@ msgstr ""
 
 #: src/development.md
 msgid ""
+"**job の時間の上限**: workflow のどの job にも、時間の上限（`timeout-"
+"minutes`）を付ける。付けないと、runner が固まった job は落ちず、GitHub の既定"
+"の 6 時間まで「動いている」と出続ける。値は、ふだんの長さに余裕を足して決め"
+"る。step でなく job に付ける（step の上限は runner が数えるので、runner ごと"
+"固まると効かない）。"
+msgstr ""
+"**Job time limits**: Give every job in the workflows a time limit (`timeout-"
+"minutes`). Without one, a job whose runner hangs does not fail and keeps "
+"showing as \"running\" until GitHub's default of 6 hours. Set the value by "
+"adding a margin to the usual duration. Set it on the job, not on a step (the "
+"runner itself counts a step's limit, so it does not work when the whole "
+"runner hangs)."
+
+#: src/development.md
+msgid ""
 "**main を守る決まり**: GitHub の ruleset「mydefault」（Settings → Rules → "
 "Rulesets）が、`main` への変更に、CI の `test`・`image`・`advisories`・"
 "`docs`・`cli`・`model` の 6 つが通っていることを求め、`main` を消す・force "
