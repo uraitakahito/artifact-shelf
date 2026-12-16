@@ -85,6 +85,18 @@ for (const { lang, root } of LANGS) {
     }
     expect(errors).toEqual([]);
   });
+
+  // ページの中の ERD は、読める大きさの字のまま、パネルの幅に収まる。Archify の reader が、収まらない時に
+  // data-diagram-fit を insufficient にして「拡大表示で見て」の注意を出す。よくある画面の幅で、それが出ない。
+  for (const width of [1280, 1440, 1920]) {
+    test(`${lang}: DB のページの ERD が、幅 ${width}px の画面に収まる`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${root}figures/db.html`);
+      const preview = page.locator('#relations .diagram-preview').first();
+      await expect(preview).toHaveAttribute('data-diagram-fit', 'fit');
+      await expect(page.locator('#relations .diagram-fit-status').first()).toBeHidden();
+    });
+  }
 }
 
 test('検索: DB のページの中の語が、それぞれの言葉の本の DB のページに当たる', async ({ page }) => {

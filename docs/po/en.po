@@ -6891,9 +6891,15 @@ msgstr ""
 
 #: src/development.md
 msgid ""
-"**本の試験**: `e2e/docs-tests/docs.spec.ts` が、日本語と英語の本から DB のページを開き、言葉・図・表ごとのパネルがあることと、console に誤りが無いことを見る。"
+"**図の幅**: ERD は表を 2 列に並べ（`row`・`col`）、ページの中の図が読める大きさの字のまま画面の幅に収まるようにしてある。Archify は、図の字が小さくなり過ぎる時は図を縮めず、「拡大表示で見て」の注意を出す。表を足したり並べ替えたりする時も、横に 3 つ以上並べない。"
 msgstr ""
-"**Book tests**: `e2e/docs-tests/docs.spec.ts` opens the DB page from the Japanese and English books and checks the language, the diagram, the panel for each table, and that the console has no errors."
+"**Diagram width**: the ERD lays the tables out in two columns (`row` and `col`), so that the diagram on the page fits the screen width with text at a readable size. When the diagram's text would get too small, Archify does not shrink the diagram; it shows a notice to open the full view instead. When you add or rearrange tables, do not put three or more side by side."
+
+#: src/development.md
+msgid ""
+"**本の試験**: `e2e/docs-tests/docs.spec.ts` が、日本語と英語の本から DB のページを開き、言葉・図・表ごとのパネルがあることと、console に誤りが無いことを見る。幅 1280・1440・1920 px の画面で、ページの中の ERD が収まる（上の注意が出ない）ことも見る。"
+msgstr ""
+"**Book tests**: `e2e/docs-tests/docs.spec.ts` opens the DB page from the Japanese and English books and checks the language, the diagram, the panel for each table, and that the console has no errors. It also checks that the ERD on the page fits (the notice above does not appear) on screens 1280, 1440, and 1920 px wide."
 
 #: src/db.md
 msgid ""

@@ -158,4 +158,5 @@ ARCHIFY=/tmp/archify/archify/bin/archify.mjs ci/docs-figures.sh
 - **日本語と英語をそろえる**: 2 つの元は、パネルの id（`#pages` など）と表の中身をそろえる。英語は、列の表の「空」を `no`・`yes`、「主キー:」「一意:」「索引:」を `Primary key:`・`Unique:`・`Index:` と書く。本の `docs/po/en.po` は通らない（このページは mdBook の外）。
 - **ページの中の link**: Archify は、文の中の link に `https://` の URL しか受けない。本の章は `https://uraitakahito.github.io/artifact-shelf/<章>.html`（英語は `/en/` の下）で書く。
 - **ページの操作の言葉**: Archify は日本語の画面の字を持たないので、日本語のページでも、図の操作と枠の字（Answer・Sources など）は英語になる。
-- **本の試験**: `e2e/docs-tests/docs.spec.ts` が、日本語と英語の本から DB のページを開き、言葉・図・表ごとのパネルがあることと、console に誤りが無いことを見る。
+- **図の幅**: ERD は表を 2 列に並べ（`row`・`col`）、ページの中の図が読める大きさの字のまま画面の幅に収まるようにしてある。Archify は、図の字が小さくなり過ぎる時は図を縮めず、「拡大表示で見て」の注意を出す。表を足したり並べ替えたりする時も、横に 3 つ以上並べない。
+- **本の試験**: `e2e/docs-tests/docs.spec.ts` が、日本語と英語の本から DB のページを開き、言葉・図・表ごとのパネルがあることと、console に誤りが無いことを見る。幅 1280・1440・1920 px の画面で、ページの中の ERD が収まる（上の注意が出ない）ことも見る。
