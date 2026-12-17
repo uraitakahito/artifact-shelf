@@ -46,6 +46,8 @@ jobs:
       - run: cargo test --locked -p castlist_client
       # artifact-shelf を呼ぶ crate（人が打つ CLI が使う）の中の、artifact-shelf の定義の例から作った試験。
       - run: cargo test --locked -p artifact_shelf_client
+      # release の workflow が image を置く前に使う、同じ tag が無いかの確かめ（ci/check-image-absent.sh）の試験。
+      - run: ci/test-check-image-absent.sh
   model:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest

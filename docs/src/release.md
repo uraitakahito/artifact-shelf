@@ -5,10 +5,11 @@ image と、release に付ける CLI の binary は public で、だれでも取
 1. 毎日の CI の `cli-macos`（macOS で CLI をみな確かめる）が落ちていないこと（label `ci-macos` の issue が開いていないこと）を見る。開いていれば、先に直す（`check-cli` も同じ所で落ちる）。`Cargo.toml` の `[workspace.package]` の `version` を上げ、`CHANGELOG.md` に節を足す PR を merge する。
 2. main のその commit に tag を打って push する: `git tag v<version>` を打ち、別の回に `roster push --tag v<version>` で push する（roster の担当は素の `git push` を打たない。`roster push --tag` は tag の commit が origin の main に在る時だけ push する）。Product Manager が自分の terminal で打つ時は `git push origin v<version>`。
 3. workflow の `check` が、tag と版が合うか・image の中身の一覧・設定・秘密の走査（下の「image に入る物」）・動くかを見る。`check-cli` が、CLI の binary の形・つながる library・版・秘密の走査（下の「release に付ける CLI に入る物」）・動くかを見る。**1 つでも落ちれば、`push` は動かず、image も CLI も出ない。**
-4. `push` が、確かめたその image（作り直さない）を `ghcr.io/uraitakahito/artifact-shelf:v<version>` に置き、release に digest と中身の一覧を書き、確かめたその CLI の tar と checksum を付ける。同じ tag がもうあれば置かない。
+4. `push` が、確かめたその image（作り直さない）を `ghcr.io/uraitakahito/artifact-shelf:v<version>` に置き、release に digest と中身の一覧を書き、確かめたその CLI の tar と checksum を付ける。置くのは、同じ tag が ghcr.io に無いと確かに分かった時だけ（`ci/check-image-absent.sh`）。もうあれば止め、あるか無いかを聞けない時も、3 度聞いてから何も置かずに止める。
 5. release の中身の一覧が「`artifact-shelf-server`・空の `data`・`licenses`（file 5 つ。下の「image に入る物」）だけ」であることと、付いた file が `artifact-shelf-v<version>-aarch64-apple-darwin.tar.gz` とその `.sha256` の 2 つだけであることを見る（この時、image も CLI ももう public。違っていたら、すぐ下の「機微な物が出てしまった時」をする）。
 6. `push` が通ると、release の workflow の job `docs` が docs の workflow（`.github/workflows/docs.yml`）を呼び、tag の commit の本を GitHub Pages（https://uraitakahito.github.io/artifact-shelf/）に出す。release の run で、job `docs / deploy` が skipped でなく通ったことを見る（deploy の if が偽になると、job は skipped で run は緑になる）。`check`・`check-cli`・`push` が落ちれば本は出ず、公開した本は前の版のまま。tag の push だけでは、本は出ない。
    - 落ちたのが `docs` だけなら、`gh run rerun <release の run の id> --failed` で落ちた job だけを流し直す。
+   - `push` が、同じ tag の image が「在るか無いかを決められない」で落ちた時は、まだ何も置いていない。ghcr.io が戻ってから、`gh run rerun <release の run の id> --failed` で落ちた job から流し直す。
    - `push` が image を置いた後で落ちた時は、run を流し直さない（「同じ tag がもうある」で必ず落ちる）。本は `gh workflow run docs.yml --ref v<version>` で出す（GitHub Pages の環境は `main` からの公開も許すが、`--ref main` では tag より後の main の文が出る）。
    - tag を続けて打つ時は、前の release の run が終わってから打つ（本は run の終わりに出るので、先に打った版の run が後で終わると、古い版の本が残る）。
 7. roster の `.artifact-shelf-version` を上げる PR を出す（つなぎの試験が、その image に向けて通る）。

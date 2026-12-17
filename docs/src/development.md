@@ -18,7 +18,7 @@
 | `crates/artifact-shelf-sdk/`・`crates/castlist-client/`・`crates/artifact-shelf-client/` | 定義から作った server の骨と、castlist を呼ぶ crate と、artifact-shelf を呼ぶ crate（CLI が使う）。手で直さない |
 | `e2e/` | この本を、本物の browser で見る試験（Playwright・TypeScript）。image にも CLI にも入らない。流し方は下の「この本を直す」の「本の試験」 |
 | `Containerfile`・`.dockerignore` | image の作り方（静的な binary を、空の image に 1 つだけ置く）と、build の中に入れる物 |
-| `ci/` | 出す image と、release に付ける CLI に、入ってよい物だけが入っているか・動くかを見る script と、その決まり。この本を build する script（`ci/docs-build.sh`）もここ |
+| `ci/` | 出す image と、release に付ける CLI に、入ってよい物だけが入っているか・動くかを見る script と、その決まり。release が image を置く前に、同じ tag が無いかを確かめる script（`ci/check-image-absent.sh`。試験は `ci/test-check-image-absent.sh`）と、この本を build する script（`ci/docs-build.sh`）もここ |
 | `docs/` | この本（mdBook）。原文は `docs/src/` の日本語で、`docs/src/api.md` が、呼ぶ側との API の仕様。直し方は下の「この本を直す」 |
 | `.claude/roles/config.jsonc` | `roster` に向けた、環境 `artifact-shelf` の宣言 |
 
