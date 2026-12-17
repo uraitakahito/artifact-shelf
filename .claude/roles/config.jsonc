@@ -26,6 +26,10 @@
         "name": "docs-po",
         "run": ["ci/docs-po.sh", "--check"],
       },
+      {
+        "name": "check-image-absent",
+        "run": ["ci/test-check-image-absent.sh"],
+      },
     ],
   },
   "infra": {
