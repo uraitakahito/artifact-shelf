@@ -200,7 +200,8 @@ jobs:
     # cli-macos が通らなかった（落ちた・取り消された）ら、repo の issue（label ci-macos）を開き、もう開いていれば comment を足す。
     # main の回で通ったら、開いている issue を閉じる。runner が付かずに取り消された時は cli-macos の step が動かないので、別の job で見る。
     # runner が付かずに取り消されると、needs.cli-macos.result は cancelled でなく abandoned になる（12-15 の pagetray の毎日の回
-    # 49627812667 の log で見た）ので、abandoned も取り消しとして拾う（t-kc63）。
+    # 49627812667 の log で見た。公の文書は success・failure・cancelled・skipped だけを挙げる）。文書に無い値がほかにも出うるので、
+    # 拾わない値（success・skipped）だけを並べ、ほかの値はみな issue を開く（知らない値は、値をそのまま書く。t-kc63）。
     needs: cli-macos
     if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
@@ -228,11 +229,13 @@ jobs:
                 gh issue close "$num" --comment "main の回で通った: ${RUN_URL}"
               fi
               ;;
-            failure | cancelled | abandoned)
+            skipped) echo "cli-macos は skipped。何もしない" ;;
+            *)
               case "$RESULT" in
                 failure) what="落ちた"; next="release の check-cli も同じ所で落ちる見込みなので、tag を打つ前に直す。" ;;
                 abandoned) what="取り消された（runner が付かなかった。abandoned）"; next="流し直して通れば閉じる。" ;;
-                *) what="取り消された（止められたか、runner が付かなかった）"; next="流し直して通れば閉じる。" ;;
+                cancelled) what="取り消された（止められた。runner が付かなかった時は、ふつう abandoned）"; next="流し直して通れば閉じる。" ;;
+                *) what="通らなかった（結果は ${RESULT}。この job の知らない値）"; next="回の log を見て、何が起きたかを確かめる。" ;;
               esac
               body="cli-macos が${what}。ref: ${REF}（${SHA}）。run: ${RUN_URL}
           ${next}"
@@ -244,7 +247,6 @@ jobs:
           形・つながる library・tar の中身は、macOS でしか見られない。"
               fi
               ;;
-            *) echo "cli-macos は ${RESULT}。何もしない" ;;
           esac
   advisories:
     runs-on: ubuntu-latest
