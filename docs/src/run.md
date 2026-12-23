@@ -6,7 +6,7 @@ Apple Container（`container` CLI）で、release の image を動かす。`127.
 |---|---|
 | image | `ghcr.io/uraitakahito/artifact-shelf:v<version>`（[release](https://github.com/uraitakahito/artifact-shelf/releases) に digest がある。arm64） |
 | container | `artifact-shelf.box`（`127.0.0.1:8801` と `127.0.0.1:8800` → 中の 8080。メモリは Apple Container の下限の 200 MiB、CPU は 1） |
-| URL | `http://127.0.0.1:8801`（API とページの本文。ページは `/<project>/<key>/<kind>-<n>.html`）。`8800` は、前の置き場（Nginx。今は無い）の port。前に置いたページの URL を同じ path で開けるように、同じ container が待ち受ける |
+| URL | `http://127.0.0.1:8801`（API と、ページの本文・file の中身。ページは `/<project>/<key>/<kind>-<n>.html`、file は `/<project>/<key>/files/<語>-<n>.<拡張子>`）。`8800` は、前の置き場（Nginx。今は無い）の port。前に置いたページの URL を同じ path で開けるように、同じ container が待ち受ける |
 | DB | 名前つきの volume `artifact-shelf-data-v1`（中の `/data/pages.db`。pagetray の DB からは、下の「pagetray の DB から移る」で移す）。Mac の folder は mount しない |
 | 記録 | 同じ volume の `/data/logs/`（pagetray 0.7.0 から。合わせて 4 MiB と 64 KiB まで）。下の「落ちた後に調べる」 |
 | 設定 | 環境変数 `ARTIFACT_SHELF_DB`（既定 `/data/pages.db`）・`ARTIFACT_SHELF_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい。`ARTIFACT_SHELF_CASTLIST_URL`（既定は無し）は下の「送り手を castlist に聞く」 |
@@ -88,7 +88,7 @@ sqlite3 "$B" 'select count(*) from pages'    # 開けて、件数が合うか
 
 ## バックアップから戻す
 
-volume を失った・DB が壊れた時。戻す間、ページは置けない。
+volume を失った・DB が壊れた時。戻す間、ページも file も置けない。
 
 ```sh
 container stop artifact-shelf.box
@@ -137,7 +137,7 @@ container run --rm -v artifact-shelf-data-v1:/data docker.io/library/rust:1.100.
 
 ## 止める・Mac を起こし直した後
 
-- 止めている間、ページは置けず（番号をサーバーが決めるため）、本文も開けない。止めるのは `container stop artifact-shelf.box`。DB は volume に残る。
+- 止めている間、ページも file も置けず（番号をサーバーが決めるため）、ページの本文も file の中身も開けない。止めるのは `container stop artifact-shelf.box`。DB は volume に残る。
 - Mac を起こし直すと止まったままになる。`container system start` の後に `container start artifact-shelf.box` を打ち、「確かめる」をする。
 - volume（`artifact-shelf-data-v1`）は消さない。
 
@@ -155,7 +155,7 @@ container run --rm -v artifact-shelf-data-v1:/data docker.io/library/rust:1.100.
 pagetray（2.1.1 まで）が置いたページと file を、artifact-shelf に移す時（1 度だけ）。メッセージの記録は移さない（pagetray に残す）。
 
 1. 戻すための控えに、pagetray で「DB のバックアップを取る」をする（同じ `GET /api/backup`）。動いている間のバックアップなので、移すのには使わない（止めるまでに置かれた物が入らない）。
-2. pagetray の container を止めて消す（volume は残す。pagetray の動かし方は、pagetray の docs）。ここから、ページは置けない。
+2. pagetray の container を止めて消す（volume は残す。pagetray の動かし方は、pagetray の docs）。ここから、ページも file も置けない。
 3. `container volume create artifact-shelf-data-v1` の後、shell のある image を借りて、pagetray の volume を読むだけ（`:ro`）で付け、`pages.db`（と `-wal`・`-shm` があれば一緒に）を写す:
 
    ```sh
