@@ -7,6 +7,7 @@
 API の版: 無い。API の形は変わらない。CLI の日本語の出力と help の字だけが変わる。
 
 - DB をそのまま写した file の語を「写し」から「バックアップ」にそろえた（用語集と docs は先に替えた）。`artifact-shelf backup` の日本語の help（「DB のバックアップ（SQLite の file 1 つ）を取る」・`--output` の「バックアップを書く file」）と、出力の字が替わる: 「置き場が DB のバックアップを返さなかった」・「バックアップを書けない（<file>）: …」・「合図（…）で止めた。書きかけのバックアップは消した（<file>）」・「バックアップを取った: <file>（<size> bytes）」（前は「写した: …」）。英語の字は変わらない。
+- GitHub の macOS の runner を使うのをやめた: release の `check-cli` を Linux（arm64）の runner に移し、毎日の CI の `cli-macos`・`cli-macos-report`（label `ci-macos` の issue）を落とした。release に付ける CLI（macOS・arm64）は、zig と cargo-zigbuild を使って作る（版と sha256 は `ci/cli-cross-tools.txt`）。binary の形・動く macOS の下限（11.0）・署名・つながる library は `ci/macho-info.pl` で読む。`--version` と試験は、同じ source から作った Linux の binary で打つ。本物の Mac で動かして見る段は無い。つながる library に `/usr/lib/libcharset.1.dylib`（OS の物）が増えた。
 
 ## 2.1.0
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # release に付ける CLI の tar に入れる許しの文を、<folder> に作って確かめる。ci/pack-cli.sh が tar を作る前に呼ぶ。
-# CI の job `cli`（Linux）も、tar は作らずにこれだけを流す（一覧は --target で macOS の arm64 の分を作るので、どの OS で作っても同じ）。
+# CI の job `cli` と release の `check-cli` は Linux で流す（一覧は --target で macOS の arm64 の分を作るので、どの OS で作っても同じ）。
 #   artifact-shelf.third-party.txt   第三者の crate の一覧（cargo-about が Cargo.lock から作る。PATH に cargo-about が要る。
 #                                    CI は ci.yml・release.yml の版と digest で入れる）
 #   rust-std-COPYRIGHT.html          Rust の std とその依存（toolchain の COPYRIGHT-library.html）
