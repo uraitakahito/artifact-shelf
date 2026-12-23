@@ -2,11 +2,12 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
-## 次の版（まだ出していない）
+## 2.1.1
 
 API の版: 無い。API の形は変わらない。CLI の日本語の出力と help の字だけが変わる。
 
 - DB をそのまま写した file の語を「写し」から「バックアップ」にそろえた（用語集と docs は先に替えた）。`artifact-shelf backup` の日本語の help（「DB のバックアップ（SQLite の file 1 つ）を取る」・`--output` の「バックアップを書く file」）と、出力の字が替わる: 「置き場が DB のバックアップを返さなかった」・「バックアップを書けない（<file>）: …」・「合図（…）で止めた。書きかけのバックアップは消した（<file>）」・「バックアップを取った: <file>（<size> bytes）」（前は「写した: …」）。英語の字は変わらない。
+- 前の release（2.1.0）の後に入った、API の形を変えない直しも入る: release の workflow が image を置くのを、同じ tag が ghcr.io に無いと確かに分かった時だけにした（t-57ty）・image の build の元の Rust の image を、同じ digest のまま Docker Hub でなく ECR Public から取る（AI-92）・docs の章「DB の作り」を、表と結びの図の 1 ページにまとめた。
 
 ## 2.1.0
 
