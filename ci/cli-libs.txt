@@ -1,2 +1,5 @@
+# release に付ける CLI（macOS・arm64）がつながってよい library（OS の物だけ）。ci/check-cli.sh が見る。
+# libcharset は、Linux から zig で結ぶと、libiconv の分として名が出る（どちらも macOS に初めからある）。
 /usr/lib/libSystem.B.dylib
+/usr/lib/libcharset.1.dylib
 /usr/lib/libiconv.2.dylib
