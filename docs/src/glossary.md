@@ -12,7 +12,7 @@ artifact-shelf の文書と code で使う語を、1 か所に並べる。語を
 
 | 語 | code の名 | 意味 | 使わない言い方 |
 |---|---|---|---|
-| 置き場（store） | — | ページを DB に持ち、番号を付けて返す、このサーバーのこと | pagestore |
+| 置き場（store） | — | ページと file を DB に持ち、番号を付けて返す、このサーバーのこと | pagestore |
 | サーバー（server） | `artifact-shelf-server` | 置き場の本体。container の中で動く binary | — |
 | CLI | `artifact-shelf` | 置き場を端末から操作する命令 | — |
 | ページ（page） | `pages` | 置き場に置く HTML 1 枚。置き直すと、別の番号の別のページになる | Artifact |
