@@ -8,7 +8,7 @@ API の版: 無い。API の形は変わらない。日本語の字の「頁」�
 
 - CLI の日本語の出力の、続きがある時の行が替わる: 「続きがある（次のページは、同じ命令に --next-token <印> を付けて打つ）」（前は「次の頁は」）。英語の字は変わらない。
 - 定義（`model/model/artifact-shelf.smithy`）の説明と、そこから作る crate の注・本の字も「ページ」にした。castlist から取った定義（`model/castlist/`）と、そこから来る字は、castlist の次の tag に上げた時に替わる。
-- CLI の help に、file も置けることを書いた。初めの行は「ページと file の置き場（artifact-shelf）を操作する」・「Work with the store of pages and files (artifact-shelf)」（前は「ページの置き場」・「the page store」）。`backup` の `--output` の説明に、file の中身も入ることを足した。英語の help のほかの行の「the page store」は、用語集と同じ「the store」にした。出力の字は変わらない。
+- CLI の help に、file も置けることを書いた。初めの行は「ページと file の置き場（artifact-shelf）を操作する」・「Work with the store of pages and files (artifact-shelf)」（前は「ページの置き場」・「the page store」）。`backup` の `--output` の説明に、file の中身も入ることを足した。英語の help のほかの行と、英語の出力の「the page store」は、用語集と同じ「the store」にした（`status` の頭の行は「Store: <url> (alive)」。前は「Page store: …」）。日本語の出力は、これでは変わらない。
 
 ## 2.1.1
 
