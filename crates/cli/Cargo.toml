@@ -4,7 +4,7 @@
 # release に付ける CLI はこれ。
 [package]
 name = "artifact-shelf"
-description = "ページの置き場（artifact-shelf）を端末から操作する CLI"
+description = "ページと file の置き場（artifact-shelf）を端末から操作する CLI"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

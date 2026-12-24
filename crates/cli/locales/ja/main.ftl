@@ -7,7 +7,7 @@
 ## いちばん上の命令は help-artifact-shelf で、その引数（どの命令にも付く）は help-<引数の id>。引数の id の `_` は `-` に替える。
 
 
-help-artifact-shelf = ページの置き場（artifact-shelf）を操作する
+help-artifact-shelf = ページと file の置き場（artifact-shelf）を操作する
 help-url = 置き場の URL
 help-lang = 言語（無ければ、環境変数 ARTIFACT_SHELF_LANG・LC_ALL・LC_MESSAGES・LANG から決める。どれも無ければ英語）
 
@@ -98,7 +98,7 @@ help-file-delete-name = この名（`<語>.<拡張子>`）の file だけ（ど�
 help-file-delete-yes = 一覧を見せるだけでなく、本当に消す
 
 help-backup = DB のバックアップ（SQLite の file 1 つ）を取る
-help-backup-output = バックアップを書く file（置かれたページの本文がみな入る。repo にも CI にも置かない）
+help-backup-output = バックアップを書く file（置かれたページの本文と file の中身がみな入る。repo にも CI にも置かない）
 
 help-api = 置き場の API を直に呼ぶ（命令がまだ無い操作にも届く）
 help-api-path = 置き場の中の path（`/api/pages` など）

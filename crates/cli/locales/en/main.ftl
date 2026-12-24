@@ -6,11 +6,11 @@
 ## Help: command descriptions (help-<command path>) and argument descriptions (help-<command path>-<argument id>).
 ## The top command is help-artifact-shelf, and its arguments (available on every command) are help-<argument id>. `_` in an argument id becomes `-`.
 
-help-artifact-shelf = Work with the page store (artifact-shelf)
-help-url = URL of the page store
+help-artifact-shelf = Work with the store of pages and files (artifact-shelf)
+help-url = URL of the store
 help-lang = Language (when omitted, decided from the environment variables ARTIFACT_SHELF_LANG, LC_ALL, LC_MESSAGES, LANG; English if none is set)
 
-help-status = Check that the page store is alive and show the server version
+help-status = Check that the store is alive and show the server version
 help-status-json = Print as JSON
 
 help-page = Find, read, put, and delete pages
@@ -35,7 +35,7 @@ help-page-view-page = Page URL, or `<project>/<key>/<kind>-<number>`
 help-page-view-web = Open it in the browser instead of printing the body
 help-page-view-output = Write the body to a file
 
-help-page-put = Put a page (the page store decides the number; putting again gives the next number)
+help-page-put = Put a page (the store decides the number; putting again gives the next number)
 help-page-put-file = HTML file to put (`-` is stdin)
 help-page-put-project = Project name (`.` builds it from the path of the current folder)
 help-page-put-key = Issue Key
@@ -78,7 +78,7 @@ help-file-view = Print the content of a file (images and PDFs are not printed to
 help-file-view-file = File URL, or `<project>/<key>/files/<stem>-<number>.<ext>`
 help-file-view-output = Write the content to a file
 
-help-file-put = Put a file (the page store decides the number; putting again under the same name gives the next number)
+help-file-put = Put a file (the store decides the number; putting again under the same name gives the next number)
 help-file-put-file = File to put
 help-file-put-project = Project name (`.` builds it from the path of the current folder)
 help-file-put-key = Issue Key
@@ -97,10 +97,10 @@ help-file-delete-name = Only the files with this name (`<stem>.<ext>`; every num
 help-file-delete-yes = Really delete, instead of only showing the list
 
 help-backup = Take a copy of the DB (a single SQLite file)
-help-backup-output = File to write the copy to (it contains the bodies of all pages put; do not keep it in a repo or in CI)
+help-backup-output = File to write the copy to (it contains the bodies of all pages and the contents of all files put; do not keep it in a repo or in CI)
 
-help-api = Call the page store API directly (also reaches operations that have no command yet)
-help-api-path = Path inside the page store (such as `/api/pages`)
+help-api = Call the store API directly (also reaches operations that have no command yet)
+help-api-path = Path inside the store (such as `/api/pages`)
 help-api-method = HTTP method (default: GET; POST when --input is given)
 help-api-fields = Query parameter (`NAME=VALUE`; may be repeated)
 help-api-input = File to send as the request body (`-` is stdin)
