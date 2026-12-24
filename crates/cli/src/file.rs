@@ -122,7 +122,7 @@ struct Filter {
     oldest: bool,
 }
 
-/// 1 頁を読み、記録と続きの印を返す。
+/// 1 ページを読み、記録と続きの印を返す。
 async fn page_of(
     store: &Store,
     filter: &Filter,

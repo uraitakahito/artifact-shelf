@@ -41,7 +41,7 @@ pub fn busy() -> Unavailable {
     }
 }
 
-/// 引数の誤り（400）。定義の形では言えない決まり（組み合わせ・頁の印など）に使う。
+/// 引数の誤り（400）。定義の形では言えない決まり（組み合わせ・ページの印など）に使う。
 pub fn invalid(message: impl Into<String>) -> ValidationException {
     ValidationException {
         message: message.into(),

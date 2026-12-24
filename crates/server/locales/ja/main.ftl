@@ -71,7 +71,7 @@ review-verdict-kind = 判定を書けるのは、kind が review のページだ
 review-targets = targets は、置き場のページの path（/<project>/<key>/<kind>-<n>.html）か https の URL（2048 字まで）を、100 個まで
 review-targets-full = 足すと、ページ 1 枚の見た物が 100 個を超える（何も替えていない）
 
-## 頁の印（src/token.rs）。検索の名は、言語で語順が違うので、検索ごとに文を分ける
+## ページの印（src/token.rs）。検索の名は、言語で語順が違うので、検索ごとに文を分ける
 
 token-broken = nextToken が読めない（前の答えの nextToken を、そのまま渡す）
 token-other-pages = nextToken が読めない（ページの検索の nextToken ではない）

@@ -1,4 +1,4 @@
-//! ListPages: ページを探す（`GET /api/pages`）。値の形は定義が見てあるので、ここでは組み合わせと頁の印を見る。
+//! ListPages: ページを探す（`GET /api/pages`）。値の形は定義が見てあるので、ここでは組み合わせとページの印を見る。
 use std::sync::Arc;
 
 use artifact_shelf_sdk::error::ListPagesError;
@@ -15,7 +15,7 @@ use crate::token;
 
 const OPERATION: &str = "ListPages";
 
-/// 頁の印の頭（ほかの検索の印と分ける）。
+/// ページの印の頭（ほかの検索の印と分ける）。
 const TOKEN_KIND: &str = "pages";
 
 pub async fn list_pages(

@@ -289,7 +289,7 @@ mod tests {
         (
             "out-more",
             &[("token", "abc")],
-            "続きがある（次の頁は、同じ命令に --next-token abc を付けて打つ）",
+            "続きがある（次のページは、同じ命令に --next-token abc を付けて打つ）",
         ),
         (
             "out-cannot-write-file",

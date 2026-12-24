@@ -1,4 +1,4 @@
-//! 頁の印（nextToken）: 中身の字を改行で繋ぎ、16 進にした物。中は読まずに、前の答えの物をそのまま渡してもらう。
+//! ページの印（nextToken）: 中身の字を改行で繋ぎ、16 進にした物。中は読まずに、前の答えの物をそのまま渡してもらう。
 //! 頭の字は検索の種類で、ほかの検索の印と分ける（castlist の server の crates/server/src/token.rs と同じ形）。
 
 use crate::i18n::text;
@@ -69,12 +69,12 @@ pub fn sort_name(oldest: bool) -> &'static str {
     if oldest { "createdAt" } else { "-createdAt" }
 }
 
-/// 一覧の次の頁の印: 検索の種類・並べ方・前の頁の最後の行の、置いた時刻（残す字）と id。
+/// 一覧の次のページの印: 検索の種類・並べ方・前のページの最後の行の、置いた時刻（残す字）と id。
 pub fn next(kind: &str, oldest: bool, created_at: &str, id: i64) -> String {
     encode(&[kind, sort_name(oldest), created_at, &id.to_string()])
 }
 
-/// 一覧の頁の印を読む（前の頁の最後の行の、置いた時刻と id）。崩れた物・ほかの検索の物・sort の違う物は、その訳。
+/// 一覧のページの印を読む（前のページの最後の行の、置いた時刻と id）。崩れた物・ほかの検索の物・sort の違う物は、その訳。
 /// ほかの条件は印に結ばない（castlist の ListSessions と同じ）。
 pub fn after(
     token: &str,

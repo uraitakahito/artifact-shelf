@@ -1,5 +1,5 @@
 //! ListPages（`GET /api/pages`）の振る舞い（処理より先に書く）。0.8.x の server の「探す」の決まりを、1.0.0 の引数の名で見る。
-//! 頁は `createdAt` と行の順で続ける（0.8.x の server の、同じ時刻の行が頁の境で抜けるか重なる不具合を直した形）。
+//! ページは `createdAt` と行の順で続ける（0.8.x の server の、同じ時刻の行がページの境で抜けるか重なる不具合を直した形）。
 mod common;
 
 use axum::http::StatusCode;
@@ -14,14 +14,14 @@ fn at(day: u8) -> String {
     format!("createdAt=2026-11-{day:02}T00%3A00%3A00Z")
 }
 
-/// 一覧の 1 頁（200 を見る）。
+/// 一覧の 1 ページ（200 を見る）。
 async fn list(app: &App, query: &str) -> Value {
     let (status, _, json) = app.json(&format!("/api/pages?{query}")).await;
     assert_eq!(status, StatusCode::OK, "{query}: {json}");
     json
 }
 
-/// `query` の一覧を、`maxResults` ずつ nextToken で終わりまで辿り、頁ごとの path を返す。
+/// `query` の一覧を、`maxResults` ずつ nextToken で終わりまで辿り、ページごとの path を返す。
 async fn walk(app: &App, query: &str, max: usize) -> Vec<Vec<String>> {
     let mut pages = Vec::new();
     let mut token: Option<String> = None;
@@ -120,10 +120,10 @@ async fn filters_combine_and_sort_by_time() {
     assert!(app.paths("role=tpm&kind=plan").await.is_empty());
     assert!(app.paths("project=r").await.is_empty());
 
-    // 1 頁の数で切り、nextToken で続ける。
+    // 1 ページの数で切り、nextToken で続ける。
     let first = list(&app, "maxResults=2").await;
     assert_eq!(page_paths(&first), ALL[..2]);
-    let token = first["nextToken"].as_str().expect("次の頁の印");
+    let token = first["nextToken"].as_str().expect("次のページの印");
     let rest = list(&app, &format!("maxResults=2&nextToken={token}")).await;
     assert_eq!(page_paths(&rest), ALL[2..]);
     assert!(rest.get("nextToken").is_none(), "{rest}");
@@ -138,7 +138,7 @@ async fn filters_combine_and_sort_by_time() {
             vec!["/q/A-1/result-1.html"],
         ]
     );
-    // ちょうど終わる頁には、nextToken が無い。
+    // ちょうど終わるページには、nextToken が無い。
     let all = list(&app, "maxResults=4").await;
     assert_eq!(page_paths(&all), ALL);
     assert!(all.get("nextToken").is_none(), "{all}");
@@ -243,7 +243,7 @@ async fn search_finds_japanese_text_and_titles_but_not_markup() {
     );
 }
 
-/// 直した不具合: 同じ時刻の行が頁の境に並んでも、抜けず重ならない（0.8.x の server は created_at の字だけで続けていた）。
+/// 直した不具合: 同じ時刻の行がページの境に並んでも、抜けず重ならない（0.8.x の server は created_at の字だけで続けていた）。
 #[tokio::test]
 async fn pages_with_the_same_time_are_neither_dropped_nor_repeated() {
     let app = App::start().await;
@@ -286,7 +286,7 @@ async fn pages_with_the_same_time_are_neither_dropped_nor_repeated() {
     );
 }
 
-/// 辿る間に置いたページ（前の頁より新しい）は、新しい順の続きに出ない（重ならない）。
+/// 辿る間に置いたページ（前のページより新しい）は、新しい順の続きに出ない（重ならない）。
 #[tokio::test]
 async fn a_page_put_while_walking_does_not_repeat_or_shift_the_rest() {
     let app = App::start().await;
@@ -356,7 +356,7 @@ async fn a_token_from_another_query_or_a_broken_one_is_refused() {
     }
 }
 
-/// 1 頁の数は既定 100。1〜1000 の外は、定義が 400 で断る（0.8.x の server は丸めていた）。
+/// 1 ページの数は既定 100。1〜1000 の外は、定義が 400 で断る（0.8.x の server は丸めていた）。
 #[tokio::test]
 async fn max_results_defaults_to_100_and_must_be_1_to_1000() {
     let app = App::start().await;
@@ -521,7 +521,7 @@ async fn a_list_waits_for_a_read_connection_and_then_is_unavailable() {
 /// 探す SQL（`artifact_shelf_server::search::plans()`。条件を 1 つずつと、重ねた物）が、pages を索引なしに端から読まない。
 /// 絞る列に索引のある条件（project・key・送り手・返事待ち・nextToken）は、pages を索引で引く（SEARCH。返事待ちは、
 /// 返事待ちだけの部分の索引で引いた id から）。
-/// ほかの条件と、条件の無い一覧は、時刻の索引（pages_created）の順に読み、1 頁で止まる。条件の無い一覧と nextToken は、
+/// ほかの条件と、条件の無い一覧は、時刻の索引（pages_created）の順に読み、1 ページで止まる。条件の無い一覧と nextToken は、
 /// 行を並べ替える一時の表を作らない（絞った物は、引いた行を並べ替えてよい。1 枚の見た物を書いた順に繋ぐ小さな並べ替えは別）。
 /// 短い語の検索（instr）は、0.8.x の server と同じく索引の表を端から見る（決め: 短い語は trigram の索引で引けない）。
 #[tokio::test]

@@ -168,7 +168,7 @@ impl CreatePageOutput {
 pub struct ListPagesOutput {
     #[allow(missing_docs)] // documentation missing in model
     pub pages: ::std::vec::Vec<crate::model::Page>,
-    /// 次の頁の印。終わりなら無い。
+    /// 次のページの印。終わりなら無い。
     pub next_token: ::std::option::Option<::std::string::String>,
 }
 impl ListPagesOutput {
@@ -177,7 +177,7 @@ impl ListPagesOutput {
         use std::ops::Deref;
         self.pages.deref()
     }
-    /// 次の頁の印。終わりなら無い。
+    /// 次のページの印。終わりなら無い。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
     }
@@ -659,7 +659,7 @@ impl CreateFileOutput {
 pub struct ListFilesOutput {
     #[allow(missing_docs)] // documentation missing in model
     pub files: ::std::vec::Vec<crate::model::File>,
-    /// 次の頁の印。終わりなら無い。
+    /// 次のページの印。終わりなら無い。
     pub next_token: ::std::option::Option<::std::string::String>,
 }
 impl ListFilesOutput {
@@ -668,7 +668,7 @@ impl ListFilesOutput {
         use std::ops::Deref;
         self.files.deref()
     }
-    /// 次の頁の印。終わりなら無い。
+    /// 次のページの印。終わりなら無い。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
     }
@@ -1155,7 +1155,7 @@ pub mod list_pages_output {
             self.pages = Some(input);
             self
         }
-        /// 次の頁の印。終わりなら無い。
+        /// 次のページの印。終わりなら無い。
         pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.next_token = input;
             self
@@ -1899,7 +1899,7 @@ pub mod list_files_output {
             self.files = Some(input);
             self
         }
-        /// 次の頁の印。終わりなら無い。
+        /// 次のページの印。終わりなら無い。
         pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.next_token = input;
             self

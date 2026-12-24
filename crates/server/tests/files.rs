@@ -20,7 +20,7 @@ fn at(day: u8) -> String {
     format!("createdAt=2026-11-{day:02}T00%3A00%3A00Z")
 }
 
-/// 一覧の 1 頁（200 を見る）。
+/// 一覧の 1 ページ（200 を見る）。
 async fn list(app: &App, query: &str) -> Value {
     let (status, _, json) = app.json(&format!("/api/files?{query}")).await;
     assert_eq!(status, StatusCode::OK, "{query}: {json}");
@@ -672,7 +672,7 @@ async fn the_listed_record_is_the_placed_one_without_the_url() {
     assert_eq!(json["files"][0], placed);
 }
 
-/// 頁は createdAt と行の順で続ける。同じ時刻の行が頁の境に並んでも、抜けず重ならない。
+/// ページは createdAt と行の順で続ける。同じ時刻の行がページの境に並んでも、抜けず重ならない。
 #[tokio::test]
 async fn file_pages_continue_by_the_next_token_without_gaps_or_overlaps() {
     let app = App::start().await;

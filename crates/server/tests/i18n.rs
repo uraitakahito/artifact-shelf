@@ -181,7 +181,7 @@ async fn 共通の送り方は_日本語を頼む() {
     assert!(String::from_utf8_lossy(&body).contains(HOST_EN));
 }
 
-/// 頁の印（中身の字を改行で繋ぎ、16 進にした物。src/token.rs と同じ作り）。
+/// ページの印（中身の字を改行で繋ぎ、16 進にした物。src/token.rs と同じ作り）。
 fn token(parts: &[&str]) -> String {
     parts
         .join("\n")
@@ -300,7 +300,7 @@ async fn 引数を断る文も_頼みの言語で返す() {
 }
 
 #[tokio::test]
-async fn 頁の印を断る文は_検索ごとの文を_頼みの言語で返す() {
+async fn ページの印を断る文は_検索ごとの文を_頼みの言語で返す() {
     let app = App::start().await;
     // 崩れた印（16 進だが、字に戻せない）。
     let broken = "/api/pages?nextToken=ff";

@@ -192,7 +192,7 @@ out-api-refused = 置き場が { $status } { $kind } を返した: { $method } {
 
 # page と file の両方（一覧・消す前の確かめ・並べる時の区切り）
 out-list-refused = 置き場が一覧を返さなかった
-out-more = 続きがある（次の頁は、同じ命令に --next-token { $token } を付けて打つ）
+out-more = 続きがある（次のページは、同じ命令に --next-token { $token } を付けて打つ）
 out-delete-confirm-hint = 消すには、同じ命令に --yes を付ける
 out-list-separator = ・
 

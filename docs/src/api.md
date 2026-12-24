@@ -125,12 +125,12 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | `verdict` | `approve`・`concerns`・`reject`・`not-assessed` |
 | `session` | 送り手の castlist のセッションの id（`ai.common#SessionId` の形）。castlist の答えの無い送り手のページには当たらない。古い名 `actor` は 400（上の「送り手の古い名」） |
 | `sort` | `-createdAt`（新しい順。既定）か `createdAt`（古い順）。同じ時刻は置いた順（新しい順なら、後に置いた物が先） |
-| `maxResults`・`nextToken` | 1 頁は既定 100。1〜1000 の外は、生成した層が 400 |
+| `maxResults`・`nextToken` | 1 ページは既定 100。1〜1000 の外は、生成した層が 400 |
 
-- 頁は keyset で続ける: `nextToken` は、検索の種類（`pages`）・`sort`・前の頁の最後の行の `createdAt`（残す字）と id を繋いで 16 進にした物（castlist の頁の印と同じ形）。同じ時刻の行が頁の境に並んでも、抜けず重ならない。辿る間に置いたページ（前の頁より新しい）は、新しい順の続きに出ない。
+- ページは keyset で続ける: `nextToken` は、検索の種類（`pages`）・`sort`・前のページの最後の行の `createdAt`（残す字）と id を繋いで 16 進にした物（castlist のページの印と同じ形）。同じ時刻の行がページの境に並んでも、抜けず重ならない。辿る間に置いたページ（前のページより新しい）は、新しい順の続きに出ない。
 - `nextToken` は同じ `sort` の答えの物を渡す。崩れた物・ほかの検索の物・`sort` の違う物は 400 `ValidationException`（`message` に `nextToken`）。ほかの条件は印に結ばない（castlist の `ListSessions` と同じ）。
 - 続きは `nextToken` だけ（時刻の字で切る引数は無い）。
-- 読む接続の 1 つの取引で、1 頁より 1 つ多く読み、次の頁があるかを決める。読む接続を 3 秒（`READ_WAIT`）待っても取れなければ 503 `Unavailable`、DB の誤りは 500 `InternalError`。
+- 読む接続の 1 つの取引で、1 ページより 1 つ多く読み、次のページがあるかを決める。読む接続を 3 秒（`READ_WAIT`）待っても取れなければ 503 `Unavailable`、DB の誤りは 500 `InternalError`。
 - SQL は、書いた条件の欠片だけを繋ぐ（`crates/server/src/search.rs`。値は bind する）。`explain query plan` の試験（`crates/server/tests/list.rs`）が、pages を索引なしに端から読まないこと、project・key・送り手・返事待ち・`nextToken` の条件は索引で引くこと、条件の無い一覧と `nextToken` は時刻の索引の順に読む（並べ替えの一時の表を作らない）ことを見る。返事待ちは、返事待ちだけの部分の索引（`pages_waiting`）から引く（条件をじかに書くと、planner は時刻の索引の順に端から読む方を選ぶ）。短い語の検索は、索引の表を端から見る。
 
 ## 絞り込みの候補と待ちの数（GetPageFacets）
