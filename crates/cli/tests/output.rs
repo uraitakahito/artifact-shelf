@@ -111,7 +111,7 @@ fn 英語で_消す前の確かめと_消した後() {
     let ran = en(&s.url, &["page", "delete", &url, "--yes"]);
     assert_eq!(ran.stdout, format!("Deleted pages (1):\n{url}\n"));
     let ran = en(&s.url, &["page", "delete", &url, "--yes"]);
-    assert_eq!(ran.stdout, "No pages to delete in the page store\n");
+    assert_eq!(ran.stdout, "No pages to delete in the store\n");
 
     let file = s.place_file(
         "p",
@@ -211,7 +211,7 @@ fn 英語で_本物の_server_の英語の誤りが_英語の枠に入る() {
     );
     assert_eq!(
         ran.stderr,
-        "artifact-shelf: The page store returned 400 ValidationException: GET /api/pages?nextToken=ff\n"
+        "artifact-shelf: The store returned 400 ValidationException: GET /api/pages?nextToken=ff\n"
     );
     no_japanese(&ran.stdout);
 }
@@ -250,7 +250,7 @@ fn 英語で_使い方の誤り() {
         (ran.code, ran.stderr.as_str()),
         (
             2,
-            "artifact-shelf: The page store URL must start with http:// (only a page store on this Mac is supported): ftp://127.0.0.1\n"
+            "artifact-shelf: The store URL must start with http:// (only a store on this Mac is supported): ftp://127.0.0.1\n"
         )
     );
 }
@@ -264,7 +264,7 @@ fn 英語で_status_と_応えない置き場() {
     assert_eq!(
         ran.stdout,
         format!(
-            "Page store: {} (alive)\nServer version: {version}\nartifact-shelf version: {version}\n",
+            "Store: {} (alive)\nServer version: {version}\nartifact-shelf version: {version}\n",
             s.url
         )
     );
@@ -274,7 +274,7 @@ fn 英語で_status_と_応えない置き場() {
     assert_eq!(ran.code, 3);
     assert!(
         ran.stderr.starts_with(&format!(
-            "artifact-shelf: The page store ({url}) does not respond: "
+            "artifact-shelf: The store ({url}) does not respond: "
         )),
         "{}",
         ran.stderr
