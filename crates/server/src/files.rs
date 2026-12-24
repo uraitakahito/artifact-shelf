@@ -31,7 +31,7 @@ use crate::record::FileRecord;
 use crate::search::{FileQuery, LIMIT};
 use crate::token;
 
-/// 頁の印の頭（ページの検索の印と分ける）。
+/// ページの印の頭（ページの検索の印と分ける）。
 const TOKEN_KIND: &str = "files";
 
 /// 中身の見方。拡張子と合わなければ受けない。
@@ -221,7 +221,7 @@ fn old_filter(input: &ListFilesInput) -> Option<&String> {
     input.actor.as_ref()
 }
 
-/// file を探す（`GET /api/files`）。値の形は定義が見てあるので、ここでは頁の印を見る。
+/// file を探す（`GET /api/files`）。値の形は定義が見てあるので、ここではページの印を見る。
 pub async fn list_files(
     db: Arc<Db>,
     legacy: Legacy,

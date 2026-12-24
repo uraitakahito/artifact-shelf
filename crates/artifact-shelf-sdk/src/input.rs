@@ -137,7 +137,7 @@ pub struct ListPagesInput {
     pub verdict: ::std::option::Option<::std::string::String>,
     /// `-createdAt`（新しい順。既定）か `createdAt`（古い順）。同じ時刻は置いた順（新しい順なら後に置いた物が先）。
     pub sort: ::std::option::Option<::std::string::String>,
-    /// 1 頁の数（既定 100）。
+    /// 1 ページの数（既定 100）。
     pub max_results: ::std::option::Option<i32>,
     /// 前の答えの `nextToken`。
     pub next_token: ::std::option::Option<::std::string::String>,
@@ -188,7 +188,7 @@ impl ListPagesInput {
     pub fn sort(&self) -> ::std::option::Option<&str> {
         self.sort.as_deref()
     }
-    /// 1 頁の数（既定 100）。
+    /// 1 ページの数（既定 100）。
     pub fn max_results(&self) -> ::std::option::Option<i32> {
         self.max_results
     }
@@ -497,7 +497,7 @@ pub struct ListFilesInput {
     pub q: ::std::option::Option<::std::string::String>,
     /// `-createdAt`（新しい順。既定）か `createdAt`（古い順）。同じ時刻は置いた順。
     pub sort: ::std::option::Option<::std::string::String>,
-    /// 1 頁の数（既定 100）。
+    /// 1 ページの数（既定 100）。
     pub max_results: ::std::option::Option<i32>,
     /// 前の答えの `nextToken`。
     pub next_token: ::std::option::Option<::std::string::String>,
@@ -532,7 +532,7 @@ impl ListFilesInput {
     pub fn sort(&self) -> ::std::option::Option<&str> {
         self.sort.as_deref()
     }
-    /// 1 頁の数（既定 100）。
+    /// 1 ページの数（既定 100）。
     pub fn max_results(&self) -> ::std::option::Option<i32> {
         self.max_results
     }
@@ -1564,7 +1564,7 @@ pub(crate) mod list_pages_input_internal {
             self.sort = input.map(|v| v.into());
             self
         }
-        /// 1 頁の数（既定 100）。
+        /// 1 ページの数（既定 100）。
         pub(crate) fn set_max_results(
             mut self,
             input: Option<
@@ -1817,7 +1817,7 @@ pub mod list_pages_input {
             self.sort = input;
             self
         }
-        /// 1 頁の数（既定 100）。
+        /// 1 ページの数（既定 100）。
         pub fn max_results(mut self, input: ::std::option::Option<i32>) -> Self {
             self.max_results = input;
             self
@@ -3624,7 +3624,7 @@ pub(crate) mod list_files_input_internal {
             self.sort = input.map(|v| v.into());
             self
         }
-        /// 1 頁の数（既定 100）。
+        /// 1 ページの数（既定 100）。
         pub(crate) fn set_max_results(
             mut self,
             input: Option<
@@ -3817,7 +3817,7 @@ pub mod list_files_input {
             self.sort = input;
             self
         }
-        /// 1 頁の数（既定 100）。
+        /// 1 ページの数（既定 100）。
         pub fn max_results(mut self, input: ::std::option::Option<i32>) -> Self {
             self.max_results = input;
             self

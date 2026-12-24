@@ -224,7 +224,7 @@ fn list_tells_how_to_get_the_rest_and_follows_the_next_token() {
     assert_eq!(ran.code, 0, "{}", ran.stderr);
     let json: serde_json::Value = serde_json::from_str(&ran.stdout).unwrap();
     assert_eq!(json, serde_json::json!([{"kind": "a"}]));
-    // 終わりの頁には、続きの印が無い。
+    // 終わりのページには、続きの印が無い。
     assert!(!ran.stderr.contains("--next-token"), "{}", ran.stderr);
     // 崩れた印は、置き場が断る。
     let ran = s.run(&["page", "list", "--next-token", "nope"]);

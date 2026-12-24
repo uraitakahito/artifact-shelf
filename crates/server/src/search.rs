@@ -1,14 +1,14 @@
-//! ページを探す（ListPages）と file を探す（ListFiles）の DB の所。読む接続の 1 つの取引の中で、1 頁を読む。
+//! ページを探す（ListPages）と file を探す（ListFiles）の DB の所。読む接続の 1 つの取引の中で、1 ページを読む。
 //!
-//! - 条件は 0.8.x の server と同じ。違うのは頁の続け方で、`created_at` と行の id の組で続ける（keyset）。
-//!   同じ時刻の行が頁の境に並んでも、抜けず重ならない。辿る間に置いたページ（前の頁より新しい）は、新しい順の続きに出ない。
+//! - 条件は 0.8.x の server と同じ。違うのはページの続け方で、`created_at` と行の id の組で続ける（keyset）。
+//!   同じ時刻の行がページの境に並んでも、抜けず重ならない。辿る間に置いたページ（前のページより新しい）は、新しい順の続きに出ない。
 //! - SQL は書いた条件の欠片だけを繋ぎ、値は bind するだけ（[`plans`]・[`file_plans`] の試験が、索引で引くことを見る）。
-//! - file の条件も 0.8.x の server と同じ（q は名 `<語>.<拡張子>` に、小文字にした q を含む物）。頁の続け方はページと同じ。
+//! - file の条件も 0.8.x の server と同じ（q は名 `<語>.<拡張子>` に、小文字にした q を含む物）。ページの続け方はページと同じ。
 use sqlx::{QueryBuilder, Sqlite};
 
 use crate::db::{Db, FILE_ROW, FileRow, PAGE_ROW, PageRow, Party, Reply};
 
-/// 1 頁の既定。
+/// 1 ページの既定。
 pub const LIMIT: i64 = 100;
 
 /// ページを探す条件（どれも AND）。形は定義と handler が見てある。
@@ -29,7 +29,7 @@ pub struct PageQuery {
     pub session: Option<String>,
     /// 古い順（無ければ新しい順）。
     pub oldest: bool,
-    /// 前の頁の最後の行の、置いた時刻と id。
+    /// 前のページの最後の行の、置いた時刻と id。
     pub after: Option<(String, i64)>,
     pub limit: i64,
 }
@@ -48,18 +48,18 @@ pub struct FileQuery {
     pub session: Option<String>,
     /// 古い順（無ければ新しい順）。
     pub oldest: bool,
-    /// 前の頁の最後の行の、置いた時刻と id。
+    /// 前のページの最後の行の、置いた時刻と id。
     pub after: Option<(String, i64)>,
     pub limit: i64,
 }
 
-/// 1 頁と、次の頁があるか。
+/// 1 ページと、次のページがあるか。
 pub struct Page<T = PageRow> {
     pub rows: Vec<T>,
     pub more: bool,
 }
 
-/// 並べ方と頁の続き（`created_at` と id の組の keyset）と、1 つ多く読む limit を足す（ページと file で同じ）。
+/// 並べ方とページの続き（`created_at` と id の組の keyset）と、1 つ多く読む limit を足す（ページと file で同じ）。
 fn order(
     q: &mut QueryBuilder<Sqlite>,
     table: &str,
@@ -75,14 +75,14 @@ fn order(
             .push_bind(*id)
             .push(")");
     }
-    // 次の頁があるかを見るため、1 つ多く読む。
+    // 次のページがあるかを見るため、1 つ多く読む。
     q.push(format!(
         " order by {table}.created_at {dir}, {table}.id {dir} limit "
     ))
     .push_bind(limit + 1);
 }
 
-/// 1 頁より 1 つ多く読んだ行を、1 頁と次の頁があるかに分ける。
+/// 1 ページより 1 つ多く読んだ行を、1 ページと次のページがあるかに分ける。
 fn page<T>(mut rows: Vec<T>, limit: i64) -> Page<T> {
     let limit = usize::try_from(limit).unwrap_or(usize::MAX);
     let more = rows.len() > limit;
@@ -139,7 +139,7 @@ impl PageQuery {
         }
         if let Some((reply, on)) = self.reply {
             // 返事待ちは、部分の索引（pages_waiting。返事待ちの行だけの物）から引く。条件をじかに書くと、planner は
-            // 時刻の索引の順に端から読む方を選ぶ（返事待ちの少ない時に、1 頁を埋めるまで表を読む）。
+            // 時刻の索引の順に端から読む方を選ぶ（返事待ちの少ない時に、1 ページを埋めるまで表を読む）。
             q.push(match reply {
                 Reply::Waiting => {
                     " and p.id in (select id from pages where asked_at is not null and answered_at is null)"
@@ -192,7 +192,7 @@ impl FileQuery {
 }
 
 impl Db {
-    /// 条件に合うページの 1 頁（読む接続の 1 つの取引の中で読む）。
+    /// 条件に合うページの 1 ページ（読む接続の 1 つの取引の中で読む）。
     pub async fn list(&self, query: &PageQuery) -> Result<Page, sqlx::Error> {
         let mut tx = self.read().begin().await?;
         let rows: Vec<PageRow> = query.builder().build_query_as().fetch_all(&mut *tx).await?;
@@ -200,7 +200,7 @@ impl Db {
         Ok(page(rows, query.limit))
     }
 
-    /// 条件に合う file の 1 頁（読む接続の 1 つの取引の中で読む）。
+    /// 条件に合う file の 1 ページ（読む接続の 1 つの取引の中で読む）。
     pub async fn list_files(&self, query: &FileQuery) -> Result<Page<FileRow>, sqlx::Error> {
         let mut tx = self.read().begin().await?;
         let rows: Vec<FileRow> = query.builder().build_query_as().fetch_all(&mut *tx).await?;

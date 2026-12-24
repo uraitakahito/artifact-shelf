@@ -51,7 +51,7 @@ artifact-shelf file put shot.png --project p --key AI-24 --reviewed
 ### 探す（`page list`）
 
 - 絞る旗: `--project`・`--key`・`--kind`・`--role`・`--workspace`・`-q`（題と本文の字）・`--reply`（返事の状態。`waiting` は返事待ち、`answered` は答えた物だけ）・`--on`（`--reply` で絞る時の待ちの相手。`pm`＝既定・`review`・`tpm`）・`--verdict`（レビューの判定。`approve`・`concerns`・`reject`・`not-assessed`）。`--oldest` で古い順、`-L` で件数（既定 50。1〜1000 の外は、送る前に code 2）。
-- 続き: 続きがあれば、続きの印を stderr に 1 行で出す（stdout は頼んだ物だけ）。同じ命令に `--next-token <印>` を付けて打つと、次の頁が出る。
+- 続き: 続きがあれば、続きの印を stderr に 1 行で出す（stdout は頼んだ物だけ）。同じ命令に `--next-token <印>` を付けて打つと、次のページが出る。
 - `--project` が無ければ、どの project のページも出す。`--project .` は、今いる folder の path から project の名を作る（英数字と `._-` のほかを `-` にする。`roster` と同じ作り方）。
 - 端末には見出しの付いた表、pipe には tab 区切り（見出しは無い）で出す。欄は、置いた時刻・（project）・Key・種類と番号・役割・返事の状態（`waiting`・`answered`。返事を求めていないページは `-`。Product Manager のほかを待つ物は `waiting:review` のように相手を添える）・URL・題の順。`--json` は、API の「ページの記録」（camelCase。`n` は字。値の無い欄は出さない）に、頼んだ先（`--url`）で組んだ `url` を足した配列。`--json=key,url` のように欄を名指すと、その欄だけを出す（知らない名は code 2）。
 

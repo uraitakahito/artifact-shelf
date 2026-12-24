@@ -176,7 +176,7 @@ impl App {
         )
     }
 
-    /// 探す（`GET /api/pages?{query}`）。200 を見て、答えの 1 頁のページの path を返す。
+    /// 探す（`GET /api/pages?{query}`）。200 を見て、答えの 1 ページのページの path を返す。
     pub async fn paths(&self, query: &str) -> Vec<String> {
         let (status, _, json) = self.json(&format!("/api/pages?{query}")).await;
         assert_eq!(status, StatusCode::OK, "{query}: {json}");
@@ -249,7 +249,7 @@ impl App {
             .to_owned()
     }
 
-    /// file を探す（`GET /api/files?{query}`）。200 を見て、答えの 1 頁の file の path を返す。
+    /// file を探す（`GET /api/files?{query}`）。200 を見て、答えの 1 ページの file の path を返す。
     pub async fn file_paths(&self, query: &str) -> Vec<String> {
         let (status, _, json) = self.json(&format!("/api/files?{query}")).await;
         assert_eq!(status, StatusCode::OK, "{query}: {json}");

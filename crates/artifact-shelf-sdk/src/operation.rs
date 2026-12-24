@@ -909,7 +909,7 @@ mod list_pages_test {
         );
     }
 
-    /// ページの記録（本文と url は無い）。返事・判定・見た物・送り手は、ある時だけ。次の頁があれば nextToken
+    /// ページの記録（本文と url は無い）。返事・判定・見た物・送り手は、ある時だけ。次のページがあれば nextToken
     /// Test ID: ArtifactShelfListPagesResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -2138,7 +2138,7 @@ mod list_files_test {
         );
     }
 
-    /// file の記録（中身と url は無い）。送り手は、ある時だけ。次の頁があれば nextToken
+    /// file の記録（中身と url は無い）。送り手は、ある時だけ。次のページがあれば nextToken
     /// Test ID: ArtifactShelfListFilesResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
