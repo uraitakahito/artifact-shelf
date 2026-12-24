@@ -104,7 +104,7 @@ fn 言語の環境が無ければ_help_は英語() {
     // run_with は ARTIFACT_SHELF_LANG=ja を付けるので、空で上書きする（空の値は、無い物として次を見る）。
     let out = help(&[], &[], &[("ARTIFACT_SHELF_LANG", "")]);
     assert!(
-        out.starts_with("Work with the page store (artifact-shelf)\n"),
+        out.starts_with("Work with the store of pages and files (artifact-shelf)\n"),
         "{out}"
     );
     let out = help(
@@ -113,7 +113,7 @@ fn 言語の環境が無ければ_help_は英語() {
         &[("ARTIFACT_SHELF_LANG", ""), ("LANG", "ja_JP.UTF-8")],
     );
     assert!(
-        out.starts_with("ページの置き場（artifact-shelf）を操作する\n"),
+        out.starts_with("ページと file の置き場（artifact-shelf）を操作する\n"),
         "{out}"
     );
 }
@@ -122,12 +122,12 @@ fn 言語の環境が無ければ_help_は英語() {
 fn 引数の_lang_は_環境より先() {
     let out = help(&["--lang", "en"], &[], &[JA]);
     assert!(
-        out.starts_with("Work with the page store (artifact-shelf)\n"),
+        out.starts_with("Work with the store of pages and files (artifact-shelf)\n"),
         "{out}"
     );
     let out = help(&["--lang=ja"], &[], &[EN]);
     assert!(
-        out.starts_with("ページの置き場（artifact-shelf）を操作する\n"),
+        out.starts_with("ページと file の置き場（artifact-shelf）を操作する\n"),
         "{out}"
     );
     // 命令の後ろに書いてもよい。
@@ -207,7 +207,7 @@ fn 補完の_script_に_決めた言語の_help_の字が入る() {
     let ran = run(&["--lang", "en", "completion", "zsh"], &[JA]);
     assert_eq!(ran.code, 0, "{}", ran.stderr);
     for text in [
-        "Put a page (the page store decides the number; putting again gives the next number)",
+        "Put a page (the store decides the number; putting again gives the next number)",
         "Mark as awaiting reply",
         "Awaiting reply (asked for, not answered yet)",
     ] {

@@ -1,4 +1,4 @@
-# ページの置き場（artifact-shelf）。crate はみな crates/ の下にあり、版・license などは下の [workspace.package] の 1 か所。
+# ページと file の置き場（artifact-shelf）。crate はみな crates/ の下にあり、版・license などは下の [workspace.package] の 1 か所。
 # server は crates/server（binary artifact-shelf-server。release の image（Containerfile）に入る。Smithy の定義 model/ から作った骨
 # crates/artifact-shelf-sdk/ を使う）。人が打つ CLI は crates/cli（binary artifact-shelf。release に付ける。定義から作った client
 # crates/artifact-shelf-client/ で呼ぶ）。

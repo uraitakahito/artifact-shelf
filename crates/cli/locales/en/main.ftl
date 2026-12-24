@@ -6,11 +6,11 @@
 ## Help: command descriptions (help-<command path>) and argument descriptions (help-<command path>-<argument id>).
 ## The top command is help-artifact-shelf, and its arguments (available on every command) are help-<argument id>. `_` in an argument id becomes `-`.
 
-help-artifact-shelf = Work with the page store (artifact-shelf)
-help-url = URL of the page store
+help-artifact-shelf = Work with the store of pages and files (artifact-shelf)
+help-url = URL of the store
 help-lang = Language (when omitted, decided from the environment variables ARTIFACT_SHELF_LANG, LC_ALL, LC_MESSAGES, LANG; English if none is set)
 
-help-status = Check that the page store is alive and show the server version
+help-status = Check that the store is alive and show the server version
 help-status-json = Print as JSON
 
 help-page = Find, read, put, and delete pages
@@ -35,7 +35,7 @@ help-page-view-page = Page URL, or `<project>/<key>/<kind>-<number>`
 help-page-view-web = Open it in the browser instead of printing the body
 help-page-view-output = Write the body to a file
 
-help-page-put = Put a page (the page store decides the number; putting again gives the next number)
+help-page-put = Put a page (the store decides the number; putting again gives the next number)
 help-page-put-file = HTML file to put (`-` is stdin)
 help-page-put-project = Project name (`.` builds it from the path of the current folder)
 help-page-put-key = Issue Key
@@ -78,7 +78,7 @@ help-file-view = Print the content of a file (images and PDFs are not printed to
 help-file-view-file = File URL, or `<project>/<key>/files/<stem>-<number>.<ext>`
 help-file-view-output = Write the content to a file
 
-help-file-put = Put a file (the page store decides the number; putting again under the same name gives the next number)
+help-file-put = Put a file (the store decides the number; putting again under the same name gives the next number)
 help-file-put-file = File to put
 help-file-put-project = Project name (`.` builds it from the path of the current folder)
 help-file-put-key = Issue Key
@@ -97,10 +97,10 @@ help-file-delete-name = Only the files with this name (`<stem>.<ext>`; every num
 help-file-delete-yes = Really delete, instead of only showing the list
 
 help-backup = Take a copy of the DB (a single SQLite file)
-help-backup-output = File to write the copy to (it contains the bodies of all pages put; do not keep it in a repo or in CI)
+help-backup-output = File to write the copy to (it contains the bodies of all pages and the contents of all files put; do not keep it in a repo or in CI)
 
-help-api = Call the page store API directly (also reaches operations that have no command yet)
-help-api-path = Path inside the page store (such as `/api/pages`)
+help-api = Call the store API directly (also reaches operations that have no command yet)
+help-api-path = Path inside the store (such as `/api/pages`)
 help-api-method = HTTP method (default: GET; POST when --input is given)
 help-api-fields = Query parameter (`NAME=VALUE`; may be repeated)
 help-api-input = File to send as the request body (`-` is stdin)
@@ -141,20 +141,20 @@ choice-verdict-not-assessed = Could not be assessed
 ## A message is not reused by filling in the name of a thing or its counter (word order differs by language, so pages and files have their own messages).
 ## Counts are written so that they read the same for one and for many ("Pages to delete (1; …)").
 
-# Asking the page store (src/client.rs). In out-refused, what is the message that says what was attempted (the …-refused keys), and message is the reason the page store gives.
-out-url-not-http = The page store URL must start with http:// (only a page store on this Mac is supported): { $url }
+# Asking the store (src/client.rs). In out-refused, what is the message that says what was attempted (the …-refused keys), and message is the reason the store gives.
+out-url-not-http = The store URL must start with http:// (only a store on this Mac is supported): { $url }
 out-refused = { $what } ({ $status } { $kind }): { $message }
 out-no-answer-in-time = No answer within 10 seconds
 out-request-unbuildable = Cannot build the request: { $error }
 out-request-unbuildable-uri = Cannot build the request ({ $uri }): { $error }
-out-not-api-shape = The answer from the page store ({ $url }) does not match the API (wrong page store URL?): { $error }
-out-down = The page store ({ $url }) does not respond: { $why }
+out-not-api-shape = The answer from the store ({ $url }) does not match the API (wrong store URL?): { $error }
+out-down = The store ({ $url }) does not respond: { $why }
 out-content-type-not-header = Cannot make a header from the type of the body (--content-type) ({ $value }): { $error }
-out-answer-unreadable-in-time = Cannot read the answer from the page store: not finished within 10 seconds
-out-answer-unreadable = Cannot read the answer from the page store: { $error }
-out-answer-stalled = Nothing arrived from the page store for { $seconds } seconds (it stopped midway)
-out-answer-cut = The answer from the page store was cut off midway: { $error }
-out-unknown-operation = The page store ({ $url }) does not know an operation that this CLI (artifact-shelf { $version }) calls (the page store is an older version). Upgrade the page store so that the versions match
+out-answer-unreadable-in-time = Cannot read the answer from the store: not finished within 10 seconds
+out-answer-unreadable = Cannot read the answer from the store: { $error }
+out-answer-stalled = Nothing arrived from the store for { $seconds } seconds (it stopped midway)
+out-answer-cut = The answer from the store was cut off midway: { $error }
+out-unknown-operation = The store ({ $url }) does not know an operation that this CLI (artifact-shelf { $version }) calls (the store is an older version). Upgrade the store so that the versions match
 
 # Every command (src/main.rs, src/output.rs)
 out-cannot-start = Cannot start: { $error }
@@ -170,14 +170,14 @@ out-project-here-unknown = Cannot determine the current folder: { $error }
 out-project-name = A project name is letters, digits, and . _ - up to 255 characters: { $name }
 
 # status
-out-status-refused = The page store did not answer that it is alive
-out-status-store = Page store: { $url } ({ $state })
+out-status-refused = The store did not answer that it is alive
+out-status-store = Store: { $url } ({ $state })
 out-status-alive = alive
 out-status-server-version = Server version: { $version }
 out-status-cli-version = artifact-shelf version: { $version }
 
 # backup
-out-backup-refused = The page store did not return a copy of the DB
+out-backup-refused = The store did not return a copy of the DB
 out-backup-cannot-write = Cannot write the copy ({ $file }): { $error }
 out-backup-not-sqlite = Not a SQLite file
 out-backup-stopped = Stopped by a signal ({ $signal }). The partly written copy was deleted ({ $file })
@@ -187,10 +187,10 @@ out-signal-unavailable = Cannot listen for the stop signals: { $error }
 # api
 out-api-path = The path must start with / (such as /api/pages): { $path }
 out-api-field = Write --field as NAME=VALUE: { $field }
-out-api-refused = The page store returned { $status } { $kind }: { $method } { $path }
+out-api-refused = The store returned { $status } { $kind }: { $method } { $path }
 
 # Both page and file (listing, the check before deleting, the separator when listing values)
-out-list-refused = The page store did not return the list
+out-list-refused = The store did not return the list
 out-more = There are more (for the next batch, run the same command with --next-token { $token })
 out-delete-confirm-hint = To delete, add --yes to the same command
 out-list-separator = {", "}
@@ -200,13 +200,13 @@ out-page-list-empty = No matching pages
 out-page-name-usage = Write a page URL or <project>/<key>/<kind>-<number>: { $page }
 out-page-reply-refused = Cannot set the reply state: { $url }
 out-page-view-refused = Cannot read the page: { $url }
-out-page-put-refused = The page store did not accept the page
+out-page-put-refused = The store did not accept the page
 out-page-delete-usage = Write the URL of a page to delete, or --project <NAME> [--key <KEY> [--kind <KIND>]]
-out-page-delete-none = No pages to delete in the page store
+out-page-delete-none = No pages to delete in the store
 out-page-delete-confirm = Pages to delete ({ $n }; cannot be undone; nothing deleted yet):
 out-page-delete-done = Deleted pages ({ $n }):
-out-page-delete-refused = The page store did not delete them
-out-page-watch-refused = The page store did not stream new pages
+out-page-delete-refused = The store did not delete them
+out-page-watch-refused = The store did not stream new pages
 
 # file
 out-file-list-empty = No matching files
@@ -223,10 +223,10 @@ out-file-put-exif = Note: this JPEG has EXIF, which may include where it was tak
 out-file-put-secret = Something shaped like a secret (token, key) is in the file (lines: { $lines }), so it is not put (nothing was sent). Remove it and put again. To put it on purpose, add --allow-secret: { $file }
 out-file-put-secret-allowed = Note: something shaped like a secret (token, key) is in the file (lines: { $lines }), but --allow-secret is given, so it is put: { $file }
 out-file-put-unreviewed = A person must look at images and PDFs before they are put (nothing was sent). Open the file (with the Read tool if you are an agent), check that no tokens, keys, personal information, other people's screens, or paths of this Mac (such as the name of the home folder) show in it, and run again with --reviewed: { $file }
-out-file-put-refused = The page store did not accept the file
+out-file-put-refused = The store did not accept the file
 out-file-delete-usage = Write the URL of a file to delete, or --project <NAME> [--key <KEY> [--name <stem>.<ext>]]
 out-file-delete-name = --name is <stem>.<ext>: { $name }
-out-file-delete-none = No files to delete in the page store
+out-file-delete-none = No files to delete in the store
 out-file-delete-confirm = Files to delete ({ $n }; cannot be undone; nothing deleted yet):
 out-file-delete-done = Deleted files ({ $n }):
-out-file-delete-refused = The page store did not delete them
+out-file-delete-refused = The store did not delete them

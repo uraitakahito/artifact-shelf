@@ -1,4 +1,4 @@
-ページの置き場（artifact-shelf）を操作する
+ページと file の置き場（artifact-shelf）を操作する
 
 Usage: artifact-shelf [OPTIONS] <COMMAND>
 
