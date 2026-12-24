@@ -96,7 +96,7 @@ msgid ""
 "srv\n"
 "  callboard[\"callboard<br>（画面）\"] -->|\"/api/…\"| srv\n"
 "  browser[\"browser\"] -->|\"ページの本文・file の中身\"| srv\n"
-"  subgraph mac[\"この Mac（127.0.0.1 だけ）\"]\n"
+"  subgraph host[\"host（127.0.0.1 だけ）\"]\n"
 "    srv[\"artifact-shelf<br>（container）\"] --> db[(\"SQLite<br>volume "
 "artifact-shelf-data-v1\")]\n"
 "  end\n"
@@ -108,7 +108,7 @@ msgstr ""
 "srv\n"
 "  callboard[\"callboard<br>(screens)\"] -->|\"/api/…\"| srv\n"
 "  browser[\"browser\"] -->|\"page bodies, file contents\"| srv\n"
-"  subgraph mac[\"This Mac (127.0.0.1 only)\"]\n"
+"  subgraph host[\"Host (127.0.0.1 only)\"]\n"
 "    srv[\"artifact-shelf<br>(container)\"] --> db[(\"SQLite<br>volume "
 "artifact-shelf-data-v1\")]\n"
 "  end\n"
@@ -365,11 +365,11 @@ msgstr ""
 
 #: src/index.md
 msgid ""
-"**この Mac の中からだけ**: `Host` が `127.0.0.1`・`localhost` でない要求と、"
+"**同じ host の中からだけ**: `Host` が `127.0.0.1`・`localhost` でない要求と、"
 "`Origin` の付いた書く要求は断る（例外は無い。[API の仕様](api.md) の「守りの"
 "層」）。"
 msgstr ""
-"**Only from this Mac**: requests whose `Host` is not `127.0.0.1` or "
+"**Only from the same host**: requests whose `Host` is not `127.0.0.1` or "
 "`localhost`, and write requests that carry an `Origin`, are rejected (there "
 "is no exception; see \"Guard layer\" in the [API specification](api.md))."
 
@@ -438,11 +438,16 @@ msgstr ""
 
 #: src/run.md
 msgid ""
-"Apple Container（`container` CLI）で、release の image を動かす。`127.0.0.1` "
-"だけで待ち受け、LAN にもインターネットにも開かない。"
+"release の image を、host（artifact-shelf を動かす環境）の container の道具で"
+"動かす。道具は、arm64 の Linux の container を動かせる物ならよい（Apple "
+"Container・Docker・Podman など。下の「container の道具」）。host の "
+"`127.0.0.1` だけで待ち受け、LAN にもインターネットにも開かない。"
 msgstr ""
-"Run the release image with Apple Container (the `container` CLI). It listens "
-"only on `127.0.0.1` and is not open to the LAN or the internet."
+"Run the release image with a container tool on the host (the environment that "
+"runs artifact-shelf). Any tool that can run arm64 Linux containers will do "
+"(Apple Container, Docker, Podman, and so on; see \"Container tools\" below). "
+"It listens only on `127.0.0.1` of the host and is not open to the LAN or the "
+"internet."
 
 #: src/run.md src/development.md
 msgid "物"
@@ -458,11 +463,13 @@ msgstr "image"
 
 #: src/run.md
 msgid ""
-"`ghcr.io/uraitakahito/artifact-shelf:v<version>`（[release](https://"
-"github.com/uraitakahito/artifact-shelf/releases) に digest がある。arm64）"
+"`ghcr.io/uraitakahito/artifact-shelf:v<version>`（"
+"[release](https://github.com/uraitakahito/artifact-shelf/releases) に digest "
+"がある。arm64 だけ）"
 msgstr ""
 "`ghcr.io/uraitakahito/artifact-shelf:v<version>` (the digest is in the "
-"[release](https://github.com/uraitakahito/artifact-shelf/releases); arm64)"
+"[release](https://github.com/uraitakahito/artifact-shelf/releases); arm64 "
+"only)"
 
 #: src/run.md
 msgid "container"
@@ -471,10 +478,10 @@ msgstr "container"
 #: src/run.md
 msgid ""
 "`artifact-shelf.box`（`127.0.0.1:8801` と `127.0.0.1:8800` → 中の 8080。メモ"
-"リは Apple Container の下限の 200 MiB、CPU は 1）"
+"リは 200 MiB（Apple Container で付けられる下限）、CPU は 1）"
 msgstr ""
 "`artifact-shelf.box` (`127.0.0.1:8801` and `127.0.0.1:8800` → 8080 inside. "
-"Memory is 200 MiB, the Apple Container minimum; CPU is 1)"
+"Memory is 200 MiB, the minimum Apple Container accepts; CPU is 1)"
 
 #: src/run.md
 msgid "URL"
@@ -500,12 +507,12 @@ msgstr "DB"
 #: src/run.md
 msgid ""
 "名前つきの volume `artifact-shelf-data-v1`（中の `/data/pages.db`。pagetray "
-"の DB からは、下の「pagetray の DB から移る」で移す）。Mac の folder は "
+"の DB からは、下の「pagetray の DB から移る」で移す）。host の folder は "
 "mount しない"
 msgstr ""
 "The named volume `artifact-shelf-data-v1` (`/data/pages.db` inside; a "
-"pagetray database is moved in with \"Moving from the pagetray DB\" below). "
-"No Mac folder is mounted"
+"pagetray database is moved in with \"Moving from the pagetray DB\" below). No "
+"host folder is mounted"
 
 #: src/run.md
 msgid "記録"
@@ -565,18 +572,125 @@ msgstr ""
 
 #: src/run.md
 msgid ""
-"`roster` を使う Mac では、container と volume に触る命令を `roster infra run "
+"`roster` を使う host では、container と volume に触る命令を `roster infra run "
 "artifact-shelf -- <命令>` で打つ（この repo の `.claude/roles/config.jsonc` "
 "と、roster の設定が、環境 `artifact-shelf` を「TPM に相談」の手続きで宣言して"
-"いる）。下の命令は、その頭を省いて書いてある。使う版は、roster の `.artifact-"
-"shelf-version`（roster の cli と合わせてある版）。"
+"いる）。下の命令は、その頭を省いて書いてある。使う版は、roster の "
+"`.artifact-shelf-version`（roster の cli と合わせてある版）。"
 msgstr ""
-"On a Mac that uses `roster`, run commands that touch the container and the "
+"On a host that uses `roster`, run commands that touch the container and the "
 "volume as `roster infra run artifact-shelf -- <command>` (this repo's "
 "`.claude/roles/config.jsonc` and the roster settings declare the environment "
 "`artifact-shelf` with the \"consult the TPM\" procedure). The commands below "
 "are written without that prefix. The version to use is the one in the roster "
 "`.artifact-shelf-version` (the version matched to the roster cli)."
+
+#: src/run.md
+msgid "container の道具"
+msgstr "Container tools"
+
+#: src/run.md
+msgid ""
+"このページの命令は、Apple Container の `container` で書く。Docker と Podman "
+"では、頭の `container` を `docker`・`podman` に替えて打つ。ほかの道具でも、"
+"container の名・port・volume・環境変数は同じにする。道具で違うのは、次の所。"
+msgstr ""
+"The commands on this page are written with `container`, the CLI of Apple "
+"Container. With Docker or Podman, replace the leading `container` with "
+"`docker` or `podman`. With any other tool, keep the container name, ports, "
+"volume, and environment variables the same. The tools differ in the "
+"following."
+
+#: src/run.md
+msgid "違う所"
+msgstr "Difference"
+
+#: src/run.md
+msgid "Apple Container"
+msgstr "Apple Container"
+
+#: src/run.md
+msgid "Docker・Podman"
+msgstr "Docker and Podman"
+
+#: src/run.md
+msgid "動いている container の一覧"
+msgstr "Listing running containers"
+
+#: src/run.md
+msgid "`container list`"
+msgstr "`container list`"
+
+#: src/run.md
+msgid "`docker ps`・`podman ps`"
+msgstr "`docker ps`, `podman ps`"
+
+#: src/run.md
+msgid "host を起こし直した後に、道具を起こす命令"
+msgstr "Command that starts the tool after the host restarts"
+
+#: src/run.md
+msgid "`container system start`"
+msgstr "`container system start`"
+
+#: src/run.md
+msgid ""
+"`container system …` に当たる命令は無い。道具は、それぞれの起こし方で起こす"
+msgstr ""
+"Nothing corresponds to `container system …`. Start the tool in its own way"
+
+#: src/run.md
+msgid "container の記録（`container logs`）"
+msgstr "Container logs (`container logs`)"
+
+#: src/run.md
+msgid "container を起こし直すと、頭から書き直される"
+msgstr "Start over whenever the container is restarted"
+
+#: src/run.md
+msgid "container を起こし直しても、前の行の後ろに続く"
+msgstr "Continue after the earlier lines when the container is restarted"
+
+#: src/run.md
+msgid "別の container から、名で届くために要る物"
+msgstr "What it takes to be reached by name from another container"
+
+#: src/run.md
+msgid ""
+"DNS の domain `box`（`container system dns list` に出る。決め方は [Apple "
+"Container の "
+"docs](https://github.com/apple/container/blob/main/docs/networking.md)）。両"
+"方の container を既定の network に置く。domain の付かない名（`artifact-shelf`）"
+"では引けない"
+msgstr ""
+"The DNS domain `box` (shown by `container system dns list`; for how to set it "
+"up, see the [Apple Container "
+"docs](https://github.com/apple/container/blob/main/docs/networking.md)). Both "
+"containers go on the default network. A name without the domain "
+"(`artifact-shelf`) does not resolve"
+
+#: src/run.md
+msgid ""
+"自分で作った network（`docker network create <network>`・`podman network "
+"create <network>`）。両方の container を、`run` に `--network <network>` を足"
+"してそこに置く。初めからある network では、名で引けない"
+msgstr ""
+"A network you created (`docker network create <network>`, `podman network "
+"create <network>`). Put both containers on it by adding `--network <network>` "
+"to `run`. Names do not resolve on the network that exists from the start"
+
+#: src/run.md
+msgid "動いている container の volume を、別の container にも付ける"
+msgstr "Attaching the volume of a running container to another container"
+
+#: src/run.md
+msgid "付けられない"
+msgstr "Not possible"
+
+#: src/run.md
+msgid "付けられる。それでも、DB を戻す・移す時は、先に artifact-shelf を止める"
+msgstr ""
+"Possible. Even so, stop artifact-shelf first when you restore or move the DB"
 
 #: src/run.md
 msgid "送り手を castlist に聞く"
@@ -620,13 +734,12 @@ msgstr ""
 
 #: src/run.md
 msgid ""
-"`http://castlist.box:8080`。castlist の container `castlist.box` の port "
-"8080 に、名でつなぐ（既定の network では、Apple Container の DNS が domain "
-"`box` の名を答える）"
+"`http://castlist.box:8080`。castlist の container `castlist.box` の port 8080 "
+"に、名でつなぐ（名で届くために要る物は、上の「container の道具」）"
 msgstr ""
 "`http://castlist.box:8080`. Connects by name to port 8080 of the castlist "
-"container `castlist.box` (on the default network, Apple Container's DNS "
-"answers names in the domain `box`)"
+"container `castlist.box` (for what it takes to be reached by name, see "
+"\"Container tools\" above)"
 
 #: src/run.md
 msgid ""
@@ -692,11 +805,8 @@ msgid "起こす"
 msgstr "Start"
 
 #: src/run.md
-msgid ""
-"'\"digest\" *: *\"sha256:[0-9a-f]*\"'   # release の digest がこの中にある"
-"か\n"
-msgstr ""
-"'\"digest\" *: *\"sha256:[0-9a-f]*\"'   # is the release digest in here?\n"
+msgid "'sha256:[0-9a-f]*'   # release の digest がこの中にあるか\n"
+msgstr "'sha256:[0-9a-f]*'   # is the release digest in here?\n"
 
 #: src/run.md
 msgid "# 初めての時だけ\n"
@@ -705,26 +815,32 @@ msgstr "# first time only\n"
 #: src/run.md
 msgid ""
 "container の名は `artifact-shelf.box`。同じ network の container（画面を出す "
-"callboard）が、名 `artifact-shelf.box` で artifact-shelf に届く（Apple "
-"Container の DNS は、domain `box` の付いた名だけを答える。`artifact-shelf` の"
-"名では引けない）。host からの URL（`http://127.0.0.1:8801`）は、pagetray の時"
-"と変わらない。"
+"callboard）が、名 `artifact-shelf.box` で artifact-shelf に届く（要る物は、上"
+"の「container の道具」）。どの道具でも、この名にする。Docker と Podman で名で"
+"届かせるなら、上の `run` に `--network <network>` を足す（版を上げる時の "
+"`run` にも）。host からの URL（`http://127.0.0.1:8801`）は、pagetray の時と変"
+"わらない。"
 msgstr ""
 "The container is named `artifact-shelf.box`. A container on the same network "
 "(callboard, which serves the screens) reaches artifact-shelf by the name "
-"`artifact-shelf.box` (the DNS of Apple Container answers only names that "
-"carry the domain `box`; the name `artifact-shelf` does not resolve). The URL "
-"from the host (`http://127.0.0.1:8801`) is the same as with pagetray."
+"`artifact-shelf.box` (for what this takes, see \"Container tools\" above). "
+"Use this name with every tool. To be reached by name with Docker or Podman, "
+"add `--network <network>` to the `run` above (and to the `run` when "
+"upgrading). The URL from the host (`http://127.0.0.1:8801`) is the same as "
+"with pagetray."
 
 #: src/run.md
 msgid ""
-"digest の見方: `container image list` に出る digest は、Apple Container が付"
-"ける別の値。release の digest は、`container image inspect` の `variants` の"
-"中の `digest` に出る。"
+"digest の見方: `container image inspect` の行が出す値のどれかが、release の "
+"digest と同じならよい（ほかは、image の層などの digest）。Apple Container の "
+"`container image list` に出る digest は、Apple Container が付ける別の値なので、"
+"比べるのに使わない。"
 msgstr ""
-"How to read the digest: the digest shown by `container image list` is a "
-"different value assigned by Apple Container. The release digest appears as "
-"`digest` inside `variants` in `container image inspect`."
+"How to read the digest: it is fine if any one of the values printed by the "
+"`container image inspect` line equals the release digest (the others are "
+"digests of image layers and the like). The digest shown by `container image "
+"list` of Apple Container is a different value assigned by Apple Container, so "
+"do not use it for the comparison."
 
 #: src/run.md
 msgid "`-p` には必ず `127.0.0.1:` を書く。`-p 8801:8080` と書くと LAN に開く。"
@@ -753,16 +869,24 @@ msgid "確かめる"
 msgstr "Verify"
 
 #: src/run.md
-msgid "`container list` で `artifact-shelf.box` が `running`。"
-msgstr "`container list` shows `artifact-shelf.box` as `running`."
+msgid ""
+"`container list` で `artifact-shelf.box` が `running`（Docker・Podman は "
+"`docker ps`・`podman ps` で `Up …`）。"
+msgstr ""
+"`container list` shows `artifact-shelf.box` as `running` (with Docker and "
+"Podman, `docker ps` and `podman ps` show `Up …`)."
 
 #: src/run.md
 msgid ""
 "`lsof -nP -iTCP:8801 -iTCP:8800 -sTCP:LISTEN` が `127.0.0.1:8801` と "
-"`127.0.0.1:8800` だけを出す（`*:` で始まる行があれば LAN に開いている）。"
+"`127.0.0.1:8800` だけを出す（`*:` で始まる行があれば LAN に開いている）。何も"
+"出ない時は `sudo` を付ける（Linux の Docker のように、root の process が待ち"
+"受ける道具では、付けないと出ない）。"
 msgstr ""
 "`lsof -nP -iTCP:8801 -iTCP:8800 -sTCP:LISTEN` prints only `127.0.0.1:8801` "
-"and `127.0.0.1:8800` (a line starting with `*:` means it is open to the LAN)."
+"and `127.0.0.1:8800` (a line starting with `*:` means it is open to the LAN). "
+"If it prints nothing, add `sudo` (with tools where a root process does the "
+"listening, such as Docker on Linux, nothing is shown without it)."
 
 #: src/run.md
 msgid ""
@@ -776,29 +900,31 @@ msgstr ""
 
 #: src/run.md
 msgid ""
-"`container logs artifact-shelf.box` の頭の 2 行が、前回の終わり方"
-"（`previous: …`。下の「落ちた後に調べる」）と、`artifact-shelf <version> "
-"listen=0.0.0.0:8080 db=/data/pages.db` で終わる行（pagetray 0.7.0 から、どの"
-"行も頭に時刻と `INFO` などの重さが付く。castlist に聞く時は、後ろに ` "
-"castlist=http://castlist.box:8080`）。"
+"`container logs artifact-shelf.box` の、起こした時の 2 行（Apple Container で"
+"は頭の 2 行。Docker・Podman で起こし直した後は、前の行の後ろに出る）が、前回"
+"の終わり方（`previous: …`。下の「落ちた後に調べる」）と、`artifact-shelf "
+"<version> listen=0.0.0.0:8080 db=/data/pages.db` で終わる行（pagetray 0.7.0 "
+"から、どの行も頭に時刻と `INFO` などの重さが付く。castlist に聞く時は、後ろに "
+"` castlist=http://castlist.box:8080`）。"
 msgstr ""
-"The first two lines of `container logs artifact-shelf.box` are how the "
-"previous run ended (`previous: …`; see \"Investigating after a crash\" "
-"below) and a line ending with `artifact-shelf <version> listen=0.0.0.0:8080 "
-"db=/data/pages.db` (since pagetray 0.7.0 every line starts with a timestamp "
-"and a level such as `INFO`; when asking castlist, followed by ` "
-"castlist=http://castlist.box:8080`)."
+"In `container logs artifact-shelf.box`, the two lines from this start (the "
+"first two lines with Apple Container; after a restart with Docker or Podman, "
+"they come after the earlier lines) are how the previous run ended (`previous: "
+"…`; see \"Investigating after a crash\" below) and a line ending with "
+"`artifact-shelf <version> listen=0.0.0.0:8080 db=/data/pages.db` (since "
+"pagetray 0.7.0 every line starts with a timestamp and a level such as `INFO`; "
+"when asking castlist, followed by ` castlist=http://castlist.box:8080`)."
 
 #: src/run.md
 msgid ""
-"`container stats --no-stream artifact-shelf.box` のメモリが数 MiB〜20 MiB ほ"
-"ど（初めて起こした直後と、たくさん置いた直後は、OS が file を覚えている分で "
-"50 MiB を超えることがある。起こし直すと戻る）。"
+"`container stats --no-stream artifact-shelf.box` のメモリが、Apple Container "
+"では数 MiB〜20 MiB ほど（初めて起こした直後と、たくさん置いた直後は、OS が "
+"file を覚えている分で 50 MiB を超えることがある。起こし直すと戻る）。"
 msgstr ""
-"Memory in `container stats --no-stream artifact-shelf.box` is around a few "
-"MiB to 20 MiB (right after the first start, and right after many pages are "
-"put, it can exceed 50 MiB because of files the OS keeps cached. Restarting "
-"brings it back down)."
+"Memory in `container stats --no-stream artifact-shelf.box` is, with Apple "
+"Container, around a few MiB to 20 MiB (right after the first start, and right "
+"after many pages are put, it can exceed 50 MiB because of files the OS keeps "
+"cached. Restarting brings it back down)."
 
 #: src/run.md
 msgid "DB のバックアップを取る"
@@ -929,12 +1055,14 @@ msgstr "Investigating after a crash"
 #: src/run.md
 msgid ""
 "pagetray 0.7.0 から、artifact-shelf は自分の終わり方と、時刻つきの記録を "
-"volume の `/data/logs/` に残す。`container logs` は container を起こし直すと"
-"頭から書き直されるが、こちらは起こし直しても、版を上げても残る。"
+"volume の `/data/logs/` に残す。`container logs` の行は container を消すと無"
+"くなり、Apple Container では起こし直しただけでも頭から書き直されるが、こちら"
+"は起こし直しても、版を上げても残る。"
 msgstr ""
 "Since pagetray 0.7.0, artifact-shelf keeps a record of how it ended, and "
-"timestamped logs, in `/data/logs/` on the volume. `container logs` starts "
-"over whenever the container is restarted; these files survive restarts and "
+"timestamped logs, in `/data/logs/` on the volume. The lines in `container "
+"logs` are gone once the container is deleted, and with Apple Container they "
+"start over even when it is only restarted; these files survive restarts and "
 "upgrades."
 
 #: src/run.md src/glossary.md
@@ -993,25 +1121,24 @@ msgstr "A few dozen bytes"
 
 #: src/run.md
 msgid ""
-"読むのは `curl -s http://127.0.0.1:8801/api/logs`（止めなくてよい。印と記録"
-"を、古い順の字で返す）。artifact-shelf が起きない時は、止めたまま volume を別"
-"の container に付けて読む（volume は、動いている container と同時には付けられ"
-"ない）:"
+"読むのは `curl -s http://127.0.0.1:8801/api/logs`（止めなくてよい。印と記録を、"
+"古い順の字で返す）。artifact-shelf が起きない時は、止めたまま volume を別の "
+"container に付けて読む（Apple Container では、volume を、動いている container "
+"と同時には付けられない）:"
 msgstr ""
 "Read them with `curl -s http://127.0.0.1:8801/api/logs` (no need to stop; it "
-"returns the marks and the logs as text, oldest first). If artifact-shelf "
-"does not start, keep it stopped and attach the volume to another container "
-"to read them (a volume cannot be attached to a second container while one is "
-"running with it):"
+"returns the marks and the logs as text, oldest first). If artifact-shelf does "
+"not start, keep it stopped and attach the volume to another container to read "
+"them (with Apple Container, a volume cannot be attached to a second container "
+"while one is running with it):"
 
 #: src/run.md
 msgid ""
-"起きるたびに、前回の終わり方を 1 行で出す（`container logs artifact-"
-"shelf.box` の頭と、`server.log`）。"
+"起きるたびに、前回の終わり方を 1 行で出す（`container logs "
+"artifact-shelf.box` と、`server.log`）。"
 msgstr ""
 "On every start, artifact-shelf prints one line about how the previous run "
-"ended (at the top of `container logs artifact-shelf.box`, and in "
-"`server.log`)."
+"ended (in `container logs artifact-shelf.box` and in `server.log`)."
 
 #: src/run.md
 msgid "行"
@@ -1097,12 +1224,12 @@ msgstr "`previous: no stop mark (…; last alive …)`"
 
 #: src/run.md
 msgid ""
-"合図も来ず、何も書けずに終わった（SIGKILL・メモリ不足・VM ごと切られた）。"
-"`last alive` は最後に生きていた時刻で、落ちたのはその後の 30 秒の内"
+"合図も来ず、何も書けずに終わった（SIGKILL・メモリ不足・VM か host ごと切られ"
+"た）。`last alive` は最後に生きていた時刻で、落ちたのはその後の 30 秒の内"
 msgstr ""
 "It ended with no signal and no chance to write anything (SIGKILL, out of "
-"memory, the VM was cut off). `last alive` is the last heartbeat; it went "
-"down within 30 seconds after that"
+"memory, the VM or the host was cut off). `last alive` is the last heartbeat; "
+"it went down within 30 seconds after that"
 
 #: src/run.md
 msgid "`server.log` のその時刻の前の行と、host の側の記録"
@@ -1127,8 +1254,8 @@ msgid "「DB のバックアップを取る」のバックアップに、記録�
 msgstr "The backup made by \"Back up the DB\" does not include the logs."
 
 #: src/run.md
-msgid "止める・Mac を起こし直した後"
-msgstr "Stopping, and after restarting the Mac"
+msgid "止める・host を起こし直した後"
+msgstr "Stopping, and after restarting the host"
 
 #: src/run.md
 msgid ""
@@ -1143,11 +1270,13 @@ msgstr ""
 
 #: src/run.md
 msgid ""
-"Mac を起こし直すと止まったままになる。`container system start` の後に "
-"`container start artifact-shelf.box` を打ち、「確かめる」をする。"
+"host を起こし直すと止まったままになる。道具を起こした（Apple Container は "
+"`container system start`）後に `container start artifact-shelf.box` を打ち、"
+"「確かめる」をする。"
 msgstr ""
-"After the Mac is restarted, it stays stopped. Run `container system start`, "
-"then `container start artifact-shelf.box`, and do \"Verify\"."
+"After the host is restarted, it stays stopped. Start the tool (`container "
+"system start` with Apple Container), then run `container start "
+"artifact-shelf.box` and do \"Verify\"."
 
 #: src/run.md
 msgid "volume（`artifact-shelf-data-v1`）は消さない。"
@@ -1187,27 +1316,28 @@ msgstr "Do \"Back up the DB\"."
 
 #: src/run.md
 msgid ""
-"`container stop artifact-shelf.box`・`container delete artifact-shelf.box` の"
-"後、新しい版で「起こす」の `container run` を打ち、「確かめる」をする"
-"（volume はそのまま付く）。"
+"`container stop artifact-shelf.box`・`container rm artifact-shelf.box` の後、"
+"新しい版で「起こす」の `container run` を打ち、「確かめる」をする（volume は"
+"そのまま付く）。"
 msgstr ""
-"After `container stop artifact-shelf.box` and `container delete artifact-"
-"shelf.box`, run the `container run` from \"Start\" with the new version and "
-"do \"Verify\" (the volume attaches as is)."
+"After `container stop artifact-shelf.box` and `container rm "
+"artifact-shelf.box`, run the `container run` from \"Start\" with the new "
+"version and do \"Verify\" (the volume attaches as is)."
 
 #: src/run.md
 msgid ""
-"駄目なら、`container delete artifact-shelf.box` の後、前の版で `container "
-"run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、"
-"3 のバックアップから戻す）。"
+"駄目なら、`container stop artifact-shelf.box`・`container rm "
+"artifact-shelf.box` の後、前の版で `container run` を打つ（移行が足されていな"
+"ければ、同じ volume で起きる。足されていたら、3 のバックアップから戻す）。"
 msgstr ""
-"If it fails, run `container delete artifact-shelf.box` and then `container "
-"run` with the previous version (if no migrations were added, it starts with "
-"the same volume. If they were, restore from the backup taken in step 3)."
+"If it fails, run `container stop artifact-shelf.box` and `container rm "
+"artifact-shelf.box`, and then `container run` with the previous version (if "
+"no migrations were added, it starts with the same volume. If they were, "
+"restore from the backup taken in step 3)."
 
 #: src/run.md
-msgid "古い image は `container image delete` で消す。"
-msgstr "Delete old images with `container image delete`."
+msgid "古い image は `container image rm` で消す。"
+msgstr "Delete old images with `container image rm`."
 
 #: src/run.md
 msgid "pagetray の DB から移る"
@@ -1274,13 +1404,13 @@ msgstr ""
 
 #: src/cli.md
 msgid ""
-"`artifact-shelf` は、置き場を端末から操作する命令。置き場の API（[API の仕様]"
-"(api.md)）を HTTP で呼ぶ。相手は、この Mac の中（`127.0.0.1`）の置き場だけ"
+"`artifact-shelf` は、置き場を端末から操作する命令。置き場の API（[API の仕様"
+"](api.md)）を HTTP で呼ぶ。相手は、同じ host の中（`127.0.0.1`）の置き場だけ"
 "で、認証も設定の file も無い。"
 msgstr ""
 "`artifact-shelf` is a command for operating the store from a terminal. It "
 "calls the store's API ([API specification](api.md)) over HTTP. It only talks "
-"to a store on this Mac (`127.0.0.1`); there is no authentication and no "
+"to a store on the same host (`127.0.0.1`); there is no authentication and no "
 "configuration file."
 
 #: src/cli.md
@@ -5712,11 +5842,11 @@ msgstr "`crates/server/src/lib.rs`, `guard.rs`"
 
 #: src/development.md
 msgid ""
-"道筋（生成した骨と手の道を 1 つの Router に並べる）と、この Mac の中からの要"
+"道筋（生成した骨と手の道を 1 つの Router に並べる）と、同じ host の中からの要"
 "求だけを受ける守りの層"
 msgstr ""
 "Routes (the generated skeleton and the hand-written routes in one Router), "
-"and the guard layer that accepts only requests from within this Mac"
+"and the guard layer that accepts only requests from within the same host"
 
 #: src/development.md
 msgid "`crates/server/src/db.rs`"

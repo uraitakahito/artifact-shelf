@@ -10,7 +10,7 @@ flowchart LR
   roster["roster page・roster file<br>（curl）"] -->|"/api/…（restJson1）"| srv
   callboard["callboard<br>（画面）"] -->|"/api/…"| srv
   browser["browser"] -->|"ページの本文・file の中身"| srv
-  subgraph mac["この Mac（127.0.0.1 だけ）"]
+  subgraph host["host（127.0.0.1 だけ）"]
     srv["artifact-shelf<br>（container）"] --> db[("SQLite<br>volume artifact-shelf-data-v1")]
   end
 ```
@@ -48,7 +48,7 @@ flowchart LR
 | `GET /api/logs` | 残した記録 |
 | `GET /healthz` | 生きているかと、サーバーの版（`{"status":"ok","version":"<version>","legacySenderQueries":<数>}`。数は、送り手の古い名で来た要求の数） |
 
-- **この Mac の中からだけ**: `Host` が `127.0.0.1`・`localhost` でない要求と、`Origin` の付いた書く要求は断る（例外は無い。[API の仕様](api.md) の「守りの層」）。
+- **同じ host の中からだけ**: `Host` が `127.0.0.1`・`localhost` でない要求と、`Origin` の付いた書く要求は断る（例外は無い。[API の仕様](api.md) の「守りの層」）。
 - **誤りの文の言語**: 誤りの `message` は、頼みの `Accept-Language` の言語（`ja` か `en`）で返す（pagetray 2.1.0 から）。言語を付けない頼みには、英語。CLI（`artifact-shelf`）の help と出力は、`--lang` か環境変数 `ARTIFACT_SHELF_LANG` の言語で出て、無ければ環境の言語、それも無ければ英語（[CLI](cli.md) の「言語」）。
 - **種類と役割の名**: 一覧は持たない。字の形（英小文字で始まり、英小文字・数字・`-` で 32 字まで）だけを見る。
 - **画面**: artifact-shelf は画面を持たない（画面は callboard が出す）。ページの一覧は callboard の `http://127.0.0.1:8803/pages/` にあり、前の画面の道（`/`・`/<project>/`・`/<project>/<key>/`・`/messages`）は `404` を返す。
