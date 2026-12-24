@@ -38,9 +38,21 @@
     // roster の guard の当て方（roster の docs-site の設定のページの「環境の手続き」）のうち、要るところだけ:
     // - 項目は命令の語で当て、末尾に * の語は前方一致（artifact-shelf-data* は volume の artifact-shelf-data-v1 と、-v の値 artifact-shelf-data-v1:/data に当たる）。
     //   container の命令の旗はそろえてから当てるので、--name=…・--volume …・--mount …,source=… も、--name …・-v … の項目で当たる。
-    //   語で当たらなくても、命令の字に項目の字（--name=… と --volume … の書き方も）が含まれれば止める。
+    //   当てるのは命令の位置の語だけで、引用した引数・commit の文・here-document の本文に名を書いても止まらない（roster の t-wdgr）。
     // - 名を宣言した container（--name の項目）と volume（-v の項目）を的にする container の命令は、ここに書いていない動詞
     //   （exec・cp・commit・export など）でも止まる。読むだけの logs・inspect・stats・ls（volume は inspect・ls）は通る（roster の t-d37r）。
+    // Docker と Podman の項目（docs/src/run.md は、頭の語を docker・podman に替えて打つ書き方。four-keys の設定と同じ並び）:
+    // - 旗をそろえる読み方と、書いていない動詞も止める当て方は、container の語がある命令（docker container … も）にだけ効く。
+    //   docker stop … のような短い形には効かないので、止める動詞をここに並べる。
+    // - 語は順に在れば当たる（間に何が挟まってもよい）。docker create artifact-shelf-data-* は docker volume create artifact-shelf-data-v1 と、
+    //   docker create -v artifact-shelf-data-v1:/data に、docker run artifact-shelf-data-* は --volume artifact-shelf-data-v1:/data にも当たる。
+    // - 終わりの語が宣言した名（artifact-shelf.box・artifact-shelf-data*）の項目は、名を書かない形（docker stop $(docker ps -q)・podman rm -a）も止める。
+    //   run・create・exec・commit・export は、そうするとほかの container への命令まで止まる（引数の path や image の字を、名を書かない的と読む）
+    //   ので、終わりの語を artifact-shelf.bo*・artifact-shelf-data-* と書いて外す。
+    // - 当てられない形: docker・podman の短い形の --name=artifact-shelf.box・--volume=artifact-shelf-data-v1:/data・-vartifact-shelf-data-v1:/data のように、
+    //   旗と値を 1 語にした物（項目の語は「旗 値」の 2 語にそろえられ、命令の側はそろえられない）と、--mount の値で type=volume と source（src）の間に
+    //   ほかの字を挟んだ物と、名を変数で渡す run・create と、docker compose と、timeout などの後ろに
+    //   path で書いた docker・podman（timeout 60 /usr/local/bin/docker stop …）。
     "artifact-shelf": {
       "guard": "tpm",
       // container の名は artifact-shelf.box（同じ network の container（callboard）が DNS の domain box で名で引く）。
@@ -59,6 +71,59 @@
         // volume の略の v（container v rm …）。語が volume と違うので、略の形も並べる（roster の t-9tac）。
         "container v delete artifact-shelf-data*",
         "container v rm artifact-shelf-data*",
+        "docker --name artifact-shelf.box",
+        "docker start artifact-shelf.box",
+        "docker stop artifact-shelf.box",
+        "docker restart artifact-shelf.box",
+        "docker kill artifact-shelf.box",
+        "docker rm artifact-shelf.box",
+        "docker pause artifact-shelf.box",
+        "docker unpause artifact-shelf.box",
+        "docker rename artifact-shelf.box",
+        "docker update artifact-shelf.box",
+        "docker attach artifact-shelf.box",
+        "docker exec artifact-shelf.bo*",
+        "docker commit artifact-shelf.bo*",
+        "docker export artifact-shelf.bo*",
+        "docker cp artifact-shelf.box:*",
+        "docker run artifact-shelf-data-*",
+        "docker create artifact-shelf-data-*",
+        "docker source=artifact-shelf-data-*",
+        "docker src=artifact-shelf-data-*",
+        "docker type=volume,source=artifact-shelf-data-*",
+        "docker type=volume,src=artifact-shelf-data-*",
+        "docker volume rm artifact-shelf-data*",
+        "docker volume remove artifact-shelf-data*",
+        "docker volume prune",
+        "docker system prune",
+        "podman --name artifact-shelf.box",
+        "podman start artifact-shelf.box",
+        "podman stop artifact-shelf.box",
+        "podman restart artifact-shelf.box",
+        "podman kill artifact-shelf.box",
+        "podman rm artifact-shelf.box",
+        "podman pause artifact-shelf.box",
+        "podman unpause artifact-shelf.box",
+        "podman rename artifact-shelf.box",
+        "podman update artifact-shelf.box",
+        "podman attach artifact-shelf.box",
+        "podman exec artifact-shelf.bo*",
+        "podman commit artifact-shelf.bo*",
+        "podman export artifact-shelf.bo*",
+        "podman cp artifact-shelf.box:*",
+        "podman run artifact-shelf-data-*",
+        "podman create artifact-shelf-data-*",
+        "podman source=artifact-shelf-data-*",
+        "podman src=artifact-shelf-data-*",
+        "podman type=volume,source=artifact-shelf-data-*",
+        "podman type=volume,src=artifact-shelf-data-*",
+        "podman volume rm artifact-shelf-data*",
+        "podman volume remove artifact-shelf-data*",
+        "podman volume import artifact-shelf-data-*",
+        "podman volume export artifact-shelf-data-*",
+        "podman volume prune",
+        "podman system prune",
+        "podman system reset",
       ],
     },
   },
