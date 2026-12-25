@@ -216,7 +216,7 @@ async fn released_migrations_stay_byte_for_byte() {
 }
 
 /// pagetray（2.1.x。移行は 0001 と 0002）が書いた DB は、開く時に次の移行（0003。メッセージの記録の表を外す。続けて 0004）を当て、
-/// ページと送り手の行を保つ（メッセージの記録は pagetray に残す）。
+/// ページと送り手の行を保つ（メッセージの記録は message-records（前の名 pagetray）に残す）。
 #[tokio::test]
 async fn a_database_from_pagetray_drops_the_messages_table_and_keeps_its_pages() {
     // pagetray 2.1.x の DB の形にする: 出した 0001 と 0002 を当て、記録を 1 件置く。

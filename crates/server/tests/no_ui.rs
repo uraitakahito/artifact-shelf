@@ -86,7 +86,7 @@ async fn pages_files_and_the_api_still_answer() {
     }
 }
 
-/// メッセージの記録の API（PutMessage・ListMessages・GetMessageFacets）は、ここに無い（pagetray に残す）。どれも生成した層の 404。
+/// メッセージの記録の API（PutMessage・ListMessages・GetMessageFacets）は、ここに無い（message-records（前の名 pagetray）に残す）。どれも生成した層の 404。
 #[tokio::test]
 async fn the_message_record_api_is_not_here() {
     let app = App::start().await;

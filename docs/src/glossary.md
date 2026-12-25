@@ -59,6 +59,6 @@ artifact-shelf の文書と code で使う語を、1 か所に並べる。語を
 
 ## 画面
 
-artifact-shelf は画面を持たない。ページの一覧は画面のサーバー lightboard（`http://127.0.0.1:8803/pages/`）にあり、画面の語は、lightboard の docs（[画面](https://github.com/uraitakahito/lightboard/blob/main/docs/screens.md)）にある。artifact-shelf の文書は、API が画面に渡す物を言う時だけ、その語を使う。
+artifact-shelf は画面を持たない。ページの一覧は画面のサーバー lightboard（`http://127.0.0.1:8803/pages/`）にあり、画面の語は、lightboard の docs（[画面](https://uraitakahito.github.io/lightboard/screens.html)）にある。artifact-shelf の文書は、API が画面に渡す物を言う時だけ、その語を使う。
 
 前に使っていた画面の言い方（右の枠・サイドメニュー）は、artifact-shelf の文書にも書かない（`crates/server/tests/terms.rs` が見る）。
