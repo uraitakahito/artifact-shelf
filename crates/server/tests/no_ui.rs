@@ -1,4 +1,4 @@
-//! 画面は artifact-shelf に無い（2.0.0 で外した。画面は callboard が持つ）。前の画面の道は、どれも 404。
+//! 画面は artifact-shelf に無い（2.0.0 で外した。画面は lightboard が持つ）。前の画面の道は、どれも 404。
 //! 置いたページの本文・file の中身・API（`/api/` の下と `/healthz`）・新着の知らせ・手の道（backup・logs）は、今までどおり。
 //! 画面の form からの file の上げ（`Origin` の付いた POST を通す、ただ 1 つの例外）も、画面と一緒に無くした。
 mod common;
@@ -86,7 +86,7 @@ async fn pages_files_and_the_api_still_answer() {
     }
 }
 
-/// メッセージの記録の API（PutMessage・ListMessages・GetMessageFacets）は、ここに無い（pagetray に残す）。どれも生成した層の 404。
+/// メッセージの記録の API（PutMessage・ListMessages・GetMessageFacets）は、ここに無い（message-records（前の名 pagetray）に残す）。どれも生成した層の 404。
 #[tokio::test]
 async fn the_message_record_api_is_not_here() {
     let app = App::start().await;

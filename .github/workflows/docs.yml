@@ -74,7 +74,7 @@ jobs:
       - name: 本を作る（日本語・英語・検索の索引）
         run: ci/docs-build.sh
       - name: 英語の訳（docs/po/en.po）が原文と合っているか
-        # gettext は runner の image に無いので apt で入れる。pagetray の同じ段で、update が W: も出さず 0 で終わったのに、
+        # gettext は runner の image に無いので apt で入れる。message-records（前の名 pagetray）の同じ段で、update が W: も出さず 0 で終わったのに、
         # install が「Package 'gettext' has no installation candidate」で落ち、流し直すと通ったことがある（台帳 #1282・#1306）。
         # 元は分からない（名は知っていて入れられる版が無い索引。選ばれた mirror の索引が揃っていなかった、などが考えられる）。
         # だから install の成否で、索引の取り直しから 3 度まで打ち直す。update に --error-on=any は付けない

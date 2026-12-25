@@ -2,7 +2,7 @@
 //!
 //! 定義（model/）から作った骨（crates/artifact-shelf-sdk/）に処理（handler）を入れ、守りの層（[`guard`]）を前に掛ける。
 //! 手の道（Smithy の定義の外）のページの本文（[`pages::show`]）と file の中身（[`files::show`]）と新着の知らせ
-//! （[`events::stream`]）と backup・logs（[`hand`]）は、同じ Router に並べる。画面は無い（2.0.0 で外した。画面は callboard が持つ）。
+//! （[`events::stream`]）と backup・logs（[`hand`]）は、同じ Router に並べる。画面は無い（2.0.0 で外した。画面は lightboard が持つ）。
 //! 起こす binary（src/main.rs）は、記録の file（[`runlog`]）を DB の隣の `logs/` に残す。
 //! 操作: 置く（[`pages`]）・探す（[`list`]。SQL は [`search`]）・返事とレビューの印（[`marks`]）・消す（[`remove`]）・
 //! file を置く・探す・消す（[`files`]）。

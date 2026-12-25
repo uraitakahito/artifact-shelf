@@ -20,7 +20,7 @@ artifact-shelf の文書と code で使う語を、1 か所に並べる。語を
 | ページの記録（page record） | `ai.artifactshelf#Page` | ページ 1 枚の、本文を除いた欄（project・Key・種類・番号・題・役割・workspace・時刻・大きさ・path。返事の状態を書いたページには、その時刻も。送り手を記録したページには、送り手も） | メタデータ |
 | 返事の状態（reply state） | `asked_at`・`answered_at` | 返事が要るページに、呼ぶ側が書く状態。返事待ち（`waiting`。求めて、まだ答えていない）か、答えた（`answered`）。書いていないページは、返事を求めていない | — |
 | 待ちの相手（waiting party） | `waits_on`・`on` | 返事の状態が、誰の返事を待つか。Product Manager（`pm`。DB では空）・レビューの担当（`review`）・TPM 担当（`tpm`）。「返事待ち」「答えた」と言う時は、Product Manager の物 | — |
-| レビューの判定（verdict） | `verdict` | レビューのページに、呼ぶ側が書く判定。よい（`approve`）・気になる所あり（`concerns`）・直すべき（`reject`）・見られなかった（`not-assessed`） | — |
+| レビューの判定（verdict） | `verdict` | レビューのページに、呼ぶ側が書く判定。Approved（`approve`。問題なし）・Concerns（`concerns`。気になる所あり）・Needs changes（`reject`。直しが要る）・Not assessed（`not-assessed`。判じられない）。字は日本語の文の中でも英語のまま書く（2026-12-25 まで「よい」「気になる所あり」「直すべき」「見られなかった」） | — |
 | 見た物（target） | `page_targets`・`targets` | レビューのページが見た物・レビューの依頼書が見てほしい物。置き場のページの path か、`https://` の URL（PR など）。1 枚にいくつでも | — |
 | レビュー待ち（awaiting review） | `on=review` | レビューの担当の判定を待っている状態。レビューの依頼書に付き、判定が返ると「レビュー済み」になる | — |
 | 上げた（escalated） | `on=tpm` | レビューの判定を受けずに、課題の担当が TPM 担当へ上げ、まだ決まっていない状態。レビューのページに付き、決まると「決まった」になる | — |
@@ -45,7 +45,7 @@ artifact-shelf の文書と code で使う語を、1 か所に並べる。語を
 | 語 | code の名 | 意味 | 使わない言い方 |
 |---|---|---|---|
 | 外に出す文（user-facing text） | `crates/server/locales/`・`crates/cli/locales/` | 呼ぶ側と人に向けて出す文: API の誤りの `message`・サーバーの使い方の行・CLI の help と出力。日本語と英語を、言語ごとの file に持つ。記録（log）の行は入らない | — |
-| 文の鍵（message key） | `text("…")` | 外に出す文の file の中で、文 1 つを指す名（`page-not-found`・`out-more` など）。コードは、この名で文を引く。課題の名の Key（上の「置き場の物」）とは別の物で、秘密の鍵（token など）とも別の物。文書では、いつも「文の鍵」と書く | 鍵（頭に何も付けない形。Key と紛れる）・メッセージの鍵（pagetray のメッセージの記録と紛れる） |
+| 文の鍵（message key） | `text("…")` | 外に出す文の file の中で、文 1 つを指す名（`page-not-found`・`out-more` など）。コードは、この名で文を引く。課題の名の Key（上の「置き場の物」）とは別の物で、秘密の鍵（token など）とも別の物。文書では、いつも「文の鍵」と書く | 鍵（頭に何も付けない形。Key と紛れる）・メッセージの鍵（message-records のメッセージの記録と紛れる） |
 
 ## API
 
@@ -59,6 +59,6 @@ artifact-shelf の文書と code で使う語を、1 か所に並べる。語を
 
 ## 画面
 
-artifact-shelf は画面を持たない。ページの一覧は callboard（`http://127.0.0.1:8803/pages/`）にあり、画面の語（操作の帯・絞り込みの列・一覧の列・本文の枠・Key の画面・file の枠・上げる枠・候補・新着の印など）は、callboard の docs にある。artifact-shelf の文書は、API が画面に渡す物を言う時だけ、その語を使う。
+artifact-shelf は画面を持たない。ページの一覧は画面のサーバー lightboard（`http://127.0.0.1:8803/pages/`）にあり、画面の語は、lightboard の docs（[画面](https://uraitakahito.github.io/lightboard/screens.html)）にある。artifact-shelf の文書は、API が画面に渡す物を言う時だけ、その語を使う。
 
 前に使っていた画面の言い方（右の枠・サイドメニュー）は、artifact-shelf の文書にも書かない（`crates/server/tests/terms.rs` が見る）。

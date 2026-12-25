@@ -1132,7 +1132,7 @@ async fn no_page_in_a_browser_may_write() {
     assert_eq!(app.file_paths("").await, ["/p/SKILLS-14/files/old-1.png"]);
 }
 
-/// `Origin` の無い要求（CLI・roster・callboard）は、引数の役割・workspace・番号・時刻のまま記録する。役割は、いつも要る。
+/// `Origin` の無い要求（CLI・roster・lightboard）は、引数の役割・workspace・番号・時刻のまま記録する。役割は、いつも要る。
 #[tokio::test]
 async fn files_are_recorded_with_the_role_that_was_given() {
     let app = App::start().await;
@@ -1150,7 +1150,7 @@ async fn files_are_recorded_with_the_role_that_was_given() {
     assert_eq!(json["workspace"], "workspace:1");
     assert_eq!(json["n"], "7");
     assert_eq!(json["createdAt"], "2026-11-01T00:00:00Z");
-    // 画面（callboard）からの上げは、役割 product-manager を書いて置く。
+    // 画面（lightboard）からの上げは、役割 product-manager を書いて置く。
     let (status, _, json) = app
         .put_file(
             "p",

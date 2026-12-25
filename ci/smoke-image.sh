@@ -76,7 +76,7 @@ test "$(code -X DELETE -H "Origin: $url" "$url/api/files?project=ci")" = 403
 test "$(code -X DELETE -H "Origin: $url" "$url/api/pages?project=ci")" = 403
 # 前の一覧の UI の form の形（自分の Origin・same-origin）も、断る。
 test "$(code -X POST -H "Origin: $url" -H 'Sec-Fetch-Site: same-origin' "${png[@]}" "$put")" = 403
-# 画面は無い（2.0.0 で外した。画面は callboard が持つ）。前の画面の道は 404 で、画面（HTML）を返さない。
+# 画面は無い（2.0.0 で外した。画面は lightboard が持つ）。前の画面の道は 404 で、画面（HTML）を返さない。
 for path in / '/?project=ci' /ci/ /ci/K-1/ /messages; do
   test "$(curl -s -D "$tmp/answer-head.txt" -o "$tmp/answer.json" -w '%{http_code}' "$url$path")" = 404
   if tr -d '\r' <"$tmp/answer-head.txt" | grep -qi '^content-type: text/html'; then
@@ -84,7 +84,7 @@ for path in / '/?project=ci' /ci/ /ci/K-1/ /messages; do
     exit 1
   fi
 done
-# Origin の無い要求（CLI・roster・callboard）は、引数の役割で記録される。
+# Origin の無い要求（CLI・roster・lightboard）は、引数の役割で記録される。
 test "$(code -X POST "${png[@]}" "$put")" = 201
 jq -e '.role == "tpm" and .workspace == "w:1"' "$tmp/answer.json" >/dev/null
 # 断った物は、何も置かず、何も消していない。

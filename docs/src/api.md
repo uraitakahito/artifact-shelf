@@ -15,7 +15,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | 欄と引数の名 | camelCase（`createdAt`・`askedAt`・`answeredAt`・`waitsOn`・`sessionIssuer`・`sessionRef`・`maxResults`・`nextToken`） |
 | 時刻 | RFC 3339 の UTC（末尾 `Z`。`ai.common#DateTime`）。時差の付いた時刻（`+09:00`）は生成した層が 400 で断る。残す字は UTC・ミリ秒まで・24 字（`2026-11-24T00:00:00.000Z`）にそろえ、字の順が時刻の順になる |
 | 誤り | 定義に書いた型だけ: 400 `ValidationException`・404 `NotFound`・409 `Conflict`・410 `Gone`・415 `UnsupportedMediaType`（`ai.artifactshelf` の型。file の種類を受けない。下の「file を置く」）・500 `InternalError`（server の中の失敗。訳は記録に書き、答えは決まった字。`@retryable` は付けない）・503 `Unavailable`（混んでいる・時間切れ・呼ぶ先の castlist が答えない。`@retryable`）。守りの層が断る 403 `Forbidden`・413 `PayloadTooLarge`・503 `Unavailable` は、service の `errors` に置き、どの操作の誤りにも入る。生成した層の外の道（本文・SSE・backup・logs）の誤りも、同じ形で返す。生成した層が自分で返す物は、知らない道の 404 `UnknownOperationException`（本文は `{}`）・読めない引数の 400 `SerializationException`・違う `Content-Type` の 415 `UnsupportedMediaTypeException` |
-| 誤りの文の言語 | 誤りの `message` は、頼みの `Accept-Language` の言語で返す（pagetray 2.1.0 から）。言語は日本語（`ja`）と英語（`en`）。並びを前から見て、初めに当たった物を選ぶ（`ja-JP` は `ja`。重み `;q=` と `q=0` は見ない。header の行が 2 つあれば、初めの行だけを見る）。**header が無い・`*`・どちらでもない言語（`fr` など）は、英語**。日本語で受けるには `Accept-Language: ja` を付ける（[CLI](cli.md) と roster と callboard は、いつも言語を付ける）。誤りの種類（`X-Amzn-Errortype`）と状態の数は、言語で変わらない。守りの層と手の道（ページの本文・file の中身・backup・logs）が断る文も、同じ決まりで返す。生成した層が自分で返す文（定義の形の検査の 400・生成した層が読めない本文・知らない道）は、いつも英語（同じ 400 `SerializationException` でも、守りの層が本文を読み切れない時の文は、頼みの言語）。文は `crates/server/locales/{en,ja}/main.ftl` に在る（足し方は [開発](development.md) の「外に出す文」） |
+| 誤りの文の言語 | 誤りの `message` は、頼みの `Accept-Language` の言語で返す（pagetray 2.1.0 から）。言語は日本語（`ja`）と英語（`en`）。並びを前から見て、初めに当たった物を選ぶ（`ja-JP` は `ja`。重み `;q=` と `q=0` は見ない。header の行が 2 つあれば、初めの行だけを見る）。**header が無い・`*`・どちらでもない言語（`fr` など）は、英語**。日本語で受けるには `Accept-Language: ja` を付ける（[CLI](cli.md) と roster と lightboard は、いつも言語を付ける）。誤りの種類（`X-Amzn-Errortype`）と状態の数は、言語で変わらない。守りの層と手の道（ページの本文・file の中身・backup・logs）が断る文も、同じ決まりで返す。生成した層が自分で返す文（定義の形の検査の 400・生成した層が読めない本文・知らない道）は、いつも英語（同じ 400 `SerializationException` でも、守りの層が本文を読み切れない時の文は、頼みの言語）。文は `crates/server/locales/{en,ja}/main.ftl` に在る（足し方は [開発](development.md) の「外に出す文」） |
 | id | 道に入る id は字にする。ページの番号 `n` も、頭に 0 の無い数の字（`"7"`。`^[1-9][0-9]{0,17}$`）で、答えの `n` も字 |
 | ページ送り | `@paginated`。`maxResults`（1〜1000。既定 100）と、前の答えの `nextToken` をそのまま渡す |
 | 状態の数 | `@http` の `code`（置けば 201） |
@@ -135,7 +135,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 
 ## 絞り込みの候補と待ちの数（GetPageFacets）
 
-callboard のページの一覧の画面が、絞り込みの列と操作の帯の待ちの数に使う数（pagetray 1.3.0 から）。`GET /api/pages/facets` に引数は無く、どの数も**置き場の全部を数える**（絞らない）。件数が 0 の値は出さない。
+lightboard のページの一覧の画面が、絞り込みと待ちの数に使う数（pagetray 1.3.0 から）。`GET /api/pages/facets` に引数は無く、どの数も**置き場の全部を数える**（絞らない）。件数が 0 の値は出さない。
 
 | 欄 | 中身 |
 |---|---|
@@ -153,7 +153,7 @@ callboard のページの一覧の画面が、絞り込みの列と操作の帯�
 
 ## ページを見たレビュー（ListReviews）
 
-名指したページを見たレビューのページ（種類が `review` で、見た物にその path を書いた物）を返す（pagetray 1.3.0 から）。callboard のページの一覧の画面が、行の下に「レビュー」の link と判定を出すのに使う。
+名指したページを見たレビューのページ（種類が `review` で、見た物にその path を書いた物）を返す（pagetray 1.3.0 から）。lightboard のページの一覧の画面が、行の下に「レビュー」の link と判定を出すのに使う。
 
 - 引数 `target` に、見られたページの path（`/<project>/<key>/<kind>-<n>.html`）を並べる（`?target=…&target=…`）。1 つから 200 まで。無い・超える物は 400 `ValidationException`。path の形は見ない（置き場に無い path には、何も返さない）。
 - 答えの `reviews` の 1 つは `{"target":…,"path":…,"verdict":…}`: 見られたページの path・レビューのページの path・判定（書いていなければ欄ごと無い）。レビューのページの古い順。1 つのレビューが見た物どうしの順は決めない。
@@ -161,7 +161,7 @@ callboard のページの一覧の画面が、絞り込みの列と操作の帯�
 
 ## 返事（SetReplyState）
 
-ページ 1 枚の返事の状態を書く。`roster ask pm` が返事待ちにし、`roster answer` が答えたにする。callboard のページの一覧の画面は、この状態で印と件数を出す。本文は JSON の `{"state":"waiting"|"answered","on":"pm"|"review"|"tpm"}`（`on` は無ければ `pm`）。答えは 200 で、書いた後のページの記録。
+ページ 1 枚の返事の状態を書く。`roster ask pm` が返事待ちにし、`roster answer` が答えたにする。lightboard のページの一覧の画面は、この状態で印と件数を出す。本文は JSON の `{"state":"waiting"|"answered","on":"pm"|"review"|"tpm"}`（`on` は無ければ `pm`）。答えは 200 で、書いた後のページの記録。
 
 | 今のページ | `waiting`（`on` の相手） | `answered`（`on` の相手） |
 |---|---|---|
@@ -228,7 +228,7 @@ callboard のページの一覧の画面が、絞り込みの列と操作の帯�
 - 番号: 書かなければ、同じ `project`・`key`・語・拡張子の置いた番号と消した番号の最大 + 1（初めは 1。`screen.png` を置くと `screen-1.png`、もう 1 度置くと `screen-2.png`。前の物は残る）。書けばその番号で置き、置いた番号・消した番号なら 409 `Conflict`（何も替えない）。ページの番号とは別に数える。
 - `sha256` は中身の SHA-256（16 進の小文字）、`size` は byte の数、`type` は表の `Content-Type`。
 - 検査の順: 引数の形（400）→ 引数の決まりと付随する id の組（400）→ 種類・`Content-Type`・中身（415）→ castlist（400・503）→ DB（409・503）。castlist には、ほかの検査を見終えてから聞く。送り手の残し方は、ページと同じ（上の「送り手」）。
-- browser の中のページからは置けない（守りの層が `Origin` の付いた要求を 403。pagetray 2.0.0 で、画面の form から上げる例外を無くした）。画面（callboard）は、Product Manager から受けた file を、`Origin` を付けずに `role=product-manager` で置く。
+- browser の中のページからは置けない（守りの層が `Origin` の付いた要求を 403。pagetray 2.0.0 で、画面の form から上げる例外を無くした）。画面（lightboard）は、Product Manager から受けた file を、`Origin` を付けずに `role=product-manager` で置く。
 - 置いた後に、新着の知らせを送る（下の「新着の知らせ」）。
 
 決め:
@@ -251,7 +251,7 @@ callboard のページの一覧の画面が、絞り込みの列と操作の帯�
 
 ## 受ける file の種類（GetFileRules）
 
-`GET /api/files/rules` は、受ける file の種類と、1 つの大きさの上限を返す（pagetray 1.3.0 から）。callboard のページの一覧の画面の、file を上げる枠が、送る前に見る。
+`GET /api/files/rules` は、受ける file の種類と、1 つの大きさの上限を返す（pagetray 1.3.0 から）。lightboard のページの一覧の画面が、file を受ける前に見る。
 
 - `types`: `{"ext":…,"type":…}` の並び。拡張子（`.` は付けない）と、その file を返す時の `Content-Type`。上の「受ける file の種類」の表と同じ物で、並びは、置き場が種類を断る時の文と同じ。
 - `maxBytes`: file 1 つの大きさの上限（byte。16 MiB）。
@@ -267,7 +267,7 @@ callboard のページの一覧の画面が、絞り込みの列と操作の帯�
 
 ## メッセージの記録
 
-メッセージの記録の操作（`PutMessage`・`ListMessages`・`GetMessageFacets`）と、新着の知らせの `message-record` は無い（pagetray の 1.1.0〜2.1.1 が持った物。メッセージの記録は pagetray に残す）。その道（`/api/messages`・`/api/messages/facets`・`/api/projects/{project}/messages/{id}`）は、知らない道の 404 `UnknownOperationException`。
+メッセージの記録の操作（`PutMessage`・`ListMessages`・`GetMessageFacets`）と、新着の知らせの `message-record` は無い（pagetray の 1.1.0〜2.1.1 が持った物。メッセージの記録は message-records（前の名 pagetray）に残す）。その道（`/api/messages`・`/api/messages/facets`・`/api/projects/{project}/messages/{id}`）は、知らない道の 404 `UnknownOperationException`。
 
 ## 新着の知らせ（SSE）
 
@@ -287,9 +287,9 @@ callboard のページの一覧の画面が、絞り込みの列と操作の帯�
 
 ## 画面
 
-artifact-shelf は画面を持たない（pagetray が 2.0.0 で外し、callboard に移した）。ページの一覧は、callboard（castlist と artifact-shelf の画面を出すサーバー。callboard 0.4.0 から）が、この API を通して出す（`http://127.0.0.1:8803/pages/`）。
+artifact-shelf は画面を持たない（pagetray が 2.0.0 で外し、callboard に移した）。ページの一覧は、画面のサーバー [lightboard](https://github.com/uraitakahito/lightboard)（castlist・artifact-shelf・message-records・four-keys などの画面をまとめて出す。前の callboard の作り直しで、0.4.0 から出していた物を引き継いだ）が、この API を通して出す（`http://127.0.0.1:8803/pages/`）。
 
-- 前の画面の道（`/`・`/{project}/`・`/{project}/{key}/`・`/messages`。引数が付いていても）は 404 で、画面（HTML）を返さない。callboard へ送る redirect も無い（古い URL は閉じる）。
+- 前の画面の道（`/`・`/{project}/`・`/{project}/{key}/`・`/messages`。引数が付いていても）は 404 で、画面（HTML）を返さない。lightboard へ送る redirect も無い（古い URL は閉じる）。
 - 置いたページの本文と file の中身の URL は、前のまま開く（下の「ページの本文」「file の中身」）。
 
 ## 起こし方
@@ -333,7 +333,7 @@ artifact-shelf は画面を持たない（pagetray が 2.0.0 で外し、callboa
 | 3 | Host と Origin | `Host`（port を外して）が 127.0.0.1・localhost でない要求と、`GET`・`HEAD` のほかで `Origin` の付いた要求は、403 `Forbidden`。例外は無い（`Origin` が置き場自身の `http://<Host>` でも、`Origin: null` でも 403。画面の form が file を上げる要求だけを通す例外は、pagetray 2.0.0 で画面と一緒に無くした） |
 | 3 | HEAD | `GET` にして通し、本文を捨てる（生成した骨の道は GET だけなので、ここで揃える） |
 | 4 | 時間切れ | 答えの頭まで 5 秒（`REQUEST_TIMEOUT`）を過ぎれば 503 `Unavailable`（待っている物は捨てる）。本文を送る間は数えないので、大きな backup の file や新着の知らせの流れを途中で切らない。試験は `Config` で短くする。接続を待つ長さ（書く `WRITE_WAIT` 2 秒・読む `READ_WAIT` 3 秒）は、これより短くする（混んでいる時に「混んでいる」の 503 が先に答える。`crates/server/tests/guard.rs` で止めている） |
-| 5 | 本文の上限 | 16 MiB（`MAX_BODY`。ページも file も）。`Content-Length` で超えると言う要求は読まずに、大きさを言わずに流す要求は 16 MiB まで読んで、413 `PayloadTooLarge`（何も置かない）。ちょうど 16 MiB は通る。生成した層は本文をみな読んでから引数にするので、ここで読んでおく（smithy-rs の生成した層にも本文の上限の設定があるが、既定は上限無しで、超えた時の答えが 413 にならない）。本文を読む間も、外の層の 5 秒の時間切れに数える（送り手は同じ host の中の roster・CLI・callboard なので、16 MiB でも 5 秒よりずっと短く届く。遅い送り手に書く接続を握らせない利点もある） |
+| 5 | 本文の上限 | 16 MiB（`MAX_BODY`。ページも file も）。`Content-Length` で超えると言う要求は読まずに、大きさを言わずに流す要求は 16 MiB まで読んで、413 `PayloadTooLarge`（何も置かない）。ちょうど 16 MiB は通る。生成した層は本文をみな読んでから引数にするので、ここで読んでおく（smithy-rs の生成した層にも本文の上限の設定があるが、既定は上限無しで、超えた時の答えが 413 にならない）。本文を読む間も、外の層の 5 秒の時間切れに数える（送り手は同じ host の中の roster・CLI・lightboard なので、16 MiB でも 5 秒よりずっと短く届く。遅い送り手に書く接続を握らせない利点もある） |
 
 ## データ
 

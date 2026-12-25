@@ -342,7 +342,7 @@ fn missing_and_removed_pages_exit_1_with_the_stores_reason() {
 }
 
 /// `page view --web` は、ページの本文の URL を browser の命令に渡す（`$BROWSER` の echo が、渡された URL を出す）。
-/// 一覧の UI を開く `browse` は、2.0.0 で画面と一緒に無くした（画面は callboard が持つ）。
+/// 一覧の UI を開く `browse` は、2.0.0 で画面と一緒に無くした（画面は lightboard が持つ）。
 #[test]
 fn web_hands_the_page_url_to_the_browser_command() {
     let s = Server::start();

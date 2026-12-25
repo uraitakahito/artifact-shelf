@@ -13,7 +13,7 @@ release の image を、host（artifact-shelf を動かす環境）の container
 
 誤りの文（`message`）は、頼みの `Accept-Language` の言語（日本語か英語）で返る（pagetray 2.1.0 から）。言語を付けない頼み（素の `curl` など）には英語で返るので、日本語で読むには `-H 'Accept-Language: ja'` を付ける。CLI（`artifact-shelf`）の字は、`ARTIFACT_SHELF_LANG=ja` か `--lang ja` で日本語になる（[CLI](cli.md) の「言語」）。記録（log）の行は英語（起こす時の誤りの字は、日本語のまま）。
 
-画面（ページの一覧）は、pagetray 2.0.0 から callboard の `http://127.0.0.1:8803/pages/` にある（前の画面の道 `http://127.0.0.1:8801/` などは `404`）。Product Manager が file を上げるのも、callboard のページの一覧の Key の画面から。
+画面（ページの一覧）は、pagetray 2.0.0 から画面のサーバー（今は lightboard）の `http://127.0.0.1:8803/pages/` にある（前の画面の道 `http://127.0.0.1:8801/` などは `404`）。Product Manager が file を上げるのも、lightboard のページの一覧の Key の画面から。
 
 `roster` を使う host では、container と volume に触る命令を `roster infra run artifact-shelf -- <命令>` で打つ（この repo の `.claude/roles/config.jsonc` と、roster の設定が、環境 `artifact-shelf` を「TPM に相談」の手続きで宣言している）。下の命令は、その頭を省いて書いてある。使う版は、roster の `.artifact-shelf-version`（roster の cli と合わせてある版）。
 
@@ -59,7 +59,7 @@ container run -d --name artifact-shelf.box \
   ghcr.io/uraitakahito/artifact-shelf:v<version>
 ```
 
-- container の名は `artifact-shelf.box`。同じ network の container（画面を出す callboard）が、名 `artifact-shelf.box` で artifact-shelf に届く（要る物は、上の「container の道具」）。どの道具でも、この名にする。Docker と Podman で名で届かせるなら、上の `run` に `--network <network>` を足す（版を上げる時の `run` にも）。host からの URL（`http://127.0.0.1:8801`）は、pagetray の時と変わらない。
+- container の名は `artifact-shelf.box`。同じ network の container（画面を出す lightboard）が、名 `artifact-shelf.box` で artifact-shelf に届く（要る物は、上の「container の道具」）。どの道具でも、この名にする。Docker と Podman で名で届かせるなら、上の `run` に `--network <network>` を足す（版を上げる時の `run` にも）。host からの URL（`http://127.0.0.1:8801`）は、pagetray の時と変わらない。
 - digest の見方: `container image inspect` の行が出す値のどれかが、release の digest と同じならよい（ほかは、image の層などの digest）。Apple Container の `container image list` に出る digest は、Apple Container が付ける別の値なので、比べるのに使わない。
 
 > [!WARNING]
@@ -167,7 +167,7 @@ container run --rm -v artifact-shelf-data-v1:/data docker.io/library/rust:1.100.
 pagetray（2.1.1 まで）が置いたページと file を、artifact-shelf に移す時（1 度だけ）。メッセージの記録は移さない（pagetray に残す）。
 
 1. 戻すための控えに、pagetray で「DB のバックアップを取る」をする（同じ `GET /api/backup`）。動いている間のバックアップなので、移すのには使わない（止めるまでに置かれた物が入らない）。
-2. pagetray の container を止めて消す（volume は残す。pagetray の動かし方は、pagetray の docs）。ここから、ページも file も置けない。
+2. pagetray の container を止めて消す（volume は残す。pagetray の動かし方は、[message-records の docs](https://uraitakahito.github.io/message-records/run.html)。pagetray は 5.0.0 で名を message-records に替えた）。ここから、ページも file も置けない。
 3. `container volume create artifact-shelf-data-v1` の後、shell のある image を借りて、pagetray の volume を読むだけ（`:ro`）で付け、`pages.db`（と `-wal`・`-shm` があれば一緒に）を写す:
 
    ```sh
@@ -176,4 +176,4 @@ pagetray（2.1.1 まで）が置いたページと file を、artifact-shelf に
    ```
 
 4. 「起こす」の `container run` で起こし、「確かめる」をする。起きる時に、移行 0003 が表 `messages` を外す（ページ・file・送り手の行は残る。[DB の作り](db.md)）。
-5. pagetray は、新しい口（`127.0.0.1:8806`）で、自分の volume のバックアップから起こし直す（pagetray の docs）。
+5. pagetray は、新しい口（`127.0.0.1:8806`）で、自分の volume のバックアップから起こし直す（同じ docs）。

@@ -1,14 +1,14 @@
 # artifact-shelf
 
-ページ（HTML）と file（画像・PDF・字の file）の置き場のサーバー。置かれたページと file を DB（SQLite）に持ち、番号を付け、API で絞って探せるようにする。artifact-shelf は画面を持たず、一覧の画面は callboard（castlist と artifact-shelf の画面を出すサーバー）が出す。
+ページ（HTML）と file（画像・PDF・字の file）の置き場のサーバー。置かれたページと file を DB（SQLite）に持ち、番号を付け、API で絞って探せるようにする。artifact-shelf は画面を持たず、一覧の画面は lightboard（castlist・artifact-shelf・message-records・four-keys などの画面をまとめて出すサーバー）が出す。
 `roster page`・`roster file` の命令（[roster](https://github.com/uraitakahito/roster)）が、ここの API を呼ぶ。
-AI の担当どうしのメッセージの記録は、ここには無く、[pagetray](https://github.com/uraitakahito/pagetray) が持つ。画面は callboard が出す。
+AI の担当どうしのメッセージの記録は、ここには無く、[message-records](https://github.com/uraitakahito/message-records)（前の名 pagetray）が持つ。画面は lightboard が出す。
 artifact-shelf は、2026-12 に pagetray 2.1.1 から分けた（AI-59）。この本の「（pagetray 2.1.0 から）」のような版の注は、分ける前の pagetray の版（[CHANGELOG.md](https://github.com/uraitakahito/artifact-shelf/blob/main/CHANGELOG.md) の「pagetray の版」）。artifact-shelf の版は、「（artifact-shelf 1.1.0 から）」のように名を付けて書く。
 
 ```mermaid
 flowchart LR
   roster["roster page・roster file<br>（curl）"] -->|"/api/…（restJson1）"| srv
-  callboard["callboard<br>（画面）"] -->|"/api/…"| srv
+  lightboard["lightboard<br>（画面）"] -->|"/api/…"| srv
   browser["browser"] -->|"ページの本文・file の中身"| srv
   subgraph host["host（127.0.0.1 だけ）"]
     srv["artifact-shelf<br>（container）"] --> db[("SQLite<br>volume artifact-shelf-data-v1")]
@@ -51,6 +51,6 @@ flowchart LR
 - **同じ host の中からだけ**: `Host` が `127.0.0.1`・`localhost` でない要求と、`Origin` の付いた書く要求は断る（例外は無い。[API の仕様](api.md) の「守りの層」）。
 - **誤りの文の言語**: 誤りの `message` は、頼みの `Accept-Language` の言語（`ja` か `en`）で返す（pagetray 2.1.0 から）。言語を付けない頼みには、英語。CLI（`artifact-shelf`）の help と出力は、`--lang` か環境変数 `ARTIFACT_SHELF_LANG` の言語で出て、無ければ環境の言語、それも無ければ英語（[CLI](cli.md) の「言語」）。
 - **種類と役割の名**: 一覧は持たない。字の形（英小文字で始まり、英小文字・数字・`-` で 32 字まで）だけを見る。
-- **画面**: artifact-shelf は画面を持たない（画面は callboard が出す）。ページの一覧は callboard の `http://127.0.0.1:8803/pages/` にあり、前の画面の道（`/`・`/<project>/`・`/<project>/<key>/`・`/messages`）は `404` を返す。
+- **画面**: artifact-shelf は画面を持たない（画面は lightboard が出す）。ページの一覧は lightboard の `http://127.0.0.1:8803/pages/` にあり、前の画面の道（`/`・`/<project>/`・`/<project>/<key>/`・`/messages`）は `404` を返す。
 - **番号**: 書く接続は 1 本で、1 つの SQL が「今の最大 ＋ 1」を取って足す。最大は、置いてあるページ（`pages`）と消したページ（`removed`）の両方から取るので、消した番号は 2 度使わない（古い URL が別のページを指さない）。取り込みで消した番号を名指すと `409`。置いたページを書き換えるエンドポイントは無い。file も同じ（表は `files` と `files_removed`）。
 - **消す**: 1 つの取引で、`removed` に番号を写し、`pages_fts` と `pages` の行を消す。file は、`files_removed` に番号を写し、`files` の行を消す。本文も file の中身も残さない（戻せない）。
