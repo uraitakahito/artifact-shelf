@@ -75,6 +75,12 @@ container run -d --name artifact-shelf.box \
 3. `curl -s http://127.0.0.1:8801/healthz` と `curl -s http://127.0.0.1:8800/healthz` が `{"status":"ok","version":"<version>",…}` を返す（`version` が起こした版。1.1.0 からは `legacySenderQueries` も付く）。
 4. `container logs artifact-shelf.box` の、起こした時の 2 行（Apple Container では頭の 2 行。Docker・Podman で起こし直した後は、前の行の後ろに出る）が、前回の終わり方（`previous: …`。下の「落ちた後に調べる」）と、`artifact-shelf <version> listen=0.0.0.0:8080 db=/data/pages.db` で終わる行（pagetray 0.7.0 から、どの行も頭に時刻と `INFO` などの重さが付く。castlist に聞く時は、後ろに ` castlist=http://castlist.box:8080`）。
 5. `container stats --no-stream artifact-shelf.box` のメモリが、Apple Container では数 MiB〜20 MiB ほど（初めて起こした直後と、たくさん置いた直後は、OS が file を覚えている分で 50 MiB を超えることがある。起こし直すと戻る）。
+6. ほかの container から名 `artifact-shelf.box` が引ける（Apple Container の時。名で呼ぶ lightboard などのため）。起こし直した後は、host の port が戻っても、DNS が新しい IP を答えるまで 1 分を超えることがある（2026-12-25 に artifact-shelf を 2.2.0 に上げた時は約 76 秒。その間、lightboard から artifact-shelf の名が引けず、lightboard の `/api/pages` が 503 だった）。下の 2 行目が、`container list` に出る `artifact-shelf.box` の IP を返せば引けた。何も返らない・前の IP が返る間は、10 秒ほど置いて打ち直す。3 分を過ぎても返らなければ、`container system dns list` に `box` が在るかを見る。在るのに返らなければ、名で呼ぶ側がつながるかを見て、つながらなければ落ちとして扱う（roster を使う host では `roster ask tpm` で知らせる）。
+
+   ```sh
+   container network inspect default | grep ipv4Gateway   # DNS の番地（status.ipv4Gateway）
+   dig +short @<dns-address> artifact-shelf.box
+   ```
 
 ## DB のバックアップを取る
 
