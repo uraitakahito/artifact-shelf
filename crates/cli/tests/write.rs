@@ -352,7 +352,7 @@ fn no_delete_in_the_environment_stops_every_way_of_deleting() {
 
 #[test]
 fn the_pagetray_name_of_no_delete_also_stops_deleting() {
-    // 今の roster は担当に前の名（PAGETRAY_NO_DELETE）を渡す。新しい名が無ければ、前の名でも消さない（1.x の間）。
+    // AI-59 の頃の roster はメンバーに前の名（PAGETRAY_NO_DELETE）を渡していた（AI-110 でやめた）。新しい名が無ければ、前の名でも消さない（1.x の間）。
     let s = Server::start();
     four_pages(&s);
     let ran = run_with(

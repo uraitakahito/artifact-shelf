@@ -81,8 +81,8 @@ struct ApiArgs {
 }
 
 /// pagetray（2.1.1 まで）の時の名で渡された環境変数を、新しい名に読み替える（1.x の間だけ）。
-/// 今の roster は担当に `PAGETRAY_NO_DELETE`・`PAGETRAY_ROLE`・`PAGETRAY_PROJECT`・`PAGETRAY_LANG` を渡すので、
-/// 読み替えないと、roster が新しい名を渡すようになる前に入れた CLI で、消す守りが抜け、役割が human になる（AI-59 の review-2）。
+/// AI-59 の頃の roster はメンバーに `PAGETRAY_NO_DELETE`・`PAGETRAY_ROLE`・`PAGETRAY_PROJECT`・`PAGETRAY_LANG` を渡していたので、
+/// 読み替えないと、前の名だけを渡す roster の下で、消す守りが抜け、役割が human になる（AI-59 の review-2。今の roster は AI-110 で前の名を渡すのをやめた）。
 /// 新しい名が付いていれば、そちらを先にする。`PAGETRAY_URL` は読み替えない（分けた後は pagetray の口を指しうるため）。
 const LEGACY_ENV: [(&str, &str); 4] = [
     ("PAGETRAY_NO_DELETE", "ARTIFACT_SHELF_NO_DELETE"),
