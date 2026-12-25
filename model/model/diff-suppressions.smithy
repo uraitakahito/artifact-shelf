@@ -7,7 +7,7 @@ $version: "2"
 // （ci/test-gen-diff.sh が見る）。castlist から取った定義は digest で固めて替えないので、ここに書く。
 // この file は消さない（release の tag に入った後に消すと、smithy diff が RemovedMetadata の DANGER で落ちる）。
 // 外すのをやめる時は metadata suppressions = [] にする（空の配列は通る）。事や namespace を足す・広げる変わりは --diff では止まらないので、
-// 足す時は TPM 担当に聞く。
+// 足す時は TPM メンバーに聞く。
 metadata suppressions = [
     {
         id: "ChangedMemberOrder"

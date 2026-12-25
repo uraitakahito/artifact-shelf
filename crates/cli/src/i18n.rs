@@ -98,7 +98,7 @@ mod tests {
 
     /// 鍵へ移す前（pagetray 2.0.0）の、出力の日本語の字の写し: 鍵・見本の値・その値を入れた字（名は artifact-shelf 1.0.0 で替えた）。
     /// 字は、移す前のコード（client.rs・file.rs・main.rs・output.rs・page.rs）から写した（訳の file からは写さない）。
-    /// 字を替える時は、ここも一緒に直す（roster と担当は、この日本語を読む）。
+    /// 字を替える時は、ここも一緒に直す（roster とメンバーは、この日本語を読む）。
     /// 改行をまたぐ出力（status・消す前の確かめ）は、行ごとの鍵に分けてある（行の並びは tests/output.rs が見る）。
     const JA_OUTPUT: &[Copied] = &[
         // client.rs
@@ -357,7 +357,7 @@ mod tests {
         (
             "out-file-put-unreviewed",
             &[("file", "a.png")],
-            "画像と PDF は、置く前に人が中身を見る（何も送っていない）。その file を開いて（担当なら Read tool で）、token・鍵・個人の情報・ほかの人の画面・この Mac の path（home の folder の名など）が写っていないかを確かめ、--reviewed を付けて打ち直す: a.png",
+            "画像と PDF は、置く前に人が中身を見る（何も送っていない）。その file を開いて（メンバーなら Read tool で）、token・鍵・個人の情報・ほかの人の画面・この Mac の path（home の folder の名など）が写っていないかを確かめ、--reviewed を付けて打ち直す: a.png",
         ),
         (
             "out-file-put-refused",

@@ -7,7 +7,7 @@ impl super::Client {
     ///   - [`waiting(i64)`](crate::operation::get_page_facets::GetPageFacetsOutput::waiting): CEO の返事待ちのページの数。
     ///   - [`answered(i64)`](crate::operation::get_page_facets::GetPageFacetsOutput::answered): CEO が答えたページの数。
     ///   - [`review_waiting(i64)`](crate::operation::get_page_facets::GetPageFacetsOutput::review_waiting): レビュー待ちのページ（レビューの依頼書）の数。
-    ///   - [`escalated(i64)`](crate::operation::get_page_facets::GetPageFacetsOutput::escalated): TPM 担当に上げて、まだ決まっていないページ（レビューのページ）の数。
+    ///   - [`escalated(i64)`](crate::operation::get_page_facets::GetPageFacetsOutput::escalated): TPM メンバーに上げて、まだ決まっていないページ（レビューのページ）の数。
     ///   - [`senders(Vec::<FacetCount>)`](crate::operation::get_page_facets::GetPageFacetsOutput::senders): 送り手（castlist のセッション）ごとの数。
     ///   - [`roles(Vec::<FacetCount>)`](crate::operation::get_page_facets::GetPageFacetsOutput::roles): 役割ごとの数。
     ///   - [`workspaces(Vec::<FacetCount>)`](crate::operation::get_page_facets::GetPageFacetsOutput::workspaces): workspace の ID ごとの数。

@@ -106,7 +106,7 @@ impl App {
     /// 要求を 1 つ通し、状態と header と本文の byte を返す。
     ///
     /// 言語を付けていない要求には、日本語を頼む（`Accept-Language: ja`）。artifact-shelf は、言語を付けない頼みに英語で返す（AI-48）が、
-    /// 試験の多くは日本語の字を見る（roster と担当が読む字）。言語の決まりを見る試験（tests/i18n.rs）は、[`App::send_raw`] で
+    /// 試験の多くは日本語の字を見る（roster とメンバーが読む字）。言語の決まりを見る試験（tests/i18n.rs）は、[`App::send_raw`] で
     /// 何も足さずに送る。
     pub async fn send(&self, mut request: Request<Body>) -> (StatusCode, HeaderMap, Vec<u8>) {
         request

@@ -729,7 +729,7 @@ pub struct GetPageFacetsOutput {
     pub answered: i64,
     /// レビュー待ちのページ（レビューの依頼書）の数。
     pub review_waiting: i64,
-    /// TPM 担当に上げて、まだ決まっていないページ（レビューのページ）の数。
+    /// TPM メンバーに上げて、まだ決まっていないページ（レビューのページ）の数。
     pub escalated: i64,
     /// 送り手（castlist のセッション）ごとの数。
     pub senders: ::std::vec::Vec<crate::model::FacetCount>,
@@ -759,7 +759,7 @@ impl GetPageFacetsOutput {
     pub fn review_waiting(&self) -> i64 {
         self.review_waiting
     }
-    /// TPM 担当に上げて、まだ決まっていないページ（レビューのページ）の数。
+    /// TPM メンバーに上げて、まだ決まっていないページ（レビューのページ）の数。
     pub fn escalated(&self) -> i64 {
         self.escalated
     }
@@ -2067,7 +2067,7 @@ pub mod get_page_facets_output {
             self.review_waiting = Some(input);
             self
         }
-        /// TPM 担当に上げて、まだ決まっていないページ（レビューのページ）の数。
+        /// TPM メンバーに上げて、まだ決まっていないページ（レビューのページ）の数。
         pub fn escalated(mut self, input: i64) -> Self {
             self.escalated = Some(input);
             self

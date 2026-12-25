@@ -1,5 +1,5 @@
 # artifact-shelf のサーバーが外に出す文（日本語）。鍵は `<所>-<中身>`。英語は ../en/main.ftl（同じ鍵と、同じ値の名を持つ。試験が見る）。
-# 日本語の字は、roster と担当が読む。字を替える時は、tests/locales.rs の写しと CHANGELOG を一緒に直す（roster は、いつも日本語を頼む）。
+# 日本語の字は、roster とメンバーが読む。字を替える時は、tests/locales.rs の写しと CHANGELOG を一緒に直す（roster は、いつも日本語を頼む）。
 
 ## 守りの層（src/guard.rs）
 

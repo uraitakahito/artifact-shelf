@@ -6,7 +6,7 @@ artifact-shelf の文書と code で使う語を、1 か所に並べる。語を
 - **code の名**: 型・欄・表・命令・環境変数など。無ければ「—」。
 - **使わない言い方**: 前に使っていた語や、ほかの物と紛れる語。文書にも註にも書かない。
 
-[roster](https://github.com/uraitakahito/roster) の語（担当・依頼書・控えなど）は、roster の docs にある。
+[roster](https://github.com/uraitakahito/roster) の語（メンバー・依頼書・控えなど）は、roster の docs にある。
 
 ## 置き場の物
 
@@ -19,11 +19,11 @@ artifact-shelf の文書と code で使う語を、1 か所に並べる。語を
 | 本文（body） | `body` | ページの HTML そのもの | — |
 | ページの記録（page record） | `ai.artifactshelf#Page` | ページ 1 枚の、本文を除いた欄（project・Key・種類・番号・題・役割・workspace・時刻・大きさ・path。返事の状態を書いたページには、その時刻も。送り手を記録したページには、送り手も） | メタデータ |
 | 返事の状態（reply state） | `asked_at`・`answered_at` | 返事が要るページに、呼ぶ側が書く状態。返事待ち（`waiting`。求めて、まだ答えていない）か、答えた（`answered`）。書いていないページは、返事を求めていない | — |
-| 待ちの相手（waiting party） | `waits_on`・`on` | 返事の状態が、誰の返事を待つか。CEO（`pm`。2.2.0 から新しい名 `ceo` も受け、同じ相手。DB では空）・レビューの担当（`review`）・TPM 担当（`tpm`）。「返事待ち」「答えた」と言う時は、CEO の物 | — |
+| 待ちの相手（waiting party） | `waits_on`・`on` | 返事の状態が、誰の返事を待つか。CEO（`pm`。2.2.0 から新しい名 `ceo` も受け、同じ相手。DB では空）・レビューのメンバー（`review`）・TPM メンバー（`tpm`）。「返事待ち」「答えた」と言う時は、CEO の物 | — |
 | レビューの判定（verdict） | `verdict` | レビューのページに、呼ぶ側が書く判定。Approved（`approve`。問題なし）・Concerns（`concerns`。気になる所あり）・Needs changes（`reject`。直しが要る）・Not assessed（`not-assessed`。判じられない）。字は日本語の文の中でも英語のまま書く（2026-12-25 まで「よい」「気になる所あり」「直すべき」「見られなかった」） | — |
 | 見た物（target） | `page_targets`・`targets` | レビューのページが見た物・レビューの依頼書が見てほしい物。置き場のページの path か、`https://` の URL（PR など）。1 枚にいくつでも | — |
-| レビュー待ち（awaiting review） | `on=review` | レビューの担当の判定を待っている状態。レビューの依頼書に付き、判定が返ると「レビュー済み」になる | — |
-| 上げた（escalated） | `on=tpm` | レビューの判定を受けずに、課題の担当が TPM 担当へ上げ、まだ決まっていない状態。レビューのページに付き、決まると「決まった」になる | — |
+| レビュー待ち（awaiting review） | `on=review` | レビューのメンバーの判定を待っている状態。レビューの依頼書に付き、判定が返ると「レビュー済み」になる | — |
+| 上げた（escalated） | `on=tpm` | レビューの判定を受けずに、課題のメンバーが TPM メンバーへ上げ、まだ決まっていない状態。レビューのページに付き、決まると「決まった」になる | — |
 | project | `project` | ページをまとめる、いちばん上の名。`roster` は、project の folder の path から作る | — |
 | Key | `key` | 課題の名（`AI-22` など）。project の下でページをまとめる | 鍵 |
 | 種類（kind） | `kind` | ページの種類の名（`plan`・`result` など）。名の一覧は、呼ぶ側が決める | type |

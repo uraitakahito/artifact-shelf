@@ -2,7 +2,7 @@
 
 ページ（HTML）と file（画像・PDF・字の file）の置き場のサーバー。置かれたページと file を DB（SQLite）に持ち、番号を付け、API で絞って探せるようにする。artifact-shelf は画面を持たず、一覧の画面は lightboard（castlist・artifact-shelf・message-records・four-keys などの画面をまとめて出すサーバー）が出す。
 `roster page`・`roster file` の命令（[roster](https://github.com/uraitakahito/roster)）が、ここの API を呼ぶ。
-AI の担当どうしのメッセージの記録は、ここには無く、[message-records](https://github.com/uraitakahito/message-records)（前の名 pagetray）が持つ。画面は lightboard が出す。
+AI のメンバーどうしのメッセージの記録は、ここには無く、[message-records](https://github.com/uraitakahito/message-records)（前の名 pagetray）が持つ。画面は lightboard が出す。
 artifact-shelf は、2026-12 に pagetray 2.1.1 から分けた（AI-59）。この本の「（pagetray 2.1.0 から）」のような版の注は、分ける前の pagetray の版（[CHANGELOG.md](https://github.com/uraitakahito/artifact-shelf/blob/main/CHANGELOG.md) の「pagetray の版」）。artifact-shelf の版は、「（artifact-shelf 1.1.0 から）」のように名を付けて書く。
 
 ```mermaid

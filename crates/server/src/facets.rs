@@ -28,7 +28,7 @@ pub struct Facets {
     pub answered: i64,
     /// レビュー待ちのページ（レビューの依頼書）の数。
     pub review_waiting: i64,
-    /// TPM 担当に上げて、まだ決まっていないページ（レビューのページ）の数。
+    /// TPM メンバーに上げて、まだ決まっていないページ（レビューのページ）の数。
     pub escalated: i64,
     /// レビューの判定ごとの数。
     pub verdicts: Vec<Count>,

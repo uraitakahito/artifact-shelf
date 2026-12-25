@@ -65,7 +65,7 @@ container run -d --name artifact-shelf.box \
 > [!WARNING]
 > `-p` には必ず `127.0.0.1:` を書く。`-p 8801:8080` と書くと LAN に開く。
 
-- 8801 が使われていたら別の port にする。roster の担当が使う URL は、環境変数 `ROSTER_PAGES_URL` で合わせる。
+- 8801 が使われていたら別の port にする。roster のメンバーが使う URL は、環境変数 `ROSTER_PAGES_URL` で合わせる。
 - 起きる時に、まだ当てていない移行の SQL（`crates/server/migrations/`）を DB に当てる。
 
 ## 確かめる
@@ -96,7 +96,7 @@ sqlite3 "$B" 'select count(*) from pages'    # 開けて、件数が合うか
 
 ### 上げてはいけない file を上げてしまった時
 
-秘密（token・鍵・個人の情報など）が写った file を上げてしまったら、TPM 担当に URL を送って消してもらう（`roster file delete <URL> --yes`）。消しても、**消す前に取ったバックアップには残る**。消した後にバックアップを取り直し、それより前のバックアップ（`~/artifact-shelf-backups/artifact-shelf-*.db`。2026-12 より前に取った物は `~/artifact-shelf-*.db`）を消す。秘密そのもの（token・鍵）は、すぐ替える。
+秘密（token・鍵・個人の情報など）が写った file を上げてしまったら、TPM メンバーに URL を送って消してもらう（`roster file delete <URL> --yes`）。消しても、**消す前に取ったバックアップには残る**。消した後にバックアップを取り直し、それより前のバックアップ（`~/artifact-shelf-backups/artifact-shelf-*.db`。2026-12 より前に取った物は `~/artifact-shelf-*.db`）を消す。秘密そのもの（token・鍵）は、すぐ替える。
 
 ## バックアップから戻す
 

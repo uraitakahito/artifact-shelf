@@ -141,7 +141,7 @@ lightboard のページの一覧の画面が、絞り込みと待ちの数に使
 |---|---|
 | `waiting`・`answered` | CEO の返事待ち・答えたページの数 |
 | `reviewWaiting` | レビュー待ちのページ（レビューの依頼書）の数 |
-| `escalated` | TPM 担当に上げて、まだ決まっていないページ（レビューのページ）の数 |
+| `escalated` | TPM メンバーに上げて、まだ決まっていないページ（レビューのページ）の数 |
 | `senders` | 送り手ごとの数。castlist の答えのある送り手だけ。`value` はセッションの id、`note` はその名。新しくページを置いた順に 100 まで（2.1.0 から。前は多い順） |
 | `roles`・`kinds`・`projects`・`verdicts` | 役割・種類・project・レビューの判定ごとの数。件数の多い順（同じなら名の順） |
 | `workspaces` | workspace の ID ごとの数（書かずに置いた物は空の値）。新しく置かれた順に 100 まで。`note` は、その ID で置かれた Key（`, ` で繋ぐ） |
