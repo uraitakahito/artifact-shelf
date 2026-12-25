@@ -5489,41 +5489,6 @@ msgstr ""
 "is attached to a release."
 
 #: src/release.md
-msgid "pagetray から分けた時（1.0.0）"
-msgstr "The split from pagetray (1.0.0)"
-
-#: src/release.md
-msgid ""
-"artifact-shelf 1.0.0 は、pagetray 2.1.1 から、ページと file の置き場を分けた"
-"版（AI-59。2026-12）。メッセージの記録の操作と表を外し（メッセージの記録は "
-"pagetray に残す）、binary・crate・環境変数・image・container・volume の名を替"
-"えた。ページと file の API の道は替えていない。"
-msgstr ""
-"artifact-shelf 1.0.0 is the version that split the page and file store out "
-"of pagetray 2.1.1 (AI-59, 2026-12). It removed the message record operations "
-"and table (message records stay in pagetray) and renamed the binaries, "
-"crates, environment variables, image, container, and volume. The API paths "
-"for pages and files did not change."
-
-#: src/release.md
-msgid ""
-"動いている置き場の DB は、[動かす](run.md) の「pagetray の DB から移る」で、"
-"新しい volume `artifact-shelf-data-v1` に移す。"
-msgstr ""
-"The database of the running store is moved into the new volume `artifact-"
-"shelf-data-v1` with \"Moving from the pagetray DB\" in [Running](run.md)."
-
-#: src/release.md
-msgid ""
-"それより前の切り替え（0.8.x の server から 1.0.0 の server へ。AI-36）は、"
-"pagetray の記録（[CHANGELOG.md](https://github.com/uraitakahito/artifact-"
-"shelf/blob/main/CHANGELOG.md) の「pagetray の版」）にある。"
-msgstr ""
-"The earlier switch-over (from the 0.8.x server to the 1.0.0 server; AI-36) "
-"is in pagetray's records (\"pagetray versions\" in [CHANGELOG.md](https://"
-"github.com/uraitakahito/artifact-shelf/blob/main/CHANGELOG.md))."
-
-#: src/release.md
 msgid "image に入る物"
 msgstr "What goes into the image"
 

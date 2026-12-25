@@ -21,13 +21,6 @@ image と、release に付ける CLI の binary は public で、だれでも取
 - **機微な物が出てしまった時**: GitHub の package の画面で、その版を消す。CLI の方なら、release の画面で付いた file を消す。秘密なら、すぐ替える（消しても、pull した人の手元には残る前提で動く）。直して次の版を出し、`ci/` の決まりに、同じ物を止める形を足す。
 - **置いた時から public**: この repo は public で、image に repo を指す label を付けて置くので、package は初めの release から、だれでも pull できる（分ける前の pagetray の v0.2.0 で確かめた。private の間に人が見る、という段は無い）。人が見られるのは、tag を打つ前だけ。だから、3 の確かめを push の前に置いてあり、決まりを緩める PR（`ci/` の file・`.dockerignore`・`Containerfile`）は、よく見てから merge する。CLI の binary も、release に付いた時から public。
 
-## pagetray から分けた時（1.0.0）
-
-artifact-shelf 1.0.0 は、pagetray 2.1.1 から、ページと file の置き場を分けた版（AI-59。2026-12）。メッセージの記録の操作と表を外し（メッセージの記録は pagetray に残す）、binary・crate・環境変数・image・container・volume の名を替えた。ページと file の API の道は替えていない。
-
-- 動いている置き場の DB は、[動かす](run.md) の「pagetray の DB から移る」で、新しい volume `artifact-shelf-data-v1` に移す。
-- それより前の切り替え（0.8.x の server から 1.0.0 の server へ。AI-36）は、pagetray の記録（[CHANGELOG.md](https://github.com/uraitakahito/artifact-shelf/blob/main/CHANGELOG.md) の「pagetray の版」）にある。
-
 ## image に入る物
 
 image は外に出す物なので、入ってよい物を決めてあり、CI（job `image` と release の `check`。どちらも `ci/check-image.sh`）が毎回確かめる。1 つでも違えば落ちる。
