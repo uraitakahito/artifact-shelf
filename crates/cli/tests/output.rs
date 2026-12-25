@@ -53,7 +53,7 @@ fn 英語で_置いた時は_url_だけ_見ていない画像は英語で断る(
     assert_eq!(
         ran.stderr,
         format!(
-            "artifact-shelf: A person must look at images and PDFs before they are put (nothing was sent). Open the file (with the Read tool if you are an agent), check that no tokens, keys, personal information, other people's screens, or paths of this Mac (such as the name of the home folder) show in it, and run again with --reviewed: {shown}\n"
+            "artifact-shelf: A person must look at images and PDFs before they are put (nothing was sent). Open the file (with the Read tool if you are a member), check that no tokens, keys, personal information, other people's screens, or paths of this Mac (such as the name of the home folder) show in it, and run again with --reviewed: {shown}\n"
         )
     );
 }

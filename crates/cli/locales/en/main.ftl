@@ -129,7 +129,7 @@ value-fields = NAME=VALUE
 choice-reply-waiting = Awaiting reply (asked for, not answered yet)
 choice-reply-answered = Answered
 choice-party-pm = CEO (the same as omitting it)
-choice-party-review = The review seat (a review brief)
+choice-party-review = The review member (a review brief)
 choice-party-tpm = The TPM (a review escalated without a verdict)
 choice-verdict-approve = Approved
 choice-verdict-concerns = Concerns
@@ -222,7 +222,7 @@ out-file-put-mismatch = The content does not look like a .{ $ext } file: { $file
 out-file-put-exif = Note: this JPEG has EXIF, which may include where it was taken (location information). To remove it, strip it with exiftool -all= or the like before putting: { $file }
 out-file-put-secret = Something shaped like a secret (token, key) is in the file (lines: { $lines }), so it is not put (nothing was sent). Remove it and put again. To put it on purpose, add --allow-secret: { $file }
 out-file-put-secret-allowed = Note: something shaped like a secret (token, key) is in the file (lines: { $lines }), but --allow-secret is given, so it is put: { $file }
-out-file-put-unreviewed = A person must look at images and PDFs before they are put (nothing was sent). Open the file (with the Read tool if you are an agent), check that no tokens, keys, personal information, other people's screens, or paths of this Mac (such as the name of the home folder) show in it, and run again with --reviewed: { $file }
+out-file-put-unreviewed = A person must look at images and PDFs before they are put (nothing was sent). Open the file (with the Read tool if you are a member), check that no tokens, keys, personal information, other people's screens, or paths of this Mac (such as the name of the home folder) show in it, and run again with --reviewed: { $file }
 out-file-put-refused = The store did not accept the file
 out-file-delete-usage = Write the URL of a file to delete, or --project <NAME> [--key <KEY> [--name <stem>.<ext>]]
 out-file-delete-name = --name is <stem>.<ext>: { $name }
