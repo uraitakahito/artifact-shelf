@@ -129,7 +129,7 @@ value-fields = 名=値
 
 choice-reply-waiting = 返事待ち（求めて、まだ答えていない）
 choice-reply-answered = 答えた
-choice-party-pm = Product Manager（書かない時と同じ）
+choice-party-pm = CEO（書かない時と同じ）
 choice-party-review = レビューの担当（レビューの依頼書）
 choice-party-tpm = TPM 担当（判定を受けずに上げたレビュー）
 choice-verdict-approve = Approved（問題なし）

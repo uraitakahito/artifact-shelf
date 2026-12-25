@@ -128,7 +128,7 @@ value-fields = NAME=VALUE
 
 choice-reply-waiting = Awaiting reply (asked for, not answered yet)
 choice-reply-answered = Answered
-choice-party-pm = Product Manager (the same as omitting it)
+choice-party-pm = CEO (the same as omitting it)
 choice-party-review = The review seat (a review brief)
 choice-party-tpm = The TPM (a review escalated without a verdict)
 choice-verdict-approve = Approved

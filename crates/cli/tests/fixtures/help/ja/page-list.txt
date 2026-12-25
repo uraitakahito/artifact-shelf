@@ -45,7 +45,7 @@ Options:
           --reply で絞る時の待ちの相手（既定は pm）
 
           Possible values:
-          - pm:     Product Manager（書かない時と同じ）
+          - pm:     CEO（書かない時と同じ）
           - review: レビューの担当（レビューの依頼書）
           - tpm:    TPM 担当（判定を受けずに上げたレビュー）
 

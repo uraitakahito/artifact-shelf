@@ -259,7 +259,11 @@ const JA: &[Copied] = &[
         "n を書くときは key と name も書く",
     ),
     ("reply-state", &[], "state は waiting か answered"),
-    ("reply-on", &[], "on は pm・review・tpm のどれか"),
+    (
+        "reply-on",
+        &[],
+        "on は ceo・pm・review・tpm のどれか（ceo と pm は同じ）",
+    ),
     (
         "reply-not-waiting",
         &[],

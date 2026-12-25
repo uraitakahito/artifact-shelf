@@ -53,7 +53,7 @@ artifact-shelf file put shot.png --project p --key AI-24 --reviewed
 - 絞る旗: `--project`・`--key`・`--kind`・`--role`・`--workspace`・`-q`（題と本文の字）・`--reply`（返事の状態。`waiting` は返事待ち、`answered` は答えた物だけ）・`--on`（`--reply` で絞る時の待ちの相手。`pm`＝既定・`review`・`tpm`）・`--verdict`（レビューの判定。`approve`・`concerns`・`reject`・`not-assessed`）。`--oldest` で古い順、`-L` で件数（既定 50。1〜1000 の外は、送る前に code 2）。
 - 続き: 続きがあれば、続きの印を stderr に 1 行で出す（stdout は頼んだ物だけ）。同じ命令に `--next-token <印>` を付けて打つと、次のページが出る。
 - `--project` が無ければ、どの project のページも出す。`--project .` は、今いる folder の path から project の名を作る（英数字と `._-` のほかを `-` にする。`roster` と同じ作り方）。
-- 端末には見出しの付いた表、pipe には tab 区切り（見出しは無い）で出す。欄は、置いた時刻・（project）・Key・種類と番号・役割・返事の状態（`waiting`・`answered`。返事を求めていないページは `-`。Product Manager のほかを待つ物は `waiting:review` のように相手を添える）・URL・題の順。`--json` は、API の「ページの記録」（camelCase。`n` は字。値の無い欄は出さない）に、頼んだ先（`--url`）で組んだ `url` を足した配列。`--json=key,url` のように欄を名指すと、その欄だけを出す（知らない名は code 2）。
+- 端末には見出しの付いた表、pipe には tab 区切り（見出しは無い）で出す。欄は、置いた時刻・（project）・Key・種類と番号・役割・返事の状態（`waiting`・`answered`。返事を求めていないページは `-`。CEO のほかを待つ物は `waiting:review` のように相手を添える）・URL・題の順。`--json` は、API の「ページの記録」（camelCase。`n` は字。値の無い欄は出さない）に、頼んだ先（`--url`）で組んだ `url` を足した配列。`--json=key,url` のように欄を名指すと、その欄だけを出す（知らない名は code 2）。
 
 ### 置く（`page put`）
 
@@ -64,9 +64,9 @@ artifact-shelf file put shot.png --project p --key AI-24 --reviewed
 
 ### 返事の状態を書く（`page reply`）
 
-- Product Manager の返事が要るページを返事待ちにし（`--waiting`）、答えたら答えたにする（`--answered`）。どちらか 1 つが要る。lightboard のページの一覧の画面は、この状態で印と件数を出す（[API の仕様](api.md) の「返事」）。
+- CEO の返事が要るページを返事待ちにし（`--waiting`）、答えたら答えたにする（`--answered`）。どちらか 1 つが要る。lightboard のページの一覧の画面は、この状態で印と件数を出す（[API の仕様](api.md) の「返事」）。
 - 出すのは、状態と URL の 1 行（tab 区切り）。`--json` で、ページの記録。
-- `--on review|tpm` で、待ちの相手（レビューの担当・TPM 担当）を名指す（書かなければ Product Manager）。答えたにする時は、その相手を待っているページだけが替わり、違えば何も替えずに code 1（置き場の訳のまま）。
+- `--on review|tpm` で、待ちの相手（レビューの担当・TPM 担当）を名指す（書かなければ CEO）。答えたにする時は、その相手を待っているページだけが替わり、違えば何も替えずに code 1（置き場の訳のまま）。
 - 無いページ・消したページは code 1。
 - `roster` を使う project では、`roster ask pm`・`roster answer`・`roster ask review`・`roster report review`・`roster ask tpm --review` がこの状態を書く。手で直す時だけ使う。
 - 判定と見た物（[API の仕様](api.md) の「レビューの印」）を書く命令は無い（書くのは roster の命令だけ）。

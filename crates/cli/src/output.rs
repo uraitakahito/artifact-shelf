@@ -151,7 +151,7 @@ pub fn text<'a>(record: &'a Map<String, Value>, field: &str) -> &'a str {
     record.get(field).and_then(Value::as_str).unwrap_or("")
 }
 
-/// 一覧に出す、返事の状態の字（返事を求めていないページは `-`）。Product Manager のほかを待つ物は
+/// 一覧に出す、返事の状態の字（返事を求めていないページは `-`）。CEO のほかを待つ物は
 /// `waiting:review` のように相手を添える。
 pub fn reply_of(record: &Map<String, Value>) -> String {
     let state = match (record.get("askedAt"), record.get("answeredAt")) {

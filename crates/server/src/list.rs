@@ -48,7 +48,7 @@ pub async fn list_pages(
 /// 引数を探す条件にする。
 fn query(input: ListPagesInput, legacy: &Legacy) -> Result<PageQuery, ListPagesError> {
     legacy::filter(OPERATION, legacy, old_filter(&input))?;
-    // 形（waiting・answered と pm・review・tpm）は定義が見てある。
+    // 形（waiting・answered と pm・ceo・review・tpm）は定義が見てある。ceo は pm と同じ相手。
     let reply = input.reply.as_deref().and_then(Reply::parse);
     let on = input.on.as_deref().and_then(Party::parse);
     let reply = match (reply, on) {

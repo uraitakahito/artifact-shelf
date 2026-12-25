@@ -83,7 +83,7 @@ async fn the_page_facets_count_the_whole_store() {
     let plan = place(&app, "p", "A-1", "plan", SE).await;
     let brief = place(&app, "p", "B-2", "brief", TPM).await;
     let review = place(&app, "q", "B-2", "review", "role=staff-engineer").await;
-    // 返事: Product Manager の返事待ち 1・答えた 1、レビュー待ち 1、上げた 1。
+    // 返事: CEO の返事待ち 1・答えた 1、レビュー待ち 1、上げた 1。
     for (page, body) in [
         (&confirm, json!({ "state": "waiting" })),
         (&confirm2, json!({ "state": "waiting" })),

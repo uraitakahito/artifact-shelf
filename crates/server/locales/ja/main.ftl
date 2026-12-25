@@ -65,7 +65,7 @@ files-n-needs-key-name = n を書くときは key と name も書く
 ## 返事の状態とレビューの印（src/marks.rs）
 
 reply-state = state は waiting か answered
-reply-on = on は pm・review・tpm のどれか
+reply-on = on は ceo・pm・review・tpm のどれか（ceo と pm は同じ）
 reply-not-waiting = そのページは、on の相手の返事を待っていない（何も替えていない）
 review-verdict-kind = 判定を書けるのは、kind が review のページだけ
 review-targets = targets は、置き場のページの path（/<project>/<key>/<kind>-<n>.html）か https の URL（2048 字まで）を、100 個まで

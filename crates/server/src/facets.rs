@@ -22,9 +22,9 @@ pub struct Facets {
     pub kinds: Vec<Count>,
     pub keys: Vec<Count>,
     pub projects: Vec<Count>,
-    /// Product Manager の返事待ちのページの数。
+    /// CEO の返事待ちのページの数。
     pub waiting: i64,
-    /// Product Manager が答えたページの数。
+    /// CEO が答えたページの数。
     pub answered: i64,
     /// レビュー待ちのページ（レビューの依頼書）の数。
     pub review_waiting: i64,
@@ -45,7 +45,7 @@ pub struct ReviewOf {
     pub verdict: Option<String>,
 }
 
-/// 返事の待ちの数（待ちの相手ごと。Product Manager の数に、レビューと上げた件を混ぜない）。
+/// 返事の待ちの数（待ちの相手ごと。CEO の数に、レビューと上げた件を混ぜない）。
 #[derive(FromRow)]
 struct Replies {
     waiting: i64,

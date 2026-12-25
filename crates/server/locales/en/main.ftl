@@ -65,7 +65,7 @@ files-n-needs-key-name = When giving n, also give key and name
 ## Reply state and review marks (src/marks.rs)
 
 reply-state = state must be waiting or answered
-reply-on = on must be one of pm, review, tpm
+reply-on = on must be one of ceo, pm, review, tpm (ceo and pm are the same)
 reply-not-waiting = That page is not waiting for a reply from the party named in on (nothing was changed)
 review-verdict-kind = A verdict can be written only on a page whose kind is review
 review-targets = targets takes up to 100 entries, each a path of a page stored here (/<project>/<key>/<kind>-<n>.html) or an https URL (up to 2048 characters)

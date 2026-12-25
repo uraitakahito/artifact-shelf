@@ -717,7 +717,7 @@ mod test_reply_state {
     }
 }
 
-/// 返事の待ちの相手: `pm`（Product Manager）・`review`・`tpm`。
+/// 返事の待ちの相手: `ceo`（CEO。前の名 `pm`。`pm` と `ceo` は同じ）・`pm`・`review`・`tpm`。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`Party::try_from`] to construct values of this type.
@@ -767,7 +767,7 @@ impl Party {
     /// This can fail if the specified regex is not supported by the `::regex` crate.
     pub fn compile_regex() -> &'static ::regex::Regex {
         static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
-            ::regex::Regex::new(r#"^(pm|review|tpm)$"#).expect(r#"The regular expression ^(pm|review|tpm)$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+            ::regex::Regex::new(r#"^(pm|ceo|review|tpm)$"#).expect(r#"The regular expression ^(pm|ceo|review|tpm)$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
         });
 
         &REGEX
@@ -1595,7 +1595,7 @@ pub struct Page {
     pub asked_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     /// 答えた時刻。まだ答えていなければ無い。
     pub answered_at: ::std::option::Option<::aws_smithy_types::DateTime>,
-    /// 誰の返事を待つか（`review`・`tpm`）。Product Manager を待つ・返事を求めていないページには無い。
+    /// 誰の返事を待つか（`review`・`tpm`）。CEO を待つ・返事を求めていないページには無い。
     pub waits_on: ::std::option::Option<::std::string::String>,
     /// レビューの判定。書いていなければ無い。
     pub verdict: ::std::option::Option<::std::string::String>,
@@ -1675,7 +1675,7 @@ impl Page {
     pub fn answered_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.answered_at.as_ref()
     }
-    /// 誰の返事を待つか（`review`・`tpm`）。Product Manager を待つ・返事を求めていないページには無い。
+    /// 誰の返事を待つか（`review`・`tpm`）。CEO を待つ・返事を求めていないページには無い。
     pub fn waits_on(&self) -> ::std::option::Option<&str> {
         self.waits_on.as_deref()
     }
@@ -2383,7 +2383,7 @@ pub(crate) mod party_internal {
                 Self::Pattern(_) => {
                     format!(
                         r#"Value provided for `ai.artifactshelf#Party` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
-                        r#"^(pm|review|tpm)$"#
+                        r#"^(pm|ceo|review|tpm)$"#
                     )
                 }
             };
@@ -2400,7 +2400,7 @@ pub(crate) mod party_internal {
             match self {
                             #[allow(unused_variables)]
     Self::Pattern(_) => crate::model::ValidationExceptionField {
-                            message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^(pm|review|tpm)$"#),
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^(pm|ceo|review|tpm)$"#),
                             path
                         },
                         }
@@ -3014,7 +3014,7 @@ pub mod page {
             self.answered_at = input;
             self
         }
-        /// 誰の返事を待つか（`review`・`tpm`）。Product Manager を待つ・返事を求めていないページには無い。
+        /// 誰の返事を待つか（`review`・`tpm`）。CEO を待つ・返事を求めていないページには無い。
         pub fn waits_on(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.waits_on = input;
             self

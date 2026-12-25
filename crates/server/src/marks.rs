@@ -60,7 +60,7 @@ pub async fn set_reply_state(
 ) -> Result<SetReplyStateOutput, SetReplyStateError> {
     const OPERATION: &str = "SetReplyState";
     let page = page_key(&input.project, &input.key, &input.kind, &input.n).map_err(invalid)?;
-    // 形（waiting・answered と pm・review・tpm）は定義が見てある。
+    // 形（waiting・answered と pm・ceo・review・tpm）は定義が見てある。ceo は pm と同じ相手。
     let reply = Reply::parse(&input.state).ok_or_else(|| invalid(text("reply-state")))?;
     let on = match input.on.as_deref() {
         None => Party::Pm,

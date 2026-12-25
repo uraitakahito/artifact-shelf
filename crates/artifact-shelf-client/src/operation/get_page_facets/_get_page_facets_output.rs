@@ -3,9 +3,9 @@
 #[non_exhaustive]
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct GetPageFacetsOutput {
-    /// Product Manager の返事待ちのページの数。
+    /// CEO の返事待ちのページの数。
     pub waiting: i64,
-    /// Product Manager が答えたページの数。
+    /// CEO が答えたページの数。
     pub answered: i64,
     /// レビュー待ちのページ（レビューの依頼書）の数。
     pub review_waiting: i64,
@@ -27,11 +27,11 @@ pub struct GetPageFacetsOutput {
     pub verdicts: ::std::vec::Vec<crate::types::FacetCount>,
 }
 impl GetPageFacetsOutput {
-    /// Product Manager の返事待ちのページの数。
+    /// CEO の返事待ちのページの数。
     pub fn waiting(&self) -> i64 {
         self.waiting
     }
-    /// Product Manager が答えたページの数。
+    /// CEO が答えたページの数。
     pub fn answered(&self) -> i64 {
         self.answered
     }
@@ -105,33 +105,33 @@ pub struct GetPageFacetsOutputBuilder {
     pub(crate) verdicts: ::std::option::Option<::std::vec::Vec<crate::types::FacetCount>>,
 }
 impl GetPageFacetsOutputBuilder {
-    /// Product Manager の返事待ちのページの数。
+    /// CEO の返事待ちのページの数。
     /// This field is required.
     pub fn waiting(mut self, input: i64) -> Self {
         self.waiting = ::std::option::Option::Some(input);
         self
     }
-    /// Product Manager の返事待ちのページの数。
+    /// CEO の返事待ちのページの数。
     pub fn set_waiting(mut self, input: ::std::option::Option<i64>) -> Self {
         self.waiting = input;
         self
     }
-    /// Product Manager の返事待ちのページの数。
+    /// CEO の返事待ちのページの数。
     pub fn get_waiting(&self) -> &::std::option::Option<i64> {
         &self.waiting
     }
-    /// Product Manager が答えたページの数。
+    /// CEO が答えたページの数。
     /// This field is required.
     pub fn answered(mut self, input: i64) -> Self {
         self.answered = ::std::option::Option::Some(input);
         self
     }
-    /// Product Manager が答えたページの数。
+    /// CEO が答えたページの数。
     pub fn set_answered(mut self, input: ::std::option::Option<i64>) -> Self {
         self.answered = input;
         self
     }
-    /// Product Manager が答えたページの数。
+    /// CEO が答えたページの数。
     pub fn get_answered(&self) -> &::std::option::Option<i64> {
         &self.answered
     }
