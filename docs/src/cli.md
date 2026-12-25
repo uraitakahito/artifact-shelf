@@ -64,7 +64,7 @@ artifact-shelf file put shot.png --project p --key AI-24 --reviewed
 
 ### 返事の状態を書く（`page reply`）
 
-- Product Manager の返事が要るページを返事待ちにし（`--waiting`）、答えたら答えたにする（`--answered`）。どちらか 1 つが要る。callboard のページの一覧の画面は、この状態で印と件数を出す（[API の仕様](api.md) の「返事」）。
+- Product Manager の返事が要るページを返事待ちにし（`--waiting`）、答えたら答えたにする（`--answered`）。どちらか 1 つが要る。lightboard のページの一覧の画面は、この状態で印と件数を出す（[API の仕様](api.md) の「返事」）。
 - 出すのは、状態と URL の 1 行（tab 区切り）。`--json` で、ページの記録。
 - `--on review|tpm` で、待ちの相手（レビューの担当・TPM 担当）を名指す（書かなければ Product Manager）。答えたにする時は、その相手を待っているページだけが替わり、違えば何も替えずに code 1（置き場の訳のまま）。
 - 無いページ・消したページは code 1。

@@ -131,10 +131,10 @@ choice-reply-answered = Answered
 choice-party-pm = Product Manager (the same as omitting it)
 choice-party-review = The review seat (a review brief)
 choice-party-tpm = The TPM (a review escalated without a verdict)
-choice-verdict-approve = Looks good
-choice-verdict-concerns = Has concerns
-choice-verdict-reject = Must be fixed
-choice-verdict-not-assessed = Could not be assessed
+choice-verdict-approve = Approved
+choice-verdict-concerns = Concerns
+choice-verdict-reject = Needs changes
+choice-verdict-not-assessed = Not assessed
 
 ## Output text (messages printed to stdout and stderr; out-<what the message says>). The code names these keys literally (src/i18n.rs text and text_with).
 ## The code adds the leading "artifact-shelf: " and the newline at the end of a line. Output that spans lines is split into one key per line.

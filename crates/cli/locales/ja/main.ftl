@@ -132,10 +132,10 @@ choice-reply-answered = 答えた
 choice-party-pm = Product Manager（書かない時と同じ）
 choice-party-review = レビューの担当（レビューの依頼書）
 choice-party-tpm = TPM 担当（判定を受けずに上げたレビュー）
-choice-verdict-approve = よい
-choice-verdict-concerns = 気になる所あり
-choice-verdict-reject = 直すべき
-choice-verdict-not-assessed = 見られなかった
+choice-verdict-approve = Approved（問題なし）
+choice-verdict-concerns = Concerns（気になる所あり）
+choice-verdict-reject = Needs changes（直しが要る）
+choice-verdict-not-assessed = Not assessed（判じられない）
 
 ## 出力の字（stdout・stderr に出す文。out-<何の文か>）。コードが鍵を字で名指して引く（src/i18n.rs の text・text_with）。
 ## 日本語の字を替える時は、試験の写しの表（src/i18n.rs の JA_OUTPUT）も一緒に直す（roster と担当が、この日本語を読む）。

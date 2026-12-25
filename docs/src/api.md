@@ -135,7 +135,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 
 ## 絞り込みの候補と待ちの数（GetPageFacets）
 
-callboard のページの一覧の画面が、絞り込みの列と操作の帯の待ちの数に使う数（pagetray 1.3.0 から）。`GET /api/pages/facets` に引数は無く、どの数も**置き場の全部を数える**（絞らない）。件数が 0 の値は出さない。
+lightboard のページの一覧の画面が、絞り込みと待ちの数に使う数（pagetray 1.3.0 から）。`GET /api/pages/facets` に引数は無く、どの数も**置き場の全部を数える**（絞らない）。件数が 0 の値は出さない。
 
 | 欄 | 中身 |
 |---|---|
@@ -153,7 +153,7 @@ callboard のページの一覧の画面が、絞り込みの列と操作の帯�
 
 ## ページを見たレビュー（ListReviews）
 
-名指したページを見たレビューのページ（種類が `review` で、見た物にその path を書いた物）を返す（pagetray 1.3.0 から）。callboard のページの一覧の画面が、行の下に「レビュー」の link と判定を出すのに使う。
+名指したページを見たレビューのページ（種類が `review` で、見た物にその path を書いた物）を返す（pagetray 1.3.0 から）。lightboard のページの一覧の画面が、行の下に「レビュー」の link と判定を出すのに使う。
 
 - 引数 `target` に、見られたページの path（`/<project>/<key>/<kind>-<n>.html`）を並べる（`?target=…&target=…`）。1 つから 200 まで。無い・超える物は 400 `ValidationException`。path の形は見ない（置き場に無い path には、何も返さない）。
 - 答えの `reviews` の 1 つは `{"target":…,"path":…,"verdict":…}`: 見られたページの path・レビューのページの path・判定（書いていなければ欄ごと無い）。レビューのページの古い順。1 つのレビューが見た物どうしの順は決めない。
@@ -161,7 +161,7 @@ callboard のページの一覧の画面が、絞り込みの列と操作の帯�
 
 ## 返事（SetReplyState）
 
-ページ 1 枚の返事の状態を書く。`roster ask pm` が返事待ちにし、`roster answer` が答えたにする。callboard のページの一覧の画面は、この状態で印と件数を出す。本文は JSON の `{"state":"waiting"|"answered","on":"pm"|"review"|"tpm"}`（`on` は無ければ `pm`）。答えは 200 で、書いた後のページの記録。
+ページ 1 枚の返事の状態を書く。`roster ask pm` が返事待ちにし、`roster answer` が答えたにする。lightboard のページの一覧の画面は、この状態で印と件数を出す。本文は JSON の `{"state":"waiting"|"answered","on":"pm"|"review"|"tpm"}`（`on` は無ければ `pm`）。答えは 200 で、書いた後のページの記録。
 
 | 今のページ | `waiting`（`on` の相手） | `answered`（`on` の相手） |
 |---|---|---|
@@ -228,7 +228,7 @@ callboard のページの一覧の画面が、絞り込みの列と操作の帯�
 - 番号: 書かなければ、同じ `project`・`key`・語・拡張子の置いた番号と消した番号の最大 + 1（初めは 1。`screen.png` を置くと `screen-1.png`、もう 1 度置くと `screen-2.png`。前の物は残る）。書けばその番号で置き、置いた番号・消した番号なら 409 `Conflict`（何も替えない）。ページの番号とは別に数える。
 - `sha256` は中身の SHA-256（16 進の小文字）、`size` は byte の数、`type` は表の `Content-Type`。
 - 検査の順: 引数の形（400）→ 引数の決まりと付随する id の組（400）→ 種類・`Content-Type`・中身（415）→ castlist（400・503）→ DB（409・503）。castlist には、ほかの検査を見終えてから聞く。送り手の残し方は、ページと同じ（上の「送り手」）。
-- browser の中のページからは置けない（守りの層が `Origin` の付いた要求を 403。pagetray 2.0.0 で、画面の form から上げる例外を無くした）。画面（callboard）は、Product Manager から受けた file を、`Origin` を付けずに `role=product-manager` で置く。
+- browser の中のページからは置けない（守りの層が `Origin` の付いた要求を 403。pagetray 2.0.0 で、画面の form から上げる例外を無くした）。画面（lightboard）は、Product Manager から受けた file を、`Origin` を付けずに `role=product-manager` で置く。
 - 置いた後に、新着の知らせを送る（下の「新着の知らせ」）。
 
 決め:
@@ -251,7 +251,7 @@ callboard のページの一覧の画面が、絞り込みの列と操作の帯�
 
 ## 受ける file の種類（GetFileRules）
 
-`GET /api/files/rules` は、受ける file の種類と、1 つの大きさの上限を返す（pagetray 1.3.0 から）。callboard のページの一覧の画面の、file を上げる枠が、送る前に見る。
+`GET /api/files/rules` は、受ける file の種類と、1 つの大きさの上限を返す（pagetray 1.3.0 から）。lightboard のページの一覧の画面が、file を受ける前に見る。
 
 - `types`: `{"ext":…,"type":…}` の並び。拡張子（`.` は付けない）と、その file を返す時の `Content-Type`。上の「受ける file の種類」の表と同じ物で、並びは、置き場が種類を断る時の文と同じ。
 - `maxBytes`: file 1 つの大きさの上限（byte。16 MiB）。
@@ -267,7 +267,7 @@ callboard のページの一覧の画面が、絞り込みの列と操作の帯�
 
 ## メッセージの記録
 
-メッセージの記録の操作（`PutMessage`・`ListMessages`・`GetMessageFacets`）と、新着の知らせの `message-record` は無い（pagetray の 1.1.0〜2.1.1 が持った物。メッセージの記録は pagetray に残す）。その道（`/api/messages`・`/api/messages/facets`・`/api/projects/{project}/messages/{id}`）は、知らない道の 404 `UnknownOperationException`。
+メッセージの記録の操作（`PutMessage`・`ListMessages`・`GetMessageFacets`）と、新着の知らせの `message-record` は無い（pagetray の 1.1.0〜2.1.1 が持った物。メッセージの記録は message-records（前の名 pagetray）に残す）。その道（`/api/messages`・`/api/messages/facets`・`/api/projects/{project}/messages/{id}`）は、知らない道の 404 `UnknownOperationException`。
 
 ## 新着の知らせ（SSE）
 
@@ -287,9 +287,9 @@ callboard のページの一覧の画面が、絞り込みの列と操作の帯�
 
 ## 画面
 
-artifact-shelf は画面を持たない（pagetray が 2.0.0 で外し、callboard に移した）。ページの一覧は、callboard（castlist と artifact-shelf の画面を出すサーバー。callboard 0.4.0 から）が、この API を通して出す（`http://127.0.0.1:8803/pages/`）。
+artifact-shelf は画面を持たない（pagetray が 2.0.0 で外し、callboard に移した）。ページの一覧は、画面のサーバー [lightboard](https://github.com/uraitakahito/lightboard)（castlist・artifact-shelf・message-records の画面をまとめて出す。前の callboard の作り直しで、0.4.0 から出していた物を引き継いだ）が、この API を通して出す（`http://127.0.0.1:8803/pages/`）。
 
-- 前の画面の道（`/`・`/{project}/`・`/{project}/{key}/`・`/messages`。引数が付いていても）は 404 で、画面（HTML）を返さない。callboard へ送る redirect も無い（古い URL は閉じる）。
+- 前の画面の道（`/`・`/{project}/`・`/{project}/{key}/`・`/messages`。引数が付いていても）は 404 で、画面（HTML）を返さない。lightboard へ送る redirect も無い（古い URL は閉じる）。
 - 置いたページの本文と file の中身の URL は、前のまま開く（下の「ページの本文」「file の中身」）。
 
 ## 起こし方

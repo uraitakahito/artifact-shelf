@@ -25,7 +25,7 @@ fn it_serves_the_api_from_the_env_settings_and_no_screen() {
         "{}",
         health.text()
     );
-    // 画面は無い（2.0.0 で外した。画面は callboard が持つ）。
+    // 画面は無い（2.0.0 で外した。画面は lightboard が持つ）。
     assert_eq!(screen.status, 404, "{}", screen.head);
     assert!(!screen.text().contains("<title>"), "{}", screen.text());
 }

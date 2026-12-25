@@ -53,10 +53,10 @@ Options:
           レビューの判定で絞る
 
           Possible values:
-          - approve:      よい
-          - concerns:     気になる所あり
-          - reject:       直すべき
-          - not-assessed: 見られなかった
+          - approve:      Approved（問題なし）
+          - concerns:     Concerns（気になる所あり）
+          - reject:       Needs changes（直しが要る）
+          - not-assessed: Not assessed（判じられない）
 
       --oldest
           古い順に出す

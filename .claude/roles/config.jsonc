@@ -55,8 +55,8 @@
     //   path で書いた docker・podman（timeout 60 /usr/local/bin/docker stop …）。
     "artifact-shelf": {
       "guard": "tpm",
-      // container の名は artifact-shelf.box（同じ network の container（callboard）が DNS の domain box で名で引く）。
-      // pagetray の container（pagetray.box）と volume は、pagetray の repo の設定が守る（ここには書かない）。
+      // container の名は artifact-shelf.box（同じ network の container（画面の lightboard）が DNS の domain box で名で引く）。
+      // message-records（前の名 pagetray）の container（message-records.box）と volume は、message-records の repo の設定が守る（ここには書かない）。
       "match": [
         "--name artifact-shelf.box",
         "container start artifact-shelf.box",

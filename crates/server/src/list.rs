@@ -81,7 +81,7 @@ fn query(input: ListPagesInput, legacy: &Legacy) -> Result<PageQuery, ListPagesE
     })
 }
 
-/// ページの、絞り込みの候補と件数・待ちの数（置き場の全部。絞らない）。画面（callboard のページの一覧）が使う。
+/// ページの、絞り込みの候補と件数・待ちの数（置き場の全部。絞らない）。画面（lightboard のページの一覧）が使う。
 pub async fn get_page_facets(
     db: Arc<Db>,
     _input: artifact_shelf_sdk::input::GetPageFacetsInput,
@@ -118,7 +118,7 @@ pub async fn get_page_facets(
     })
 }
 
-/// 名指したページを見たレビューのページ（古い順）。画面（callboard のページの一覧）が使う。
+/// 名指したページを見たレビューのページ（古い順）。画面（lightboard のページの一覧）が使う。
 pub async fn list_reviews(
     db: Arc<Db>,
     input: artifact_shelf_sdk::input::ListReviewsInput,
