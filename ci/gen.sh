@@ -14,7 +14,7 @@
 #                       ai.castlist の項目の並べ替え（DANGER の ChangedMemberOrder。restJson1 の JSON には効かない。v1.0.0 から v2.3.1 に
 #                       ai.castlist#ActorRow の物が 1 つある）は、model/model/diff-suppressions.smithy の suppressions で外す（t-9j3q）。
 #                       その file は消さない（tag に入った後に消すと RemovedMetadata の DANGER で落ちる。やめる時は空の配列にする）。
-#                       ai.castlist のほかの壊す変わりで止まったら、版の大きい数を上げて通さず、外すかを TPM 担当に聞く
+#                       ai.castlist のほかの壊す変わりで止まったら、版の大きい数を上げて通さず、外すかを TPM メンバーに聞く
 #                       CASTLIST_TAG を上げた時（比べる tag の CASTLIST_TAG と違う時）は、古い側の model/castlist/ を今の物に置き換えて比べ、
 #                       castlist の定義の差は比べない（castlist の版と review で見る。castlist 5.0.0 が消した操作や型は ERROR で、suppressions で外せない。t-2gjz）。
 #                       ただし、自分の定義が use する ai.common の形と、それが参照する形（1 段だけ）は、2 つの tag の common.smithy の

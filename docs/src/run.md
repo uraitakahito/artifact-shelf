@@ -13,7 +13,7 @@ release の image を、host（artifact-shelf を動かす環境）の container
 
 誤りの文（`message`）は、頼みの `Accept-Language` の言語（日本語か英語）で返る（pagetray 2.1.0 から）。言語を付けない頼み（素の `curl` など）には英語で返るので、日本語で読むには `-H 'Accept-Language: ja'` を付ける。CLI（`artifact-shelf`）の字は、`ARTIFACT_SHELF_LANG=ja` か `--lang ja` で日本語になる（[CLI](cli.md) の「言語」）。記録（log）の行は英語（起こす時の誤りの字は、日本語のまま）。
 
-画面（ページの一覧）は、pagetray 2.0.0 から画面のサーバー（今は lightboard）の `http://127.0.0.1:8803/pages/` にある（前の画面の道 `http://127.0.0.1:8801/` などは `404`）。Product Manager が file を上げるのも、lightboard のページの一覧の Key の画面から。
+画面（ページの一覧）は、pagetray 2.0.0 から画面のサーバー（今は lightboard）の `http://127.0.0.1:8803/pages/` にある（前の画面の道 `http://127.0.0.1:8801/` などは `404`）。CEO が file を上げるのも、lightboard のページの一覧の Key の画面から。
 
 `roster` を使う host では、container と volume に触る命令を `roster infra run artifact-shelf -- <命令>` で打つ（この repo の `.claude/roles/config.jsonc` と、roster の設定が、環境 `artifact-shelf` を「TPM に相談」の手続きで宣言している）。下の命令は、その頭を省いて書いてある。使う版は、roster の `.artifact-shelf-version`（roster の cli と合わせてある版）。
 
@@ -65,7 +65,7 @@ container run -d --name artifact-shelf.box \
 > [!WARNING]
 > `-p` には必ず `127.0.0.1:` を書く。`-p 8801:8080` と書くと LAN に開く。
 
-- 8801 が使われていたら別の port にする。roster の担当が使う URL は、環境変数 `ROSTER_PAGES_URL` で合わせる。
+- 8801 が使われていたら別の port にする。roster のメンバーが使う URL は、環境変数 `ROSTER_PAGES_URL` で合わせる。
 - 起きる時に、まだ当てていない移行の SQL（`crates/server/migrations/`）を DB に当てる。
 
 ## 確かめる
@@ -96,7 +96,7 @@ sqlite3 "$B" 'select count(*) from pages'    # 開けて、件数が合うか
 
 ### 上げてはいけない file を上げてしまった時
 
-秘密（token・鍵・個人の情報など）が写った file を上げてしまったら、TPM 担当に URL を送って消してもらう（`roster file delete <URL> --yes`）。消しても、**消す前に取ったバックアップには残る**。消した後にバックアップを取り直し、それより前のバックアップ（`~/artifact-shelf-backups/artifact-shelf-*.db`。2026-12 より前に取った物は `~/artifact-shelf-*.db`）を消す。秘密そのもの（token・鍵）は、すぐ替える。
+秘密（token・鍵・個人の情報など）が写った file を上げてしまったら、TPM メンバーに URL を送って消してもらう（`roster file delete <URL> --yes`）。消しても、**消す前に取ったバックアップには残る**。消した後にバックアップを取り直し、それより前のバックアップ（`~/artifact-shelf-backups/artifact-shelf-*.db`。2026-12 より前に取った物は `~/artifact-shelf-*.db`）を消す。秘密そのもの（token・鍵）は、すぐ替える。
 
 ## バックアップから戻す
 

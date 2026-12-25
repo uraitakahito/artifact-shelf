@@ -111,7 +111,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 
 `ListPages` の行と、`SetReplyState`・`AddReviewMarks` の答えは、同じページの記録（`ai.artifactshelf#Page`。本文と `url` は入らない）。`CreatePage` の答えの欄（`url`・`Location` のほか）に、返事と印の欄（`PageState`）を足した物。
 
-- `askedAt`（返事待ちにした時刻）・`answeredAt`（答えた時刻）・`waitsOn`（`review`・`tpm`）・`verdict`・`targets`（書いた順）・`sender` は、値のある時だけ。Product Manager を待つページに `waitsOn` は無い（DB でも空）。
+- `askedAt`（返事待ちにした時刻）・`answeredAt`（答えた時刻）・`waitsOn`（`review`・`tpm`）・`verdict`・`targets`（書いた順）・`sender` は、値のある時だけ。CEO を待つページに `waitsOn` は無い（DB でも空）。
 - 送り手は、castlist の答えがあれば `session` と `resolvedAt` も。castlist の無い artifact-shelf が置いたページは `issuer`・`ref` だけ。
 - `path` は、この server の中の path（`/<project>/<key>/<kind>-<n>.html`）。`<server の URL><path>` で本文が開く。
 
@@ -121,7 +121,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 |---|---|
 | `project`・`key`・`kind`・`role`・`workspace` | 同じ値の物。形は置く時と同じ（違えば 400）。`workspace=`（空）も条件で、workspace を書かずに置いたページに当たる |
 | `q` | 前後の空白を落とし、空なら絞らない。どの語も 3 字以上なら、語ごとに引用符で囲んだ trigram の全文検索（どの語も含む物。大小を問わない。`"`・`*`・`AND` などはただの字）。3 字に満たない語があれば、`q` 全体を題と本文の字で探す（`instr`。大小を分ける） |
-| `reply`・`on` | `reply` は `waiting`（求めて、まだ答えていない）か `answered`（答えた）。`on` はその待ちの相手（`pm`・`review`・`tpm`。既定 `pm`）。`reply` の無い `on` は 400 |
+| `reply`・`on` | `reply` は `waiting`（求めて、まだ答えていない）か `answered`（答えた）。`on` はその待ちの相手（`pm`・`ceo`・`review`・`tpm`。既定 `pm`。`ceo` は 2.2.0 から受ける `pm` の新しい名で、同じ相手）。`reply` の無い `on` は 400 |
 | `verdict` | `approve`・`concerns`・`reject`・`not-assessed` |
 | `session` | 送り手の castlist のセッションの id（`ai.common#SessionId` の形）。castlist の答えの無い送り手のページには当たらない。古い名 `actor` は 400（上の「送り手の古い名」） |
 | `sort` | `-createdAt`（新しい順。既定）か `createdAt`（古い順）。同じ時刻は置いた順（新しい順なら、後に置いた物が先） |
@@ -139,9 +139,9 @@ lightboard のページの一覧の画面が、絞り込みと待ちの数に使
 
 | 欄 | 中身 |
 |---|---|
-| `waiting`・`answered` | Product Manager の返事待ち・答えたページの数 |
+| `waiting`・`answered` | CEO の返事待ち・答えたページの数 |
 | `reviewWaiting` | レビュー待ちのページ（レビューの依頼書）の数 |
-| `escalated` | TPM 担当に上げて、まだ決まっていないページ（レビューのページ）の数 |
+| `escalated` | TPM メンバーに上げて、まだ決まっていないページ（レビューのページ）の数 |
 | `senders` | 送り手ごとの数。castlist の答えのある送り手だけ。`value` はセッションの id、`note` はその名。新しくページを置いた順に 100 まで（2.1.0 から。前は多い順） |
 | `roles`・`kinds`・`projects`・`verdicts` | 役割・種類・project・レビューの判定ごとの数。件数の多い順（同じなら名の順） |
 | `workspaces` | workspace の ID ごとの数（書かずに置いた物は空の値）。新しく置かれた順に 100 まで。`note` は、その ID で置かれた Key（`, ` で繋ぐ） |
@@ -161,11 +161,11 @@ lightboard のページの一覧の画面が、絞り込みと待ちの数に使
 
 ## 返事（SetReplyState）
 
-ページ 1 枚の返事の状態を書く。`roster ask pm` が返事待ちにし、`roster answer` が答えたにする。lightboard のページの一覧の画面は、この状態で印と件数を出す。本文は JSON の `{"state":"waiting"|"answered","on":"pm"|"review"|"tpm"}`（`on` は無ければ `pm`）。答えは 200 で、書いた後のページの記録。
+ページ 1 枚の返事の状態を書く。`roster ask pm` が返事待ちにし、`roster answer` が答えたにする。lightboard のページの一覧の画面は、この状態で印と件数を出す。本文は JSON の `{"state":"waiting"|"answered","on":"pm"|"ceo"|"review"|"tpm"}`（`on` は無ければ `pm`。`ceo` は 2.2.0 から受ける `pm` の新しい名で、同じ相手。DB には同じ空で書き、答えに `waitsOn` は無い）。答えは 200 で、書いた後のページの記録。
 
 | 今のページ | `waiting`（`on` の相手） | `answered`（`on` の相手） |
 |---|---|---|
-| 返事を求めていない | 求めた時刻を今にし、待ちの相手を `on` に | `pm` なら、求めた時刻と答えた時刻に同じ今を入れる。ほかの相手は 409 |
+| 返事を求めていない | 求めた時刻を今にし、待ちの相手を `on` に | `pm`（`ceo`）なら、求めた時刻と答えた時刻に同じ今を入れる。ほかの相手は 409 |
 | `on` の相手を待っている | 何も替えない（時刻は初めの物） | 答えた時刻を今に（待ちの相手は替えない） |
 | ほかの相手を待っている | 409（待ちを黙って移さない） | 409 |
 | 答えた（相手が `on`） | 求めた時刻を今にし、答えた時刻を消す | 何も替えない（答えた時刻を保つ） |
@@ -228,7 +228,7 @@ lightboard のページの一覧の画面が、絞り込みと待ちの数に使
 - 番号: 書かなければ、同じ `project`・`key`・語・拡張子の置いた番号と消した番号の最大 + 1（初めは 1。`screen.png` を置くと `screen-1.png`、もう 1 度置くと `screen-2.png`。前の物は残る）。書けばその番号で置き、置いた番号・消した番号なら 409 `Conflict`（何も替えない）。ページの番号とは別に数える。
 - `sha256` は中身の SHA-256（16 進の小文字）、`size` は byte の数、`type` は表の `Content-Type`。
 - 検査の順: 引数の形（400）→ 引数の決まりと付随する id の組（400）→ 種類・`Content-Type`・中身（415）→ castlist（400・503）→ DB（409・503）。castlist には、ほかの検査を見終えてから聞く。送り手の残し方は、ページと同じ（上の「送り手」）。
-- browser の中のページからは置けない（守りの層が `Origin` の付いた要求を 403。pagetray 2.0.0 で、画面の form から上げる例外を無くした）。画面（lightboard）は、Product Manager から受けた file を、`Origin` を付けずに `role=product-manager` で置く。
+- browser の中のページからは置けない（守りの層が `Origin` の付いた要求を 403。pagetray 2.0.0 で、画面の form から上げる例外を無くした）。画面（lightboard）は、CEO から受けた file を、`Origin` を付けずに `role=product-manager` で置く。
 - 置いた後に、新着の知らせを送る（下の「新着の知らせ」）。
 
 決め:

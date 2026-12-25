@@ -25,9 +25,9 @@ pub struct CreatePageInput {
     pub key: ::std::string::String,
     /// 種類（brief・confirm・plan …。名の一覧は持たない）。
     pub kind: ::std::string::String,
-    /// 置いた担当の役割。
+    /// 置いたメンバーの役割。
     pub role: ::std::string::String,
-    /// 置いた担当の workspace の ID（無ければ空）。
+    /// 置いたメンバーの workspace の ID（無ければ空）。
     pub workspace: ::std::option::Option<::std::string::String>,
     /// 取り込みの時だけ: 番号。無ければ server が決める。
     pub n: ::std::option::Option<::std::string::String>,
@@ -62,12 +62,12 @@ impl CreatePageInput {
         use std::ops::Deref;
         self.kind.deref()
     }
-    /// 置いた担当の役割。
+    /// 置いたメンバーの役割。
     pub fn role(&self) -> &str {
         use std::ops::Deref;
         self.role.deref()
     }
-    /// 置いた担当の workspace の ID（無ければ空）。
+    /// 置いたメンバーの workspace の ID（無ければ空）。
     pub fn workspace(&self) -> ::std::option::Option<&str> {
         self.workspace.as_deref()
     }
@@ -387,9 +387,9 @@ pub struct CreateFileInput {
     pub key: ::std::string::String,
     /// `&lt;語&gt;.&lt;拡張子&gt;`。番号は server が付ける。受ける拡張子かは server が見る（ほかは 415）。
     pub name: ::std::string::String,
-    /// 置いた担当の役割。要る（無ければ server が 400）。
+    /// 置いたメンバーの役割。要る（無ければ server が 400）。
     pub role: ::std::option::Option<::std::string::String>,
-    /// 置いた担当の workspace の ID（無ければ空）。
+    /// 置いたメンバーの workspace の ID（無ければ空）。
     pub workspace: ::std::option::Option<::std::string::String>,
     /// 取り込みの時だけ: 番号。無ければ server が決める。
     pub n: ::std::option::Option<::std::string::String>,
@@ -426,11 +426,11 @@ impl CreateFileInput {
         use std::ops::Deref;
         self.name.deref()
     }
-    /// 置いた担当の役割。要る（無ければ server が 400）。
+    /// 置いたメンバーの役割。要る（無ければ server が 400）。
     pub fn role(&self) -> ::std::option::Option<&str> {
         self.role.as_deref()
     }
-    /// 置いた担当の workspace の ID（無ければ空）。
+    /// 置いたメンバーの workspace の ID（無ければ空）。
     pub fn workspace(&self) -> ::std::option::Option<&str> {
         self.workspace.as_deref()
     }
@@ -919,7 +919,7 @@ pub(crate) mod create_page_input_internal {
             self.kind = Some(input.into());
             self
         }
-        /// 置いた担当の役割。
+        /// 置いたメンバーの役割。
         pub(crate) fn set_role(
             mut self,
             input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Name>>,
@@ -927,7 +927,7 @@ pub(crate) mod create_page_input_internal {
             self.role = Some(input.into());
             self
         }
-        /// 置いた担当の workspace の ID（無ければ空）。
+        /// 置いたメンバーの workspace の ID（無ければ空）。
         pub(crate) fn set_workspace(
             mut self,
             input: Option<
@@ -1205,12 +1205,12 @@ pub mod create_page_input {
             self.kind = Some(input);
             self
         }
-        /// 置いた担当の役割。
+        /// 置いたメンバーの役割。
         pub fn role(mut self, input: ::std::string::String) -> Self {
             self.role = Some(input);
             self
         }
-        /// 置いた担当の workspace の ID（無ければ空）。
+        /// 置いたメンバーの workspace の ID（無ければ空）。
         pub fn workspace(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.workspace = input;
             self
@@ -3049,7 +3049,7 @@ pub(crate) mod create_file_input_internal {
             self.name = Some(input.into());
             self
         }
-        /// 置いた担当の役割。要る（無ければ server が 400）。
+        /// 置いたメンバーの役割。要る（無ければ server が 400）。
         pub(crate) fn set_role(
             mut self,
             input: Option<
@@ -3059,7 +3059,7 @@ pub(crate) mod create_file_input_internal {
             self.role = input.map(|v| v.into());
             self
         }
-        /// 置いた担当の workspace の ID（無ければ空）。
+        /// 置いたメンバーの workspace の ID（無ければ空）。
         pub(crate) fn set_workspace(
             mut self,
             input: Option<
@@ -3333,12 +3333,12 @@ pub mod create_file_input {
             self.name = Some(input);
             self
         }
-        /// 置いた担当の役割。要る（無ければ server が 400）。
+        /// 置いたメンバーの役割。要る（無ければ server が 400）。
         pub fn role(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.role = input;
             self
         }
-        /// 置いた担当の workspace の ID（無ければ空）。
+        /// 置いたメンバーの workspace の ID（無ければ空）。
         pub fn workspace(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.workspace = input;
             self

@@ -2,9 +2,14 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
-## 次の版（まだ出していない）
+## 2.2.0
 
-API の版: 無い。API の形は変わらない。日本語の字の「頁」を「ページ」にそろえた（t-wjd7）。
+API の版: 無い。返事の待ちの相手の値を 1 つ足しただけなので、呼ぶ側は変えなくてよい（前の値はそのまま受ける）。日本語の字の「頁」を「ページ」にそろえた（t-wjd7）。
+
+- 返事の待ちの相手（`SetReplyState` の本文と `ListPages` の引数の `on`）に、`ceo` を足した（t-pdu8。利用者の役職名を Product Manager から CEO に替える段 C1）。`ceo` は `pm` の新しい名で、同じ相手: DB には同じ空で書き（移行は無い）、答えに `waitsOn` は無く、`on=ceo` と `on=pm` の一覧は同じページを返し、`GetPageFacets` の `waiting`・`answered` の数にも同じに入る。どちらで書いたページも、もう片方で答えられる。前の名 `pm` は後の版でやめる。CLI の `--on` は替えない（書く値は前のまま）。
+- 誤りの文 `reply-on` に `ceo` を足した: 「on は ceo・pm・review・tpm のどれか（ceo と pm は同じ）」・「on must be one of ceo, pm, review, tpm (ceo and pm are the same)」。
+- docs・定義の説明・注・CLI の help の「Product Manager」を「CEO」にした（`page list`・`page reply` の `--on` の `pm` の説明は「CEO（書かない時と同じ）」・「CEO (the same as omitting it)」。値は替わらない）。DB のページ（`docs/figures/`）も描き直した。前の版の節と、出した移行の file の注は替えない。
+- 古い語「担当」を、roster の今の語「メンバー」にした（docs・定義の説明・注・CLI の日本語の help と出力）。CLI の日本語の字では、`page list`・`file list` の `--role`・`--workspace` の説明（「置いたメンバーの役割」・「置いたメンバーの居場所」）、`--on` の `review`・`tpm` の説明（「レビューのメンバー」・「TPM メンバー」）、`file put` の見ていない画像を断る文（「メンバーなら Read tool で」）が替わる。英語の字は、本の訳の「role」「agent」「seat」を「member」にそろえたほかは替わらない。
 
 - CLI の日本語の出力の、続きがある時の行が替わる: 「続きがある（次のページは、同じ命令に --next-token <印> を付けて打つ）」（前は「次の頁は」）。英語の字は変わらない。
 - 定義（`model/model/artifact-shelf.smithy`）の説明と、そこから作る crate の注・本の字も「ページ」にした。castlist から取った定義（`model/castlist/`）と、そこから来る字は、castlist の次の tag に上げた時に替わる。

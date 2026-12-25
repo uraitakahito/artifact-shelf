@@ -232,7 +232,7 @@ pub struct SetReplyStateOutput {
     pub asked_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     /// 答えた時刻。まだ答えていなければ無い。
     pub answered_at: ::std::option::Option<::aws_smithy_types::DateTime>,
-    /// 誰の返事を待つか（`review`・`tpm`）。Product Manager を待つ・返事を求めていないページには無い。
+    /// 誰の返事を待つか（`review`・`tpm`）。CEO を待つ・返事を求めていないページには無い。
     pub waits_on: ::std::option::Option<::std::string::String>,
     /// レビューの判定。書いていなければ無い。
     pub verdict: ::std::option::Option<::std::string::String>,
@@ -312,7 +312,7 @@ impl SetReplyStateOutput {
     pub fn answered_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.answered_at.as_ref()
     }
-    /// 誰の返事を待つか（`review`・`tpm`）。Product Manager を待つ・返事を求めていないページには無い。
+    /// 誰の返事を待つか（`review`・`tpm`）。CEO を待つ・返事を求めていないページには無い。
     pub fn waits_on(&self) -> ::std::option::Option<&str> {
         self.waits_on.as_deref()
     }
@@ -375,7 +375,7 @@ pub struct AddReviewMarksOutput {
     pub asked_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     /// 答えた時刻。まだ答えていなければ無い。
     pub answered_at: ::std::option::Option<::aws_smithy_types::DateTime>,
-    /// 誰の返事を待つか（`review`・`tpm`）。Product Manager を待つ・返事を求めていないページには無い。
+    /// 誰の返事を待つか（`review`・`tpm`）。CEO を待つ・返事を求めていないページには無い。
     pub waits_on: ::std::option::Option<::std::string::String>,
     /// レビューの判定。書いていなければ無い。
     pub verdict: ::std::option::Option<::std::string::String>,
@@ -455,7 +455,7 @@ impl AddReviewMarksOutput {
     pub fn answered_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.answered_at.as_ref()
     }
-    /// 誰の返事を待つか（`review`・`tpm`）。Product Manager を待つ・返事を求めていないページには無い。
+    /// 誰の返事を待つか（`review`・`tpm`）。CEO を待つ・返事を求めていないページには無い。
     pub fn waits_on(&self) -> ::std::option::Option<&str> {
         self.waits_on.as_deref()
     }
@@ -723,13 +723,13 @@ impl DeleteFilesOutput {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct GetPageFacetsOutput {
-    /// Product Manager の返事待ちのページの数。
+    /// CEO の返事待ちのページの数。
     pub waiting: i64,
-    /// Product Manager が答えたページの数。
+    /// CEO が答えたページの数。
     pub answered: i64,
     /// レビュー待ちのページ（レビューの依頼書）の数。
     pub review_waiting: i64,
-    /// TPM 担当に上げて、まだ決まっていないページ（レビューのページ）の数。
+    /// TPM メンバーに上げて、まだ決まっていないページ（レビューのページ）の数。
     pub escalated: i64,
     /// 送り手（castlist のセッション）ごとの数。
     pub senders: ::std::vec::Vec<crate::model::FacetCount>,
@@ -747,11 +747,11 @@ pub struct GetPageFacetsOutput {
     pub verdicts: ::std::vec::Vec<crate::model::FacetCount>,
 }
 impl GetPageFacetsOutput {
-    /// Product Manager の返事待ちのページの数。
+    /// CEO の返事待ちのページの数。
     pub fn waiting(&self) -> i64 {
         self.waiting
     }
-    /// Product Manager が答えたページの数。
+    /// CEO が答えたページの数。
     pub fn answered(&self) -> i64 {
         self.answered
     }
@@ -759,7 +759,7 @@ impl GetPageFacetsOutput {
     pub fn review_waiting(&self) -> i64 {
         self.review_waiting
     }
-    /// TPM 担当に上げて、まだ決まっていないページ（レビューのページ）の数。
+    /// TPM メンバーに上げて、まだ決まっていないページ（レビューのページ）の数。
     pub fn escalated(&self) -> i64 {
         self.escalated
     }
@@ -1333,7 +1333,7 @@ pub mod set_reply_state_output {
             self.answered_at = input;
             self
         }
-        /// 誰の返事を待つか（`review`・`tpm`）。Product Manager を待つ・返事を求めていないページには無い。
+        /// 誰の返事を待つか（`review`・`tpm`）。CEO を待つ・返事を求めていないページには無い。
         pub fn waits_on(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.waits_on = input;
             self
@@ -1542,7 +1542,7 @@ pub mod add_review_marks_output {
             self.answered_at = input;
             self
         }
-        /// 誰の返事を待つか（`review`・`tpm`）。Product Manager を待つ・返事を求めていないページには無い。
+        /// 誰の返事を待つか（`review`・`tpm`）。CEO を待つ・返事を求めていないページには無い。
         pub fn waits_on(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.waits_on = input;
             self
@@ -2052,12 +2052,12 @@ pub mod get_page_facets_output {
         pub(crate) verdicts: ::std::option::Option<::std::vec::Vec<crate::model::FacetCount>>,
     }
     impl Builder {
-        /// Product Manager の返事待ちのページの数。
+        /// CEO の返事待ちのページの数。
         pub fn waiting(mut self, input: i64) -> Self {
             self.waiting = Some(input);
             self
         }
-        /// Product Manager が答えたページの数。
+        /// CEO が答えたページの数。
         pub fn answered(mut self, input: i64) -> Self {
             self.answered = Some(input);
             self
@@ -2067,7 +2067,7 @@ pub mod get_page_facets_output {
             self.review_waiting = Some(input);
             self
         }
-        /// TPM 担当に上げて、まだ決まっていないページ（レビューのページ）の数。
+        /// TPM メンバーに上げて、まだ決まっていないページ（レビューのページ）の数。
         pub fn escalated(mut self, input: i64) -> Self {
             self.escalated = Some(input);
             self

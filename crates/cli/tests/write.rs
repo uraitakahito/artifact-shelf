@@ -902,7 +902,7 @@ fn reply_names_who_the_page_waits_on_and_list_filters_by_it() {
     assert_eq!(ran.code, 0, "{}", ran.stderr);
     assert_eq!(ran.stdout, format!("waiting:review\t{url}\n"));
     s.run(&["page", "reply", "p/AI-22/confirm-1", "--waiting"]);
-    // --on が無ければ Product Manager の待ちだけ。
+    // --on が無ければ CEO の待ちだけ。
     assert_eq!(listed(&s, &["--reply", "waiting"]), ["confirm-1 waiting"]);
     assert_eq!(
         listed(&s, &["--reply", "waiting", "--on", "review"]),

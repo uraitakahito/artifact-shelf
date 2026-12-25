@@ -20,8 +20,8 @@ help-page-list = ページを絞って探す（新しい順）
 help-page-list-project = project の名（`.` は、今いる folder の path から作る）。無ければ、どの project も
 help-page-list-key = 課題の Key
 help-page-list-kind = 種類（brief・plan・result など）
-help-page-list-role = 置いた担当の役割
-help-page-list-workspace = 置いた担当の居場所
+help-page-list-role = 置いたメンバーの役割
+help-page-list-workspace = 置いたメンバーの居場所
 help-page-list-q = 題と本文の字を探す
 help-page-list-reply = 返事の状態で絞る（waiting は返事待ち、answered は答えた物だけ）
 help-page-list-on = --reply で絞る時の待ちの相手（既定は pm）
@@ -67,8 +67,8 @@ help-file = file（画像・PDF・字の file）を探す・読む・置く・�
 help-file-list = file を絞って探す（新しい順）
 help-file-list-project = project の名（`.` は、今いる folder の path から作る）。無ければ、どの project も
 help-file-list-key = 課題の Key
-help-file-list-role = 置いた担当の役割
-help-file-list-workspace = 置いた担当の居場所
+help-file-list-role = 置いたメンバーの役割
+help-file-list-workspace = 置いたメンバーの居場所
 help-file-list-q = 名（`<語>.<拡張子>`）の字を探す
 help-file-list-oldest = 古い順に出す
 help-file-list-limit = 出す件数（1〜1000）。続きがあれば、続きの印を stderr に出す
@@ -129,16 +129,16 @@ value-fields = 名=値
 
 choice-reply-waiting = 返事待ち（求めて、まだ答えていない）
 choice-reply-answered = 答えた
-choice-party-pm = Product Manager（書かない時と同じ）
-choice-party-review = レビューの担当（レビューの依頼書）
-choice-party-tpm = TPM 担当（判定を受けずに上げたレビュー）
+choice-party-pm = CEO（書かない時と同じ）
+choice-party-review = レビューのメンバー（レビューの依頼書）
+choice-party-tpm = TPM メンバー（判定を受けずに上げたレビュー）
 choice-verdict-approve = Approved（問題なし）
 choice-verdict-concerns = Concerns（気になる所あり）
 choice-verdict-reject = Needs changes（直しが要る）
 choice-verdict-not-assessed = Not assessed（判じられない）
 
 ## 出力の字（stdout・stderr に出す文。out-<何の文か>）。コードが鍵を字で名指して引く（src/i18n.rs の text・text_with）。
-## 日本語の字を替える時は、試験の写しの表（src/i18n.rs の JA_OUTPUT）も一緒に直す（roster と担当が、この日本語を読む）。
+## 日本語の字を替える時は、試験の写しの表（src/i18n.rs の JA_OUTPUT）も一緒に直す（roster とメンバーが、この日本語を読む）。
 ## 頭の「artifact-shelf: 」と行の終わりの改行は、コードが足す。行をまたぐ出力は、行ごとの鍵に分ける。物の名や数え方（枚・個）を
 ## 値で埋めて文を使い回さない（言語で語順が変わるので、ページの文と file の文を分ける）。
 
@@ -223,7 +223,7 @@ out-file-put-mismatch = 中身が .{ $ext } の形でない: { $file }
 out-file-put-exif = 注意: この JPEG には EXIF があり、写した場所（位置情報）が入っているかもしれない。消すなら、exiftool -all= などで消してから置く: { $file }
 out-file-put-secret = 秘密（token・鍵）の形の字が { $lines } 行目にあるので、置かない（何も送っていない）。消してから置き直す。わざと置くなら --allow-secret を付ける: { $file }
 out-file-put-secret-allowed = 注意: 秘密（token・鍵）の形の字が { $lines } 行目にあるが、--allow-secret が付いているので置く: { $file }
-out-file-put-unreviewed = 画像と PDF は、置く前に人が中身を見る（何も送っていない）。その file を開いて（担当なら Read tool で）、token・鍵・個人の情報・ほかの人の画面・この Mac の path（home の folder の名など）が写っていないかを確かめ、--reviewed を付けて打ち直す: { $file }
+out-file-put-unreviewed = 画像と PDF は、置く前に人が中身を見る（何も送っていない）。その file を開いて（メンバーなら Read tool で）、token・鍵・個人の情報・ほかの人の画面・この Mac の path（home の folder の名など）が写っていないかを確かめ、--reviewed を付けて打ち直す: { $file }
 out-file-put-refused = 置き場が file を受け取らなかった
 out-file-delete-usage = 消す file の URL か、--project <名> [--key <KEY> [--name <語>.<拡張子>]] を書く
 out-file-delete-name = --name は <語>.<拡張子>: { $name }

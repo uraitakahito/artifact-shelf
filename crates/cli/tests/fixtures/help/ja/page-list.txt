@@ -26,10 +26,10 @@ Options:
           種類（brief・plan・result など）
 
       --role <役割>
-          置いた担当の役割
+          置いたメンバーの役割
 
       --workspace <ID>
-          置いた担当の居場所
+          置いたメンバーの居場所
 
   -q, --query <語>
           題と本文の字を探す
@@ -45,9 +45,9 @@ Options:
           --reply で絞る時の待ちの相手（既定は pm）
 
           Possible values:
-          - pm:     Product Manager（書かない時と同じ）
-          - review: レビューの担当（レビューの依頼書）
-          - tpm:    TPM 担当（判定を受けずに上げたレビュー）
+          - pm:     CEO（書かない時と同じ）
+          - review: レビューのメンバー（レビューの依頼書）
+          - tpm:    TPM メンバー（判定を受けずに上げたレビュー）
 
       --verdict <判定>
           レビューの判定で絞る

@@ -54,7 +54,7 @@ One row per stored page. Putting it again makes a different row with a different
 | `asked_at` | text | yes | When the page was marked as waiting for a reply. Null if no reply was asked for (since pagetray 0.5.0) |
 | `answered_at` | text | yes | When it was answered. Null if not answered yet (since pagetray 0.5.0) |
 | `sender_id` | integer | yes | Sender (`senders.id`). Null for pages put without an attached id and for pages put before pagetray 0.6.0 |
-| `waits_on` | text | yes | Whose reply the page is waiting for (`review` or `tpm`). Null means the Product Manager (since pagetray 0.8.0; null on pages that existed before) |
+| `waits_on` | text | yes | Whose reply the page is waiting for (`review` or `tpm`). Null means the CEO (since pagetray 0.8.0; null on pages that existed before) |
 | `verdict` | text | yes | The review verdict (`approve`, `concerns`, `reject`, `not-assessed`). Null if not written (since pagetray 0.8.0) |
 
 - Primary key: `(id)`
@@ -64,7 +64,7 @@ One row per stored page. Putting it again makes a different row with a different
 - Index: `pages_sender` `(sender_id)`
 - `pages_waiting` is an index over only the rows waiting for a reply (`asked_at` set, `answered_at` null).
 - Written by `Db::put_page`, `Db::set_reply` (the reply state only), and `Db::add_marks` (the verdict only). Read by `Db::body`, `Db::list`, `Db::facets`. Deleted by `Db::remove`.
-- **Reply state**: with both `asked_at` and `answered_at` null, no reply was asked for. With `asked_at` set and `answered_at` null, the page is waiting for a reply. With `answered_at` set, it has been answered. Pages put before pagetray 0.5.0 have both null. Whose reply it is comes from `waits_on`; the counts and filters for "Waiting for reply" and "Answered" (`reply` without `on`) look only at rows whose `waits_on` is null (the Product Manager).
+- **Reply state**: with both `asked_at` and `answered_at` null, no reply was asked for. With `asked_at` set and `answered_at` null, the page is waiting for a reply. With `answered_at` set, it has been answered. Pages put before pagetray 0.5.0 have both null. Whose reply it is comes from `waits_on`; the counts and filters for "Waiting for reply" and "Answered" (`reply` without `on`) look only at rows whose `waits_on` is null (the CEO).
 - `waits_on` and `verdict` accept only the names above, through an SQL `check`.
 
 ## `pages_fts` — full-text index {#pages_fts}

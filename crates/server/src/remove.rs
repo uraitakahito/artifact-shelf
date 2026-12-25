@@ -1,6 +1,6 @@
 //! DeletePages: 合うページをみな消す（`DELETE /api/pages?project&key&kind&n`。戻せない）。
 //! 消した番号は残り、同じ番号は 2 度使わない（消したページの URL は 410）。消した時は、新着の知らせを送らない。
-//! 消してよいのは TPM 担当だけという決まりは、呼ぶ側（roster）と守りの層（Origin）が持つ。ここでは人を見分けない。
+//! 消してよいのは TPM メンバーだけという決まりは、呼ぶ側（roster）と守りの層（Origin）が持つ。ここでは人を見分けない。
 use std::sync::Arc;
 
 use artifact_shelf_sdk::error::DeletePagesError;
