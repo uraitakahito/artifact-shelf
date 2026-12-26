@@ -11,7 +11,7 @@
 //!   同じく、記録の置き場も DB も作らずに断る。
 //! - `artifact-shelf-server shrink …`: 縮めの子（server が自分で起こす。[`artifact_shelf_server::squeeze::child_main`]）。
 //! - `artifact-shelf-server unshrink <バックアップ>`: `ARTIFACT_SHELF_DB` の DB の縮めた画像を、縮める前のバックアップの中身に
-//!   書き戻す（[`Db::unshrink_from`]。動いている server の隣で打ってよい）。
+//!   書き戻す（[`Db::unshrink_from`]。戻す先の DB が無ければ作らずに 1 で終わる。DB は取引で守られるが、Apple Container では volume を 2 つの container に同時に付けられないので、server を止めて打つ。docs の run.md）。
 use std::future::IntoFuture;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -191,6 +191,12 @@ async fn unshrink(backup: &Path) -> ExitCode {
         return ExitCode::FAILURE;
     }
     let path = PathBuf::from(env_or("ARTIFACT_SHELF_DB", "/data/pages.db"));
+    // 戻す先は在る DB だけ（`Db::open` は無ければ作るので、volume の名か ARTIFACT_SHELF_DB を誤ると、空の DB を作って
+    // 「戻す物は無かった」と 0 で終わってしまう）。
+    if !path.is_file() {
+        eprintln!("artifact-shelf: no such db: {}", path.display());
+        return ExitCode::FAILURE;
+    }
     let db = match Db::open(&path).await {
         Ok(db) => db,
         Err(e) => {

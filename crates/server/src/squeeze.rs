@@ -54,24 +54,26 @@ pub fn squeeze(input: &[u8], quality: f32, max_pixels: u64) -> Result<Outcome, S
     let icc = decoder.icc_profile().ok().flatten();
     let mut image = DynamicImage::from_decoder(decoder).map_err(|e| format!("decode: {e}"))?;
     image.apply_orientation(orientation);
-    let webp = encode(&image, quality)?;
-    let webp = match icc.filter(|icc| !icc.is_empty()) {
-        Some(icc) => with_icc(&webp, &icc, image.width(), image.height())?,
+    let (width, height) = (image.width(), image.height());
+    let webp = encode(image, quality)?;
+    // 画素は RGB にして縮めるので、RGB の profile だけを残す（CMYK・gray の profile を RGB の画素に付けると色がずれる）。
+    let webp = match icc.filter(|icc| icc.get(16..20) == Some(b"RGB ".as_slice())) {
+        Some(icc) => with_icc(&webp, &icc, width, height)?,
         None => webp,
     };
     Ok(Outcome::Webp(webp))
 }
 
-/// 画素を WebP にする。透けの無い画像は RGB で（小さくなる）。
-fn encode(image: &DynamicImage, quality: f32) -> Result<Vec<u8>, String> {
+/// 画素を WebP にする。画素の写しは作らない（memory の山を元の画素と libwebp の分にとどめる）: 8 bit の RGB・RGBA は
+/// その buffer をそのまま渡し、ほかの形（16 bit・gray など）だけ 1 度変える（元を使い切る `into_*`）。
+/// 透けの無い RGBA もそのまま渡す（libwebp は、どの画素も透けていなければ透けの層を付けない）。
+fn encode(image: DynamicImage, quality: f32) -> Result<Vec<u8>, String> {
     let (width, height) = (image.width(), image.height());
-    let rgba = image.color().has_alpha().then(|| image.to_rgba8());
-    let opaque = rgba
-        .as_ref()
-        .is_none_or(|rgba| rgba.pixels().all(|p| p.0[3] == u8::MAX));
-    let (pixels, channels) = match rgba {
-        Some(rgba) if !opaque => (rgba.into_raw(), 4),
-        _ => (image.to_rgb8().into_raw(), 3),
+    let (pixels, channels) = match image {
+        DynamicImage::ImageRgb8(buffer) => (buffer.into_raw(), 3),
+        DynamicImage::ImageRgba8(buffer) => (buffer.into_raw(), 4),
+        other if other.color().has_alpha() => (other.into_rgba8().into_raw(), 4),
+        other => (other.into_rgb8().into_raw(), 3),
     };
     let side = |v: u32| i32::try_from(v).map_err(|_| "too large".to_owned());
     let (w, h, stride) = (side(width)?, side(height)?, side(width * channels)?);
@@ -316,18 +318,30 @@ mod tests {
         assert_eq!((img.width(), img.height()), (4, 8));
     }
 
-    #[test]
-    fn the_icc_profile_of_a_png_is_kept() {
+    /// 色の空間（profile の頭の byte 16..20）を `space` にした、作り物の ICC profile。
+    fn fake_icc(space: &[u8; 4]) -> Vec<u8> {
+        let mut icc = b"fake-icc-profile-for-the-test---".to_vec();
+        icc[16..20].copy_from_slice(space);
+        icc
+    }
+
+    /// `icc` を付けた 4×4 の RGB の png。
+    fn png_with_icc(icc: &[u8]) -> Vec<u8> {
         use image::ImageEncoder;
         use image::codecs::png::PngEncoder;
-        let icc = b"fake-icc-profile-for-the-test".to_vec();
         let mut png = Vec::new();
         let mut encoder = PngEncoder::new(&mut png);
-        encoder.set_icc_profile(icc.clone()).unwrap();
+        encoder.set_icc_profile(icc.to_vec()).unwrap();
         encoder
             .write_image(&[200; 4 * 4 * 3], 4, 4, image::ExtendedColorType::Rgb8)
             .unwrap();
-        let Outcome::Webp(webp) = squeeze(&png, 60.0, u64::MAX).unwrap() else {
+        png
+    }
+
+    #[test]
+    fn the_icc_profile_of_a_png_is_kept() {
+        let icc = fake_icc(b"RGB ");
+        let Outcome::Webp(webp) = squeeze(&png_with_icc(&icc), 60.0, u64::MAX).unwrap() else {
             panic!("縮めなかった");
         };
         let at = webp
@@ -336,6 +350,40 @@ mod tests {
             .expect("ICCP が無い");
         assert_eq!(&webp[at + 8..at + 8 + icc.len()], &icc[..]);
         assert_eq!(decoded(&webp).width(), 4);
+    }
+
+    #[test]
+    fn a_profile_that_is_not_rgb_is_dropped() {
+        for space in [b"GRAY", b"CMYK"] {
+            let Outcome::Webp(webp) =
+                squeeze(&png_with_icc(&fake_icc(space)), 60.0, u64::MAX).unwrap()
+            else {
+                panic!("縮めなかった");
+            };
+            assert!(!webp.windows(4).any(|w| w == b"ICCP"), "{space:?}");
+        }
+    }
+
+    #[test]
+    fn an_opaque_rgba_png_gets_no_alpha_and_16_bit_is_read() {
+        let mut out = Cursor::new(Vec::new());
+        RgbaImage::from_pixel(8, 8, Rgba([0, 120, 255, 255]))
+            .write_to(&mut out, ImageFormat::Png)
+            .unwrap();
+        let Outcome::Webp(webp) = squeeze(&out.into_inner(), 60.0, u64::MAX).unwrap() else {
+            panic!("縮めなかった");
+        };
+        assert!(!webp.windows(4).any(|w| w == b"ALPH"));
+        assert!(!decoded(&webp).color().has_alpha());
+
+        let mut out = Cursor::new(Vec::new());
+        image::ImageBuffer::<Rgba<u16>, _>::from_pixel(8, 8, Rgba([0, 30_000, 65_535, 20_000]))
+            .write_to(&mut out, ImageFormat::Png)
+            .unwrap();
+        let Outcome::Webp(webp) = squeeze(&out.into_inner(), 60.0, u64::MAX).unwrap() else {
+            panic!("縮めなかった");
+        };
+        assert!(decoded(&webp).color().has_alpha());
     }
 
     #[test]
@@ -348,7 +396,7 @@ mod tests {
         assert_eq!(&simple[12..16], b"VP8 ");
         let mut clear = RgbaImage::from_pixel(8, 4, Rgba([0, 0, 255, 255]));
         clear.put_pixel(0, 0, Rgba([0, 0, 0, 0]));
-        let alpha = encode(&DynamicImage::ImageRgba8(clear), 60.0).unwrap();
+        let alpha = encode(DynamicImage::ImageRgba8(clear), 60.0).unwrap();
         assert_eq!(&alpha[12..16], b"VP8X");
         for webp in [simple, alpha] {
             let out = with_icc(&webp, icc, 8, 4).unwrap();

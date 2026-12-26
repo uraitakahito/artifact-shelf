@@ -63,17 +63,20 @@ castlist の居場所は、環境変数 `ARTIFACT_SHELF_CASTLIST_URL` で書く�
 
 ### 縮めた画像を戻す
 
-縮めた画像を元に戻すのは、縮める前に取ったバックアップから（元の中身は DB に残さない）。バックアップの同じ id の行が、縮めた file の元の SHA-256 と合う物だけを戻し、戻した物は二度と縮めない。動かしたまま打てる。
+縮めた画像を元に戻すのは、縮める前に取ったバックアップから（元の中身は DB に残さない）。バックアップの同じ id の行が、縮めた file の元の SHA-256 と合う物だけを戻し、戻した物は二度と縮めない。
 
 ```sh
-container stop artifact-shelf.box   # 先に縮めを止めておくなら（-e ARTIFACT_SHELF_SHRINK=off で起こし直す）。戻すだけなら止めなくてよい
+container stop artifact-shelf.box   # Apple Container では、動いている container の volume を別の container に付けられない
 container run --rm \
   -v artifact-shelf-data-v1:/data -v "$HOME/artifact-shelf-backups:/in:ro" \
   ghcr.io/uraitakahito/artifact-shelf:v<version> unshrink /in/artifact-shelf-<timestamp>.db
+container start artifact-shelf.box
 ```
 
 - 出る 1 行: `unshrink restored=<戻した数> missing=<バックアップに元の無かった数>`。
-- Apple Container では、動いている container の volume を別の container に付けられないので、上のとおり止めてから打つ（Docker・Podman は止めなくてよい）。打ち終えたら `container start artifact-shelf.box`。
+- 戻す先の DB（`/data/pages.db`）が無ければ、作らずに 1 で終わる（volume の名の誤りで、空の DB を作って「戻す物は無かった」と読めないように）。
+- Docker・Podman は volume を 2 つの container に同時に付けられるので、止めずに打ってよい（DB は SQLite の取引で守られる）。
+- 縮めた file は 1 日だけ cache させているので、戻した後、browser は 1 日の内に元の画像を読み直す。
 - 2.2.x へ版を戻すのは、移行（0005）があるので、当てる前のバックアップから DB ごと戻す（下の「版を上げる」の 5）。
 
 ## 起こす

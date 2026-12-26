@@ -265,7 +265,11 @@ async fn run_loop(inner: Arc<Inner>) {
         );
         loop {
             let run = run_once(&inner, &mut failed_once).await;
-            let stopped_by_db = run.stopped.as_deref().is_some_and(|r| r.starts_with("db"));
+            // 長さの上限と止める合図のほか（DB の誤り・子を起こせない）で止めた回か。
+            let stopped_by_fault = run
+                .stopped
+                .as_deref()
+                .is_some_and(|r| r != "time-limit" && r != "closing");
             inner.state.lock().unwrap().last_run = Some(run);
             if inner.closing.is_cancelled() {
                 return;
@@ -281,8 +285,8 @@ async fn run_loop(inner: Arc<Inner>) {
                 tracing::info!("shrink done");
                 break;
             }
-            if stopped_by_db {
-                // DB の誤りで止めた時は、続けずに次のきっかけを待つ（同じ誤りを 10 分おきに繰り返さない）。
+            if stopped_by_fault {
+                // DB の誤り・子を起こせない時は、続けずに次のきっかけを待つ（同じ誤りを 10 分おきに繰り返さない）。
                 break;
             }
             tokio::select! {
@@ -303,23 +307,23 @@ enum Done {
 
 /// 1 件の落ち。
 enum Fail {
-    /// 子が落ちた・時間を過ぎた（次の回で 1 度だけ試し直す）。
+    /// 子が落ちた・時間を過ぎた（その file のせい。次の回で 1 度だけ試し直す）。
     Child(String),
-    /// DB に読めない・書けない（回を止める）。
-    Db(String),
+    /// DB に読めない・書けない、子を起こせない・待てない（file のせいでない。印を付けずに回を止める）。
+    Stop(String),
 }
 
 impl From<sqlx::Error> for Fail {
     fn from(e: sqlx::Error) -> Self {
-        Fail::Db(format!("db: {e}"))
+        Fail::Stop(format!("db: {e}"))
     }
 }
 
 impl From<WriteError> for Fail {
     fn from(e: WriteError) -> Self {
         match e {
-            WriteError::Busy => Fail::Db("db: busy".to_owned()),
-            WriteError::Taken => Fail::Db("db: taken".to_owned()),
+            WriteError::Busy => Fail::Stop("db: busy".to_owned()),
+            WriteError::Taken => Fail::Stop("db: taken".to_owned()),
             WriteError::Db(e) => e.into(),
         }
     }
@@ -360,7 +364,7 @@ async fn run_once(inner: &Inner, failed_once: &mut HashSet<i64>) -> Run {
                             failed_once.remove(&c.id);
                         }
                     }
-                    Err(Fail::Db(reason)) => {
+                    Err(Fail::Stop(reason)) => {
                         run.stopped = Some(reason);
                         break;
                     }
@@ -393,7 +397,7 @@ async fn run_once(inner: &Inner, failed_once: &mut HashSet<i64>) -> Run {
 impl Fail {
     fn into_reason(self) -> String {
         match self {
-            Fail::Child(r) | Fail::Db(r) => r,
+            Fail::Child(r) | Fail::Stop(r) => r,
         }
     }
 }
@@ -455,7 +459,7 @@ async fn child(s: &Settings, body: Vec<u8>) -> Result<Squeezed, Fail> {
         .stderr(Stdio::piped())
         .kill_on_drop(true)
         .spawn()
-        .map_err(|e| Fail::Child(format!("spawn: {e}")))?;
+        .map_err(|e| Fail::Stop(format!("spawn: {e}")))?;
     let mut stdin = child.stdin.take().expect("stdin は piped");
     // 渡すのと受けるのを並べる（大きな画像で、子の stdout が詰まって stdin を読まなくなるのを避ける）。
     let feed = tokio::spawn(async move {
@@ -466,7 +470,7 @@ async fn child(s: &Settings, body: Vec<u8>) -> Result<Squeezed, Fail> {
     feed.abort();
     let out = match out {
         Ok(Ok(out)) => out,
-        Ok(Err(e)) => return Err(Fail::Child(format!("wait: {e}"))),
+        Ok(Err(e)) => return Err(Fail::Stop(format!("wait: {e}"))),
         Err(_) => {
             return Err(Fail::Child(format!("timeout {}s", s.item_limit.as_secs())));
         }

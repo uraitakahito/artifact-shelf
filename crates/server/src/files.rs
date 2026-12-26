@@ -342,8 +342,8 @@ pub async fn delete_files(
 }
 
 /// file の中身を、DB の byte と Content-Type で返す（置いたままの byte。置き場が縮めた file は縮めた物。[`crate::shrink`]）。
-/// 後で縮めうる file（縮めも飛ばしもしていない png・jpg）は、中身が替わりうるので 1 日だけ cache させる。ほかは替わらないので
-/// immutable（上げ直すと次の番号になる）。
+/// 中身が後で替わりうる file（まだ縮めていない png・jpg は縮めうる。縮めた物は `unshrink` で書き戻しうる）は、1 日だけ cache
+/// させる。ほかは替わらないので immutable（上げ直すと次の番号になる。飛ばした・書き戻した物は二度と縮めない）。
 pub async fn show(
     State(db): State<Arc<Db>>,
     Path((project, key, file)): Path<(String, String, String)>,
@@ -361,7 +361,7 @@ pub async fn show(
         n,
     };
     match db.file_body(&file).await {
-        Ok(Some((content_type, body, may_shrink))) => (
+        Ok(Some((content_type, body, may_change))) => (
             [
                 (header::CONTENT_TYPE, content_type.as_str()),
                 // 直に開いても、中の script は動かさない。
@@ -369,8 +369,8 @@ pub async fn show(
                 (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
                 (
                     header::CACHE_CONTROL,
-                    if may_shrink {
-                        CACHE_MAY_SHRINK
+                    if may_change {
+                        CACHE_MAY_CHANGE
                     } else {
                         CACHE_FINAL
                     },
@@ -394,8 +394,8 @@ pub async fn show(
 
 /// 中身がもう替わらない file の Cache-Control。
 const CACHE_FINAL: &str = "max-age=31536000, immutable";
-/// 後で縮めうる file の Cache-Control。
-const CACHE_MAY_SHRINK: &str = "max-age=86400";
+/// 中身が後で替わりうる file の Cache-Control。
+const CACHE_MAY_CHANGE: &str = "max-age=86400";
 
 fn not_found() -> Response {
     reply(StatusCode::NOT_FOUND, "NotFound", &text("file-not-found"))

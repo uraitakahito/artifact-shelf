@@ -9,7 +9,7 @@ API の版: 無い（足しただけ）。置いて日のたった画像（png�
 - 縮め: 置いて 14 日を過ぎた png・jpg（縮めの候補）の大きさの合計が 50 MiB を越えると、古い順に 100 件・30 秒までの回を、10 分おきに候補が無くなるまで続け、WebP の質 60 に縮める。きっかけは、ページか file を置いた後と、起きた時（合計を引くのは 1 分に 1 度まで）。縮める計算は、server が自分の binary を子の process（`artifact-shelf-server shrink`。DB を開かない）として起こしてする。JPEG の EXIF の向きは画素に当て、色の profile（ICC）は残す。縮めても小さくならない物・画素が 1600 万を越える物・動く png・子が 2 度落ちた物は縮めない。決まりは docs の [API の仕様](docs/src/api.md) の「古い画像を縮める」。
 - 設定: `ARTIFACT_SHELF_SHRINK`（`on`・`off`。既定 `on`）・`ARTIFACT_SHELF_SHRINK_THRESHOLD_MIB`（50）・`ARTIFACT_SHELF_SHRINK_QUALITY`（60）・`ARTIFACT_SHELF_SHRINK_DAYS`（14）。形の違う値では起きない。起きた行に ` shrink=on threshold=50MiB quality=60 days=14`（止めれば ` shrink=off`）が付く（castlist の欄の前）。
 - 縮めた file: 名・拡張子・番号・URL は替わらず、中身の道は `Content-Type: image/webp` で返す。file の記録（`CreateFile` の答え・`ListFiles` の行・新着の知らせ）の `type`・`size`・`sha256` は縮めた物になり、欄 `shrunkAt`・`originalSize`・`originalSha256`・`originalType` が付く（縮めていない file には無い）。
-- 中身の道の `Cache-Control`: 後で縮めうる file（まだ縮めも飛ばしもしていない png・jpg）は `max-age=86400`（前は `max-age=31536000, immutable`）。ほかは前のまま。
+- 中身の道の `Cache-Control`: 中身が後で替わりうる file（png・jpg で、まだ縮めていない物と、書き戻しうる縮めた物）は `max-age=86400`（前は `max-age=31536000, immutable`）。ほかは前のまま（縮めを飛ばした・書き戻した物も immutable）。
 - 新しい操作 `GetShrinkStatus`（`GET /api/shrink`）: 設定・今の候補の件数と大きさ・縮めた数と減った大きさ・いちばん新しく縮めた時刻・起きてから終えた、いちばん新しい回。
 - `CreateFile` に引数 `shrunk`・`originalSize`・`originalSha256`・`originalType` を足した: 置き場が縮めた file を、縮めた物のまま置く（取り込み。`roster file import` が使う）。誤りの文を 4 つ足した（`file-shrunk-ext`・`file-shrunk-content-type`・`file-shrunk-content`・`file-original-without-shrunk`）。
 - 書き戻し: `artifact-shelf-server unshrink <縮める前のバックアップ>` が、縮めた画像を元の中身に戻す（[動かす](docs/src/run.md) の「縮めた画像を戻す」）。使い方の 1 行が替わる。

@@ -285,9 +285,9 @@ DB の伸びを抑えるため、置き場は、置いて日のたった画像�
 
 - 合計を引くのは、ページか file を置いた後（答えを返した後、裏で）と、起きた時。引くのは 1 分に 1 度まで（索引 `files_shrinkable` だけで引ける。body を読まない）。
 - 1 件: 元の byte を読む接続で読み、縮める計算だけを子の process（自分の binary を `artifact-shelf-server shrink` の役で起こした物。DB を開かない）にさせる。子は stdin で元を受け、stdout に WebP を返す。大きな画像の memory の山を server の外に置き、memory が尽きても止められるのが子になるよう、子は起きた時に自分の `oom_score_adj` を 1000 にする（Linux）。
-  - JPEG の EXIF の向きは画素に当て、色の profile（ICC）は WebP に入れて残す。ほかの EXIF（位置など）は落とす。透けの無い画像は RGB で縮める。
+  - JPEG の EXIF の向きは画素に当て、色の profile（ICC）は、RGB の profile だけ WebP に入れて残す（画素は RGB にして縮めるので、CMYK・gray の profile は落とす）。ほかの EXIF（位置など）は落とす。透けの無い画像は RGB で縮める。
   - 縮めた物が元より小さければ、書く接続の 1 つの短い取引で差し替え、元の大きさ・SHA-256・`Content-Type` を表 `file_shrinks` に残す。読んだ時と SHA-256 が違えば（その間に消された・替わった）替えない。元の中身は残さない（戻すのは、縮める前のバックアップから。[動かす](run.md) の「縮めた画像を戻す」）。
-  - 縮めずに二度と見ない物（訳を `file_shrinks` に残す）: 画素が 1600 万を越える・辺が 16383 を越える（`large`）・動く png（`animated`）・縮めても小さくならない（`bigger`）・子が 2 度落ちた（`failed`。子が落ちる・60 秒を過ぎるのが 1 度目なら、次の回で試し直す）・書き戻した（`restored`）。
+  - 縮めずに二度と見ない物（訳を `file_shrinks` に残す）: 画素が 1600 万を越える・辺が 16383 を越える（`large`）・動く png（`animated`）・縮めても小さくならない（`bigger`）・子が 2 度落ちた（`failed`。子が落ちる・60 秒を過ぎるのが 1 度目なら、次の回で試し直す。子を起こせない・待てない時は file のせいでないので、印を付けずに回を止める）・書き戻した（`restored`）。
 - 回の結果は、記録（`/api/logs`）に 1 行（`shrink run shrunk=… saved=… skipped=… failed=… seconds=…`）と、この道に残す。止める合図を受けたら、走っている子を止めて回を終える。
 - 縮めた file の URL・名・番号は替わらず、中身の道は `Content-Type: image/webp` で返す（下の「file の中身」）。ページの `<img>` はそのまま映る。
 
@@ -297,7 +297,7 @@ DB の伸びを抑えるため、置き場は、置いて日のたった画像�
 - `running`: 今、回が動いているか。
 - `pendingCount`・`pendingBytes`: 今の候補の件数と大きさの合計（読む時の DB から）。
 - `shrunkCount`・`savedBytes`・`lastShrunkAt`: これまでに縮めた file の数・減った byte の数（元の大きさの分かる物だけ）・いちばん新しく縮めた時刻（DB から。起こし直しても残る）。
-- `lastRun`: 置き場が起きてから終えた、いちばん新しい回（`startedAt`・`finishedAt`・`shrunk`・`savedBytes`・`skipped`・`failed`、見終える前に止めた時は `stopped`（`time-limit`・`closing`・`db: …`））。起こし直すと消える。
+- `lastRun`: 置き場が起きてから終えた、いちばん新しい回（`startedAt`・`finishedAt`・`shrunk`・`savedBytes`・`skipped`・`failed`、見終える前に止めた時は `stopped`（`time-limit`・`closing`・`db: …`・`spawn: …`・`wait: …`。`db`・`spawn`・`wait` で止めた時は、続けずに次のきっかけを待つ））。起こし直すと消える。
 - 読む接続・誤りは `ListPages` と同じ。
 
 ## file を消す（DeleteFiles）
@@ -362,7 +362,7 @@ artifact-shelf は画面を持たない（pagetray が 2.0.0 で外し、callboa
 
 - 形の合わない URL（語が名の形でない・受けない拡張子（大文字も）・`n` が頭に 0 のある数や 0）は 404 `NotFound`。
 - 置いた file は 200 で、置いたままの byte（置き場が縮めた file は縮めた byte で、`Content-Type` は `image/webp`）。`Content-Type` は置いた時に表で決めた物・`Content-Security-Policy: sandbox`（直に開いても中の script を動かさない）・`X-Content-Type-Options: nosniff`。
-- `Cache-Control`: 後で縮めうる file（まだ縮めも飛ばしもしていない `png`・`jpg`・`jpeg`）は `max-age=86400`（中身が替わりうるので 1 日。2.3.0 から）。ほかは `max-age=31536000, immutable`（中身はもう替わらない。上げ直すと次の番号）。
+- `Cache-Control`: 中身が後で替わりうる file（`png`・`jpg`・`jpeg` で、まだ縮めていない物は縮めうる。縮めた物は書き戻しうる）は `max-age=86400`（1 日。2.3.0 から）。ほかは `max-age=31536000, immutable`（中身はもう替わらない。上げ直すと次の番号。縮めを飛ばした・書き戻した物も、二度と縮めないので替わらない）。
 - 無い file は 404 `NotFound`、消した file は 410 `Gone`（`message` に消した時刻）。読む接続を待ちきれなければ 503、DB の誤りは 500。
 - ページの本文の道と段の数が違うので、種類 `files` のページ（`/{project}/{key}/files-1.html`）とぶつからない。
 

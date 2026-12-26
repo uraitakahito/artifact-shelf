@@ -841,14 +841,15 @@ impl Db {
         Ok(removed)
     }
 
-    /// file の Content-Type と中身と、後で縮められうるか（縮めていない・飛ばしていない png・jpg）。無ければ None。
+    /// file の Content-Type と中身と、中身が後で替わりうるか（png・jpg で、まだ縮めていない物は縮めうる・縮めた物は書き戻しうる。
+    /// 飛ばした・書き戻した物は替わらない）。無ければ None。
     pub async fn file_body(
         &self,
         file: &FileKey<'_>,
     ) -> Result<Option<(String, Vec<u8>, bool)>, sqlx::Error> {
         sqlx::query_as(
             "select f.type, f.body,
-                    f.ext in ('png', 'jpg', 'jpeg') and k.file_id is null
+                    f.ext in ('png', 'jpg', 'jpeg') and k.skip is null
              from files f left join file_shrinks k on k.file_id = f.id
              where f.project = ?1 and f.key = ?2 and f.name = ?3 and f.ext = ?4 and f.n = ?5",
         )

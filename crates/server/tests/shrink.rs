@@ -141,10 +141,8 @@ async fn old_images_over_the_line_become_webp_and_keep_their_original_values() {
     let (code, headers, body) = app.get("/p/K-1/files/old-1.png").await;
     assert_eq!(code, StatusCode::OK);
     assert_eq!(headers[header::CONTENT_TYPE], "image/webp");
-    assert_eq!(
-        headers[header::CACHE_CONTROL],
-        "max-age=31536000, immutable"
-    );
+    // 縮めた物は、書き戻し（unshrink）で元の png に戻りうるので、1 日だけ cache させる。
+    assert_eq!(headers[header::CACHE_CONTROL], "max-age=86400");
     assert_eq!(body.len(), size);
     assert_eq!(file["sha256"], sha256(&body));
     let img = image::load_from_memory_with_format(&body, ImageFormat::WebP).unwrap();
@@ -289,6 +287,33 @@ async fn a_failing_child_is_retried_once_and_then_skipped() {
         assert_eq!(code, StatusCode::OK);
         let _ = std::fs::remove_file(child);
     }
+}
+
+/// 子を起こせない（環境のせい。file のせいでない）時は、回を止め、file に印を付けない（2 度続いても failed にしない）。
+#[tokio::test]
+async fn a_child_that_cannot_start_stops_the_run_and_marks_nothing() {
+    let app = app(settings(PathBuf::from(
+        "/nonexistent/artifact-shelf-server",
+    )))
+    .await;
+    place(&app, "old.png", OLD, "image/png", PNG).await;
+    let deadline = Instant::now() + Duration::from_secs(10);
+    let done = loop {
+        let json = status(&app).await;
+        if json["running"] == false && !json["lastRun"].is_null() {
+            break json;
+        }
+        assert!(Instant::now() < deadline, "回が終わらない: {json}");
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    };
+    let stopped = done["lastRun"]["stopped"].as_str().unwrap_or_default();
+    assert!(stopped.starts_with("spawn: "), "{done}");
+    assert_eq!(done["lastRun"]["failed"], 0);
+    // もう 1 度きっかけを与えても、印は付かない。
+    place(&app, "other.png", OLD, "image/png", PNG).await;
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert_eq!(app.count("file_shrinks").await, 0);
+    assert_eq!(status(&app).await["pendingCount"], 2);
 }
 
 /// 読んだ後に置き直された・消された物は替えない（元の SHA-256 が合う時だけ替える）。
@@ -455,7 +480,26 @@ async fn unshrink_writes_the_originals_back_from_a_backup() {
     assert_eq!(app.get("/p/K-1/files/old-1.png").await.2, old);
     let skip: String = scalar(&app, "select skip from file_shrinks").await;
     assert_eq!(skip, "restored");
+    // 書き戻した物は二度と縮めないので、cache を長くする。
+    let (_, headers, _) = app.get("/p/K-1/files/old-1.png").await;
+    assert_eq!(
+        headers[header::CACHE_CONTROL],
+        "max-age=31536000, immutable"
+    );
     // 2 度目は戻す物が無い。
     assert_eq!(app.db.unshrink_from(&backup).await.unwrap(), (0, 0));
+
+    // 命令は、戻す先の DB が無ければ（volume の名か ARTIFACT_SHELF_DB の誤り）、空の DB を作らずに 1 で終わる。
+    let missing_db =
+        std::env::temp_dir().join(format!("artifact-shelf-no-db-{}.db", std::process::id()));
+    let out = std::process::Command::new(real())
+        .arg("unshrink")
+        .arg(&backup)
+        .env("ARTIFACT_SHELF_DB", &missing_db)
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("no such db"));
+    assert!(!missing_db.exists());
     let _ = std::fs::remove_file(backup);
 }
