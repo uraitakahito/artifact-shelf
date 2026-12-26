@@ -130,7 +130,7 @@ async fn backup_of_an_empty_store_is_a_sqlite_file_too() {
 #[tokio::test]
 async fn backup_body_is_not_cut_by_the_request_timeout() {
     let app = App::start_with(artifact_shelf_server::Config {
-        timeout: Duration::from_millis(500),
+        backup_timeout: Duration::from_millis(500),
         ..Default::default()
     })
     .await;
@@ -151,6 +151,48 @@ async fn backup_body_is_not_cut_by_the_request_timeout() {
     common::remove_db(&copy);
 }
 
+/// `/api/backup` は、ほかの道の時間切れ（`timeout`）でなく、自分の長さ（`backup_timeout`）で切る（t-qka5。776 MB の DB を
+/// 写すのに 5 秒を越えて 503 になった）。読む接続をみな握って 400 ms 後に放し、ほかの道の長さ（200 ms）より長く待たせる。
+/// 同じ設定で、ほかの道の遅い答えは今までどおり 200 ms で 503 になる。
+#[tokio::test]
+async fn backup_is_cut_by_its_own_limit_not_the_request_timeout() {
+    let app = App::start_with(artifact_shelf_server::Config {
+        timeout: Duration::from_millis(200),
+        ..Default::default()
+    })
+    .await;
+    assert!(artifact_shelf_server::BACKUP_TIMEOUT > artifact_shelf_server::REQUEST_TIMEOUT);
+    app.place("p", "k", "plan", SE, "<p>1</p>").await;
+    let held = hold_reads(&app).await;
+    let release = tokio::spawn(async move {
+        tokio::time::sleep(Duration::from_millis(400)).await;
+        drop(held);
+    });
+    let started = std::time::Instant::now();
+    let (status, _, bytes) = app.send(get("/api/backup")).await;
+    let took = started.elapsed();
+    release.await.unwrap();
+    assert_eq!(
+        status,
+        StatusCode::OK,
+        "{}",
+        String::from_utf8_lossy(&bytes)
+    );
+    assert!(took >= Duration::from_millis(400), "{took:?}");
+    assert!(bytes.starts_with(b"SQLite format 3\0"));
+
+    // ほかの道は今のまま: 書く接続を握ると、置く要求は 200 ms の時間切れで 503。
+    let writer = app.db.write().acquire().await.unwrap();
+    let (status, headers, json) = app.put("p", "k", "plan", SE, "<p>2</p>").await;
+    drop(writer);
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{json}");
+    assert_eq!(error_type(&headers), "Unavailable");
+    assert!(
+        json["message"].as_str().unwrap().contains("200 ms"),
+        "{json}"
+    );
+}
+
 /// バックアップを作る間に時間切れで待つのをやめても、一時の file は DB の隣に残らない（作る task が終わりまで走って名を消す）。
 #[tokio::test]
 async fn backup_cut_by_the_timeout_leaves_no_file_beside_the_db() {
@@ -163,7 +205,7 @@ async fn backup_cut_by_the_timeout_leaves_no_file_beside_the_db() {
     let short = artifact_shelf_server::app_with(
         app.db.clone(),
         artifact_shelf_server::Config {
-            timeout: Duration::from_millis(1),
+            backup_timeout: Duration::from_millis(1),
             ..Default::default()
         },
     );
@@ -220,7 +262,7 @@ fn backup_with(method: Method, name: &str, value: &str) -> Request<Body> {
 #[tokio::test]
 async fn backup_for_a_page_in_the_browser_is_refused_before_it_is_made() {
     let app = App::start_with(artifact_shelf_server::Config {
-        timeout: Duration::from_millis(500),
+        backup_timeout: Duration::from_millis(500),
         ..Default::default()
     })
     .await;
@@ -261,7 +303,7 @@ async fn backup_for_a_page_in_the_browser_is_refused_before_it_is_made() {
 #[tokio::test]
 async fn backup_head_answers_the_headers_without_making_one() {
     let app = App::start_with(artifact_shelf_server::Config {
-        timeout: Duration::from_millis(500),
+        backup_timeout: Duration::from_millis(500),
         ..Default::default()
     })
     .await;

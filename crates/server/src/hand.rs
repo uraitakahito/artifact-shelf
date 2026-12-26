@@ -42,7 +42,7 @@ const BACKUP_HEADERS: [(header::HeaderName, &str); 2] = [
 ];
 
 /// バックアップを作って開いた file を送る（作り方は [`Db::backup`]）。守りの層の時間切れは送り始めるまで（バックアップを作る間）を
-/// 数えるので、作るのに 5 秒を過ぎれば 503 になる（一時の file は残らない）。送る間は数えないので、大きな DB でも切らない。
+/// 数えるので、作るのに 120 秒（[`crate::BACKUP_TIMEOUT`]。ほかの道の 5 秒とは別）を過ぎれば 503 になる（一時の file は残らない）。送る間は数えないので、大きな DB でも切らない。
 /// - GET でも DB をまるごと写す重い仕事なので、browser の中のページからの要求（`Origin` か `Sec-Fetch-Site: cross-site`）は、
 ///   作る前に 403 `Forbidden` で断る（ほかの site のページに `<img src=…/api/backup>` を繰り返し読ませて、CPU と volume の
 ///   書き込みを使わせない。中身はそのページから読めない）。守りの層は `GET`・`HEAD` の `Origin` を通すので、ここで見る。

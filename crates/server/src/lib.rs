@@ -49,6 +49,10 @@ use crate::legacy::Legacy;
 /// 1 つの問い合わせにかけてよい長さ。過ぎれば 503 `Unavailable` で返す（castlist と同じ）。
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
 
+/// `GET /api/backup` にかけてよい長さ（答えの頭まで。DB をまるごと写し終えるまで）。ほかの道の [`REQUEST_TIMEOUT`] とは別に数える。
+/// DB の大きさに比べて長く取る（2026-12-26 に 776 MB の DB を写すのに 3.2〜5.3 秒かかり、5 秒で切られて 503 になった。t-qka5）。
+pub const BACKUP_TIMEOUT: Duration = Duration::from_secs(120);
+
 /// 本文の上限（ページも file も）。超えれば守りの層が 413 `PayloadTooLarge`（[`guard::limit`]）。
 pub const MAX_BODY: usize = 16 * 1024 * 1024;
 
@@ -57,6 +61,8 @@ pub const MAX_BODY: usize = 16 * 1024 * 1024;
 pub struct Config {
     /// 1 つの問い合わせにかけてよい長さ（既定は [`REQUEST_TIMEOUT`]。試験は短くする）。
     pub timeout: Duration,
+    /// `GET /api/backup` にかけてよい長さ（既定は [`BACKUP_TIMEOUT`]。試験は短くする）。
+    pub backup_timeout: Duration,
     /// 送り手を聞く castlist（[`castlist::Castlist::from_env`]）。無ければ聞かずに、付随する id だけを残す。
     pub castlist: Option<castlist::Castlist>,
     /// 記録の置き場。あれば、残した記録を読む道 `GET /api/logs` が答える（無ければ 404 `NotFound`）。
@@ -69,6 +75,7 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             timeout: REQUEST_TIMEOUT,
+            backup_timeout: BACKUP_TIMEOUT,
             castlist: None,
             runlog: None,
             closing: CancellationToken::new(),
@@ -179,7 +186,10 @@ pub fn app_with(db: Arc<Db>, config: Config) -> Router {
         .fallback_service(generated)
         .layer(middleware::from_fn(guard::limit))
         .layer(middleware::from_fn_with_state(
-            config.timeout,
+            guard::Timeouts {
+                request: config.timeout,
+                backup: config.backup_timeout,
+            },
             guard::timeout,
         ))
         .layer(middleware::from_fn(guard::guard))

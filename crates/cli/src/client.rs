@@ -40,8 +40,16 @@ pub const DOWN: u8 = 3;
 /// 終わりの code: 置き場の API が、この CLI の話す形でない（定義より古い置き場）。
 pub const API: u8 = 4;
 
+/// 待った長さの内に答えが無い時の訳（秒で言う）。
+fn no_answer_in(limit: Duration) -> String {
+    text_with("out-no-answer-in-time", &[("seconds", &limit.as_secs())])
+}
+
 /// ふだんの命令が、置き場の答えを待つ時間（つなぐ・送る・答えを読み終えるまでの全部）。
 pub const TIMEOUT: Duration = Duration::from_secs(10);
+/// `backup` が答えの頭を待つ時間（置き場がバックアップを作る間）。置き場の `/api/backup` の時間切れ
+/// （server の `BACKUP_TIMEOUT`。120 秒）より長く取り、置き場の 503 を先に受ける。
+pub const BACKUP_WAIT: Duration = Duration::from_secs(130);
 /// 1 つの答えで読む上限（ページ 1 枚の上限 16 MiB より大きく取る）。
 const MAX_REPLY: usize = 64 * 1024 * 1024;
 /// 生成した層が、知らない道に返す誤りの種類。
@@ -149,10 +157,8 @@ impl Store {
                 let message = e.err().message().unwrap_or_default();
                 refused(what, status, kind, message)
             }
-            SdkError::TimeoutError(_) => self.down(&text("out-no-answer-in-time")),
-            SdkError::DispatchFailure(e) if e.is_timeout() => {
-                self.down(&text("out-no-answer-in-time"))
-            }
+            SdkError::TimeoutError(_) => self.down(&no_answer_in(TIMEOUT)),
+            SdkError::DispatchFailure(e) if e.is_timeout() => self.down(&no_answer_in(TIMEOUT)),
             SdkError::DispatchFailure(_) => self.down(&DisplayErrorContext(&error).to_string()),
             SdkError::ConstructionFailure(_) => Failure::usage(text_with(
                 "out-request-unbuildable",
@@ -224,12 +230,12 @@ impl Store {
         request
             .headers_mut()
             .insert("accept-language", self.lang.code());
-        let deadline = timeout.map(|limit| tokio::time::Instant::now() + limit);
+        let deadline = timeout.map(|limit| (tokio::time::Instant::now() + limit, limit));
         let call = self.http.call(request);
         let response = match deadline {
-            Some(at) => tokio::time::timeout_at(at, call)
+            Some((at, limit)) => tokio::time::timeout_at(at, call)
                 .await
-                .map_err(|_| self.down(&text("out-no-answer-in-time")))?,
+                .map_err(|_| self.down(&no_answer_in(limit)))?,
             None => call.await,
         }
         .map_err(|e| self.down(&DisplayErrorContext(&e).to_string()))?;
@@ -241,7 +247,7 @@ impl Store {
             status: response.status().as_u16(),
             error_type,
             body: response.into_body(),
-            deadline,
+            deadline: deadline.map(|(at, _)| at),
         })
     }
 }
@@ -414,7 +420,14 @@ fn encode(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{encode, host_of};
+    use super::{BACKUP_WAIT, TIMEOUT, encode, host_of};
+
+    /// `backup` は、置き場が時間切れで答える（503）より先に待つのをやめない。
+    #[test]
+    fn backup_waits_longer_than_the_store_makes_one() {
+        assert!(BACKUP_WAIT > artifact_shelf_server::BACKUP_TIMEOUT);
+        assert!(TIMEOUT > artifact_shelf_server::REQUEST_TIMEOUT);
+    }
 
     #[test]
     fn the_host_carries_the_port_of_the_url() {

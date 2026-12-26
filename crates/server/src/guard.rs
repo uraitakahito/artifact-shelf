@@ -3,7 +3,7 @@
 //! 1. [`stamp`]: どの答えにも型の推し量りを止める header などを付ける（断った答えにも付く）。
 //! 2. 問い合わせごとの記録の 1 行（tower-http の TraceLayer。断った物も残る）。
 //! 3. [`guard`]: `Host` と `Origin` で断る。`HEAD` は `GET` と同じに答え、本文を捨てる（手の道が重い仕事を省く印 [`Head`] を付ける）。
-//! 4. [`timeout`]: 答えの頭までに時間がかかりすぎれば 503。
+//! 4. [`timeout`]: 答えの頭までに時間がかかりすぎれば 503（`GET /api/backup` だけは長い別の長さ）。
 //! 5. [`limit`]: 本文が [`crate::MAX_BODY`]（16 MiB）を超えれば 413。
 //!
 //! 断る答えは、生成した層の誤りと同じ restJson1 の形（[`reply`]）。型は定義（ai.common）の `Forbidden`・`PayloadTooLarge`・
@@ -122,8 +122,23 @@ pub async fn limit(request: Request, next: Next) -> Response {
         .await
 }
 
-/// `limit` の内に答えの頭を返せなければ、503 で返す（待っている物は捨てる）。
-pub async fn timeout(State(limit): State<Duration>, request: Request, next: Next) -> Response {
+/// 時間切れの長さ（[`crate::Config`] の `timeout` と `backup_timeout`）。
+#[derive(Clone, Copy, Debug)]
+pub struct Timeouts {
+    /// ほかの道。
+    pub request: Duration,
+    /// `/api/backup`（DB をまるごと写し終えてから答えの頭を返すので、DB の大きさに応じて長くかかる）。
+    pub backup: Duration,
+}
+
+/// 長さの内に答えの頭を返せなければ、503 で返す（待っている物は捨てる）。長さは `/api/backup` なら `backup`、ほかは `request`。
+/// バックアップを作る task は、答えを捨てた後も終わりまで走る（[`crate::db::Db::backup`]）。
+pub async fn timeout(State(limits): State<Timeouts>, request: Request, next: Next) -> Response {
+    let limit = if request.uri().path() == "/api/backup" {
+        limits.backup
+    } else {
+        limits.request
+    };
     match tokio::time::timeout(limit, next.run(request)).await {
         Ok(response) => response,
         Err(_) => reply(

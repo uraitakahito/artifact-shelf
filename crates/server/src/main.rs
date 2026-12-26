@@ -16,7 +16,7 @@ use std::time::Duration;
 use artifact_shelf_server::castlist::Castlist;
 use artifact_shelf_server::db::Db;
 use artifact_shelf_server::runlog::{self, RunLog};
-use artifact_shelf_server::{Config, REQUEST_TIMEOUT, app_with};
+use artifact_shelf_server::{BACKUP_TIMEOUT, Config, REQUEST_TIMEOUT, app_with};
 use tokio::signal::unix::{SignalKind, signal};
 use tokio_util::sync::CancellationToken;
 
@@ -94,6 +94,7 @@ async fn serve(
     let closing = CancellationToken::new();
     let config = Config {
         timeout: REQUEST_TIMEOUT,
+        backup_timeout: BACKUP_TIMEOUT,
         castlist,
         runlog: Some(log.clone()),
         closing: closing.clone(),
@@ -131,7 +132,8 @@ async fn serve(
 }
 
 /// 止める合図の後、走っている問い合わせを待つ長さ。問い合わせの時間切れ（5 秒）と、container を止める命令が SIGKILL を
-/// 送るまでの待ちより短くする。
+/// 送るまでの待ちより短くする。`/api/backup` の時間切れ（120 秒）は別: バックアップを作っている間は、DB を閉じるのを
+/// 作り終えるまで待つ（docs の api.md の止め方）。
 const SHUTDOWN_WAIT: Duration = Duration::from_secs(3);
 
 fn env_or(name: &str, default: &str) -> String {
