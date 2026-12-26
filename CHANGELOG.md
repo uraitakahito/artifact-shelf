@@ -2,6 +2,14 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 2.2.2
+
+API の版: 無い。URL・引数・JSON の欄は変わらない。`GET /api/backup` の時間切れを、ほかの道の 5 秒から 120 秒にした（t-qka5）。
+
+- `GET /api/backup` は、答えの頭まで（DB をまるごと `VACUUM INTO` で写し終えるまで）を 120 秒（`BACKUP_TIMEOUT`）待つ。前はほかの道と同じ 5 秒（`REQUEST_TIMEOUT`）で、2026-12-26 に 776 MB の DB を写すのに 5.3 秒かかり、503 `Unavailable` を返した。ほかの道の時間切れは 5 秒のまま。設定 `Config` に `backup_timeout` を足した（試験は短くする）。
+- CLI の `backup` は、答えの頭を 130 秒待つ（前は 10 秒。置き場の 120 秒の 503 を先に受けるため）。本文の切れ目ごとの 10 秒は変わらない。
+- CLI の、待っても答えが無い時の文に、待った秒を入れた（`out-no-answer-in-time`。ふだんの命令は前のまま「10 秒で答えが無い」・「No answer within 10 seconds」、`backup` は 130 秒）。
+
 ## 2.2.1
 
 API の版: 無い。URL・引数・JSON の欄は変わらない。`GET /api/backup` が、browser の中のページからの要求を断り、`HEAD` ではバックアップを作らなくなった（t-qka5）。

@@ -145,7 +145,7 @@ choice-verdict-not-assessed = Not assessed（判じられない）
 # 置き場に頼む所（src/client.rs）。out-refused の what は「何をしようとしたか」の文（…-refused の鍵）、message は置き場の言う訳。
 out-url-not-http = 置き場の URL は http:// で始める（相手は、この Mac の中の置き場だけ）: { $url }
 out-refused = { $what }（{ $status } { $kind }）: { $message }
-out-no-answer-in-time = 10 秒で答えが無い
+out-no-answer-in-time = { $seconds } 秒で答えが無い
 out-request-unbuildable = 要求を組めない: { $error }
 out-request-unbuildable-uri = 要求を組めない（{ $uri }）: { $error }
 out-not-api-shape = 置き場（{ $url }）の答えが、API の形でない（置き場の URL が違う？）: { $error }

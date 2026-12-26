@@ -144,7 +144,7 @@ choice-verdict-not-assessed = Not assessed
 # Asking the store (src/client.rs). In out-refused, what is the message that says what was attempted (the …-refused keys), and message is the reason the store gives.
 out-url-not-http = The store URL must start with http:// (only a store on this Mac is supported): { $url }
 out-refused = { $what } ({ $status } { $kind }): { $message }
-out-no-answer-in-time = No answer within 10 seconds
+out-no-answer-in-time = No answer within { $seconds } seconds
 out-request-unbuildable = Cannot build the request: { $error }
 out-request-unbuildable-uri = Cannot build the request ({ $uri }): { $error }
 out-not-api-shape = The answer from the store ({ $url }) does not match the API (wrong store URL?): { $error }

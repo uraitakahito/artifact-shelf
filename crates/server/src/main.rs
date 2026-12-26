@@ -16,7 +16,7 @@ use std::time::Duration;
 use artifact_shelf_server::castlist::Castlist;
 use artifact_shelf_server::db::Db;
 use artifact_shelf_server::runlog::{self, RunLog};
-use artifact_shelf_server::{Config, REQUEST_TIMEOUT, app_with};
+use artifact_shelf_server::{BACKUP_TIMEOUT, Config, REQUEST_TIMEOUT, app_with};
 use tokio::signal::unix::{SignalKind, signal};
 use tokio_util::sync::CancellationToken;
 
@@ -94,6 +94,7 @@ async fn serve(
     let closing = CancellationToken::new();
     let config = Config {
         timeout: REQUEST_TIMEOUT,
+        backup_timeout: BACKUP_TIMEOUT,
         castlist,
         runlog: Some(log.clone()),
         closing: closing.clone(),

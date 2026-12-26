@@ -14,7 +14,7 @@ mod output;
 mod page;
 
 use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand};
-use client::{Failure, REFUSED, Route, Store, TIMEOUT};
+use client::{BACKUP_WAIT, Failure, REFUSED, Route, Store, TIMEOUT};
 use i18n::{text, text_with};
 use serde_json::json;
 use std::io::{Read, Write};
@@ -215,10 +215,18 @@ async fn status(store: &Store, args: &StatusArgs) -> Result<Vec<u8>, Failure> {
 /// DB のバックアップ（`GET /api/backup`）を file に書く。答えは読みながら、隣の書きかけの file に書き、書き終えて SQLite の file と
 /// 確かめてから名を付け替える（0.8.x までの CLI と同じ）。途中で落ちれば、書きかけの file を消す。止める合図（SIGINT・SIGTERM）で
 /// 止めた時も、書きかけを消してから 130・143 で終わる（書きかけには、ページの本文がみな入るため）。
-/// 待つのは、答えの頭まで 10 秒（置き場がバックアップを作る間）と、本文の切れ目ごとに 10 秒（届き続ける間は、全部で何秒でもよい）。
+/// 待つのは、答えの頭まで 130 秒（[`BACKUP_WAIT`]。置き場がバックアップを作る間。置き場は 120 秒で 503 を返す）と、本文の切れ目ごとに
+/// 10 秒（届き続ける間は、全部で何秒でもよい）。
 async fn backup(store: &Store, args: &BackupArgs) -> Result<Vec<u8>, Failure> {
     let mut reply = store
-        .send(Route::Own, "GET", "/api/backup", &[], None, Some(TIMEOUT))
+        .send(
+            Route::Own,
+            "GET",
+            "/api/backup",
+            &[],
+            None,
+            Some(BACKUP_WAIT),
+        )
         .await?
         .ok(&text("out-backup-refused"))
         .await?;

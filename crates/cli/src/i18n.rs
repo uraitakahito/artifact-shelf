@@ -117,7 +117,11 @@ mod tests {
             ],
             "置き場が一覧を返さなかった（404 NotFound）: そのページは無い",
         ),
-        ("out-no-answer-in-time", &[], "10 秒で答えが無い"),
+        (
+            "out-no-answer-in-time",
+            &[("seconds", "10")],
+            "10 秒で答えが無い",
+        ),
         (
             "out-request-unbuildable",
             &[("error", "E")],
