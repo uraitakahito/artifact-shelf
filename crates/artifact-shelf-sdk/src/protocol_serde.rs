@@ -15,6 +15,8 @@ pub(crate) mod shape_get_health;
 
 pub(crate) mod shape_get_page_facets;
 
+pub(crate) mod shape_get_shrink_status;
+
 pub(crate) mod shape_list_files;
 
 pub(crate) mod shape_list_pages;
@@ -61,6 +63,8 @@ pub(crate) mod shape_get_health_output;
 
 pub(crate) mod shape_get_page_facets_output;
 
+pub(crate) mod shape_get_shrink_status_output;
+
 pub(crate) mod shape_internal_error;
 
 pub(crate) mod shape_list_files_input;
@@ -100,6 +104,8 @@ pub(crate) mod shape_page;
 pub(crate) mod shape_review_of;
 
 pub(crate) mod shape_sender;
+
+pub(crate) mod shape_shrink_run;
 
 pub(crate) mod shape_validation_exception_field;
 

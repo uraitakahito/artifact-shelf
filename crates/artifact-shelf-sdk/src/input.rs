@@ -409,6 +409,14 @@ pub struct CreateFileInput {
     pub session_issuer: ::std::option::Option<::std::string::String>,
     /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
     pub session_ref: ::std::option::Option<::std::string::String>,
+    /// 取り込みの時だけ: 置き場が縮めた file（名は `.png`・`.jpg`・`.jpeg`、中身は WebP）を、縮めた物のまま置く。 `true` の時は、`Content-Type` が `image/webp` で中身の頭が WebP の物だけを受ける（ほかは 415）。返す時の `Content-Type` は `image/webp` で、縮めた印（`shrunkAt`）が付き、二度と縮めない。`false` か無ければ、今までどおり拡張子の種類で見る。
+    pub shrunk: ::std::option::Option<bool>,
+    /// `shrunk` の時だけ: 縮める前の byte の数（分かれば）。
+    pub original_size: ::std::option::Option<i64>,
+    /// `shrunk` の時だけ: 縮める前の SHA-256（16 進の小文字。分かれば）。
+    pub original_sha256: ::std::option::Option<::std::string::String>,
+    /// `shrunk` の時だけ: 縮める前の `Content-Type`（`image/png` か `image/jpeg`。分かれば）。
+    pub original_type: ::std::option::Option<::std::string::String>,
 }
 impl CreateFileInput {
     /// 状態の folder の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -468,6 +476,22 @@ impl CreateFileInput {
     /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
     pub fn session_ref(&self) -> ::std::option::Option<&str> {
         self.session_ref.as_deref()
+    }
+    /// 取り込みの時だけ: 置き場が縮めた file（名は `.png`・`.jpg`・`.jpeg`、中身は WebP）を、縮めた物のまま置く。 `true` の時は、`Content-Type` が `image/webp` で中身の頭が WebP の物だけを受ける（ほかは 415）。返す時の `Content-Type` は `image/webp` で、縮めた印（`shrunkAt`）が付き、二度と縮めない。`false` か無ければ、今までどおり拡張子の種類で見る。
+    pub fn shrunk(&self) -> ::std::option::Option<bool> {
+        self.shrunk
+    }
+    /// `shrunk` の時だけ: 縮める前の byte の数（分かれば）。
+    pub fn original_size(&self) -> ::std::option::Option<i64> {
+        self.original_size
+    }
+    /// `shrunk` の時だけ: 縮める前の SHA-256（16 進の小文字。分かれば）。
+    pub fn original_sha256(&self) -> ::std::option::Option<&str> {
+        self.original_sha256.as_deref()
+    }
+    /// `shrunk` の時だけ: 縮める前の `Content-Type`（`image/png` か `image/jpeg`。分かれば）。
+    pub fn original_type(&self) -> ::std::option::Option<&str> {
+        self.original_type.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::CreateFileInput {
@@ -679,6 +703,22 @@ impl GetFileRulesInput {
         crate::input::get_file_rules_input::Builder::default()
     }
 }
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct GetShrinkStatusInput {}
+impl crate::constrained::Constrained for crate::input::GetShrinkStatusInput {
+    type Unconstrained = crate::input::get_shrink_status_input_internal::Builder;
+}
+impl GetShrinkStatusInput {
+    /// Creates a new builder-style object to manufacture [`GetShrinkStatusInput`](crate::input::GetShrinkStatusInput).
+    pub fn builder() -> crate::input::get_shrink_status_input::Builder {
+        crate::input::get_shrink_status_input::Builder::default()
+    }
+}
+
 /// See [`GetHealthInput`](crate::input::GetHealthInput).
 pub(crate) mod get_health_input_internal {
 
@@ -2896,6 +2936,17 @@ pub(crate) mod create_file_input_internal {
         /// Constraint violation occurred building member `session_ref` when building `CreateFileInput`.
         #[doc(hidden)]
         SessionRef(crate::model::session_ref_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `original_size` when building `CreateFileInput`.
+        #[doc(hidden)]
+        OriginalSize(
+            crate::input::create_file_input_internal::original_size_internal::ConstraintViolation,
+        ),
+        /// Constraint violation occurred building member `original_sha256` when building `CreateFileInput`.
+        #[doc(hidden)]
+        OriginalSha256(crate::model::sha256_hex_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `original_type` when building `CreateFileInput`.
+        #[doc(hidden)]
+        OriginalType(crate::model::shrinkable_type_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -2915,6 +2966,9 @@ pub(crate) mod create_file_input_internal {
                 ConstraintViolation::MissingBody => write!(f, "`body` was not provided but it is required when building `CreateFileInput`"),
                 ConstraintViolation::SessionIssuer(_) => write!(f, "constraint violation occurred building member `session_issuer` when building `CreateFileInput`"),
                 ConstraintViolation::SessionRef(_) => write!(f, "constraint violation occurred building member `session_ref` when building `CreateFileInput`"),
+                ConstraintViolation::OriginalSize(_) => write!(f, "constraint violation occurred building member `original_size` when building `CreateFileInput`"),
+                ConstraintViolation::OriginalSha256(_) => write!(f, "constraint violation occurred building member `original_sha256` when building `CreateFileInput`"),
+                ConstraintViolation::OriginalType(_) => write!(f, "constraint violation occurred building member `original_type` when building `CreateFileInput`"),
             }
         }
     }
@@ -2955,6 +3009,9 @@ pub(crate) mod create_file_input_internal {
                                             },
             ConstraintViolation::SessionIssuer(inner) => inner.as_validation_exception_field(path + "/sessionIssuer"),
             ConstraintViolation::SessionRef(inner) => inner.as_validation_exception_field(path + "/sessionRef"),
+            ConstraintViolation::OriginalSize(inner) => inner.as_validation_exception_field(path + "/originalSize"),
+            ConstraintViolation::OriginalSha256(inner) => inner.as_validation_exception_field(path + "/originalSha256"),
+            ConstraintViolation::OriginalType(inner) => inner.as_validation_exception_field(path + "/originalType"),
         }
         }
     }
@@ -3017,6 +3074,17 @@ pub(crate) mod create_file_input_internal {
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Issuer>>,
         pub(crate) session_ref:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionRef>>,
+        pub(crate) shrunk: ::std::option::Option<bool>,
+        pub(crate) original_size: ::std::option::Option<
+            crate::constrained::MaybeConstrained<
+                crate::input::create_file_input_internal::OriginalSize,
+            >,
+        >,
+        pub(crate) original_sha256:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Sha256Hex>>,
+        pub(crate) original_type: ::std::option::Option<
+            crate::constrained::MaybeConstrained<crate::model::ShrinkableType>,
+        >,
     }
     impl Builder {
         /// 状態の folder の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -3149,6 +3217,47 @@ pub(crate) mod create_file_input_internal {
             self.session_ref = input.map(|v| v.into());
             self
         }
+        /// 取り込みの時だけ: 置き場が縮めた file（名は `.png`・`.jpg`・`.jpeg`、中身は WebP）を、縮めた物のまま置く。 `true` の時は、`Content-Type` が `image/webp` で中身の頭が WebP の物だけを受ける（ほかは 415）。返す時の `Content-Type` は `image/webp` で、縮めた印（`shrunkAt`）が付き、二度と縮めない。`false` か無ければ、今までどおり拡張子の種類で見る。
+        pub(crate) fn set_shrunk(mut self, input: Option<impl ::std::convert::Into<bool>>) -> Self {
+            self.shrunk = input.map(|v| v.into());
+            self
+        }
+        /// `shrunk` の時だけ: 縮める前の byte の数（分かれば）。
+        pub(crate) fn set_original_size(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<
+                        crate::input::create_file_input_internal::OriginalSize,
+                    >,
+                >,
+            >,
+        ) -> Self {
+            self.original_size = input.map(|v| v.into());
+            self
+        }
+        /// `shrunk` の時だけ: 縮める前の SHA-256（16 進の小文字。分かれば）。
+        pub(crate) fn set_original_sha256(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Sha256Hex>>,
+            >,
+        ) -> Self {
+            self.original_sha256 = input.map(|v| v.into());
+            self
+        }
+        /// `shrunk` の時だけ: 縮める前の `Content-Type`（`image/png` か `image/jpeg`。分かれば）。
+        pub(crate) fn set_original_type(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::ShrinkableType>,
+                >,
+            >,
+        ) -> Self {
+            self.original_type = input.map(|v| v.into());
+            self
+        }
         /// Consumes the builder and constructs a [`CreateFileInput`](crate::input::CreateFileInput).
         ///
         /// The builder fails to construct a [`CreateFileInput`](crate::input::CreateFileInput) if a [`ConstraintViolation`] occurs.
@@ -3259,7 +3368,142 @@ pub(crate) mod create_file_input_internal {
                     .map(|res| res.map_err(ConstraintViolation::SessionRef))
                     .transpose()?
                     .map(|v: crate::model::SessionRef| v.into()),
+                shrunk: self.shrunk,
+                original_size: self
+                    .original_size
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::OriginalSize))
+                    .transpose()?
+                    .map(|v: crate::input::create_file_input_internal::OriginalSize| v.into()),
+                original_sha256: self
+                    .original_sha256
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::OriginalSha256))
+                    .transpose()?
+                    .map(|v: crate::model::Sha256Hex| v.into()),
+                original_type: self
+                    .original_type
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::OriginalType))
+                    .transpose()?
+                    .map(|v: crate::model::ShrinkableType| v.into()),
             })
+        }
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    ///
+    /// This is a constrained type because its corresponding modeled Smithy shape has one or more
+    /// [constraint traits]. Use [`OriginalSize::try_from`] to construct values of this type.
+    ///
+    /// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+    ///
+    #[derive(
+        ::std::clone::Clone,
+        ::std::cmp::Eq,
+        ::std::cmp::PartialEq,
+        ::std::fmt::Debug,
+        ::std::hash::Hash,
+    )]
+    pub(crate) struct OriginalSize(pub(crate) i64);
+    #[allow(dead_code)]
+    impl OriginalSize {
+        /// Returns an immutable reference to the underlying [`i64`].
+        pub fn inner(&self) -> &i64 {
+            &self.0
+        }
+
+        /// Consumes the value, returning the underlying [`i64`].
+        pub fn into_inner(self) -> i64 {
+            self.0
+        }
+    }
+
+    impl crate::constrained::Constrained for OriginalSize {
+        type Unconstrained = i64;
+    }
+
+    impl ::std::convert::From<i64>
+        for crate::constrained::MaybeConstrained<
+            crate::input::create_file_input_internal::OriginalSize,
+        >
+    {
+        fn from(value: i64) -> Self {
+            Self::Unconstrained(value)
+        }
+    }
+
+    impl ::std::fmt::Display for OriginalSize {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            self.0.fmt(f)
+        }
+    }
+
+    impl ::std::convert::From<OriginalSize> for i64 {
+        fn from(value: OriginalSize) -> Self {
+            value.into_inner()
+        }
+    }
+    impl OriginalSize {
+        fn check_range(
+            value: i64,
+        ) -> ::std::result::Result<
+            (),
+            crate::input::create_file_input_internal::original_size_internal::ConstraintViolation,
+        > {
+            if 1 <= value {
+                Ok(())
+            } else {
+                Err(crate::input::create_file_input_internal::original_size_internal::ConstraintViolation::Range(value))
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<i64> for OriginalSize {
+        type Error =
+            crate::input::create_file_input_internal::original_size_internal::ConstraintViolation;
+
+        /// Constructs a `OriginalSize` from an [`i64`], failing when the provided value does not satisfy the modeled constraints.
+        fn try_from(value: i64) -> ::std::result::Result<Self, Self::Error> {
+            Self::check_range(value)?;
+
+            Ok(Self(value))
+        }
+    }
+
+    pub(crate) mod original_size_internal {
+
+        #[derive(Debug, PartialEq)]
+        pub enum ConstraintViolation {
+            Range(i64),
+        }
+
+        impl ::std::fmt::Display for ConstraintViolation {
+            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(f, "Value for `ai.artifactshelf.synthetic#CreateFileInputOriginalSize`failed to satisfy constraint: Member must be greater than or equal to 1")
+            }
+        }
+
+        impl ::std::error::Error for ConstraintViolation {}
+        impl ConstraintViolation {
+            pub(crate) fn as_validation_exception_field(
+                self,
+                path: ::std::string::String,
+            ) -> crate::model::ValidationExceptionField {
+                match self {
+                                Self::Range(_) => crate::model::ValidationExceptionField {
+                                message: format!("Value at '{}' failed to satisfy constraint: Member must be greater than or equal to 1", &path),
+                                path,
+                            },
+                            }
+            }
         }
     }
 }
@@ -3316,6 +3560,10 @@ pub mod create_file_input {
         pub(crate) body: ::std::option::Option<::aws_smithy_types::Blob>,
         pub(crate) session_issuer: ::std::option::Option<::std::string::String>,
         pub(crate) session_ref: ::std::option::Option<::std::string::String>,
+        pub(crate) shrunk: ::std::option::Option<bool>,
+        pub(crate) original_size: ::std::option::Option<i64>,
+        pub(crate) original_sha256: ::std::option::Option<::std::string::String>,
+        pub(crate) original_type: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 状態の folder の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -3391,6 +3639,32 @@ pub mod create_file_input {
             self.session_ref = input;
             self
         }
+        /// 取り込みの時だけ: 置き場が縮めた file（名は `.png`・`.jpg`・`.jpeg`、中身は WebP）を、縮めた物のまま置く。 `true` の時は、`Content-Type` が `image/webp` で中身の頭が WebP の物だけを受ける（ほかは 415）。返す時の `Content-Type` は `image/webp` で、縮めた印（`shrunkAt`）が付き、二度と縮めない。`false` か無ければ、今までどおり拡張子の種類で見る。
+        pub fn shrunk(mut self, input: ::std::option::Option<bool>) -> Self {
+            self.shrunk = input;
+            self
+        }
+        /// `shrunk` の時だけ: 縮める前の byte の数（分かれば）。
+        pub fn original_size(mut self, input: ::std::option::Option<i64>) -> Self {
+            self.original_size = input;
+            self
+        }
+        /// `shrunk` の時だけ: 縮める前の SHA-256（16 進の小文字。分かれば）。
+        pub fn original_sha256(
+            mut self,
+            input: ::std::option::Option<::std::string::String>,
+        ) -> Self {
+            self.original_sha256 = input;
+            self
+        }
+        /// `shrunk` の時だけ: 縮める前の `Content-Type`（`image/png` か `image/jpeg`。分かれば）。
+        pub fn original_type(
+            mut self,
+            input: ::std::option::Option<::std::string::String>,
+        ) -> Self {
+            self.original_type = input;
+            self
+        }
         /// Consumes the builder and constructs a [`CreateFileInput`](crate::input::CreateFileInput).
         ///
         /// The builder fails to construct a [`CreateFileInput`](crate::input::CreateFileInput) if you do not provide a value for all non-`Option`al members.
@@ -3417,6 +3691,10 @@ pub mod create_file_input {
                 body: self.body.ok_or(ConstraintViolation::MissingBody)?,
                 session_issuer: self.session_issuer,
                 session_ref: self.session_ref,
+                shrunk: self.shrunk,
+                original_size: self.original_size,
+                original_sha256: self.original_sha256,
+                original_type: self.original_type,
             })
         }
     }
@@ -4396,6 +4674,48 @@ pub mod get_file_rules_input {
         }
         fn build_enforcing_required_and_enum_traits(self) -> crate::input::GetFileRulesInput {
             crate::input::GetFileRulesInput {}
+        }
+    }
+}
+/// See [`GetShrinkStatusInput`](crate::input::GetShrinkStatusInput).
+pub(crate) mod get_shrink_status_input_internal {
+
+    impl ::std::convert::From<Builder> for crate::input::GetShrinkStatusInput {
+        fn from(builder: Builder) -> Self {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetShrinkStatusInput`](crate::input::GetShrinkStatusInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {}
+    impl Builder {
+        /// Consumes the builder and constructs a [`GetShrinkStatusInput`](crate::input::GetShrinkStatusInput).
+        pub fn build(self) -> crate::input::GetShrinkStatusInput {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(self) -> crate::input::GetShrinkStatusInput {
+            crate::input::GetShrinkStatusInput {}
+        }
+    }
+}
+/// See [`GetShrinkStatusInput`](crate::input::GetShrinkStatusInput).
+pub mod get_shrink_status_input {
+
+    impl ::std::convert::From<Builder> for crate::input::GetShrinkStatusInput {
+        fn from(builder: Builder) -> Self {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetShrinkStatusInput`](crate::input::GetShrinkStatusInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {}
+    impl Builder {
+        /// Consumes the builder and constructs a [`GetShrinkStatusInput`](crate::input::GetShrinkStatusInput).
+        pub fn build(self) -> crate::input::GetShrinkStatusInput {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(self) -> crate::input::GetShrinkStatusInput {
+            crate::input::GetShrinkStatusInput {}
         }
     }
 }

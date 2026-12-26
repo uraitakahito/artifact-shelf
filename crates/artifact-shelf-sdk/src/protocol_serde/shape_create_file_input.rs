@@ -97,6 +97,36 @@ pub fn de_name(
     Ok(value)
 }
 
+pub fn de_original_sha256(
+    value: &str,
+) -> std::result::Result<
+    ::std::option::Option<::std::string::String>,
+    ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection,
+> {
+    let value = value.to_owned();
+    Ok(Some(value))
+}
+
+pub fn de_original_size(
+    value: &str,
+) -> std::result::Result<
+    ::std::option::Option<i64>,
+    ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection,
+> {
+    let value = <_ as ::aws_smithy_types::primitive::Parse>::parse_smithy_primitive(value)?;
+    Ok(Some(value))
+}
+
+pub fn de_original_type(
+    value: &str,
+) -> std::result::Result<
+    ::std::option::Option<::std::string::String>,
+    ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection,
+> {
+    let value = value.to_owned();
+    Ok(Some(value))
+}
+
 pub fn de_role(
     value: &str,
 ) -> std::result::Result<
@@ -124,6 +154,16 @@ pub fn de_session_ref(
     ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection,
 > {
     let value = value.to_owned();
+    Ok(Some(value))
+}
+
+pub fn de_shrunk(
+    value: &str,
+) -> std::result::Result<
+    ::std::option::Option<bool>,
+    ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection,
+> {
+    let value = <_ as ::aws_smithy_types::primitive::Parse>::parse_smithy_primitive(value)?;
     Ok(Some(value))
 }
 

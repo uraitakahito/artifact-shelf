@@ -7,6 +7,11 @@
 //! - 記録の置き場は DB の隣の `logs/`（[`artifact_shelf_server::runlog`]）。起きたら初めに、前の回の終わり方の行（`previous: …`）を出す。
 //! - 止める合図（SIGTERM・SIGINT）で新しい問い合わせを断り、新着の知らせの流れを閉じ、走っている物を終えてから閉じる
 //!   （待つのは [`SHUTDOWN_WAIT`] まで）。
+//! - 古い画像を縮める（[`artifact_shelf_server::shrink`]。設定は `ARTIFACT_SHELF_SHRINK` など）。形の違う設定は、castlist の設定と
+//!   同じく、記録の置き場も DB も作らずに断る。
+//! - `artifact-shelf-server shrink …`: 縮めの子（server が自分で起こす。[`artifact_shelf_server::squeeze::child_main`]）。
+//! - `artifact-shelf-server unshrink <バックアップ>`: `ARTIFACT_SHELF_DB` の DB の縮めた画像を、縮める前のバックアップの中身に
+//!   書き戻す（[`Db::unshrink_from`]。動いている server の隣で打ってよい）。
 use std::future::IntoFuture;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -16,21 +21,52 @@ use std::time::Duration;
 use artifact_shelf_server::castlist::Castlist;
 use artifact_shelf_server::db::Db;
 use artifact_shelf_server::runlog::{self, RunLog};
-use artifact_shelf_server::{BACKUP_TIMEOUT, Config, REQUEST_TIMEOUT, app_with};
+use artifact_shelf_server::shrink::Settings;
+use artifact_shelf_server::{BACKUP_TIMEOUT, Config, REQUEST_TIMEOUT, app_with, squeeze};
 use tokio::signal::unix::{SignalKind, signal};
 use tokio_util::sync::CancellationToken;
 
-#[tokio::main]
-async fn main() -> ExitCode {
+fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    if !args.is_empty() {
-        eprintln!("{}", artifact_shelf_server::usage());
-        return ExitCode::from(2);
+    match args.first().map(String::as_str) {
+        None => {}
+        // 縮めの子は tokio を使わない（runtime を作らずに、すぐ縮める）。
+        Some("shrink") => return squeeze::child_main(&args[1..]),
+        Some("unshrink") if args.len() == 2 => {
+            return runtime().block_on(unshrink(Path::new(&args[1])));
+        }
+        Some(_) => {
+            eprintln!("{}", artifact_shelf_server::usage());
+            return ExitCode::from(2);
+        }
     }
+    runtime().block_on(run())
+}
+
+fn runtime() -> tokio::runtime::Runtime {
+    tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .expect("tokio の runtime を作る")
+}
+
+/// 起きて受ける。
+async fn run() -> ExitCode {
     let path = PathBuf::from(env_or("ARTIFACT_SHELF_DB", "/data/pages.db"));
     // 形の違う castlist の設定は、記録の置き場も DB も作らずに断る（castlist の URL が無ければ、付随する id だけを残す）。
     let castlist = match Castlist::from_env() {
         Ok(castlist) => castlist,
+        Err(e) => {
+            eprintln!("artifact-shelf: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    // 縮めの設定も同じ。縮めの子は自分の binary。
+    let shrink = match std::env::current_exe()
+        .map_err(|e| format!("current_exe: {e}"))
+        .and_then(|program| Settings::from_env(program, |name| std::env::var(name).ok()))
+    {
+        Ok(shrink) => shrink,
         Err(e) => {
             eprintln!("artifact-shelf: {e}");
             return ExitCode::FAILURE;
@@ -44,7 +80,7 @@ async fn main() -> ExitCode {
     log.hook_panics();
     tracing::info!("{previous}");
 
-    match serve(&path, castlist, &log).await {
+    match serve(&path, castlist, shrink, &log).await {
         Ok(()) => {
             log.stopped();
             tracing::info!("artifact-shelf stopped");
@@ -63,6 +99,7 @@ async fn main() -> ExitCode {
 async fn serve(
     path: &Path,
     castlist: Option<Castlist>,
+    shrink: Settings,
     log: &RunLog,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let listen = env_or("ARTIFACT_SHELF_LISTEN", "0.0.0.0:8080");
@@ -81,10 +118,20 @@ async fn serve(
     let listener = tokio::net::TcpListener::bind(&listen).await?;
     // 待ち受けた所を出す（port を 0 にして空いた port を取らせた時も、取れた port が読める）。
     tracing::info!(
-        "artifact-shelf {} listen={} db={}{}",
+        "artifact-shelf {} listen={} db={}{}{}",
         env!("CARGO_PKG_VERSION"),
         listener.local_addr()?,
         path.display(),
+        if shrink.enabled {
+            format!(
+                " shrink=on threshold={}MiB quality={} days={}",
+                shrink.threshold / (1024 * 1024),
+                shrink.quality,
+                shrink.age.as_secs() / 86_400
+            )
+        } else {
+            " shrink=off".to_owned()
+        },
         castlist
             .as_ref()
             .map_or(String::new(), |c| format!(" castlist={}", c.api()))
@@ -98,6 +145,7 @@ async fn serve(
         castlist,
         runlog: Some(log.clone()),
         closing: closing.clone(),
+        shrink,
     };
     let signalled = log.clone();
     let stopping = closing.clone();
@@ -135,6 +183,34 @@ async fn serve(
 /// 送るまでの待ちより短くする。`/api/backup` の時間切れ（120 秒）は別: バックアップを作っている間は、DB を閉じるのを
 /// 作り終えるまで待つ（docs の api.md の止め方）。
 const SHUTDOWN_WAIT: Duration = Duration::from_secs(3);
+
+/// 縮めた画像を、縮める前のバックアップの中身に書き戻す。戻した数と、バックアップに元の無かった数を stdout に 1 行で出す。
+async fn unshrink(backup: &Path) -> ExitCode {
+    if !backup.is_file() {
+        eprintln!("artifact-shelf: no such backup: {}", backup.display());
+        return ExitCode::FAILURE;
+    }
+    let path = PathBuf::from(env_or("ARTIFACT_SHELF_DB", "/data/pages.db"));
+    let db = match Db::open(&path).await {
+        Ok(db) => db,
+        Err(e) => {
+            eprintln!("artifact-shelf: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let done = db.unshrink_from(backup).await;
+    db.close().await;
+    match done {
+        Ok((restored, missing)) => {
+            println!("unshrink restored={restored} missing={missing}");
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("artifact-shelf: unshrink: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
 
 fn env_or(name: &str, default: &str) -> String {
     std::env::var(name).unwrap_or_else(|_| default.to_owned())

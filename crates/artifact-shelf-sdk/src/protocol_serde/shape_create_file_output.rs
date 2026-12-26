@@ -34,6 +34,18 @@ pub fn ser_create_file_output_output(
     {
         object.key("name").string(input.name.as_str());
     }
+    if let Some(var_1) = &input.original_sha256 {
+        object.key("originalSha256").string(var_1.as_str());
+    }
+    if let Some(var_2) = &input.original_size {
+        object.key("originalSize").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((*var_2).into()),
+        );
+    }
+    if let Some(var_3) = &input.original_type {
+        object.key("originalType").string(var_3.as_str());
+    }
     {
         object.key("path").string(input.path.as_str());
     }
@@ -43,14 +55,19 @@ pub fn ser_create_file_output_output(
     {
         object.key("role").string(input.role.as_str());
     }
-    if let Some(var_1) = &input.sender {
+    if let Some(var_4) = &input.sender {
         #[allow(unused_mut)]
-        let mut object_2 = object.key("sender").start_object();
-        crate::protocol_serde::shape_sender::ser_sender(&mut object_2, var_1)?;
-        object_2.finish();
+        let mut object_5 = object.key("sender").start_object();
+        crate::protocol_serde::shape_sender::ser_sender(&mut object_5, var_4)?;
+        object_5.finish();
     }
     {
         object.key("sha256").string(input.sha256.as_str());
+    }
+    if let Some(var_6) = &input.shrunk_at {
+        object
+            .key("shrunkAt")
+            .date_time(var_6, ::aws_smithy_types::date_time::Format::DateTime)?;
     }
     {
         object.key("size").number(

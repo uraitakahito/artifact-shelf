@@ -146,6 +146,10 @@ pub struct FileRecord {
     created_at: DateTime,
     path: String,
     sender: Option<Sender>,
+    shrunk_at: Option<DateTime>,
+    original_size: Option<i64>,
+    original_sha256: Option<String>,
+    original_type: Option<String>,
 }
 
 impl TryFrom<FileRow> for FileRecord {
@@ -161,6 +165,10 @@ impl TryFrom<FileRow> for FileRecord {
                 (r.session_id, r.session_name, r.session_kind),
                 r.resolved_at.as_deref(),
             )?,
+            shrunk_at: r.shrunk_at.as_deref().map(datetime).transpose()?,
+            original_size: r.original_size,
+            original_sha256: r.original_sha256,
+            original_type: r.original_type,
             project: r.project,
             key: r.key,
             name: r.name,
@@ -197,6 +205,10 @@ impl FileRecord {
             created_at: self.created_at,
             path: self.path,
             sender: self.sender,
+            shrunk_at: self.shrunk_at,
+            original_size: self.original_size,
+            original_sha256: self.original_sha256,
+            original_type: self.original_type,
             location: url.clone(),
             url,
         }
@@ -219,6 +231,10 @@ impl From<FileRecord> for File {
             created_at: r.created_at,
             path: r.path,
             sender: r.sender,
+            shrunk_at: r.shrunk_at,
+            original_size: r.original_size,
+            original_sha256: r.original_sha256,
+            original_type: r.original_type,
         }
     }
 }

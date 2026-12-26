@@ -1167,6 +1167,87 @@ impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::GetFi
     }
 }
 
+/// Error type for the `GetShrinkStatus` operation.
+/// Each variant represents an error that can occur for the `GetShrinkStatus` operation.
+#[derive(::std::fmt::Debug)]
+pub enum GetShrinkStatusError {
+    /// 混んでいる・時間がかかりすぎた・呼ぶ先が答えない。少し待って送り直す。 時間切れは、どの操作の前でも効く（server の守りの層）。
+    Unavailable(crate::error::Unavailable),
+    /// server の中で失敗した（DB の誤りなど）。送り直しても直らない見込みなので、@retryable は付けない。 訳は server の記録に書き、答えの `message` は決まった字にする（中の誤りの字を外に出さない）。
+    InternalError(crate::error::InternalError),
+    /// 受けない要求。`Host` が 127.0.0.1・localhost でない要求と、browser の中のページからの書く要求（`Origin` の付いた `GET`・`HEAD` のほか）を断る。どの操作の前でも効く（server の守りの層）。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く（server の守りの層。上限は server が決める）。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+}
+impl ::std::fmt::Display for GetShrinkStatusError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            GetShrinkStatusError::Unavailable(_inner) => _inner.fmt(f),
+            GetShrinkStatusError::InternalError(_inner) => _inner.fmt(f),
+            GetShrinkStatusError::Forbidden(_inner) => _inner.fmt(f),
+            GetShrinkStatusError::PayloadTooLarge(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl GetShrinkStatusError {
+    /// Returns `true` if the error kind is `GetShrinkStatusError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, GetShrinkStatusError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `GetShrinkStatusError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, GetShrinkStatusError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `GetShrinkStatusError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, GetShrinkStatusError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `GetShrinkStatusError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, GetShrinkStatusError::PayloadTooLarge(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            GetShrinkStatusError::Unavailable(_inner) => _inner.name(),
+            GetShrinkStatusError::InternalError(_inner) => _inner.name(),
+            GetShrinkStatusError::Forbidden(_inner) => _inner.name(),
+            GetShrinkStatusError::PayloadTooLarge(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for GetShrinkStatusError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            GetShrinkStatusError::Unavailable(_inner) => Some(_inner),
+            GetShrinkStatusError::InternalError(_inner) => Some(_inner),
+            GetShrinkStatusError::Forbidden(_inner) => Some(_inner),
+            GetShrinkStatusError::PayloadTooLarge(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetShrinkStatusError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::GetShrinkStatusError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::GetShrinkStatusError {
+    fn from(variant: crate::error::InternalError) -> crate::error::GetShrinkStatusError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::GetShrinkStatusError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::GetShrinkStatusError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::GetShrinkStatusError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::GetShrinkStatusError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+
 /// 受けない要求。`Host` が 127.0.0.1・localhost でない要求と、browser の中のページからの書く要求（`Origin` の付いた `GET`・`HEAD` のほか）を断る。どの操作の前でも効く（server の守りの層）。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,

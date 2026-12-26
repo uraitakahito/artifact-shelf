@@ -22,12 +22,13 @@ The store keeps pages and files in a single SQLite file (where it lives is in th
 | step-removed | removed | Numbers of removed pages, kept so that their URLs return `410`. | db-erd | removed |
 | step-files | files | One row per file referenced from pages. | db-erd | files |
 | step-files-removed | files_removed | Numbers of removed files. | db-erd | files_removed |
+| step-file-shrinks | file_shrinks | Original values of files the store shrank, and reasons for not shrinking. Removed with the file. | db-erd | file_shrinks |
 | step-senders | senders | Senders. An append-only table. | db-erd | senders |
 | step-page-targets | page_targets | What review pages looked at. Deleted together with the page. | db-erd | page_targets |
 
 Figure: solid lines are joins through a foreign key or `rowid`; dashed lines are tables that only share values (project, Key, and so on). Select a table to see its columns and relations; you can also trace relations, search by name, zoom, and switch between light and dark themes.
 
-**There are only three foreign keys**: `pages.sender_id` and `files.sender_id` reference `senders.id` (`on delete restrict on update restrict`; since pagetray 0.6.0). `page_targets.page_id` references `pages.id` (`on delete cascade on update restrict`: deleting a page deletes its target rows too; since pagetray 0.8.0). Other tables relate only by sharing values (project, Key, and so on), and the SQL in `crates/server/src/db.rs` keeps them consistent. [](source:db-rs)
+**There are only four foreign keys**: `pages.sender_id` and `files.sender_id` reference `senders.id` (`on delete restrict on update restrict`; since pagetray 0.6.0). `page_targets.page_id` references `pages.id` (`on delete cascade on update restrict`: deleting a page deletes its target rows too; since pagetray 0.8.0). `file_shrinks.file_id` references `files.id` (`on delete cascade on update restrict`: deleting a file deletes its shrink row too; since 2.3.0). Other tables relate only by sharing values (project, Key, and so on), and the SQL in `crates/server/src/db.rs` keeps them consistent. [](source:db-rs)
 - **Per-connection settings**: `Db::open` sets `PRAGMA foreign_keys = ON` and `PRAGMA recursive_triggers = ON` on both the reading and the writing connections (in SQLite, both take effect per connection). After applying the migrations it runs `PRAGMA foreign_key_check`, and if even one row fails the check, the server does not start.
 - **Senders**: when a page or a file is put and the caller writes an attached id, one row is added to `senders` and that row points to it (in the same transaction). `senders` is an append-only table; triggers reject both updates and deletes. Deleting a page or a file leaves its sender row.
 - **Numbers**: A page's number is the largest number for the same project, Key, and kind across both `pages` and `removed`, plus 1. Files work the same way, using `files` and `files_removed`. So a removed number is never used again. There is only one writing connection, so taking numbers happens one at a time.
@@ -119,7 +120,9 @@ One row per file (an image, a PDF, or a text file) referenced from pages. Puttin
 - Unique: `(project, key, name, ext, n)`
 - Index: `files_created` `(created_at)`
 - Index: `files_sender` `(sender_id)`
-- Written by `Db::put_file`. Read by `Db::file_body`, `Db::list_files`. Deleted by `Db::remove_files`.
+- Index: `files_shrinkable` `(created_at, size)`
+- Written by `Db::put_file`, `Db::swap_shrunk` (swaps in the shrunk contents) and `Db::unshrink_from` (writes back). Read by `Db::file_body`, `Db::list_files`, `Db::shrink_pending`, `Db::shrink_candidates`, `Db::shrink_body`. Deleted by `Db::remove_files`.
+- **Shrinking (since 2.3.0)**: the store shrinks png and jpg files that have been there for some days into WebP, and replaces `body`, `size`, `sha256` and `type` with the shrunk ones (the name and number stay; the original values go to `file_shrinks`). The index `files_shrinkable` covers only the rows with `ext in ('png', 'jpg', 'jpeg')`, so the count and total size of the shrink candidates are read without reading `body`.
 
 ## `files_removed` — numbers of removed files {#files_removed}
 
@@ -136,6 +139,23 @@ One row per removed file, without the contents. Kept for the same reasons as `re
 
 - Primary key: `(project, key, name, ext, n)`
 - Written by `Db::remove_files`. Read by `Db::put_file` and `Db::file_removed_at`.
+
+## `file_shrinks` — shrink records {#file_shrinks}
+
+One row per file the store shrank, or will never shrink (since 2.3.0; migration 0005). It is a separate table rather than new columns in `files`, because added columns would sit after `body` (a large blob), and every list would read through `body`.
+
+| Column | Type | Null | Meaning |
+|---|---|---|---|
+| `file_id` | integer | no | The shrunk or skipped file (`files.id`) |
+| `shrunk_at` | text | yes | Time it was shrunk. Null for skipped rows |
+| `original_size` | integer | yes | Bytes before shrinking (null when an import did not know) |
+| `original_sha256` | text | yes | SHA-256 before shrinking (same) |
+| `original_type` | text | yes | `Content-Type` before shrinking (same) |
+| `skip` | text | yes | Why it is never shrunk (`large`, `animated`, `bigger`, `failed`, `restored`). Null for shrunk rows |
+
+- Primary key: `(file_id)`
+- Written by `Db::swap_shrunk` (when shrunk; in the same transaction as the swap in `files`), `Db::skip_shrink`, `Db::put_file` (when imported as shrunk) and `Db::unshrink_from` (when written back; sets `restored`). Read by `Db::list_files`, `Db::file_body`, `Db::shrink_totals`. Deleted with the file through the foreign key's `on delete cascade`.
+- Exactly one of `shrunk_at` and `skip` is set (a check). The original contents are not kept (they come back from a backup taken before shrinking).
 
 ## `senders` — senders {#senders}
 

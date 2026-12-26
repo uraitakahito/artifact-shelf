@@ -141,7 +141,10 @@ async fn old_images_over_the_line_become_webp_and_keep_their_original_values() {
     let (code, headers, body) = app.get("/p/K-1/files/old-1.png").await;
     assert_eq!(code, StatusCode::OK);
     assert_eq!(headers[header::CONTENT_TYPE], "image/webp");
-    assert_eq!(headers[header::CACHE_CONTROL], "max-age=31536000, immutable");
+    assert_eq!(
+        headers[header::CACHE_CONTROL],
+        "max-age=31536000, immutable"
+    );
     assert_eq!(body.len(), size);
     assert_eq!(file["sha256"], sha256(&body));
     let img = image::load_from_memory_with_format(&body, ImageFormat::WebP).unwrap();
@@ -156,7 +159,10 @@ async fn old_images_over_the_line_become_webp_and_keep_their_original_values() {
     assert_eq!(headers[header::CACHE_CONTROL], "max-age=86400");
     let (_, headers, body) = app.get("/p/K-1/files/note-1.txt").await;
     assert_eq!(body, b"text");
-    assert_eq!(headers[header::CACHE_CONTROL], "max-age=31536000, immutable");
+    assert_eq!(
+        headers[header::CACHE_CONTROL],
+        "max-age=31536000, immutable"
+    );
 
     assert_eq!(done["enabled"], true);
     assert_eq!(done["shrunkCount"], 1);
@@ -239,7 +245,10 @@ async fn too_many_pixels_and_bigger_results_are_skipped_and_kept() {
     assert_eq!(skip, "large");
     // 飛ばした物は替わらないので、cache を長くする。
     let (_, headers, _) = app.get("/p/K-1/files/big-1.png").await;
-    assert_eq!(headers[header::CACHE_CONTROL], "max-age=31536000, immutable");
+    assert_eq!(
+        headers[header::CACHE_CONTROL],
+        "max-age=31536000, immutable"
+    );
 
     // 子が元より大きい物を返したら、替えずに飛ばす。
     let child = fake("bigger", "cat; echo more");
@@ -288,10 +297,25 @@ async fn only_the_bytes_that_were_read_are_swapped() {
     let app = App::start().await;
     place(&app, "old.png", OLD, "image/png", PNG).await;
     let id: i64 = scalar(&app, "select id from files").await;
-    assert!(!app.db.swap_shrunk(id, &"0".repeat(64), b"webp", "aa").await.unwrap());
-    assert!(!app.db.skip_shrink(id, &"0".repeat(64), "large").await.unwrap());
+    assert!(
+        !app.db
+            .swap_shrunk(id, &"0".repeat(64), b"webp", "aa")
+            .await
+            .unwrap()
+    );
+    assert!(
+        !app.db
+            .skip_shrink(id, &"0".repeat(64), "large")
+            .await
+            .unwrap()
+    );
     assert_eq!(app.count("file_shrinks").await, 0);
-    assert!(app.db.swap_shrunk(id, &sha256(PNG), b"webp", "aa").await.unwrap());
+    assert!(
+        app.db
+            .swap_shrunk(id, &sha256(PNG), b"webp", "aa")
+            .await
+            .unwrap()
+    );
     // 2 度は替えない。
     assert!(!app.db.swap_shrunk(id, "aa", b"webp2", "bb").await.unwrap());
     // file を消すと、縮めの記録も消える。
@@ -338,16 +362,58 @@ async fn a_shrunk_file_can_be_imported_as_shrunk() {
     assert_eq!(json["shrunkCount"], 2);
 
     for (name, query, content_type, body, want) in [
-        ("a.webp", "shrunk=true", "image/webp", &webp[..], StatusCode::UNSUPPORTED_MEDIA_TYPE),
-        ("a.png", "shrunk=true", "image/png", &webp[..], StatusCode::UNSUPPORTED_MEDIA_TYPE),
-        ("a.png", "shrunk=true", "image/webp", PNG, StatusCode::UNSUPPORTED_MEDIA_TYPE),
-        ("a.png", "originalSize=10", "image/png", PNG, StatusCode::BAD_REQUEST),
+        (
+            "a.webp",
+            "shrunk=true",
+            "image/webp",
+            &webp[..],
+            StatusCode::UNSUPPORTED_MEDIA_TYPE,
+        ),
+        (
+            "a.png",
+            "shrunk=true",
+            "image/png",
+            &webp[..],
+            StatusCode::UNSUPPORTED_MEDIA_TYPE,
+        ),
+        (
+            "a.png",
+            "shrunk=true",
+            "image/webp",
+            PNG,
+            StatusCode::UNSUPPORTED_MEDIA_TYPE,
+        ),
+        (
+            "a.png",
+            "originalSize=10",
+            "image/png",
+            PNG,
+            StatusCode::BAD_REQUEST,
+        ),
         // 縮めた物と名乗らない WebP は、今までどおり拡張子の種類で見る。
-        ("a.png", "", "image/webp", &webp[..], StatusCode::UNSUPPORTED_MEDIA_TYPE),
-        ("a.png", "shrunk=true&originalType=image%2Fgif", "image/webp", &webp[..], StatusCode::BAD_REQUEST),
+        (
+            "a.png",
+            "",
+            "image/webp",
+            &webp[..],
+            StatusCode::UNSUPPORTED_MEDIA_TYPE,
+        ),
+        (
+            "a.png",
+            "shrunk=true&originalType=image%2Fgif",
+            "image/webp",
+            &webp[..],
+            StatusCode::BAD_REQUEST,
+        ),
     ] {
         let (code, _, json) = app
-            .put_file("p", "K-1", &format!("{SE}&name={name}&{query}"), Some(content_type), body.to_vec())
+            .put_file(
+                "p",
+                "K-1",
+                &format!("{SE}&name={name}&{query}"),
+                Some(content_type),
+                body.to_vec(),
+            )
             .await;
         assert_eq!(code, want, "{name} {query} {content_type}: {json}");
     }
@@ -363,9 +429,11 @@ async fn unshrink_writes_the_originals_back_from_a_backup() {
     assert_eq!(listed(&app, "old").await["type"], "image/webp");
 
     // 縮める前のバックアップの代わりに、縮めを元に戻した写しを作る（同じ id の行に元の中身）。
-    let backup = std::env::temp_dir().join(format!("artifact-shelf-unshrink-{}.db", std::process::id()));
+    let backup =
+        std::env::temp_dir().join(format!("artifact-shelf-unshrink-{}.db", std::process::id()));
     let _ = std::fs::remove_file(&backup);
-    app.execute(&format!("vacuum into '{}'", backup.display())).await;
+    app.execute(&format!("vacuum into '{}'", backup.display()))
+        .await;
     {
         let pool = sqlx::SqlitePool::connect(&format!("sqlite://{}", backup.display()))
             .await

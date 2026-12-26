@@ -35,6 +35,9 @@ artifact-shelf の文書と code で使う語を、1 か所に並べる。語を
 | 付随する id（attached id） | `sessionIssuer`・`sessionRef`（DB の列は `session_issuer`・`session_ref`。1.x までは `actor_*`） | ほかの道具が持つ、セッションを指す id（`<種類>:<値>`。`claude.session:…` など）と、それを出した物（`tpm` など）。本当の id への引き当ては castlist がする | — |
 | 送り手（sender） | `senders` | ページか file を置いた時の、付随する id と、その時に castlist が答えたセッション（id・名・種類）。castlist に聞かなかった送り手は「未確認」。足すだけで、書き換えも消しもしない | — |
 | file | `files` | ページから参照する file（画像・PDF・字の file）1 つ。置き直すと、別の番号の別の file になる | — |
+| 縮める（shrink） | `file_shrinks`・`GET /api/shrink`・`ARTIFACT_SHELF_SHRINK` | 置いて日のたった画像（png・jpg）を、置き場が WebP に縮めて差し替えること（2.3.0 から）。名・番号・URL は替わらず、中身と `type`・`size`・`sha256` が縮めた物になる。元の大きさ・SHA-256・`Content-Type` と、縮めない訳は `file_shrinks` に残す | 圧縮（png の可逆の圧縮と紛れる） |
+| 縮めの候補（shrink candidate） | — | まだ縮めも飛ばしもしていない、置いて決まった日数を過ぎた png・jpg。大きさの合計が線を越えると、置き場は縮めを始める | — |
+| 縮めの子（shrink child） | `artifact-shelf-server shrink` | 縮める計算だけをする、server が自分の binary を起こした別の process。DB を開かず、stdin で元を受けて stdout に WebP を返す | — |
 | 消した番号（removed number） | `removed`・`files_removed` | 消したページと file の番号。本文は持たない。同じ番号を 2 度使わないためと、消した URL に `410` を返すために残す | — |
 | 全文の索引（full-text index） | `pages_fts` | ページの題と本文の字を、3 字ずつに切って引けるようにした索引（SQLite の FTS5）。探す欄の語は、ここで引く | — |
 | 移行（migration） | `crates/server/migrations/` | DB の表を作る・変える SQL。サーバーが起きる時に、まだ当てていない物を番号の順に当てる。当てた物は変えない | — |

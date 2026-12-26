@@ -51,5 +51,22 @@ pub fn ser_file(
         crate::protocol_serde::shape_sender::ser_sender(&mut object_2, var_1)?;
         object_2.finish();
     }
+    if let Some(var_3) = &input.shrunk_at {
+        object
+            .key("shrunkAt")
+            .date_time(var_3, ::aws_smithy_types::date_time::Format::DateTime)?;
+    }
+    if let Some(var_4) = &input.original_size {
+        object.key("originalSize").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((*var_4).into()),
+        );
+    }
+    if let Some(var_5) = &input.original_sha256 {
+        object.key("originalSha256").string(var_5.as_str());
+    }
+    if let Some(var_6) = &input.original_type {
+        object.key("originalType").string(var_6.as_str());
+    }
     Ok(())
 }

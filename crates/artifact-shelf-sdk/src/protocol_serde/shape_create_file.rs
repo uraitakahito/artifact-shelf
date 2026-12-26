@@ -83,9 +83,13 @@ where
         let mut created_at_seen = false;
         let mut n_seen = false;
         let mut name_seen = false;
+        let mut original_sha256_seen = false;
+        let mut original_size_seen = false;
+        let mut original_type_seen = false;
         let mut role_seen = false;
         let mut session_issuer_seen = false;
         let mut session_ref_seen = false;
+        let mut shrunk_seen = false;
         let mut workspace_seen = false;
         for (k, v) in pairs {
             if !actor_issuer_seen && k == "actorIssuer" {
@@ -115,6 +119,24 @@ where
                     input.set_name(crate::protocol_serde::shape_create_file_input::de_name(&v)?);
                 name_seen = true;
             }
+            if !original_sha256_seen && k == "originalSha256" {
+                input = input.set_original_sha256(
+                    crate::protocol_serde::shape_create_file_input::de_original_sha256(&v)?,
+                );
+                original_sha256_seen = true;
+            }
+            if !original_size_seen && k == "originalSize" {
+                input = input.set_original_size(
+                    crate::protocol_serde::shape_create_file_input::de_original_size(&v)?,
+                );
+                original_size_seen = true;
+            }
+            if !original_type_seen && k == "originalType" {
+                input = input.set_original_type(
+                    crate::protocol_serde::shape_create_file_input::de_original_type(&v)?,
+                );
+                original_type_seen = true;
+            }
             if !role_seen && k == "role" {
                 input =
                     input.set_role(crate::protocol_serde::shape_create_file_input::de_role(&v)?);
@@ -131,6 +153,12 @@ where
                     crate::protocol_serde::shape_create_file_input::de_session_ref(&v)?,
                 );
                 session_ref_seen = true;
+            }
+            if !shrunk_seen && k == "shrunk" {
+                input = input.set_shrunk(
+                    crate::protocol_serde::shape_create_file_input::de_shrunk(&v)?,
+                );
+                shrunk_seen = true;
             }
             if !workspace_seen && k == "workspace" {
                 input = input.set_workspace(

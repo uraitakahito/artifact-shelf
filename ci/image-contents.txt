@@ -3,6 +3,8 @@ d ./data
 d ./licenses
 f ./licenses/artifact-shelf-LICENSE
 f ./licenses/artifact-shelf-server.third-party.txt
+f ./licenses/libwebp-COPYING
+f ./licenses/libwebp-PATENTS
 f ./licenses/musl-COPYRIGHT
 f ./licenses/rust-std-COPYRIGHT.html
 f ./licenses/third-party-holders.txt

@@ -1341,6 +1341,198 @@ mod test_file_name {
     }
 }
 
+/// SHA-256 の 16 進（小文字の 64 字）。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`Sha256Hex::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct Sha256Hex(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl Sha256Hex {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl Sha256Hex {
+    fn check_pattern(
+        string: ::std::string::String,
+    ) -> ::std::result::Result<
+        ::std::string::String,
+        crate::model::sha256_hex_internal::ConstraintViolation,
+    > {
+        let regex = Self::compile_regex();
+
+        if regex.is_match(&string) {
+            Ok(string)
+        } else {
+            Err(crate::model::sha256_hex_internal::ConstraintViolation::Pattern(string))
+        }
+    }
+
+    /// Attempts to compile the regex for this constrained type's `@pattern`.
+    /// This can fail if the specified regex is not supported by the `::regex` crate.
+    pub fn compile_regex() -> &'static ::regex::Regex {
+        static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
+            ::regex::Regex::new(r#"^[0-9a-f]{64}$"#).expect(r#"The regular expression ^[0-9a-f]{64}$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+        });
+
+        &REGEX
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for Sha256Hex {
+    type Error = crate::model::sha256_hex_internal::ConstraintViolation;
+
+    /// Constructs a `Sha256Hex` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        let value = Self::check_pattern(value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for Sha256Hex {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::Sha256Hex>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for Sha256Hex {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<Sha256Hex> for ::std::string::String {
+    fn from(value: Sha256Hex) -> Self {
+        value.into_inner()
+    }
+}
+
+#[cfg(test)]
+mod test_sha256_hex {
+    #[test]
+    fn regex_compiles() {
+        crate::model::Sha256Hex::compile_regex();
+    }
+}
+
+/// 置き場が縮める file の、縮める前の `Content-Type`。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`ShrinkableType::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct ShrinkableType(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl ShrinkableType {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl ShrinkableType {
+    fn check_pattern(
+        string: ::std::string::String,
+    ) -> ::std::result::Result<
+        ::std::string::String,
+        crate::model::shrinkable_type_internal::ConstraintViolation,
+    > {
+        let regex = Self::compile_regex();
+
+        if regex.is_match(&string) {
+            Ok(string)
+        } else {
+            Err(crate::model::shrinkable_type_internal::ConstraintViolation::Pattern(string))
+        }
+    }
+
+    /// Attempts to compile the regex for this constrained type's `@pattern`.
+    /// This can fail if the specified regex is not supported by the `::regex` crate.
+    pub fn compile_regex() -> &'static ::regex::Regex {
+        static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
+            ::regex::Regex::new(r#"^image/(png|jpeg)$"#).expect(r#"The regular expression ^image/(png|jpeg)$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+        });
+
+        &REGEX
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for ShrinkableType {
+    type Error = crate::model::shrinkable_type_internal::ConstraintViolation;
+
+    /// Constructs a `ShrinkableType` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        let value = Self::check_pattern(value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for ShrinkableType {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::ShrinkableType>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for ShrinkableType {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<ShrinkableType> for ::std::string::String {
+    fn from(value: ShrinkableType) -> Self {
+        value.into_inner()
+    }
+}
+
+#[cfg(test)]
+mod test_shrinkable_type {
+    #[test]
+    fn regex_compiles() {
+        crate::model::ShrinkableType::compile_regex();
+    }
+}
+
 /// file の名の語（`&lt;語&gt;.&lt;拡張子&gt;` の `&lt;語&gt;`）。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
@@ -1485,6 +1677,63 @@ impl ::std::convert::From<ReviewTargets> for ::std::vec::Vec<::std::string::Stri
 impl crate::constrained::Constrained for ReviewTargets {
     type Unconstrained =
         crate::unconstrained::review_targets_unconstrained::ReviewTargetsUnconstrained;
+}
+
+/// 縮めの回 1 つの結果。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ShrinkRun {
+    /// 時刻（RFC 3339）。
+    pub started_at: ::aws_smithy_types::DateTime,
+    /// 時刻（RFC 3339）。
+    pub finished_at: ::aws_smithy_types::DateTime,
+    /// 縮めて差し替えた件数。
+    pub shrunk: i32,
+    /// 減った byte の数。
+    pub saved_bytes: i64,
+    /// 縮めずに訳を残した件数（画素が多すぎる・動く png・縮めても小さくならない・子が 2 度落ちた）。
+    pub skipped: i32,
+    /// 縮めの子が落ちた件数（1 度目は次の回で試し直す）。
+    pub failed: i32,
+    /// 候補を見終える前に止めた訳（`time-limit`・`closing`・`db: …`）。見終えたら無い。
+    pub stopped: ::std::option::Option<::std::string::String>,
+}
+impl ShrinkRun {
+    /// 時刻（RFC 3339）。
+    pub fn started_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.started_at
+    }
+    /// 時刻（RFC 3339）。
+    pub fn finished_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.finished_at
+    }
+    /// 縮めて差し替えた件数。
+    pub fn shrunk(&self) -> i32 {
+        self.shrunk
+    }
+    /// 減った byte の数。
+    pub fn saved_bytes(&self) -> i64 {
+        self.saved_bytes
+    }
+    /// 縮めずに訳を残した件数（画素が多すぎる・動く png・縮めても小さくならない・子が 2 度落ちた）。
+    pub fn skipped(&self) -> i32 {
+        self.skipped
+    }
+    /// 縮めの子が落ちた件数（1 度目は次の回で試し直す）。
+    pub fn failed(&self) -> i32 {
+        self.failed
+    }
+    /// 候補を見終える前に止めた訳（`time-limit`・`closing`・`db: …`）。見終えたら無い。
+    pub fn stopped(&self) -> ::std::option::Option<&str> {
+        self.stopped.as_deref()
+    }
+}
+impl ShrinkRun {
+    /// Creates a new builder-style object to manufacture [`ShrinkRun`](crate::model::ShrinkRun).
+    pub fn builder() -> crate::model::shrink_run::Builder {
+        crate::model::shrink_run::Builder::default()
+    }
 }
 
 /// セッションを指す時の短い形。
@@ -1734,6 +1983,14 @@ pub struct File {
     pub path: ::std::string::String,
     /// 送り手。付随する id を書いて置いた時だけ。
     pub sender: ::std::option::Option<crate::model::Sender>,
+    /// 置き場が縮めた時刻（2.3.0 から。置いて日のたった png・jpg を WebP にした物だけ）。縮めた file の `type`・`size`・`sha256` は 縮めた物（`type` は `image/webp`）。名・拡張子・番号・URL は替わらない。
+    pub shrunk_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    /// 縮めた file の、縮める前の byte の数（分かる物だけ）。
+    pub original_size: ::std::option::Option<i64>,
+    /// 縮めた file の、縮める前の SHA-256（分かる物だけ）。
+    pub original_sha256: ::std::option::Option<::std::string::String>,
+    /// 縮めた file の、縮める前の `Content-Type`（分かる物だけ）。
+    pub original_type: ::std::option::Option<::std::string::String>,
 }
 impl File {
     /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -1805,6 +2062,22 @@ impl File {
     /// 送り手。付随する id を書いて置いた時だけ。
     pub fn sender(&self) -> ::std::option::Option<&crate::model::Sender> {
         self.sender.as_ref()
+    }
+    /// 置き場が縮めた時刻（2.3.0 から。置いて日のたった png・jpg を WebP にした物だけ）。縮めた file の `type`・`size`・`sha256` は 縮めた物（`type` は `image/webp`）。名・拡張子・番号・URL は替わらない。
+    pub fn shrunk_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.shrunk_at.as_ref()
+    }
+    /// 縮めた file の、縮める前の byte の数（分かる物だけ）。
+    pub fn original_size(&self) -> ::std::option::Option<i64> {
+        self.original_size
+    }
+    /// 縮めた file の、縮める前の SHA-256（分かる物だけ）。
+    pub fn original_sha256(&self) -> ::std::option::Option<&str> {
+        self.original_sha256.as_deref()
+    }
+    /// 縮めた file の、縮める前の `Content-Type`（分かる物だけ）。
+    pub fn original_type(&self) -> ::std::option::Option<&str> {
+        self.original_type.as_deref()
     }
 }
 impl File {
@@ -2625,6 +2898,84 @@ pub(crate) mod file_name_internal {
         }
     }
 }
+pub(crate) mod sha256_hex_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@pattern`.
+        /// Contains the String that failed the pattern.
+        Pattern(String),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Pattern(_) => {
+                    format!(
+                        r#"Value provided for `ai.artifactshelf#Sha256Hex` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"^[0-9a-f]{64}$"#
+                    )
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            #[allow(unused_variables)]
+    Self::Pattern(_) => crate::model::ValidationExceptionField {
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^[0-9a-f]{64}$"#),
+                            path
+                        },
+                        }
+        }
+    }
+}
+pub(crate) mod shrinkable_type_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@pattern`.
+        /// Contains the String that failed the pattern.
+        Pattern(String),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Pattern(_) => {
+                    format!(
+                        r#"Value provided for `ai.artifactshelf#ShrinkableType` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"^image/(png|jpeg)$"#
+                    )
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            #[allow(unused_variables)]
+    Self::Pattern(_) => crate::model::ValidationExceptionField {
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^image/(png|jpeg)$"#),
+                            path
+                        },
+                        }
+        }
+    }
+}
 pub(crate) mod file_stem_internal {
 
     #[derive(Debug, PartialEq)]
@@ -2682,6 +3033,139 @@ pub(crate) mod review_targets_internal {
                                 path,
                             },
                     }
+        }
+    }
+}
+/// See [`ShrinkRun`](crate::model::ShrinkRun).
+pub mod shrink_run {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `started_at` was not provided but it is required when building `ShrinkRun`.
+        MissingStartedAt,
+        /// `finished_at` was not provided but it is required when building `ShrinkRun`.
+        MissingFinishedAt,
+        /// `shrunk` was not provided but it is required when building `ShrinkRun`.
+        MissingShrunk,
+        /// `saved_bytes` was not provided but it is required when building `ShrinkRun`.
+        MissingSavedBytes,
+        /// `skipped` was not provided but it is required when building `ShrinkRun`.
+        MissingSkipped,
+        /// `failed` was not provided but it is required when building `ShrinkRun`.
+        MissingFailed,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingStartedAt => write!(
+                    f,
+                    "`started_at` was not provided but it is required when building `ShrinkRun`"
+                ),
+                ConstraintViolation::MissingFinishedAt => write!(
+                    f,
+                    "`finished_at` was not provided but it is required when building `ShrinkRun`"
+                ),
+                ConstraintViolation::MissingShrunk => write!(
+                    f,
+                    "`shrunk` was not provided but it is required when building `ShrinkRun`"
+                ),
+                ConstraintViolation::MissingSavedBytes => write!(
+                    f,
+                    "`saved_bytes` was not provided but it is required when building `ShrinkRun`"
+                ),
+                ConstraintViolation::MissingSkipped => write!(
+                    f,
+                    "`skipped` was not provided but it is required when building `ShrinkRun`"
+                ),
+                ConstraintViolation::MissingFailed => write!(
+                    f,
+                    "`failed` was not provided but it is required when building `ShrinkRun`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::ShrinkRun {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ShrinkRun`](crate::model::ShrinkRun).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) started_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) finished_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) shrunk: ::std::option::Option<i32>,
+        pub(crate) saved_bytes: ::std::option::Option<i64>,
+        pub(crate) skipped: ::std::option::Option<i32>,
+        pub(crate) failed: ::std::option::Option<i32>,
+        pub(crate) stopped: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// 時刻（RFC 3339）。
+        pub fn started_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.started_at = Some(input);
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn finished_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.finished_at = Some(input);
+            self
+        }
+        /// 縮めて差し替えた件数。
+        pub fn shrunk(mut self, input: i32) -> Self {
+            self.shrunk = Some(input);
+            self
+        }
+        /// 減った byte の数。
+        pub fn saved_bytes(mut self, input: i64) -> Self {
+            self.saved_bytes = Some(input);
+            self
+        }
+        /// 縮めずに訳を残した件数（画素が多すぎる・動く png・縮めても小さくならない・子が 2 度落ちた）。
+        pub fn skipped(mut self, input: i32) -> Self {
+            self.skipped = Some(input);
+            self
+        }
+        /// 縮めの子が落ちた件数（1 度目は次の回で試し直す）。
+        pub fn failed(mut self, input: i32) -> Self {
+            self.failed = Some(input);
+            self
+        }
+        /// 候補を見終える前に止めた訳（`time-limit`・`closing`・`db: …`）。見終えたら無い。
+        pub fn stopped(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.stopped = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`ShrinkRun`](crate::model::ShrinkRun).
+        ///
+        /// The builder fails to construct a [`ShrinkRun`](crate::model::ShrinkRun) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::ShrinkRun, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::ShrinkRun, ConstraintViolation> {
+            Ok(crate::model::ShrinkRun {
+                started_at: self
+                    .started_at
+                    .ok_or(ConstraintViolation::MissingStartedAt)?,
+                finished_at: self
+                    .finished_at
+                    .ok_or(ConstraintViolation::MissingFinishedAt)?,
+                shrunk: self.shrunk.ok_or(ConstraintViolation::MissingShrunk)?,
+                saved_bytes: self
+                    .saved_bytes
+                    .ok_or(ConstraintViolation::MissingSavedBytes)?,
+                skipped: self.skipped.ok_or(ConstraintViolation::MissingSkipped)?,
+                failed: self.failed.ok_or(ConstraintViolation::MissingFailed)?,
+                stopped: self.stopped,
+            })
         }
     }
 }
@@ -3177,6 +3661,10 @@ pub mod file {
         pub(crate) created_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) path: ::std::option::Option<::std::string::String>,
         pub(crate) sender: ::std::option::Option<crate::model::Sender>,
+        pub(crate) shrunk_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) original_size: ::std::option::Option<i64>,
+        pub(crate) original_sha256: ::std::option::Option<::std::string::String>,
+        pub(crate) original_type: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -3252,6 +3740,35 @@ pub mod file {
             self.sender = input;
             self
         }
+        /// 置き場が縮めた時刻（2.3.0 から。置いて日のたった png・jpg を WebP にした物だけ）。縮めた file の `type`・`size`・`sha256` は 縮めた物（`type` は `image/webp`）。名・拡張子・番号・URL は替わらない。
+        pub fn shrunk_at(
+            mut self,
+            input: ::std::option::Option<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.shrunk_at = input;
+            self
+        }
+        /// 縮めた file の、縮める前の byte の数（分かる物だけ）。
+        pub fn original_size(mut self, input: ::std::option::Option<i64>) -> Self {
+            self.original_size = input;
+            self
+        }
+        /// 縮めた file の、縮める前の SHA-256（分かる物だけ）。
+        pub fn original_sha256(
+            mut self,
+            input: ::std::option::Option<::std::string::String>,
+        ) -> Self {
+            self.original_sha256 = input;
+            self
+        }
+        /// 縮めた file の、縮める前の `Content-Type`（分かる物だけ）。
+        pub fn original_type(
+            mut self,
+            input: ::std::option::Option<::std::string::String>,
+        ) -> Self {
+            self.original_type = input;
+            self
+        }
         /// Consumes the builder and constructs a [`File`](crate::model::File).
         ///
         /// The builder fails to construct a [`File`](crate::model::File) if you do not provide a value for all non-`Option`al members.
@@ -3280,6 +3797,10 @@ pub mod file {
                     .ok_or(ConstraintViolation::MissingCreatedAt)?,
                 path: self.path.ok_or(ConstraintViolation::MissingPath)?,
                 sender: self.sender,
+                shrunk_at: self.shrunk_at,
+                original_size: self.original_size,
+                original_sha256: self.original_sha256,
+                original_type: self.original_type,
             })
         }
     }

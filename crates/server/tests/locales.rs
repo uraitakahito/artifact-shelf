@@ -260,6 +260,26 @@ const JA: &[Copied] = &[
     ),
     ("file-content", &[("ext", "png")], "中身が .png の形でない"),
     (
+        "file-shrunk-ext",
+        &[],
+        "縮めた物（shrunk=true）として置けるのは .png・.jpg・.jpeg の名だけ",
+    ),
+    (
+        "file-shrunk-content-type",
+        &[],
+        "縮めた物（shrunk=true）の Content-Type は image/webp",
+    ),
+    (
+        "file-shrunk-content",
+        &[],
+        "縮めた物（shrunk=true）の中身が WebP の形でない",
+    ),
+    (
+        "file-original-without-shrunk",
+        &[],
+        "originalSize・originalSha256・originalType は shrunk=true の時だけ書く",
+    ),
+    (
         "files-n-needs-key-name",
         &[],
         "n を書くときは key と name も書く",

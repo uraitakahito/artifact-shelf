@@ -2,7 +2,7 @@
 
 artifact-shelf を呼ぶ側（`roster page`・[CLI](cli.md) の `artifact-shelf` など）が頼ってよい形を書く。API は Smithy の定義（`model/model/artifact-shelf.smithy`。名前空間 `ai.artifactshelf`）から作る。protocol は `aws.protocols#restJson1`。
 
-守るのは、データ（ページと file の行・番号・消した番号）と、そこから決まる振る舞い（番号は 2 度使わない・消したページは 410・本文は置いたままの byte で返す など）と、ページと file の URL の形。
+守るのは、データ（ページと file の行・番号・消した番号）と、そこから決まる振る舞い（番号は 2 度使わない・消したページは 410・本文は置いたままの byte で返す など）と、ページと file の URL の形。ただし、置いて日のたった画像（png・jpg）は、置き場が WebP に縮めて差し替えることがある（2.3.0 から。下の「古い画像を縮める」）。
 
 ## 共通の決まり
 
@@ -35,12 +35,13 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | `SetReplyState` | `PUT /api/projects/{project}/keys/{key}/kinds/{kind}/pages/{n}/reply`（本文 `{"state":…,"on":…}`） |
 | `AddReviewMarks` | `POST /api/projects/{project}/keys/{key}/kinds/{kind}/pages/{n}/review`（本文 `{"verdict":…,"targets":[…]}`） |
 | `DeletePages` | `DELETE /api/pages?project&key&kind&n` |
-| `CreateFile` | `POST /api/projects/{project}/keys/{key}/files`（本文は file の中身。`Content-Type` が要る。引数 `name`・`role`・`workspace`・`n`・`createdAt`・`sessionIssuer`・`sessionRef`） |
+| `CreateFile` | `POST /api/projects/{project}/keys/{key}/files`（本文は file の中身。`Content-Type` が要る。引数 `name`・`role`・`workspace`・`n`・`createdAt`・`sessionIssuer`・`sessionRef`・`shrunk`・`originalSize`・`originalSha256`・`originalType`） |
 | `ListFiles` | `GET /api/files`（引数 `project`・`key`・`role`・`workspace`・`q`・`session`・`sort`・`maxResults`・`nextToken`） |
 | `DeleteFiles` | `DELETE /api/files?project&key&name&n` |
 | `GetPageFacets` | `GET /api/pages/facets`（引数なし。pagetray 1.3.0 から） |
 | `ListReviews` | `GET /api/reviews`（引数 `target`。pagetray 1.3.0 から） |
 | `GetFileRules` | `GET /api/files/rules`（引数なし。pagetray 1.3.0 から） |
+| `GetShrinkStatus` | `GET /api/shrink`（引数なし。2.3.0 から。下の「古い画像を縮める」） |
 
 手の道（Smithy の外）: ページの本文 `GET /{project}/{key}/{kind}-{n}.html`・file の中身 `GET /{project}/{key}/files/{語}-{n}.{拡張子}`・新着の知らせ `GET /api/events`（SSE）・`GET /api/backup`・`GET /api/logs`。画面の道は無い（pagetray 2.0.0 で外した。下の「画面」）。
 
@@ -209,6 +210,7 @@ lightboard のページの一覧の画面が、絞り込みと待ちの数に使
 | `workspace`・`n`・`createdAt`・`sessionIssuer`・`sessionRef` | ページと同じ（番号は語と拡張子ごと） |
 | `Content-Type`（header。要る） | 拡張子の種類と同じ物（`;` の前を、大小を問わずに比べる。`; charset=…` などは問わない）。無ければ、生成した層が 400 `ValidationException`（欄の path は `/contentType`） |
 | 本文 | file の中身（空は、生成した層が 400。欄の path は `/body`）。16 MiB まで |
+| `shrunk`・`originalSize`・`originalSha256`・`originalType` | 取り込みの時だけ（2.3.0 から）: 置き場が縮めた file を、縮めた物のまま置く（下の「縮めた物を置く」）。`originalSize` は 1 以上、`originalSha256` は 16 進の小文字 64 字、`originalType` は `image/png` か `image/jpeg`（形の違いは、生成した層が 400） |
 
 ### 受ける file の種類
 
@@ -231,7 +233,15 @@ lightboard のページの一覧の画面が、絞り込みと待ちの数に使
 - `sha256` は中身の SHA-256（16 進の小文字）、`size` は byte の数、`type` は表の `Content-Type`。
 - 検査の順: 引数の形（400）→ 引数の決まりと付随する id の組（400）→ 種類・`Content-Type`・中身（415）→ castlist（400・503）→ DB（409・503）。castlist には、ほかの検査を見終えてから聞く。送り手の残し方は、ページと同じ（上の「送り手」）。
 - browser の中のページからは置けない（守りの層が `Origin` の付いた要求を 403。pagetray 2.0.0 で、画面の form から上げる例外を無くした）。画面（lightboard）は、CEO から受けた file を、`Origin` を付けずに `role=product-manager` で置く。
-- 置いた後に、新着の知らせを送る（下の「新着の知らせ」）。
+- 置いた後に、新着の知らせを送る（下の「新着の知らせ」）。ページか file を置いた後には、縮めの番も起こす（下の「古い画像を縮める」）。
+
+### 縮めた物を置く
+
+置き場が縮めた file（名は `.png`・`.jpg`・`.jpeg` のまま、中身は WebP）を、別の置き場や DB を戻した後の置き場に、縮めた物のまま入れ直すための形（2.3.0 から。`roster file import` が使う）。
+
+- `shrunk=true` の時は、拡張子の種類の代わりに、名が `png`・`jpg`・`jpeg` で、`Content-Type` が `image/webp`、中身の頭が WebP の物だけを受ける（ほかは 415 `UnsupportedMediaType`）。返す時の `Content-Type` は `image/webp`。
+- 置いた file には縮めた印（`shrunkAt` は置いた時刻）と、書いた元の値（`originalSize`・`originalSha256`・`originalType`。分かる物だけ）が付き、二度と縮めない。
+- `shrunk` を付けずに元の値だけを書くと 400（「originalSize・originalSha256・originalType は shrunk=true の時だけ書く」）。`shrunk` を付けない WebP の中身は、今までどおり拡張子の種類で見る（`.png` の名なら 415）。
 
 決め:
 
@@ -248,6 +258,7 @@ lightboard のページの一覧の画面が、絞り込みと待ちの数に使
 | `sort`・`maxResults`・`nextToken` | `ListPages` と同じ（keyset。印の頭は `files` で、ページの検索の印は 400） |
 
 - 行は file の記録（`ai.artifactshelf#File`。中身と `url` は入らない）。送り手の欄は、付随する id を書いて置いた時だけ。置いた答えと一覧の行は、`url` のほかは同じ欄・同じ値。
+- 置き場が縮めた file（2.3.0 から）は、`shrunkAt`（縮めた時刻）と、分かる物だけ `originalSize`・`originalSha256`・`originalType`（縮める前の値）が付き、`type`・`size`・`sha256` は縮めた物（`type` は `image/webp`）。名・拡張子・番号・`path` は替わらない。縮めていない file には、この 4 つの欄が無い。
 - `path` は、この server の中の path（`/<project>/<key>/files/<語>-<n>.<拡張子>`）。ページの URL（3 段）と違い 4 段で、3 段目が `files` なので、ぶつからない。ページからは、相対の path で参照する（同じ Key なら `files/screen-1.png`、別の Key なら `../K-2/files/screen-1.png`）。
 - 読む接続・誤りは `ListPages` と同じ。`explain query plan` の試験（`crates/server/tests/files.rs`）が、files を索引なしに端から読まないこと、project・key・送り手・`nextToken` の条件は索引で引くこと、条件の無い一覧と `nextToken` は時刻の索引（`files_created`）の順に読むことを見る。
 
@@ -258,6 +269,36 @@ lightboard のページの一覧の画面が、絞り込みと待ちの数に使
 - `types`: `{"ext":…,"type":…}` の並び。拡張子（`.` は付けない）と、その file を返す時の `Content-Type`。上の「受ける file の種類」の表と同じ物で、並びは、置き場が種類を断る時の文と同じ。
 - `maxBytes`: file 1 つの大きさの上限（byte。16 MiB）。
 - DB は読まない。誤りは、守りの層の物だけ。
+
+## 古い画像を縮める（GetShrinkStatus）
+
+DB の伸びを抑えるため、置き場は、置いて日のたった画像を WebP（非可逆）に縮めて差し替える（2.3.0 から。`crates/server/src/shrink.rs`。決めは t-qka5 の plan-2: CEO が量の線・14 日・質 60 を選び、1 回の大きさは DevOps の CPU負荷が高い試しの線に合わせた）。
+
+| 決まり | 既定 | 設定（環境変数） |
+|---|---|---|
+| 縮めるか | 縮める | `ARTIFACT_SHELF_SHRINK`（`on`・`off`） |
+| 候補 | 置いて 14 日を過ぎ、まだ縮めも飛ばしもしていない `png`・`jpg`・`jpeg` の file | `ARTIFACT_SHELF_SHRINK_DAYS`（1〜3650） |
+| きっかけ | 候補の大きさの合計が 50 MiB を越えた時 | `ARTIFACT_SHELF_SHRINK_THRESHOLD_MIB`（1 以上） |
+| 質 | WebP の質 60 | `ARTIFACT_SHELF_SHRINK_QUALITY`（1〜100） |
+| 1 回 | 古い順に 100 件まで、1 件ずつ。30 秒を過ぎたら、その件を終えて止める（どの回も 1 件は進める） | 無し |
+| 回の間 | 10 分。候補が 0 になるまで回を続ける | 無し |
+
+- 合計を引くのは、ページか file を置いた後（答えを返した後、裏で）と、起きた時。引くのは 1 分に 1 度まで（索引 `files_shrinkable` だけで引ける。body を読まない）。
+- 1 件: 元の byte を読む接続で読み、縮める計算だけを子の process（自分の binary を `artifact-shelf-server shrink` の役で起こした物。DB を開かない）にさせる。子は stdin で元を受け、stdout に WebP を返す。大きな画像の memory の山を server の外に置き、memory が尽きても止められるのが子になるよう、子は起きた時に自分の `oom_score_adj` を 1000 にする（Linux）。
+  - JPEG の EXIF の向きは画素に当て、色の profile（ICC）は WebP に入れて残す。ほかの EXIF（位置など）は落とす。透けの無い画像は RGB で縮める。
+  - 縮めた物が元より小さければ、書く接続の 1 つの短い取引で差し替え、元の大きさ・SHA-256・`Content-Type` を表 `file_shrinks` に残す。読んだ時と SHA-256 が違えば（その間に消された・替わった）替えない。元の中身は残さない（戻すのは、縮める前のバックアップから。[動かす](run.md) の「縮めた画像を戻す」）。
+  - 縮めずに二度と見ない物（訳を `file_shrinks` に残す）: 画素が 1600 万を越える・辺が 16383 を越える（`large`）・動く png（`animated`）・縮めても小さくならない（`bigger`）・子が 2 度落ちた（`failed`。子が落ちる・60 秒を過ぎるのが 1 度目なら、次の回で試し直す）・書き戻した（`restored`）。
+- 回の結果は、記録（`/api/logs`）に 1 行（`shrink run shrunk=… saved=… skipped=… failed=… seconds=…`）と、この道に残す。止める合図を受けたら、走っている子を止めて回を終える。
+- 縮めた file の URL・名・番号は替わらず、中身の道は `Content-Type: image/webp` で返す（下の「file の中身」）。ページの `<img>` はそのまま映る。
+
+`GET /api/shrink` は、縮めの今の様子を返す。
+
+- `enabled`・`thresholdBytes`・`quality`・`ageDays`: 設定。`enabled` が false でも、ほかの欄は答える。
+- `running`: 今、回が動いているか。
+- `pendingCount`・`pendingBytes`: 今の候補の件数と大きさの合計（読む時の DB から）。
+- `shrunkCount`・`savedBytes`・`lastShrunkAt`: これまでに縮めた file の数・減った byte の数（元の大きさの分かる物だけ）・いちばん新しく縮めた時刻（DB から。起こし直しても残る）。
+- `lastRun`: 置き場が起きてから終えた、いちばん新しい回（`startedAt`・`finishedAt`・`shrunk`・`savedBytes`・`skipped`・`failed`、見終える前に止めた時は `stopped`（`time-limit`・`closing`・`db: …`））。起こし直すと消える。
+- 読む接続・誤りは `ListPages` と同じ。
 
 ## file を消す（DeleteFiles）
 
@@ -298,10 +339,10 @@ artifact-shelf は画面を持たない（pagetray が 2.0.0 で外し、callboa
 
 起こす binary は `artifact-shelf-server`（`crates/server/src/main.rs`）。image（`Containerfile`）に `/artifact-shelf-server` の名で入る（[release を出す](release.md)）。
 
-- 引数は付けない。引数を付けると、使い方を出して 2 で終わる。使い方の 1 行は、環境の言語（`LC_ALL` → `LC_MESSAGES` → `LANG` の初めの空でない値。`C`・`POSIX` は英語）で出し、無ければ英語（pagetray 2.1.0 から）。
-- 環境変数: `ARTIFACT_SHELF_DB`（既定 `/data/pages.db`）・`ARTIFACT_SHELF_LISTEN`（既定 `0.0.0.0:8080`）・`ARTIFACT_SHELF_CASTLIST_URL`（上の「送り手」）。
-- 起きずに 1 で終わる物: castlist の設定の形が違う時（stderr に訳を書き、DB も記録の置き場も作らない）と、DB を開けない時（後の版の DB を含む。下の「データ」。記録の置き場に訳を残す）。
-- 記録の置き場は DB の隣の `logs/`（大きさで回す記録の file・終わり方の印・生きている印。[動かす](run.md) の「落ちた後に調べる」）。起きて初めに前の回の終わり方の行（`previous: …`）、待ち受けたら起きた行（`artifact-shelf <版> listen=… db=…`。castlist を設定すれば後ろに ` castlist=…`）。
+- 起こす時は引数を付けない。ほかの引数を付けると、使い方を出して 2 で終わる。引数を取るのは 2 つの役だけ: `shrink`（縮めの子。server が自分で起こす。上の「古い画像を縮める」）と `unshrink <バックアップ>`（縮めた画像を書き戻す。[動かす](run.md) の「縮めた画像を戻す」）。使い方の 1 行は、環境の言語（`LC_ALL` → `LC_MESSAGES` → `LANG` の初めの空でない値。`C`・`POSIX` は英語）で出し、無ければ英語（pagetray 2.1.0 から）。
+- 環境変数: `ARTIFACT_SHELF_DB`（既定 `/data/pages.db`）・`ARTIFACT_SHELF_LISTEN`（既定 `0.0.0.0:8080`）・`ARTIFACT_SHELF_CASTLIST_URL`（上の「送り手」）・`ARTIFACT_SHELF_SHRINK` などの縮めの設定（上の「古い画像を縮める」）。
+- 起きずに 1 で終わる物: castlist の設定か縮めの設定の形が違う時（stderr に訳を書き、DB も記録の置き場も作らない）と、DB を開けない時（後の版の DB を含む。下の「データ」。記録の置き場に訳を残す）。
+- 記録の置き場は DB の隣の `logs/`（大きさで回す記録の file・終わり方の印・生きている印。[動かす](run.md) の「落ちた後に調べる」）。起きて初めに前の回の終わり方の行（`previous: …`）、待ち受けたら起きた行（`artifact-shelf <版> listen=… db=… shrink=on threshold=50MiB quality=60 days=14`（縮めを止めれば ` shrink=off`）。castlist を設定すれば後ろに ` castlist=…`）。
 - 問い合わせごとの 1 行（method・uri・status・latency）は記録の file にだけ書き、stdout には出さない（下の「守りの層」）。
 - SIGTERM と SIGINT で新しい問い合わせを断り、新着の知らせの流れを閉じ、走っている物を終えてから閉じる（印は `signal` と `stopped`）。知らせの流れは聞き手が切るまで続くので、閉じないと止まらない。走っている物を待つのは 3 秒（`SHUTDOWN_WAIT`。問い合わせの時間切れ 5 秒と、container を止める命令が SIGKILL を送るまでの待ちより短い）まで。過ぎたら記録に `stop wait exceeded wait=3s` を書き、DB を閉じて 0 で終わる（印は `stopped`。固まって切られた時と見分けられる）。ただし、バックアップを作っている間に合図が来ると、DB を閉じるのはバックアップを作り終えるまで待つ（その分は上限に入らない）。
 - 記録の書き手は `crates/server/src/runlog.rs`。
@@ -320,7 +361,8 @@ artifact-shelf は画面を持たない（pagetray が 2.0.0 で外し、callboa
 `GET /{project}/{key}/files/{語}-{n}.{拡張子}`（手の道）。
 
 - 形の合わない URL（語が名の形でない・受けない拡張子（大文字も）・`n` が頭に 0 のある数や 0）は 404 `NotFound`。
-- 置いた file は 200 で、置いたままの byte。`Content-Type` は置いた時に表で決めた物・`Content-Security-Policy: sandbox`（直に開いても中の script を動かさない）・`X-Content-Type-Options: nosniff`・`Cache-Control: max-age=31536000, immutable`（同じ URL の中身は替わらない。上げ直すと次の番号）。
+- 置いた file は 200 で、置いたままの byte（置き場が縮めた file は縮めた byte で、`Content-Type` は `image/webp`）。`Content-Type` は置いた時に表で決めた物・`Content-Security-Policy: sandbox`（直に開いても中の script を動かさない）・`X-Content-Type-Options: nosniff`。
+- `Cache-Control`: 後で縮めうる file（まだ縮めも飛ばしもしていない `png`・`jpg`・`jpeg`）は `max-age=86400`（中身が替わりうるので 1 日。2.3.0 から）。ほかは `max-age=31536000, immutable`（中身はもう替わらない。上げ直すと次の番号）。
 - 無い file は 404 `NotFound`、消した file は 410 `Gone`（`message` に消した時刻）。読む接続を待ちきれなければ 503、DB の誤りは 500。
 - ページの本文の道と段の数が違うので、種類 `files` のページ（`/{project}/{key}/files-1.html`）とぶつからない。
 
@@ -339,7 +381,7 @@ artifact-shelf は画面を持たない（pagetray が 2.0.0 で外し、callboa
 
 ## データ
 
-- DB は SQLite で、表は `crates/server/migrations/` の SQL で作る（[DB の作り](db.md)）。
+- DB は SQLite で、表は `crates/server/migrations/` の SQL で作る（[DB の作り](db.md)）。縮めの記録（表 `file_shrinks`。移行 0005）は 2.3.0 から。
 - 接続は castlist と同じ: 書く接続は 1 本（`WRITE_WAIT` 2 秒まで待つ）、読む接続は読むだけの 4 本（`READ_WAIT` 3 秒）。どの接続も WAL・`foreign_keys`・`recursive_triggers`・`busy_timeout` 5 秒・一時の物は memory。開く時に移行を当て、`foreign_key_check` に崩れがあれば開かない。
 - pagetray の DB（2.1.1 まで）は、そのまま開ける。開く時に移行 0003 がメッセージの記録の表を外す（[動かす](run.md) の「pagetray の DB から移る」）。
 - `_sqlx_migrations` に、`crates/server/migrations/` に無い版か、中身の写しの違う版がある DB は、開かない（sqlx の移行が、当てる前に突き合わせて断る）。移行は 1 つも当てないが、記録の置き場（`logs/`）と WAL の file（`-wal`・`-shm`）は書く。無い版がこの server の最も新しい版より後なら、後の版（移行を足した版）が書いた DB として、「この server より新しい版の DB。…書いた版の image で起こす」の訳で断る。ほかは「DB の移行に落ちた: …」。binary は 1 で終わる。試験は `crates/server/tests/migrations.rs`（出した migrations の中身が 1 byte も替わっていないことも見る）。

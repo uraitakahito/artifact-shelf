@@ -1785,6 +1785,10 @@ mod create_file_test {
                             created_at: ::std::option::Option::None,
                             actor_issuer: ::std::option::Option::None,
                             actor_ref: ::std::option::Option::None,
+                            shrunk: ::std::option::Option::None,
+                            original_size: ::std::option::Option::None,
+                            original_sha256: ::std::option::Option::None,
+                            original_type: ::std::option::Option::None,
                         };
                         ::pretty_assertions::assert_eq!(input, expected);
                         let output = crate::output::CreateFileOutput {
@@ -1805,6 +1809,10 @@ mod create_file_test {
                             url: "".to_owned(),
                             location: "".to_owned(),
                             sender: ::std::option::Option::None,
+                            shrunk_at: ::std::option::Option::None,
+                            original_size: ::std::option::Option::None,
+                            original_sha256: ::std::option::Option::None,
+                            original_type: ::std::option::Option::None,
                         };
                         Ok(output)
                     };
@@ -1878,6 +1886,10 @@ mod create_file_test {
                             actor_ref: ::std::option::Option::None,
                             session_issuer: ::std::option::Option::None,
                             session_ref: ::std::option::Option::None,
+                            shrunk: ::std::option::Option::None,
+                            original_size: ::std::option::Option::None,
+                            original_sha256: ::std::option::Option::None,
+                            original_type: ::std::option::Option::None,
                         };
                         ::pretty_assertions::assert_eq!(input, expected);
                         let output = crate::output::CreateFileOutput {
@@ -1898,6 +1910,10 @@ mod create_file_test {
                             url: "".to_owned(),
                             location: "".to_owned(),
                             sender: ::std::option::Option::None,
+                            shrunk_at: ::std::option::Option::None,
+                            original_size: ::std::option::Option::None,
+                            original_sha256: ::std::option::Option::None,
+                            original_type: ::std::option::Option::None,
                         };
                         Ok(output)
                     };
@@ -1937,6 +1953,10 @@ mod create_file_test {
             url: "http://127.0.0.1:8801/ai/AI-36/files/screen-1.png".to_owned(),
             location: "http://127.0.0.1:8801/ai/AI-36/files/screen-1.png".to_owned(),
             sender: ::std::option::Option::None,
+            shrunk_at: ::std::option::Option::None,
+            original_size: ::std::option::Option::None,
+            original_sha256: ::std::option::Option::None,
+            original_type: ::std::option::Option::None,
         };
         use ::aws_smithy_http_server::response::IntoResponse;
         let http_response = output.into_response();
@@ -2159,6 +2179,10 @@ mod list_files_test {
                 created_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478400, 0_f64),
                 path: "/ai/AI-36/files/screen-1.png".to_owned(),
                 sender: ::std::option::Option::None,
+                shrunk_at: ::std::option::Option::None,
+                original_size: ::std::option::Option::None,
+                original_sha256: ::std::option::Option::None,
+                original_type: ::std::option::Option::None,
             }],
             next_token: ::std::option::Option::Some("abc".to_owned()),
         };
@@ -3017,5 +3041,229 @@ mod get_file_rules_test {
             "{\"types\":[{\"ext\":\"png\",\"type\":\"image/png\"}],\"maxBytes\":16777216}",
             ::aws_smithy_protocol_test::MediaType::from("application/json"),
         ));
+    }
+}
+
+::pin_project_lite::pin_project! {
+    /// A [`Future`](std::future::Future) aggregating the body bytes of a [`Request`] and constructing the
+    /// [`GetShrinkStatusInput`](crate::input::GetShrinkStatusInput) using modelled bindings.
+    pub struct GetShrinkStatusInputFuture {
+        inner: std::pin::Pin<Box<dyn std::future::Future<Output = Result<crate::input::GetShrinkStatusInput, ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError>> + Send>>
+    }
+}
+
+impl std::future::Future for GetShrinkStatusInputFuture {
+    type Output = Result<
+        crate::input::GetShrinkStatusInput,
+        ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError,
+    >;
+
+    fn poll(
+        self: std::pin::Pin<&mut Self>,
+        cx: &mut std::task::Context<'_>,
+    ) -> std::task::Poll<Self::Output> {
+        let this = self.project();
+        this.inner.as_mut().poll(cx)
+    }
+}
+
+impl<B>
+    ::aws_smithy_http_server::request::FromRequest<
+        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+        B,
+    > for crate::input::GetShrinkStatusInput
+where
+    B: ::aws_smithy_http_server::body::HttpBody + Send,
+    B: 'static,
+
+    B::Data: Send,
+    ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection:
+        From<<B as ::aws_smithy_http_server::body::HttpBody>::Error>,
+{
+    type Rejection = ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError;
+    type Future = GetShrinkStatusInputFuture;
+
+    fn from_request(request: ::http_1x::Request<B>) -> Self::Future {
+        let fut = async move {
+            if !::aws_smithy_http_server::protocol::accept_header_classifier(
+                request.headers(),
+                &crate::mimes::CONTENT_TYPE_APPLICATION_JSON,
+            ) {
+                return Err(::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection::NotAcceptable);
+            }
+            crate::protocol_serde::shape_get_shrink_status::de_get_shrink_status_http_request(
+                request,
+            )
+            .await
+        };
+        use ::futures_util::future::TryFutureExt;
+        let fut = fut.map_err(
+            |e: ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection| {
+                ::tracing::debug!(error = %e, "failed to deserialize request");
+                ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(
+                    e,
+                )
+            },
+        );
+        GetShrinkStatusInputFuture {
+            inner: Box::pin(fut),
+        }
+    }
+}
+impl
+    ::aws_smithy_http_server::response::IntoResponse<
+        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+    > for crate::output::GetShrinkStatusOutput
+{
+    fn into_response(self) -> ::aws_smithy_http_server::response::Response {
+        match crate::protocol_serde::shape_get_shrink_status::ser_get_shrink_status_http_response(
+            self,
+        ) {
+            Ok(response) => response,
+            Err(e) => {
+                ::tracing::error!(error = %e, "failed to serialize response");
+                ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
+            }
+        }
+    }
+}
+impl
+    ::aws_smithy_http_server::response::IntoResponse<
+        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+    > for crate::error::GetShrinkStatusError
+{
+    fn into_response(self) -> ::aws_smithy_http_server::response::Response {
+        match crate::protocol_serde::shape_get_shrink_status::ser_get_shrink_status_http_error(
+            &self,
+        ) {
+            Ok(mut response) => {
+                response.extensions_mut().insert(
+                    ::aws_smithy_http_server::extension::ModeledErrorExtension::new(self.name()),
+                );
+                response
+            }
+            Err(e) => {
+                ::tracing::error!(error = %e, "failed to serialize response");
+                ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
+            }
+        }
+    }
+}
+
+#[allow(unreachable_code, unused_variables)]
+#[cfg(test)]
+mod get_shrink_status_test {
+
+    /// 本文も引数も無い
+    /// Test ID: ArtifactShelfGetShrinkStatusRequest
+    #[::tokio::test]
+    #[::tracing_test::traced_test]
+    async fn artifact_shelf_get_shrink_status_request_request() {
+        #[allow(unused_mut)]
+        let mut http_request = ::http_1x::Request::builder()
+            .uri("/api/shrink")
+            .method("GET")
+            .body(::aws_smithy_http_server::body::boxed(
+                ::http_body_util::Empty::new(),
+            ))
+            .unwrap();
+        #[allow(unused_mut)]
+        let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
+        let config = crate::service::ArtifactShelfConfig::builder().build();
+        let service = crate::service::ArtifactShelf::builder::<
+            ::aws_smithy_http_server::body::BoxBody,
+            _,
+            _,
+            _,
+        >(config)
+        .get_shrink_status(
+            // Rust 1.94+ flags the moved `sender` as "value captured is never read"
+            // since `send()` only borrows it.
+            #[allow(unused_assignments)]
+            move |input: crate::input::GetShrinkStatusInput| {
+                let sender = sender.clone();
+                async move {
+                    let result = {
+                        let expected = crate::input::GetShrinkStatusInput {};
+                        ::pretty_assertions::assert_eq!(input, expected);
+                        let output = crate::output::GetShrinkStatusOutput {
+                            enabled: false,
+                            running: false,
+                            threshold_bytes: 0,
+                            quality: 0,
+                            age_days: 0,
+                            pending_count: 0,
+                            pending_bytes: 0,
+                            shrunk_count: 0,
+                            saved_bytes: 0,
+                            last_shrunk_at: ::std::option::Option::None,
+                            last_run: ::std::option::Option::None,
+                        };
+                        Ok(output)
+                    };
+                    sender.send(()).await.expect("receiver dropped early");
+                    result
+                }
+            },
+        )
+        .build_unchecked();
+        let http_response = ::tower::ServiceExt::oneshot(service, http_request)
+            .await
+            .expect("unable to make an HTTP request");
+        assert!(
+            receiver.recv().await.is_some(),
+            "we expected operation handler to be invoked but it was not entered"
+        );
+    }
+
+    /// 設定・候補・縮めた物の数と、前の回
+    /// Test ID: ArtifactShelfGetShrinkStatusResponse
+    #[::tokio::test]
+    #[::tracing_test::traced_test]
+    async fn artifact_shelf_get_shrink_status_response_response() {
+        let output = crate::output::GetShrinkStatusOutput {
+            enabled: true,
+            running: false,
+            threshold_bytes: 52428800,
+            quality: 60,
+            age_days: 14,
+            pending_count: 3,
+            pending_bytes: 900,
+            shrunk_count: 2,
+            saved_bytes: 1200,
+            last_shrunk_at: ::std::option::Option::Some(
+                ::aws_smithy_types::DateTime::from_fractional_secs(1798329600, 0_f64),
+            ),
+            last_run: ::std::option::Option::Some(crate::model::ShrinkRun {
+                started_at: ::aws_smithy_types::DateTime::from_fractional_secs(1798329600, 0_f64),
+                finished_at: ::aws_smithy_types::DateTime::from_fractional_secs(1798329630, 0_f64),
+                shrunk: 2,
+                saved_bytes: 1200,
+                skipped: 1,
+                failed: 0,
+                stopped: ::std::option::Option::Some("time-limit".to_owned()),
+            }),
+        };
+        use ::aws_smithy_http_server::response::IntoResponse;
+        let http_response = output.into_response();
+        ::pretty_assertions::assert_eq!(
+            ::http_1x::StatusCode::from_u16(200).expect("invalid expected HTTP status code"),
+            http_response.status()
+        );
+        let expected_headers = [("Content-Type", "application/json")];
+        ::aws_smithy_protocol_test::assert_ok(::aws_smithy_protocol_test::validate_headers(
+            http_response.headers(),
+            expected_headers,
+        ));
+        use ::http_body_util::BodyExt;
+        let body = http_response
+            .into_body()
+            .collect()
+            .await
+            .expect("unable to collect body")
+            .to_bytes();
+        ::aws_smithy_protocol_test::assert_ok(
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"enabled\":true,\"running\":false,\"thresholdBytes\":52428800,\"quality\":60,\"ageDays\":14,\"pendingCount\":3,\"pendingBytes\":900,\"shrunkCount\":2,\"savedBytes\":1200,\"lastShrunkAt\":\"2026-12-27T00:00:00Z\",\"lastRun\":{\"startedAt\":\"2026-12-27T00:00:00Z\",\"finishedAt\":\"2026-12-27T00:00:30Z\",\"shrunk\":2,\"savedBytes\":1200,\"skipped\":1,\"failed\":0,\"stopped\":\"time-limit\"}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        );
     }
 }

@@ -20,7 +20,7 @@ use axum::response::{IntoResponse, Response};
 use sha2::{Digest, Sha256};
 
 use crate::castlist::Castlist;
-use crate::db::{Db, FileKey, FileTarget, NewFile};
+use crate::db::{Db, FileKey, FileTarget, NewFile, Original};
 use crate::errors::{Failure, PutFailure, internal, invalid, reply};
 use crate::events::{Events, Note};
 use crate::guard::RequestHost;
@@ -107,6 +107,24 @@ fn accept(ext: &str, content_type: &str, body: &[u8]) -> Result<&'static str, St
     Ok(mime)
 }
 
+/// 縮めた物（`shrunk=true`。取り込みで、置き場が縮めた file を縮めた物のまま置く）を見る: 名は png・jpg・jpeg、
+/// Content-Type は image/webp、中身の頭は WebP。受ければ、返す時の Content-Type（image/webp）。受けなければ 415 の訳。
+fn accept_shrunk(ext: &str, content_type: &str, body: &[u8]) -> Result<&'static str, String> {
+    if !matches!(ext, "png" | "jpg" | "jpeg") {
+        return Err(text("file-shrunk-ext"));
+    }
+    if !same_media_type(content_type, WEBP) {
+        return Err(text("file-shrunk-content-type"));
+    }
+    if !sniff(Sniff::Webp, body) {
+        return Err(text("file-shrunk-content"));
+    }
+    Ok(WEBP)
+}
+
+/// 縮めた物の Content-Type。
+const WEBP: &str = "image/webp";
+
 /// file の名の語の形: 英小文字・数字・`-`・`_` で 1〜64 字。英小文字か数字で始まる（定義の `FileStem` と同じ）。
 pub(crate) fn is_file_stem(s: &str) -> bool {
     (1..=64).contains(&s.len())
@@ -171,8 +189,23 @@ pub async fn create_file(
     )?;
     let (name, ext) = split_name(&input.name);
     let body = input.body.as_ref();
-    let content_type = accept(ext, &input.content_type, body)
-        .map_err(|message| UnsupportedMediaType { message })?;
+    let shrunk = input.shrunk == Some(true);
+    let original = Original {
+        size: input.original_size,
+        sha256: input.original_sha256.as_deref(),
+        content_type: input.original_type.as_deref(),
+    };
+    let told_original =
+        original.size.is_some() || original.sha256.is_some() || original.content_type.is_some();
+    if told_original && !shrunk {
+        return Err(PutFailure::Invalid(text("file-original-without-shrunk")).into());
+    }
+    let content_type = if shrunk {
+        accept_shrunk(ext, &input.content_type, body)
+    } else {
+        accept(ext, &input.content_type, body)
+    }
+    .map_err(|message| UnsupportedMediaType { message })?;
     let sha256: String = Sha256::digest(body)
         .iter()
         .map(|b| format!("{b:02x}"))
@@ -193,6 +226,7 @@ pub async fn create_file(
             n,
             created_at: created_at.as_deref(),
             sender: sender.as_ref(),
+            shrunk: shrunk.then_some(original),
         })
         .await
         .map_err(|e| PutFailure::write("CreateFile", e, &text("conflict-number")))?;
@@ -307,7 +341,9 @@ pub async fn delete_files(
     Ok(DeleteFilesOutput { removed })
 }
 
-/// file の中身を、置いたままの byte と、置いた時に決めた Content-Type で返す。
+/// file の中身を、DB の byte と Content-Type で返す（置いたままの byte。置き場が縮めた file は縮めた物。[`crate::shrink`]）。
+/// 後で縮めうる file（縮めも飛ばしもしていない png・jpg）は、中身が替わりうるので 1 日だけ cache させる。ほかは替わらないので
+/// immutable（上げ直すと次の番号になる）。
 pub async fn show(
     State(db): State<Arc<Db>>,
     Path((project, key, file)): Path<(String, String, String)>,
@@ -325,14 +361,20 @@ pub async fn show(
         n,
     };
     match db.file_body(&file).await {
-        Ok(Some((content_type, body))) => (
+        Ok(Some((content_type, body, may_shrink))) => (
             [
                 (header::CONTENT_TYPE, content_type.as_str()),
                 // 直に開いても、中の script は動かさない。
                 (header::CONTENT_SECURITY_POLICY, "sandbox"),
                 (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
-                // 同じ URL の中身は書き換えない（上げ直すと次の番号になる）。
-                (header::CACHE_CONTROL, "max-age=31536000, immutable"),
+                (
+                    header::CACHE_CONTROL,
+                    if may_shrink {
+                        CACHE_MAY_SHRINK
+                    } else {
+                        CACHE_FINAL
+                    },
+                ),
             ],
             body,
         )
@@ -349,6 +391,11 @@ pub async fn show(
         Err(e) => Failure::db("file", e).reply(),
     }
 }
+
+/// 中身がもう替わらない file の Cache-Control。
+const CACHE_FINAL: &str = "max-age=31536000, immutable";
+/// 後で縮めうる file の Cache-Control。
+const CACHE_MAY_SHRINK: &str = "max-age=86400";
 
 fn not_found() -> Response {
     reply(StatusCode::NOT_FOUND, "NotFound", &text("file-not-found"))
@@ -428,6 +475,16 @@ mod tests {
         assert!(sniff(Sniff::Text, "字の file\n".as_bytes()));
         assert!(!sniff(Sniff::Text, b"a\0b"));
         assert!(!sniff(Sniff::Text, b"\xff\xfe"));
+    }
+
+    #[test]
+    fn shrunk_files_take_only_webp_under_image_names() {
+        let webp = b"RIFF\0\0\0\0WEBPVP8 ";
+        assert_eq!(accept_shrunk("png", "image/webp", webp), Ok(WEBP));
+        assert_eq!(accept_shrunk("jpeg", "Image/WebP", webp), Ok(WEBP));
+        assert!(accept_shrunk("webp", "image/webp", webp).is_err());
+        assert!(accept_shrunk("png", "image/png", webp).is_err());
+        assert!(accept_shrunk("jpg", "image/webp", b"\xff\xd8\xff\xe0").is_err());
     }
 
     #[test]

@@ -22,12 +22,13 @@
 | step-removed | removed | 消したページの番号。`410` を返すために残す。 | db-erd | removed |
 | step-files | files | ページから参照する file 1 つが 1 行。 | db-erd | files |
 | step-files-removed | files_removed | 消した file の番号。 | db-erd | files_removed |
+| step-file-shrinks | file_shrinks | 置き場が縮めた file の元の値と、縮めない訳。file を消すと一緒に消える。 | db-erd | file_shrinks |
 | step-senders | senders | 送り手。足すだけの表。 | db-erd | senders |
 | step-page-targets | page_targets | レビューのページが見た物。ページを消すと一緒に消える。 | db-erd | page_targets |
 
 図: 実線は外部キーか `rowid` で結ぶ所、点線は同じ値（project・Key など）で結ぶだけの所。表を押すと列や結びを見られ、結びをたどる・名で探す・拡大と縮小・明るい色と暗い色の切り替えができる（操作の言葉は英語）。
 
-**外部キーは 3 つだけ**: `pages.sender_id` と `files.sender_id` が `senders.id` を指す（`on delete restrict on update restrict`。pagetray 0.6.0 から）。`page_targets.page_id` が `pages.id` を指す（`on delete cascade on update restrict`。ページを消すと、見た物の行も消える。pagetray 0.8.0 から）。ほかの表どうしは、同じ値（project・Key など）で結ぶだけで、結びは `crates/server/src/db.rs` の SQL が守る。[](source:db-rs)
+**外部キーは 4 つだけ**: `pages.sender_id` と `files.sender_id` が `senders.id` を指す（`on delete restrict on update restrict`。pagetray 0.6.0 から）。`page_targets.page_id` が `pages.id` を指す（`on delete cascade on update restrict`。ページを消すと、見た物の行も消える。pagetray 0.8.0 から）。`file_shrinks.file_id` が `files.id` を指す（`on delete cascade on update restrict`。file を消すと、縮めの行も消える。2.3.0 から）。ほかの表どうしは、同じ値（project・Key など）で結ぶだけで、結びは `crates/server/src/db.rs` の SQL が守る。[](source:db-rs)
 
 - **接続ごとの決まり**: `Db::open` が、読む接続にも書く接続にも `PRAGMA foreign_keys = ON` と `PRAGMA recursive_triggers = ON` を付ける（SQLite では、どちらも接続ごとに効く）。移行を当てた後に `PRAGMA foreign_key_check` を流し、合わない行が 1 つでもあれば、サーバーは起きない。
 - **送り手**: ページや file を置く時に、呼ぶ側が付随する id を書けば、`senders` に 1 行足し、その行から指す（同じ取引）。`senders` は足すだけの表で、書き換えも消しも trigger が断る。ページや file を消しても、送り手の行は残る。
@@ -120,7 +121,9 @@
 - 一意: `(project, key, name, ext, n)`
 - 索引: `files_created` `(created_at)`
 - 索引: `files_sender` `(sender_id)`
-- 書く所: `Db::put_file`。読む所: `Db::file_body`・`Db::list_files`。消す所: `Db::remove_files`。
+- 索引: `files_shrinkable` `(created_at, size)`
+- 書く所: `Db::put_file`・`Db::swap_shrunk`（縮めた中身に差し替える）・`Db::unshrink_from`（書き戻す）。読む所: `Db::file_body`・`Db::list_files`・`Db::shrink_pending`・`Db::shrink_candidates`・`Db::shrink_body`。消す所: `Db::remove_files`。
+- **縮める（2.3.0 から）**: 置いて日のたった png・jpg は、置き場が WebP に縮め、`body`・`size`・`sha256`・`type` を縮めた物に替える（名・番号は替えない。元の値は `file_shrinks`）。索引 `files_shrinkable` は `ext in ('png', 'jpg', 'jpeg')` の行だけの索引で、縮めの候補の件数と大きさの合計を、`body` を読まずに引く。
 
 ## `files_removed` — 消した file の番号 {#files_removed}
 
@@ -137,6 +140,23 @@
 
 - 主キー: `(project, key, name, ext, n)`
 - 書く所: `Db::remove_files`。読む所: `Db::put_file`・`Db::file_removed_at`。
+
+## `file_shrinks` — 縮めの記録 {#file_shrinks}
+
+置き場が縮めた file か、縮めずに二度と見ない file 1 つが 1 行（2.3.0 から。移行 0005）。`files` に列を足さず別の表にしたのは、足した列が `body`（大きな blob）の後ろに並び、一覧を読むたびに `body` を読み通すことになるため。
+
+| 列 | 型 | 空 | 意味 |
+|---|---|---|---|
+| `file_id` | integer | 不可 | 縮めた・飛ばした file（`files.id`） |
+| `shrunk_at` | text | 可 | 縮めた時刻。飛ばした行は空 |
+| `original_size` | integer | 可 | 縮める前の byte の数（取り込みで分からなければ空） |
+| `original_sha256` | text | 可 | 縮める前の SHA-256（同じ） |
+| `original_type` | text | 可 | 縮める前の `Content-Type`（同じ） |
+| `skip` | text | 可 | 縮めずに二度と見ない訳（`large`・`animated`・`bigger`・`failed`・`restored`）。縮めた行は空 |
+
+- 主キー: `(file_id)`
+- 書く所: `Db::swap_shrunk`（縮めた時。`files` の差し替えと同じ取引）・`Db::skip_shrink`・`Db::put_file`（縮めた物として取り込んだ時）・`Db::unshrink_from`（書き戻した時。`restored` にする）。読む所: `Db::list_files`・`Db::file_body`・`Db::shrink_totals`。消す所: file を消すと、外部キーの `on delete cascade` で一緒に消える。
+- `shrunk_at` と `skip` は、どちらか 1 つだけが入る（check）。元の中身は持たない（戻すのは、縮める前のバックアップから）。
 
 ## `senders` — 送り手 {#senders}
 

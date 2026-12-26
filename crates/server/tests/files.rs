@@ -62,10 +62,8 @@ async fn a_file_comes_back_byte_for_byte_with_its_type() {
     assert_eq!(headers[header::CONTENT_TYPE], "image/png");
     assert_eq!(headers[header::CONTENT_SECURITY_POLICY], "sandbox");
     assert_eq!(headers[header::X_CONTENT_TYPE_OPTIONS], "nosniff");
-    assert_eq!(
-        headers[header::CACHE_CONTROL],
-        "max-age=31536000, immutable"
-    );
+    // 置いたばかりの png は、後で縮めうるので 1 日（2.3.0 から。縮めた・縮めない物は immutable。tests/shrink.rs）。
+    assert_eq!(headers[header::CACHE_CONTROL], "max-age=86400");
     assert_eq!(
         headers
             .get_all(header::CONTENT_SECURITY_POLICY)
