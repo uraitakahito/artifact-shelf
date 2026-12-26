@@ -257,7 +257,8 @@ fn backup_with(method: Method, name: &str, value: &str) -> Request<Body> {
         .unwrap()
 }
 
-/// browser の中のほかのページからの要求（`<img src=…/api/backup>` など）は、バックアップを作る前に 403 で断る（t-qka5）。
+/// browser の中のページからの要求（`<img src=…/api/backup>` など）は、バックアップを作る前に 403 で断る（t-qka5。同じ site・
+/// 同じ口のページと、知らない値・`none` と並んだ値も t-w33t から）。
 /// 読む接続をみな握っておき、断る答えが待たずに返ることで、作ろうとしていないことを見る（作ろうとする要求は 503 になる。対照）。
 #[tokio::test]
 async fn backup_for_a_page_in_the_browser_is_refused_before_it_is_made() {
@@ -273,6 +274,12 @@ async fn backup_for_a_page_in_the_browser_is_refused_before_it_is_made() {
         ("origin", "null"),
         ("sec-fetch-site", "cross-site"),
         ("sec-fetch-site", "Cross-Site"),
+        ("sec-fetch-site", "same-site"),
+        ("sec-fetch-site", "same-origin"),
+        ("sec-fetch-site", "Same-Origin"),
+        ("sec-fetch-site", "something-new"),
+        ("sec-fetch-site", ""),
+        ("sec-fetch-site", "none, same-site"),
     ] {
         for method in [Method::GET, Method::HEAD] {
             let (status, headers, body) = app.send(backup_with(method.clone(), name, value)).await;
@@ -292,6 +299,19 @@ async fn backup_for_a_page_in_the_browser_is_refused_before_it_is_made() {
                 assert!(body.is_empty());
             }
         }
+    }
+    // `none` と `same-site` の 2 つの行で来ても断る。
+    for method in [Method::GET, Method::HEAD] {
+        let request = Request::builder()
+            .method(method.clone())
+            .uri("/api/backup")
+            .header(header::HOST, common::HOST)
+            .header("sec-fetch-site", "none")
+            .header("sec-fetch-site", "same-site")
+            .body(Body::empty())
+            .unwrap();
+        let (status, _, _) = app.send(request).await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{method} none と same-site");
     }
     // 対照: 同じ握り方で、作ろうとする要求は待って 503 になる。
     let (status, _, _) = app.send(get("/api/backup")).await;
@@ -326,12 +346,12 @@ async fn backup_head_answers_the_headers_without_making_one() {
     drop(held);
 }
 
-/// 同じ site の中と、人が打った URL（`Sec-Fetch-Site: same-origin`・`same-site`・`none`）は、今どおりバックアップを返す。
-/// `curl`・roster・CLI は `Origin` も `Sec-Fetch-Site` も付けない（上の試験）。
+/// 人が打った URL（`Sec-Fetch-Site: none`。大文字も）は、今どおりバックアップを返す（t-w33t の前は `same-origin`・`same-site`
+/// も返していた）。`curl`・roster・CLI は `Origin` も `Sec-Fetch-Site` も付けない（上の試験の素の要求）。
 #[tokio::test]
-async fn backup_from_the_same_site_or_a_typed_url_is_served() {
+async fn backup_from_a_typed_url_is_served() {
     let app = App::start().await;
-    for value in ["same-origin", "same-site", "none"] {
+    for value in ["none", "None"] {
         let (status, _, bytes) = app
             .send(backup_with(Method::GET, "sec-fetch-site", value))
             .await;
