@@ -132,7 +132,8 @@ async fn serve(
 }
 
 /// 止める合図の後、走っている問い合わせを待つ長さ。問い合わせの時間切れ（5 秒）と、container を止める命令が SIGKILL を
-/// 送るまでの待ちより短くする。
+/// 送るまでの待ちより短くする。`/api/backup` の時間切れ（120 秒）は別: バックアップを作っている間は、DB を閉じるのを
+/// 作り終えるまで待つ（docs の api.md の止め方）。
 const SHUTDOWN_WAIT: Duration = Duration::from_secs(3);
 
 fn env_or(name: &str, default: &str) -> String {

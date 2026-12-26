@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: artifact-shelf\n"
-"POT-Creation-Date: 2026-12-26T23:41:02+09:00\n"
+"POT-Creation-Date: 2026-12-27T00:49:51+09:00\n"
 "Last-Translator: artifact-shelf contributors\n"
 "Language-Team: none\n"
 "Language: en\n"
@@ -2496,11 +2496,13 @@ msgstr "`3`"
 
 #: src/cli.md
 msgid ""
-"置き場が応えない（つながらない・10 秒で答えない・答えが読めない・`backup` の"
-"本文が 10 秒届かない・`page watch` の流れが途中で切れた）"
+"置き場が応えない（つながらない・10 秒（`backup` は答えの頭まで 130 秒）で答え"
+"ない・答えが読めない・`backup` の本文が 10 秒届かない・`page watch` の流れが"
+"途中で切れた）"
 msgstr ""
-"The store does not respond (cannot connect, no answer within 10 seconds, the "
-"answer is unreadable, the `backup` body stops arriving for 10 seconds, or "
+"The store does not respond (cannot connect, no answer within 10 seconds "
+"(for `backup`, 130 seconds until the head of the answer), the answer is "
+"unreadable, the `backup` body stops arriving for 10 seconds, or "
 "the `page watch` stream breaks midway)"
 
 #: src/cli.md
