@@ -18,13 +18,13 @@
 | `crates/artifact-shelf-sdk/`・`crates/castlist-client/`・`crates/artifact-shelf-client/` | 定義から作った server の骨と、castlist を呼ぶ crate と、artifact-shelf を呼ぶ crate（CLI が使う）。手で直さない |
 | `e2e/` | この本を、本物の browser で見る試験（Playwright・TypeScript）。image にも CLI にも入らない。流し方は下の「この本を直す」の「本の試験」 |
 | `Containerfile`・`.dockerignore` | image の作り方（静的な binary を、空の image に 1 つだけ置く）と、build の中に入れる物 |
-| `ci/` | 出す image と、release に付ける CLI に、入ってよい物だけが入っているか・動くかを見る script と、その決まり。release が image を置く前に、同じ tag が無いかを確かめる script（`ci/check-image-absent.sh`。試験は `ci/test-check-image-absent.sh`）と、この本を build する script（`ci/docs-build.sh`）もここ |
+| `ci/` | 出す image と、release に付ける CLI に、入ってよい物だけが入っているか・動くかを見る script と、その決まり。release が image を置く前に、同じ tag が無いかを確かめる script（`ci/check-image-absent.sh`。試験は `ci/test-check-image-absent.sh`）と、build の前に元の image を取る script（`ci/pull-base-image.sh`。試験は `ci/test-pull-base-image.sh`）と、この本を build する script（`ci/docs-build.sh`）もここ |
 | `docs/` | この本（mdBook）。原文は `docs/src/` の日本語で、`docs/src/api.md` が、呼ぶ側との API の仕様。直し方は下の「この本を直す」 |
 | `.claude/roles/config.jsonc` | `roster` に向けた、環境 `artifact-shelf` の宣言 |
 
 Rust は `rustup` で入れる（Homebrew の `rust` は `rust-toolchain.toml` を読まない）。版は `rust-toolchain.toml` が決め、この repo の中で `cargo` を打つと、その版が入って使われる。
 
-Rust の版を上げる時は、`Containerfile` の build の段の image（`rust:<版>-alpine`）の tag と digest も一緒に替える。この image は、Docker Hub でなく ECR Public（`public.ecr.aws/docker/library/rust`。Docker の公式の image の写し）から取る。digest は `docker buildx imagetools inspect public.ecr.aws/docker/library/rust:<版>-alpine` の `Digest`。
+Rust の版を上げる時は、`Containerfile` の build の段の image（`rust:<版>-alpine`）の tag と digest も一緒に替える。この image は、Docker Hub でなく ECR Public（`public.ecr.aws/docker/library/rust`。Docker の公式の image の写し）から取る。digest は `docker buildx imagetools inspect public.ecr.aws/docker/library/rust:<版>-alpine` の `Digest`。CI の job `image` と release の `check` は、この image を `ci/pull-base-image.sh` で先に取る。registry との通信が切れたら 4 分まで間を空けて取り直し、ECR Public が `toomanyrequests: Data limit exceeded`（送り元の IP の月の上限。login 無しで 500 GB。GitHub の runner は IP を共用する）で断った時と、取り直しを使い切った時は、同じ digest を予備の `mirror.gcr.io/library/rust`（Google の、Docker Hub の公式の image の写し）から取り、`--build-context` で FROM を差し替えて build する（AI-123）。予備は写し（cache）で、古い digest やまだ写していない digest を持たないことがあるので、版を上げたら `docker buildx imagetools inspect mirror.gcr.io/library/rust@<digest>` が同じ digest を返すかも見る。
 
 CI の job `advisories` の cargo-deny は、release の binary を版と checksum で固定して置く。上げる時は `.github/workflows/ci.yml` の `CARGO_DENY_VERSION` と `CARGO_DENY_SHA256` を一緒に替える（checksum は、[cargo-deny の release](https://github.com/EmbarkStudios/cargo-deny/releases) に付いている `…-x86_64-unknown-linux-musl.tar.gz.sha256` の値）。どちらも自動では上がらない（この repo は Dependabot を使っていない）。
 
