@@ -247,7 +247,7 @@ fn 起きた行は版と待ち受ける所と_db_を出す() {
     remove_db(&db);
 }
 
-/// castlist を設定すると、起きた行に聞く先が出る。画面の link の頭（`ARTIFACT_SHELF_CASTLIST_LINK_URL`）は、2.0.0 で画面と
+/// castlist を設定すると、起きた行に聞く先が出る（縮めの設定の後ろ。縮めは既定で on・50 MiB・質 60・14 日）。画面の link の頭（`ARTIFACT_SHELF_CASTLIST_LINK_URL`）は、2.0.0 で画面と
 /// 一緒に無くしたので、書いてあっても読まず、出さない。
 #[test]
 fn castlist_を設定すると_起きた行に聞く先が出る() {
@@ -266,7 +266,7 @@ fn castlist_を設定すると_起きた行に聞く先が出る() {
         .unwrap_or_else(|| panic!("{out}"));
     assert!(
         line.ends_with(&format!(
-            "db={} castlist=http://127.0.0.1:8802",
+            "db={} shrink=on threshold=50MiB quality=60 days=14 castlist=http://127.0.0.1:8802",
             db.display()
         )),
         "{line}"

@@ -34,7 +34,7 @@ const RELEASED: [(&str, &str); 4] = [
     ),
 ];
 /// 足したが、まだ出していない移行の file。出したら [`RELEASED`] に移す。
-const UNRELEASED: [&str; 0] = [];
+const UNRELEASED: [&str; 1] = ["0005_shrink.sql"];
 
 fn migrations_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations")
@@ -240,7 +240,7 @@ async fn a_database_from_pagetray_drops_the_messages_table_and_keeps_its_pages()
     db.close().await;
     let (tables, versions) = contents(&path).await;
     assert!(!tables.contains(&"messages".to_owned()), "{tables:?}");
-    assert_eq!(versions, [1, 2, 3, 4]);
+    assert_eq!(versions, [1, 2, 3, 4, 5]);
     let pool = SqlitePoolOptions::new()
         .max_connections(1)
         .connect_with(SqliteConnectOptions::new().filename(&path))
@@ -302,7 +302,7 @@ async fn a_database_from_1_x_renames_the_sender_columns_and_keeps_the_rows() {
 
     let db = Db::open(&path).await.expect("1.x の DB を開く");
     db.close().await;
-    assert_eq!(contents(&path).await.1, [1, 2, 3, 4]);
+    assert_eq!(contents(&path).await.1, [1, 2, 3, 4, 5]);
     let after: String = read_scalar(&path, &rows.replace("{p}", "session_")).await;
     assert_eq!(after, before);
     let columns: String = read_scalar(
@@ -346,18 +346,18 @@ async fn a_database_from_1_x_renames_the_sender_columns_and_keeps_the_rows() {
         assert!(sqlx::query(sql).execute(db.write()).await.is_err(), "{sql}");
     }
     db.close().await;
-    assert_eq!(contents(&path).await.1, [1, 2, 3, 4]);
+    assert_eq!(contents(&path).await.1, [1, 2, 3, 4, 5]);
     remove_db(&path);
 }
 
 /// 後の版（移行を足した版）が書いた DB は、書いた版で起こすよう言って断り、移行を 1 つも当てない
-/// （この server の版 1 を当てていない DB でも、当てる前に断る）。この server の移行は 4 つなので、後の版の移行は 5。
+/// （この server の版 1 を当てていない DB でも、当てる前に断る）。この server の移行は 5 つなので、後の版の移行は 6。
 #[tokio::test]
 async fn a_database_from_a_later_version_is_refused_without_applying_migrations() {
     let ours = ours().await;
     for rows in [
-        vec![(1, "init", ours.clone()), (5, "later", "00".repeat(48))],
-        vec![(5, "later", "00".repeat(48))],
+        vec![(1, "init", ours.clone()), (6, "later", "00".repeat(48))],
+        vec![(6, "later", "00".repeat(48))],
     ] {
         let path = ledger_db("refuse-later", &rows).await;
         let before = contents(&path).await;
@@ -366,14 +366,14 @@ async fn a_database_from_a_later_version_is_refused_without_applying_migrations(
             Err(e) => e,
         };
         assert!(
-            matches!(&e, OpenError::Migrate(MigrateError::VersionMissing(5))),
+            matches!(&e, OpenError::Migrate(MigrateError::VersionMissing(6))),
             "{e}"
         );
         assert!(
             e.to_string().contains("この server より新しい版の DB"),
             "{e}"
         );
-        assert!(e.to_string().contains("移行 5"), "{e}");
+        assert!(e.to_string().contains("移行 6"), "{e}");
         assert_eq!(contents(&path).await, before, "{rows:?}");
         remove_db(&path);
     }

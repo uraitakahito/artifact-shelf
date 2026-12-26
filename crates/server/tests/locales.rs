@@ -313,7 +313,7 @@ const JA: &[Copied] = &[
     (
         "usage",
         &[],
-        "使い方: artifact-shelf-server（image の中では /artifact-shelf-server。環境変数 ARTIFACT_SHELF_DB・ARTIFACT_SHELF_LISTEN などで起きる。引数は取らない）",
+        "使い方: artifact-shelf-server（image の中では /artifact-shelf-server。環境変数 ARTIFACT_SHELF_DB・ARTIFACT_SHELF_LISTEN などで起きる。起こす時は引数を取らない）・artifact-shelf-server unshrink <縮める前のバックアップ>（ARTIFACT_SHELF_DB の DB の縮めた画像を、バックアップの中身に書き戻す）",
     ),
 ];
 
