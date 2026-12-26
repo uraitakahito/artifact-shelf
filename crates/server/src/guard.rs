@@ -2,7 +2,7 @@
 //!
 //! 1. [`stamp`]: どの答えにも型の推し量りを止める header などを付ける（断った答えにも付く）。
 //! 2. 問い合わせごとの記録の 1 行（tower-http の TraceLayer。断った物も残る）。
-//! 3. [`guard`]: `Host` と `Origin` で断る。`HEAD` は `GET` と同じに答え、本文を捨てる。
+//! 3. [`guard`]: `Host` と `Origin` で断る。`HEAD` は `GET` と同じに答え、本文を捨てる（手の道が重い仕事を省く印 [`Head`] を付ける）。
 //! 4. [`timeout`]: 答えの頭までに時間がかかりすぎれば 503。
 //! 5. [`limit`]: 本文が [`crate::MAX_BODY`]（16 MiB）を超えれば 413。
 //!
@@ -30,6 +30,7 @@ pub struct RequestHost(pub String);
 ///   例外は無い（一覧の UI の form が file を上げる要求を通していたが、2.0.0 で画面と一緒に無くした）。
 ///
 /// `HEAD` は `GET` にして通し、答えの本文を捨てる（状態と header は `GET` と同じ）。生成した骨の道は `GET` だけなので、ここで揃える。
+/// 手の道は、印 [`Head`] を見て重い仕事を省くことがある（`/api/backup` は作らずに header だけを返すので、状態は `GET` と違いうる）。
 pub async fn guard(mut request: Request, next: Next) -> Response {
     let full = request
         .headers()

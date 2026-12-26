@@ -2995,9 +2995,10 @@ msgstr ""
 "vnd.sqlite3` (`Content-Disposition: attachment; filename=\"pages.db\"`). It "
 "is made on a read connection (writers are not kept waiting while the copy is "
 "made). Errors are a 403 `Forbidden` (the first item below), a 503 "
-"`Unavailable` or a 500 `InternalError` in the restJson1 shape. The timeout counts up to the response head (while the copy "
-"is made), not the time spent sending (see \"Guard layer\" below). If making "
-"the copy takes more than 5 seconds, the answer is a 503 `Unavailable`."
+"`Unavailable` or a 500 `InternalError` in the restJson1 shape. The timeout "
+"counts up to the response head (while the copy is made), not the time spent "
+"sending (see \"Guard layer\" below). If making the copy takes more than 5 "
+"seconds, the answer is a 503 `Unavailable`."
 
 #: src/api.md
 msgid ""
