@@ -2,6 +2,13 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 2.2.1
+
+API の版: 無い。URL・引数・JSON の欄は変わらない。`GET /api/backup` が、browser の中のページからの要求を断り、`HEAD` ではバックアップを作らなくなった（t-qka5）。
+
+- `GET /api/backup` は、`Origin` の付いた要求と `Sec-Fetch-Site: cross-site` の要求を、バックアップを作る前に 403 `Forbidden` で断る。守りの層は `GET`・`HEAD` の `Origin` を通していたので、ほかの site のページが `<img src="http://127.0.0.1:8801/api/backup">` を繰り返し読ませると、そのたびに DB をまるごと `VACUUM INTO` で写していた（中身はそのページから読めないが、CPU と volume の書き込みを使う）。`curl`・roster・CLI はどちらの header も付けないので、今どおり取れる。断る文は「browser の中のページからのバックアップの頼みは受けない」・「Backups are not served to pages in the browser」（誤りの文 `backup-from-page`）。local-issues の控えの道と同じ守り。
+- `HEAD /api/backup` は、バックアップを作らずに header（`Content-Type: application/vnd.sqlite3`・`Content-Disposition`）だけを返す（前は GET と同じに作ってから本文を捨てていた）。
+
 ## 2.2.0
 
 API の版: 無い。返事の待ちの相手の値を 1 つ足しただけなので、呼ぶ側は変えなくてよい（前の値はそのまま受ける）。日本語の字の「頁」を「ページ」にそろえた（t-wjd7）。

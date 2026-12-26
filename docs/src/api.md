@@ -46,7 +46,9 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 
 - 置かれたページの URL は切らない。だから本文の URL は Smithy の外の手の道にする（`.html` の付いた 1 段は、Smithy の道の label にできない）。
 - `/api/` の下の道は、みな生成した層か、名指した手の道に行く。本文の道（`/{project}/{key}/{file}`）は `/api/…` を受けない（`project` に `api` は置けない）。
-- `GET /api/backup`（`crates/server/src/hand.rs`）: DB の隣の一時の file（`<DB>.backup-<pid>-<番号>`）に `VACUUM INTO` で揃ったバックアップを作り、開いてから名を消し（作る・開く・名を消すは別の task でするので、バックアップを作る間に時間切れで 503 を返しても、client が切っても、一時の file は残らない。止める合図で、バックアップを作る途中に process が終わった時だけは残り得る）、`application/vnd.sqlite3`（`Content-Disposition: attachment; filename="pages.db"`）で読みながら送る。読む接続で作る（バックアップを作る間、書く物を待たせない）。誤りは restJson1 の形の 503 `Unavailable`・500 `InternalError`。時間切れは答えの頭まで（バックアップを作る間）を数え、送る間は数えない（下の「守りの層」）。バックアップを作るのに 5 秒を過ぎれば 503 `Unavailable`。
+- `GET /api/backup`（`crates/server/src/hand.rs`）: DB の隣の一時の file（`<DB>.backup-<pid>-<番号>`）に `VACUUM INTO` で揃ったバックアップを作り、開いてから名を消し（作る・開く・名を消すは別の task でするので、バックアップを作る間に時間切れで 503 を返しても、client が切っても、一時の file は残らない。止める合図で、バックアップを作る途中に process が終わった時だけは残り得る）、`application/vnd.sqlite3`（`Content-Disposition: attachment; filename="pages.db"`）で読みながら送る。読む接続で作る（バックアップを作る間、書く物を待たせない）。誤りは restJson1 の形の 403 `Forbidden`（下の 1 つ目）・503 `Unavailable`・500 `InternalError`。時間切れは答えの頭まで（バックアップを作る間）を数え、送る間は数えない（下の「守りの層」）。バックアップを作るのに 5 秒を過ぎれば 503 `Unavailable`。
+  - browser の中のページからの要求（`Origin` が付いた・`Sec-Fetch-Site: cross-site`）は、バックアップを作る前に 403 `Forbidden` で断る（2.2.1 から。t-qka5）。GET でも DB をまるごと写す重い仕事なので、ほかの site のページに `<img src="http://127.0.0.1:8801/api/backup">` を繰り返し読ませて、CPU と volume の書き込みを使わせない（中身はそのページから読めない）。守りの層は `GET`・`HEAD` の `Origin` を通すので、この道が自分で見る。`curl`・roster・CLI は、どちらの header も付けない。`Sec-Fetch-Site` が `same-origin`・`same-site`・`none`（人が URL を打った）なら、今どおり返す。
+  - `HEAD` には、バックアップを作らずに header（`Content-Type`・`Content-Disposition`）だけを返す（2.2.1 から。前は GET と同じに作ってから本文を捨てていた）。
 - `GET /api/logs`: `text/plain; charset=utf-8` で、終わり方の印と、古い順の記録（中身の形は [動かす](run.md) の「落ちた後に調べる」。行の形は仕様に入らない）。記録の置き場が無い時（Router を直に呼ぶ試験）は 404（形は restJson1 の `NotFound`）。
 
 ## ページを置く（CreatePage）
@@ -331,7 +333,7 @@ artifact-shelf は画面を持たない（pagetray が 2.0.0 で外し、callboa
 | 1 | 頭の印 | どの答えにも `X-Content-Type-Options: nosniff` と `Referrer-Policy: no-referrer`。CSP は、本文の道が自分で付ける（上の「ページの本文」「file の中身」） |
 | 2 | 問い合わせの記録 | 1 つにつき 1 行（method・uri・status・latency。tower-http の TraceLayer）。記録の file にだけ書き、stdout には出さない。断った物も残る |
 | 3 | Host と Origin | `Host`（port を外して）が 127.0.0.1・localhost でない要求と、`GET`・`HEAD` のほかで `Origin` の付いた要求は、403 `Forbidden`。例外は無い（`Origin` が置き場自身の `http://<Host>` でも、`Origin: null` でも 403。画面の form が file を上げる要求だけを通す例外は、pagetray 2.0.0 で画面と一緒に無くした） |
-| 3 | HEAD | `GET` にして通し、本文を捨てる（生成した骨の道は GET だけなので、ここで揃える） |
+| 3 | HEAD | `GET` にして通し、本文を捨てる（生成した骨の道は GET だけなので、ここで揃える）。手の道が重い仕事をしないよう、HEAD だったことを要求の印で渡す（`GET /api/backup` は作らずに header だけを返す。上の「手の道」） |
 | 4 | 時間切れ | 答えの頭まで 5 秒（`REQUEST_TIMEOUT`）を過ぎれば 503 `Unavailable`（待っている物は捨てる）。本文を送る間は数えないので、大きな backup の file や新着の知らせの流れを途中で切らない。試験は `Config` で短くする。接続を待つ長さ（書く `WRITE_WAIT` 2 秒・読む `READ_WAIT` 3 秒）は、これより短くする（混んでいる時に「混んでいる」の 503 が先に答える。`crates/server/tests/guard.rs` で止めている） |
 | 5 | 本文の上限 | 16 MiB（`MAX_BODY`。ページも file も）。`Content-Length` で超えると言う要求は読まずに、大きさを言わずに流す要求は 16 MiB まで読んで、413 `PayloadTooLarge`（何も置かない）。ちょうど 16 MiB は通る。生成した層は本文をみな読んでから引数にするので、ここで読んでおく（smithy-rs の生成した層にも本文の上限の設定があるが、既定は上限無しで、超えた時の答えが 413 にならない）。本文を読む間も、外の層の 5 秒の時間切れに数える（送り手は同じ host の中の roster・CLI・lightboard なので、16 MiB でも 5 秒よりずっと短く届く。遅い送り手に書く接続を握らせない利点もある） |
 

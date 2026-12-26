@@ -54,6 +54,8 @@ pub async fn guard(mut request: Request, next: Next) -> Response {
     let head = request.method() == Method::HEAD;
     if head {
         *request.method_mut() = Method::GET;
+        // 手の道（バックアップ）は、HEAD で重い仕事をしない（[`crate::hand`]）。
+        request.extensions_mut().insert(Head);
     }
     let response = next.run(request).await;
     if head {
@@ -72,6 +74,10 @@ pub async fn guard(mut request: Request, next: Next) -> Response {
         response
     }
 }
+
+/// `HEAD` を `GET` に替えた要求の印（[`guard`] が付ける）。
+#[derive(Clone, Copy, Debug)]
+pub struct Head;
 
 /// 本文を [`crate::MAX_BODY`] まで読んでから渡す。超えれば 413 `PayloadTooLarge`（何も置かない）。
 /// `Content-Length` で上限を超えると言う要求は、読まずに断る。大きさを言わずに流す要求は、上限まで読んで断る。
