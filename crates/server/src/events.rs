@@ -225,5 +225,30 @@ fn file_json(file: &File) -> Result<Value, String> {
         "sender",
         file.sender.as_ref().map(sender_json).transpose()?,
     );
+    // 縮めた物として取り込んだ file（2.3.0 から）。
+    put(
+        &mut object,
+        "shrunkAt",
+        file.shrunk_at
+            .as_ref()
+            .map(time)
+            .transpose()?
+            .map(Value::from),
+    );
+    put(
+        &mut object,
+        "originalSize",
+        file.original_size.map(Value::from),
+    );
+    put(
+        &mut object,
+        "originalSha256",
+        file.original_sha256.clone().map(Value::from),
+    );
+    put(
+        &mut object,
+        "originalType",
+        file.original_type.clone().map(Value::from),
+    );
     Ok(Value::Object(object))
 }

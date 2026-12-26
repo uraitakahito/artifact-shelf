@@ -28,14 +28,18 @@ COPY . .
 RUN cargo build --release --locked -p artifact-shelf-server && mkdir /data
 # 許しの文: 第三者の crate の一覧（cargo-about。about.toml・about.hbs）・Rust の std とその依存（toolchain が持つ
 # COPYRIGHT-library.html）・static に入る musl libc（licenses/musl-COPYRIGHT）・LICENSE も authors も持たない
-# crate の著作権の行（licenses/third-party-holders.txt）・artifact-shelf 自身の LICENSE。
+# crate の著作権の行（licenses/third-party-holders.txt）・artifact-shelf 自身の LICENSE・
+# static に入る libwebp（libwebp-sys の crate が持つ C の source。BSD-3-Clause と特許の許し。crate の vendor/ から写す。
+# 取った crate の版は Cargo.lock の 1 つだけなので、在るのが 1 つでなければ落とす）。
 # --frozen（offline）にするため、先に cargo fetch で全ての target の crate を取る。
 RUN cargo fetch --locked && mkdir /licenses \
  && cargo about generate --frozen --fail -m crates/server/Cargo.toml \
       -o /licenses/artifact-shelf-server.third-party.txt about.hbs \
  && cp "$(rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html" /licenses/rust-std-COPYRIGHT.html \
  && cp licenses/musl-COPYRIGHT licenses/third-party-holders.txt /licenses/ \
- && cp LICENSE /licenses/artifact-shelf-LICENSE
+ && cp LICENSE /licenses/artifact-shelf-LICENSE \
+ && set -- "$CARGO_HOME"/registry/src/*/libwebp-sys-*/vendor && [ "$#" -eq 1 ] && [ -f "$1/COPYING" ] \
+ && cp "$1/COPYING" /licenses/libwebp-COPYING && cp "$1/PATENTS" /licenses/libwebp-PATENTS
 
 FROM scratch
 COPY --from=build /src/target/release/artifact-shelf-server /artifact-shelf-server

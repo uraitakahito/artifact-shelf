@@ -481,8 +481,8 @@ fn usage(env: &[(&str, &str)]) -> (Option<i32>, String) {
     )
 }
 
-const USAGE_JA: &str = "使い方: artifact-shelf-server（image の中では /artifact-shelf-server。環境変数 ARTIFACT_SHELF_DB・ARTIFACT_SHELF_LISTEN などで起きる。引数は取らない）";
-const USAGE_EN: &str = "Usage: artifact-shelf-server (/artifact-shelf-server inside the image; starts from environment variables such as ARTIFACT_SHELF_DB and ARTIFACT_SHELF_LISTEN; takes no arguments)";
+const USAGE_JA: &str = "使い方: artifact-shelf-server（image の中では /artifact-shelf-server。環境変数 ARTIFACT_SHELF_DB・ARTIFACT_SHELF_LISTEN などで起きる。起こす時は引数を取らない）・artifact-shelf-server unshrink <縮める前のバックアップ>（ARTIFACT_SHELF_DB の DB の縮めた画像を、バックアップの中身に書き戻す）";
+const USAGE_EN: &str = "Usage: artifact-shelf-server (/artifact-shelf-server inside the image; starts from environment variables such as ARTIFACT_SHELF_DB and ARTIFACT_SHELF_LISTEN; takes no arguments to serve), artifact-shelf-server unshrink <backup from before shrinking> (writes the shrunk images in the DB at ARTIFACT_SHELF_DB back to their contents in the backup)";
 
 #[test]
 fn 使い方の行は_環境の言語で出し_無ければ英語() {

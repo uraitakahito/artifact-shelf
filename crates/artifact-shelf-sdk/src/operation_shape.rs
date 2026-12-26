@@ -469,3 +469,41 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Get
         ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
     }
 }
+
+/// 置き場が古い画像を縮める仕事の今の様子（2.3.0 から）。置いて日のたった png・jpg（縮めの候補）の大きさの合計が線を越えると、 置き場は候補が無くなるまで、回を分けて WebP に縮める（docs の api.md の「古い画像を縮める」）。 候補の数・縮めた物の数は、読む時の DB から引く。`lastRun` は、置き場が起きてから終えた、いちばん新しい回（起こし直すと消える）。
+pub struct GetShrinkStatus;
+
+impl ::aws_smithy_http_server::operation::OperationShape for GetShrinkStatus {
+    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
+        ::aws_smithy_http_server::shape_id::ShapeId::new(
+            "ai.artifactshelf#GetShrinkStatus",
+            "ai.artifactshelf",
+            "GetShrinkStatus",
+        );
+
+    type Input = crate::input::GetShrinkStatusInput;
+    type Output = crate::output::GetShrinkStatusOutput;
+    type Error = crate::error::GetShrinkStatusError;
+}
+
+impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for GetShrinkStatus {
+    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        >,
+    >;
+    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+    >;
+
+    fn request_fmt() -> Self::RequestFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
+    }
+
+    fn response_fmt() -> Self::ResponseFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
+    }
+}

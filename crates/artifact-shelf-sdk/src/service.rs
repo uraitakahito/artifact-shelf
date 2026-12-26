@@ -11,6 +11,7 @@ pub struct ArtifactShelfBuilder<Body, L, HttpPl, ModelPl> {
     get_file_rules: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_health: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_page_facets: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    get_shrink_status: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_files: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_pages: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_reviews: Option<::aws_smithy_http_server::routing::Route<Body>>,
@@ -1413,6 +1414,180 @@ impl<Body, L, HttpPl, ModelPl> ArtifactShelfBuilder<Body, L, HttpPl, ModelPl> {
         self
     }
 
+    /// Sets the [`GetShrinkStatus`](crate::operation_shape::GetShrinkStatus) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use artifact_shelf_sdk::{ArtifactShelf, ArtifactShelfConfig};
+    ///
+    /// use artifact_shelf_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::GetShrinkStatusInput) -> Result<output::GetShrinkStatusOutput, error::GetShrinkStatusError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = ArtifactShelfConfig::builder().build();
+    /// let app = ArtifactShelf::builder(config)
+    ///     .get_shrink_status(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: ArtifactShelf<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn get_shrink_status<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::GetShrinkStatus, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            ArtifactShelf<L>,
+                            crate::operation_shape::GetShrinkStatus,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::GetShrinkStatus, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            ArtifactShelf<L>,
+                            crate::operation_shape::GetShrinkStatus,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            ArtifactShelf<L>,
+                            crate::operation_shape::GetShrinkStatus,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    ArtifactShelf<L>,
+                                    crate::operation_shape::GetShrinkStatus,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::GetShrinkStatus::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.artifactshelf#GetShrinkStatus",
+                        "ai.artifactshelf",
+                        "GetShrinkStatus",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.artifactshelf#GetShrinkStatus",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.get_shrink_status_custom(svc)
+    }
+
+    /// Sets the [`GetShrinkStatus`](crate::operation_shape::GetShrinkStatus) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use artifact_shelf_sdk::{ArtifactShelf, ArtifactShelfConfig};
+    ///
+    /// use artifact_shelf_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::GetShrinkStatusInput) -> Result<output::GetShrinkStatusOutput, error::GetShrinkStatusError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = ArtifactShelfConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = ArtifactShelf::builder(config)
+    ///     .get_shrink_status_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: ArtifactShelf<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn get_shrink_status_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::GetShrinkStatus, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            ArtifactShelf<L>,
+                            crate::operation_shape::GetShrinkStatus,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::GetShrinkStatus, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            ArtifactShelf<L>,
+                            crate::operation_shape::GetShrinkStatus,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            ArtifactShelf<L>,
+                            crate::operation_shape::GetShrinkStatus,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    ArtifactShelf<L>,
+                                    crate::operation_shape::GetShrinkStatus,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::GetShrinkStatus::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.artifactshelf#GetShrinkStatus",
+                        "ai.artifactshelf",
+                        "GetShrinkStatus",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.artifactshelf#GetShrinkStatus",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.get_shrink_status_custom(svc)
+    }
+
+    /// Sets the [`GetShrinkStatus`](crate::operation_shape::GetShrinkStatus) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn get_shrink_status_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.get_shrink_status = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
     /// Sets the [`ListFiles`](crate::operation_shape::ListFiles) operation.
     ///
     /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
@@ -2172,6 +2347,12 @@ impl<Body, L, HttpPl, ModelPl> ArtifactShelfBuilder<Body, L, HttpPl, ModelPl> {
                     ".get_page_facets()",
                 );
             }
+            if self.get_shrink_status.is_none() {
+                missing_operation_names.insert(
+                    crate::operation_shape::GetShrinkStatus::ID,
+                    ".get_shrink_status()",
+                );
+            }
             if self.list_files.is_none() {
                 missing_operation_names
                     .insert(crate::operation_shape::ListFiles::ID, ".list_files()");
@@ -2209,6 +2390,8 @@ impl<Body, L, HttpPl, ModelPl> ArtifactShelfBuilder<Body, L, HttpPl, ModelPl> {
             crate::model::PageSort::compile_regex();
             crate::model::SessionId::compile_regex();
             crate::model::FileName::compile_regex();
+            crate::model::Sha256Hex::compile_regex();
+            crate::model::ShrinkableType::compile_regex();
             crate::model::FileStem::compile_regex();
             crate::model::SessionKind::compile_regex();
 
@@ -2244,6 +2427,10 @@ impl<Body, L, HttpPl, ModelPl> ArtifactShelfBuilder<Body, L, HttpPl, ModelPl> {
                 (
                     request_specs::get_page_facets(),
                     self.get_page_facets.expect(unexpected_error_msg),
+                ),
+                (
+                    request_specs::get_shrink_status(),
+                    self.get_shrink_status.expect(unexpected_error_msg),
                 ),
                 (
                     request_specs::list_files(),
@@ -2352,6 +2539,15 @@ impl<Body, L, HttpPl, ModelPl> ArtifactShelfBuilder<Body, L, HttpPl, ModelPl> {
             (
                 request_specs::get_page_facets(),
                 self.get_page_facets.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
+                request_specs::get_shrink_status(),
+                self.get_shrink_status.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
                         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
                     >::default();
@@ -2575,6 +2771,22 @@ mod request_specs {
                     ),
                 )
     }
+    pub(super) fn get_shrink_status() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec
+    {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::GET,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("shrink")),
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
     pub(super) fn list_files() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
         ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
                     ::http_1x::Method::GET,
@@ -2683,6 +2895,7 @@ impl ArtifactShelf<()> {
             get_file_rules: None,
             get_health: None,
             get_page_facets: None,
+            get_shrink_status: None,
             list_files: None,
             list_pages: None,
             list_reviews: None,
@@ -2722,6 +2935,7 @@ impl ArtifactShelf<()> {
             get_file_rules: None,
             get_health: None,
             get_page_facets: None,
+            get_shrink_status: None,
             list_files: None,
             list_pages: None,
             list_reviews: None,
@@ -2856,6 +3070,7 @@ pub enum Operation {
     GetFileRules,
     GetHealth,
     GetPageFacets,
+    GetShrinkStatus,
     ListFiles,
     ListPages,
     ListReviews,
@@ -2905,6 +3120,11 @@ impl Operation {
                 "ai.artifactshelf#GetPageFacets",
                 "ai.artifactshelf",
                 "GetPageFacets",
+            ),
+            Operation::GetShrinkStatus => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "ai.artifactshelf#GetShrinkStatus",
+                "ai.artifactshelf",
+                "GetShrinkStatus",
             ),
             Operation::ListFiles => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "ai.artifactshelf#ListFiles",
@@ -2968,6 +3188,12 @@ impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_sh
     for ArtifactShelf<L>
 {
     const VALUE: Operation = Operation::GetPageFacets;
+}
+impl<L>
+    ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::GetShrinkStatus>
+    for ArtifactShelf<L>
+{
+    const VALUE: Operation = Operation::GetShrinkStatus;
 }
 impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::ListFiles>
     for ArtifactShelf<L>
@@ -3249,6 +3475,15 @@ macro_rules! scope {
                             scope! { @ $ name, $ contains (GetPageFacets $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
+                        // GetShrinkStatus match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (GetShrinkStatus $($ member: ident)*) ($($ temp: ident)*) (GetShrinkStatus $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // GetShrinkStatus match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (GetShrinkStatus $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (GetShrinkStatus $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
                         // ListFiles match found, pop from both `member` and `not_member`
                         (@ $ name: ident, $ contains: ident (ListFiles $($ member: ident)*) ($($ temp: ident)*) (ListFiles $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
@@ -3299,7 +3534,7 @@ macro_rules! scope {
                                 excludes: []
                             }
                         }
-                        scope! { @ $ name, False ($($ include)*) () (AddReviewMarks CreateFile CreatePage DeleteFiles DeletePages GetFileRules GetHealth GetPageFacets ListFiles ListPages ListReviews SetReplyState) }
+                        scope! { @ $ name, False ($($ include)*) () (AddReviewMarks CreateFile CreatePage DeleteFiles DeletePages GetFileRules GetHealth GetPageFacets GetShrinkStatus ListFiles ListPages ListReviews SetReplyState) }
                     };
                     (
                         $(#[$ attrs:meta])*
@@ -3316,6 +3551,6 @@ macro_rules! scope {
                                 excludes: [$($ exclude),*]
                             }
                         }
-                        scope! { @ $ name, True ($($ exclude)*) () (AddReviewMarks CreateFile CreatePage DeleteFiles DeletePages GetFileRules GetHealth GetPageFacets ListFiles ListPages ListReviews SetReplyState) }
+                        scope! { @ $ name, True ($($ exclude)*) () (AddReviewMarks CreateFile CreatePage DeleteFiles DeletePages GetFileRules GetHealth GetPageFacets GetShrinkStatus ListFiles ListPages ListReviews SetReplyState) }
                     };
                 }

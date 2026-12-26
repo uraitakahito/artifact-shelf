@@ -1,8 +1,8 @@
 //! 操作に共通の誤りの作り方（castlist の server の crates/server/src/errors.rs と同じ形）。
 use artifact_shelf_sdk::error::{
     AddReviewMarksError, Conflict, CreateFileError, CreatePageError, DeleteFilesError,
-    DeletePagesError, GetPageFacetsError, InternalError, ListFilesError, ListPagesError,
-    ListReviewsError, SetReplyStateError, Unavailable, ValidationException,
+    DeletePagesError, GetPageFacetsError, GetShrinkStatusError, InternalError, ListFilesError,
+    ListPagesError, ListReviewsError, SetReplyStateError, Unavailable, ValidationException,
 };
 use axum::http::{HeaderName, StatusCode, header};
 use axum::response::{IntoResponse, Response};
@@ -117,7 +117,8 @@ from_failure!(
     ListFilesError,
     DeleteFilesError,
     GetPageFacetsError,
-    ListReviewsError
+    ListReviewsError,
+    GetShrinkStatusError
 );
 
 /// 書いて足す操作（CreatePage・CreateFile）の失敗: 中身の誤り（400）・castlist に登録の無い送り手（400）・番号が使われている（409）・

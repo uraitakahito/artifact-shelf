@@ -163,9 +163,9 @@ async fn opening_again_keeps_the_rows_and_does_not_migrate_twice() {
         .fetch_one(db.read())
         .await
         .unwrap();
-    // 移行は 4 つ（0001 と、メッセージの記録の表の 0002 と、それを外す 0003 と、送り手の列の名を替える 0004）。
-    // 開き直しても増えない。
-    assert_eq!((pages, migrations), (1, 4));
+    // 移行は 5 つ（0001 と、メッセージの記録の表の 0002 と、それを外す 0003 と、送り手の列の名を替える 0004 と、
+    // 縮めの記録の 0005）。開き直しても増えない。
+    assert_eq!((pages, migrations), (1, 5));
     db.close().await;
 }
 

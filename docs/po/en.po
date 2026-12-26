@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: artifact-shelf\n"
-"POT-Creation-Date: 2026-12-27T01:30:52+09:00\n"
+"POT-Creation-Date: 2026-12-27T04:39:18+09:00\n"
 "Last-Translator: artifact-shelf contributors\n"
 "Language-Team: none\n"
 "Language: en\n"
@@ -537,12 +537,14 @@ msgstr "Settings"
 msgid ""
 "環境変数 `ARTIFACT_SHELF_DB`（既定 `/data/pages.db`）・"
 "`ARTIFACT_SHELF_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい。"
-"`ARTIFACT_SHELF_CASTLIST_URL`（既定は無し）は下の「送り手を castlist に聞く」"
+"`ARTIFACT_SHELF_CASTLIST_URL`（既定は無し）は下の「送り手を castlist に聞"
+"く」。`ARTIFACT_SHELF_SHRINK` など（既定は縮める）は下の「古い画像を縮める」"
 msgstr ""
 "Environment variables `ARTIFACT_SHELF_DB` (default `/data/pages.db`) and "
 "`ARTIFACT_SHELF_LISTEN` (default `0.0.0.0:8080`). The image defaults are "
 "fine as is. For `ARTIFACT_SHELF_CASTLIST_URL` (no default), see \"Asking "
-"castlist for the sender\" below"
+"castlist for the sender\" below. For `ARTIFACT_SHELF_SHRINK` and the rest "
+"(shrinking is on by default), see \"Shrinking old images\" below"
 
 #: src/run.md
 msgid ""
@@ -801,6 +803,189 @@ msgstr ""
 "destination (castlist refuses requests whose `Host` is not `127.0.0.1` or "
 "`localhost`, so `Host` stays the same even when connecting by the name "
 "`castlist.box`)."
+
+#: src/run.md
+msgid "古い画像を縮める"
+msgstr "Shrinking old images"
+
+#: src/run.md
+msgid ""
+"2.3.0 から、置き場は、置いて 14 日を過ぎた png・jpg を WebP（質 60）に縮めて"
+"差し替える。縮めていない古い画像の合計が 50 MiB を越えると始め、100 件・30 秒"
+"までの回を 10 分おきに、無くなるまで続ける（決まりは [API の仕様](api.md) の"
+"「古い画像を縮める」）。縮める計算は、server が自分の binary を子の process "
+"として起こしてする（image に足す物は無い）。"
+msgstr ""
+"Since 2.3.0, the store shrinks png and jpg files put more than 14 days ago "
+"into WebP (quality 60) and swaps them in. It starts when the old images not "
+"yet shrunk add up to more than 50 MiB, and runs batches of up to 100 files "
+"and 30 seconds every 10 minutes until none are left (the rules are in "
+"\"Shrinking old images\" in [API specification](api.md)). The server does "
+"the shrinking in a child process it starts from its own binary (nothing is "
+"added to the image)."
+
+#: src/run.md src/cli.md src/api.md
+msgid "既定"
+msgstr "Default"
+
+#: src/run.md
+msgid "`ARTIFACT_SHELF_SHRINK`"
+msgstr "`ARTIFACT_SHELF_SHRINK`"
+
+#: src/run.md
+msgid "`on`"
+msgstr "`on`"
+
+#: src/run.md
+msgid ""
+"`off` で止める（縮めた物はそのまま。`GET /api/shrink` は候補の数を答え続け"
+"る）"
+msgstr ""
+"`off` stops it (shrunk files stay as they are; `GET /api/shrink` keeps "
+"reporting the candidates)"
+
+#: src/run.md
+msgid "`ARTIFACT_SHELF_SHRINK_THRESHOLD_MIB`"
+msgstr "`ARTIFACT_SHELF_SHRINK_THRESHOLD_MIB`"
+
+#: src/run.md
+msgid "`50`"
+msgstr "`50`"
+
+#: src/run.md
+msgid "縮めを始める、候補の大きさの合計（MiB。1 以上）"
+msgstr ""
+"Total size of the candidates at which shrinking starts (MiB; 1 or more)"
+
+#: src/run.md
+msgid "`ARTIFACT_SHELF_SHRINK_QUALITY`"
+msgstr "`ARTIFACT_SHELF_SHRINK_QUALITY`"
+
+#: src/run.md
+msgid "`60`"
+msgstr "`60`"
+
+#: src/run.md
+msgid "WebP の質（1〜100）"
+msgstr "WebP quality (1 to 100)"
+
+#: src/run.md
+msgid "`ARTIFACT_SHELF_SHRINK_DAYS`"
+msgstr "`ARTIFACT_SHELF_SHRINK_DAYS`"
+
+#: src/run.md
+msgid "`14`"
+msgstr "`14`"
+
+#: src/run.md
+msgid "置いてからこの日数を過ぎた物を縮める（1〜3650）"
+msgstr "Files put more than this many days ago are shrunk (1 to 3650)"
+
+#: src/run.md
+msgid ""
+"形の違う値では、サーバーは起きない（stderr に訳）。起きた時の log の行に、` "
+"shrink=on threshold=50MiB quality=60 days=14` か ` shrink=off` が付く。"
+msgstr ""
+"With a value in the wrong shape, the server does not start (the reason goes "
+"to stderr). Once started, its log line ends with ` shrink=on threshold=50MiB "
+"quality=60 days=14` or ` shrink=off`."
+
+#: src/run.md
+msgid ""
+"様子は `curl -s http://127.0.0.1:8801/api/shrink`（候補の件数と大きさ・縮めた"
+"数・前の回）。回ごとの 1 行は `curl -s http://127.0.0.1:8801/api/logs | grep "
+"shrink`。"
+msgstr ""
+"To see how it is going, `curl -s http://127.0.0.1:8801/api/shrink` (the "
+"count and size of the candidates, how many were shrunk, the last run). The "
+"line for each run is in `curl -s http://127.0.0.1:8801/api/logs | grep "
+"shrink`."
+
+#: src/run.md
+msgid ""
+"縮めの子が memory の上限（200 MiB）に当たって止められても、server は止まらな"
+"い（子は自分を先に止められる側にする）。その file は、次の回で 1 度だけ試し直"
+"し、また落ちれば縮めない印を付ける。"
+msgstr ""
+"If a shrink child hits the memory limit (200 MiB) and is killed, the server "
+"keeps running (the child makes itself the first to be killed). That file is "
+"tried once more in the next run, and marked as not to be shrunk if it fails "
+"again."
+
+#: src/run.md
+msgid ""
+"縮めた後の URL は替わらず、中身は WebP で返る。元の中身は、縮める前のバック"
+"アップと、roster の控え（`~/.local/share/roster/pages`）に残る。"
+msgstr ""
+"After shrinking, the URL stays the same and the contents come back as WebP. "
+"The original contents remain in backups taken before shrinking and in "
+"roster's copies (`~/.local/share/roster/pages`)."
+
+#: src/run.md
+msgid "縮めた画像を戻す"
+msgstr "Restoring shrunk images"
+
+#: src/run.md
+msgid ""
+"縮めた画像を元に戻すのは、縮める前に取ったバックアップから（元の中身は DB に"
+"残さない）。バックアップの同じ id の行が、縮めた file の元の SHA-256 と合う物"
+"だけを戻し、戻した物は二度と縮めない。"
+msgstr ""
+"Shrunk images are restored from a backup taken before they were shrunk (the "
+"DB does not keep the original contents). Only files whose row with the same "
+"id in the backup matches the original SHA-256 of the shrunk file are "
+"restored, and restored files are never shrunk again."
+
+#: src/run.md
+msgid ""
+"# Apple Container では、動いている container の volume を別の container に付"
+"けられない\n"
+msgstr ""
+"# Apple Container cannot attach the volume of a running container to another "
+"container\n"
+
+#: src/run.md
+msgid ""
+"出る 1 行: `unshrink restored=<戻した数> missing=<バックアップに元の無かった"
+"数>`。"
+msgstr ""
+"It prints one line: `unshrink restored=<number restored> missing=<number "
+"whose original was not in the backup>`."
+
+#: src/run.md
+msgid ""
+"戻す先の DB（`/data/pages.db`）が無ければ、作らずに 1 で終わる（volume の名の"
+"誤りで、空の DB を作って「戻す物は無かった」と読めないように）。"
+msgstr ""
+"If the DB to restore into (`/data/pages.db`) does not exist, the command "
+"exits with 1 without creating it (so that a wrong volume name does not "
+"create an empty DB and read as \"nothing to restore\")."
+
+#: src/run.md
+msgid ""
+"Docker・Podman は volume を 2 つの container に同時に付けられるので、止めずに"
+"打ってよい（DB は SQLite の取引で守られる）。"
+msgstr ""
+"Docker and Podman can attach a volume to two containers at once, so you may "
+"run it without stopping the store (the DB is protected by SQLite "
+"transactions)."
+
+#: src/run.md
+msgid ""
+"縮めた file は 1 日だけ cache させているので、戻した後、browser は 1 日の内に"
+"元の画像を読み直す。"
+msgstr ""
+"Shrunk files are cached for one day only, so after restoring, browsers load "
+"the original image again within a day."
+
+#: src/run.md
+msgid ""
+"2.2.x へ版を戻すのは、移行（0005）があるので、当てる前のバックアップから DB "
+"ごと戻す（下の「版を上げる」の 5）。"
+msgstr ""
+"To go back to 2.2.x, restore the whole DB from a backup taken before the "
+"upgrade, because 2.3.0 adds a migration (0005) (step 5 of \"Upgrading\" "
+"below)."
 
 #: src/run.md
 msgid "起こす"
@@ -1343,7 +1528,9 @@ msgid ""
 "呼び手があるかを見る（pagetray 2.1.0 は、言語を付けない頼みの誤りの文が英語に"
 "変わったので、roster と callboard を先に上げた。移行が足された版は、当てた後"
 "に前の版へ戻せない。どの版の server も、自分より新しい版が移行を足した DB で"
-"は起きない）。"
+"は起きない。2.3.0 は移行 0005 を足す。当てたら 2.2.x では起きないので、戻すの"
+"は 3 のバックアップから。その後に置いたページと file は roster の控えから "
+"`roster page import`・`roster file import` で入れ直す）。"
 msgstr ""
 "Check [CHANGELOG.md](https://github.com/uraitakahito/artifact-shelf/blob/"
 "main/CHANGELOG.md) to see whether the API shape changes, whether migration "
@@ -1351,8 +1538,11 @@ msgstr ""
 "2.1.0 the error messages for requests that name no language changed to "
 "English, so roster and callboard were upgraded first. A version that adds "
 "migrations cannot be rolled back to the previous version once they are "
-"applied. Servers from 1.0.0 on do not start on a database to which a newer "
-"version has added migrations)."
+"applied. No server version starts on a DB to which a newer version has added "
+"migrations. 2.3.0 adds migration 0005: once it is applied, 2.2.x does not "
+"start, so going back means restoring the backup from step 3, and then "
+"putting the pages and files put since then back in from roster's copies with "
+"`roster page import` and `roster file import`)."
 
 #: src/run.md
 msgid "新しい版の image を pull し、digest を release の値と見比べる。"
@@ -2159,10 +2349,6 @@ msgid "旗"
 msgstr "Flag"
 
 #: src/cli.md
-msgid "既定"
-msgstr "Default"
-
-#: src/cli.md
 msgid "`--url`"
 msgstr "`--url`"
 
@@ -2204,7 +2390,7 @@ msgstr "`--project`"
 msgid "`ARTIFACT_SHELF_PROJECT`"
 msgstr "`ARTIFACT_SHELF_PROJECT`"
 
-#: src/cli.md
+#: src/cli.md src/api.md
 msgid "無し"
 msgstr "none"
 
@@ -2592,12 +2778,16 @@ msgstr ""
 msgid ""
 "守るのは、データ（ページと file の行・番号・消した番号）と、そこから決まる振"
 "る舞い（番号は 2 度使わない・消したページは 410・本文は置いたままの byte で返"
-"す など）と、ページと file の URL の形。"
+"す など）と、ページと file の URL の形。ただし、置いて日のたった画像（png・"
+"jpg）は、置き場が WebP に縮めて差し替えることがある（2.3.0 から。下の「古い画"
+"像を縮める」）。"
 msgstr ""
 "What is kept is the data (the rows of pages and files, their numbers, and "
 "the removed numbers), the behavior that follows from it (a number is never "
 "used twice, a removed page is 410, a body comes back byte for byte as it was "
-"put, and so on), and the shape of the page and file URLs."
+"put, and so on), and the shape of the page and file URLs. However, the store "
+"may shrink images (png, jpg) that have been there for some days into WebP "
+"and swap them in (since 2.3.0; see \"Shrinking old images\" below)."
 
 #: src/api.md
 msgid "共通の決まり"
@@ -2908,11 +3098,13 @@ msgstr "`CreateFile`"
 msgid ""
 "`POST /api/projects/{project}/keys/{key}/files`（本文は file の中身。"
 "`Content-Type` が要る。引数 `name`・`role`・`workspace`・`n`・`createdAt`・"
-"`sessionIssuer`・`sessionRef`）"
+"`sessionIssuer`・`sessionRef`・`shrunk`・`originalSize`・`originalSha256`・"
+"`originalType`）"
 msgstr ""
 "`POST /api/projects/{project}/keys/{key}/files` (the body is the file "
 "contents; `Content-Type` is required; parameters `name`, `role`, "
-"`workspace`, `n`, `createdAt`, `sessionIssuer`, `sessionRef`)"
+"`workspace`, `n`, `createdAt`, `sessionIssuer`, `sessionRef`, `shrunk`, "
+"`originalSize`, `originalSha256`, `originalType`)"
 
 #: src/api.md
 msgid "`ListFiles`"
@@ -2957,6 +3149,16 @@ msgstr "`GetFileRules`"
 #: src/api.md
 msgid "`GET /api/files/rules`（引数なし。pagetray 1.3.0 から）"
 msgstr "`GET /api/files/rules` (no parameters; since pagetray 1.3.0)"
+
+#: src/api.md
+msgid "`GetShrinkStatus`"
+msgstr "`GetShrinkStatus`"
+
+#: src/api.md
+msgid "`GET /api/shrink`（引数なし。2.3.0 から。下の「古い画像を縮める」）"
+msgstr ""
+"`GET /api/shrink` (no parameters; since 2.3.0; see \"Shrinking old images\" "
+"below)"
 
 #: src/api.md
 msgid ""
@@ -4292,6 +4494,23 @@ msgstr ""
 "`/body`). Up to 16 MiB"
 
 #: src/api.md
+msgid "`shrunk`・`originalSize`・`originalSha256`・`originalType`"
+msgstr "`shrunk`, `originalSize`, `originalSha256`, `originalType`"
+
+#: src/api.md
+msgid ""
+"取り込みの時だけ（2.3.0 から）: 置き場が縮めた file を、縮めた物のまま置く"
+"（下の「縮めた物を置く」）。`originalSize` は 1 以上、`originalSha256` は 16 "
+"進の小文字 64 字、`originalType` は `image/png` か `image/jpeg`（形の違いは、"
+"生成した層が 400）"
+msgstr ""
+"Only for imports (since 2.3.0): puts a file the store shrank as it is, "
+"shrunk (see \"Putting shrunk files\" below). `originalSize` is 1 or more, "
+"`originalSha256` is 64 lowercase hex characters, and `originalType` is "
+"`image/png` or `image/jpeg` (the generated layer answers 400 for other "
+"shapes)"
+
+#: src/api.md
 msgid "受ける file の種類"
 msgstr "Accepted file types"
 
@@ -4476,8 +4695,60 @@ msgstr ""
 "receive from the CEO without an `Origin` and with `role=product-manager`."
 
 #: src/api.md
-msgid "置いた後に、新着の知らせを送る（下の「新着の知らせ」）。"
-msgstr "After putting, a notice is sent (see \"New-arrival notices\" below)."
+msgid ""
+"置いた後に、新着の知らせを送る（下の「新着の知らせ」）。ページか file を置い"
+"た後には、縮めの番も起こす（下の「古い画像を縮める」）。"
+msgstr ""
+"After putting, a notice is sent (see \"New-arrival notices\" below). After a "
+"page or a file is put, the shrinker is also woken (see \"Shrinking old "
+"images\" below)."
+
+#: src/api.md
+msgid "縮めた物を置く"
+msgstr "Putting shrunk files"
+
+#: src/api.md
+msgid ""
+"置き場が縮めた file（名は `.png`・`.jpg`・`.jpeg` のまま、中身は WebP）を、別"
+"の置き場や DB を戻した後の置き場に、縮めた物のまま入れ直すための形（2.3.0 か"
+"ら。`roster file import` が使う）。"
+msgstr ""
+"This is the form for putting a file the store shrank (named `.png`, `.jpg` "
+"or `.jpeg`, with WebP contents) back in, still shrunk, into another store or "
+"into the store after its DB was restored (since 2.3.0; `roster file import` "
+"uses it)."
+
+#: src/api.md
+msgid ""
+"`shrunk=true` の時は、拡張子の種類の代わりに、名が `png`・`jpg`・`jpeg` で、"
+"`Content-Type` が `image/webp`、中身の頭が WebP の物だけを受ける（ほかは 415 "
+"`UnsupportedMediaType`）。返す時の `Content-Type` は `image/webp`。"
+msgstr ""
+"With `shrunk=true`, instead of the extension's type, it takes only files "
+"named `png`, `jpg` or `jpeg` whose `Content-Type` is `image/webp` and whose "
+"contents start like WebP (others get 415 `UnsupportedMediaType`). The file "
+"comes back with `Content-Type: image/webp`."
+
+#: src/api.md
+msgid ""
+"置いた file には縮めた印（`shrunkAt` は置いた時刻）と、書いた元の値"
+"（`originalSize`・`originalSha256`・`originalType`。分かる物だけ）が付き、二"
+"度と縮めない。"
+msgstr ""
+"The file put gets the shrunk mark (`shrunkAt` is the time it was put) and "
+"the original values written (`originalSize`, `originalSha256`, "
+"`originalType`; only those known), and is never shrunk again."
+
+#: src/api.md
+msgid ""
+"`shrunk` を付けずに元の値だけを書くと 400（「originalSize・originalSha256・"
+"originalType は shrunk=true の時だけ書く」）。`shrunk` を付けない WebP の中身"
+"は、今までどおり拡張子の種類で見る（`.png` の名なら 415）。"
+msgstr ""
+"Writing only the original values without `shrunk` gives 400 (\"originalSize, "
+"originalSha256 and originalType are written only with shrunk=true\"). WebP "
+"contents without `shrunk` are checked against the extension's type as before "
+"(415 for a `.png` name)."
 
 #: src/api.md
 msgid "決め:"
@@ -4569,6 +4840,19 @@ msgstr ""
 
 #: src/api.md
 msgid ""
+"置き場が縮めた file（2.3.0 から）は、`shrunkAt`（縮めた時刻）と、分かる物だ"
+"け `originalSize`・`originalSha256`・`originalType`（縮める前の値）が付き、"
+"`type`・`size`・`sha256` は縮めた物（`type` は `image/webp`）。名・拡張子・番"
+"号・`path` は替わらない。縮めていない file には、この 4 つの欄が無い。"
+msgstr ""
+"A file the store shrank (since 2.3.0) has `shrunkAt` (when it was shrunk) "
+"and, where known, `originalSize`, `originalSha256` and `originalType` (the "
+"values before shrinking); `type`, `size` and `sha256` are those of the "
+"shrunk file (`type` is `image/webp`). The name, extension, number and `path` "
+"stay the same. Files not shrunk do not have these four fields."
+
+#: src/api.md
+msgid ""
 "`path` は、この server の中の path（`/<project>/<key>/files/<語>-<n>.<拡張子"
 ">`）。ページの URL（3 段）と違い 4 段で、3 段目が `files` なので、ぶつからな"
 "い。ページからは、相対の path で参照する（同じ Key なら `files/"
@@ -4626,6 +4910,232 @@ msgstr "`maxBytes`: the size limit of one file (in bytes; 16 MiB)."
 msgid "DB は読まない。誤りは、守りの層の物だけ。"
 msgstr ""
 "It does not read the DB. The only errors are those of the guard layers."
+
+#: src/api.md
+msgid "古い画像を縮める（GetShrinkStatus）"
+msgstr "Shrinking old images (GetShrinkStatus)"
+
+#: src/api.md
+msgid ""
+"DB の伸びを抑えるため、置き場は、置いて日のたった画像を WebP（非可逆）に縮め"
+"て差し替える（2.3.0 から。`crates/server/src/shrink.rs`。決めは t-qka5 の "
+"plan-2: CEO が量の線・14 日・質 60 を選び、1 回の大きさは DevOps の CPU負荷が"
+"高い試しの線に合わせた）。"
+msgstr ""
+"To slow the growth of the DB, the store shrinks images that have been there "
+"for some days into WebP (lossy) and swaps them in (since 2.3.0; `crates/"
+"server/src/shrink.rs`. Decided in t-qka5's plan-2: the CEO chose the size "
+"threshold, 14 days and quality 60, and the size of one run follows DevOps's "
+"threshold for CPU-heavy runs)."
+
+#: src/api.md
+msgid "設定（環境変数）"
+msgstr "Setting (environment variable)"
+
+#: src/api.md
+msgid "縮めるか"
+msgstr "Whether to shrink"
+
+#: src/api.md
+msgid "縮める"
+msgstr "Shrink"
+
+#: src/api.md
+msgid "`ARTIFACT_SHELF_SHRINK`（`on`・`off`）"
+msgstr "`ARTIFACT_SHELF_SHRINK` (`on`, `off`)"
+
+#: src/api.md
+msgid "候補"
+msgstr "Candidates"
+
+#: src/api.md
+msgid ""
+"置いて 14 日を過ぎ、まだ縮めも飛ばしもしていない `png`・`jpg`・`jpeg` の file"
+msgstr ""
+"`png`, `jpg` and `jpeg` files put more than 14 days ago, neither shrunk nor "
+"skipped yet"
+
+#: src/api.md
+msgid "`ARTIFACT_SHELF_SHRINK_DAYS`（1〜3650）"
+msgstr "`ARTIFACT_SHELF_SHRINK_DAYS` (1 to 3650)"
+
+#: src/api.md
+msgid "きっかけ"
+msgstr "Trigger"
+
+#: src/api.md
+msgid "候補の大きさの合計が 50 MiB を越えた時"
+msgstr "When the candidates add up to more than 50 MiB"
+
+#: src/api.md
+msgid "`ARTIFACT_SHELF_SHRINK_THRESHOLD_MIB`（1 以上）"
+msgstr "`ARTIFACT_SHELF_SHRINK_THRESHOLD_MIB` (1 or more)"
+
+#: src/api.md
+msgid "質"
+msgstr "Quality"
+
+#: src/api.md
+msgid "WebP の質 60"
+msgstr "WebP quality 60"
+
+#: src/api.md
+msgid "`ARTIFACT_SHELF_SHRINK_QUALITY`（1〜100）"
+msgstr "`ARTIFACT_SHELF_SHRINK_QUALITY` (1 to 100)"
+
+#: src/api.md
+msgid "1 回"
+msgstr "One run"
+
+#: src/api.md
+msgid ""
+"古い順に 100 件まで、1 件ずつ。30 秒を過ぎたら、その件を終えて止める（どの回"
+"も 1 件は進める）"
+msgstr ""
+"Up to 100 files, oldest first, one at a time. After 30 seconds, it finishes "
+"the current file and stops (every run gets at least one file done)"
+
+#: src/api.md
+msgid "回の間"
+msgstr "Between runs"
+
+#: src/api.md
+msgid "10 分。候補が 0 になるまで回を続ける"
+msgstr "10 minutes. Runs continue until there are no candidates"
+
+#: src/api.md
+msgid ""
+"合計を引くのは、ページか file を置いた後（答えを返した後、裏で）と、起きた"
+"時。引くのは 1 分に 1 度まで（索引 `files_shrinkable` だけで引ける。body を読"
+"まない）。"
+msgstr ""
+"The total is checked after a page or a file is put (in the background, after "
+"the answer is sent) and at startup, at most once a minute (it is read from "
+"the index `files_shrinkable` alone, without reading the bodies)."
+
+#: src/api.md
+msgid ""
+"1 件: 元の byte を読む接続で読み、縮める計算だけを子の process（自分の "
+"binary を `artifact-shelf-server shrink` の役で起こした物。DB を開かない）に"
+"させる。子は stdin で元を受け、stdout に WebP を返す。大きな画像の memory の"
+"山を server の外に置き、memory が尽きても止められるのが子になるよう、子は起き"
+"た時に自分の `oom_score_adj` を 1000 にする（Linux）。"
+msgstr ""
+"One file: the original bytes are read on a reading connection, and only the "
+"shrinking itself is done by a child process (the server's own binary started "
+"as `artifact-shelf-server shrink`; it does not open the DB). The child takes "
+"the original on stdin and returns WebP on stdout. To keep the memory peak of "
+"large images outside the server, and to make the child the one killed when "
+"memory runs out, the child sets its own `oom_score_adj` to 1000 when it "
+"starts (Linux)."
+
+#: src/api.md
+msgid ""
+"JPEG の EXIF の向きは画素に当て、色の profile（ICC）は、RGB の profile だけ "
+"WebP に入れて残す（画素は RGB にして縮めるので、CMYK・gray の profile は落と"
+"す）。ほかの EXIF（位置など）は落とす。透けの無い画像は RGB で縮める。"
+msgstr ""
+"The EXIF orientation of a JPEG is applied to the pixels, and the color "
+"profile (ICC) is kept in the WebP only when it is an RGB profile (the pixels "
+"are shrunk as RGB, so CMYK and gray profiles are dropped). Other EXIF data "
+"(such as location) is dropped. Images without transparency are shrunk as RGB."
+
+#: src/api.md
+msgid ""
+"縮めた物が元より小さければ、書く接続の 1 つの短い取引で差し替え、元の大きさ・"
+"SHA-256・`Content-Type` を表 `file_shrinks` に残す。読んだ時と SHA-256 が違え"
+"ば（その間に消された・替わった）替えない。元の中身は残さない（戻すのは、縮め"
+"る前のバックアップから。[動かす](run.md) の「縮めた画像を戻す」）。"
+msgstr ""
+"If the shrunk file is smaller than the original, it is swapped in by one "
+"short transaction on the writing connection, and the original size, SHA-256 "
+"and `Content-Type` are kept in the table `file_shrinks`. If the SHA-256 "
+"differs from when it was read (it was removed or changed meanwhile), nothing "
+"is swapped. The original contents are not kept (they come back from a backup "
+"taken before shrinking; \"Restoring shrunk images\" in [Running](run.md))."
+
+#: src/api.md
+msgid ""
+"縮めずに二度と見ない物（訳を `file_shrinks` に残す）: 画素が 1600 万を越え"
+"る・辺が 16383 を越える（`large`）・動く png（`animated`）・縮めても小さくな"
+"らない（`bigger`）・子が 2 度落ちた（`failed`。子が落ちる・60 秒を過ぎるのが "
+"1 度目なら、次の回で試し直す。子を起こせない・待てない時は file のせいでない"
+"ので、印を付けずに回を止める）・書き戻した（`restored`）。"
+msgstr ""
+"Files never shrunk nor looked at again (the reason goes into "
+"`file_shrinks`): more than 16 million pixels or a side over 16383 (`large`), "
+"animated png (`animated`), not smaller after shrinking (`bigger`), the child "
+"failed twice (`failed`; if the child fails or takes over 60 seconds for the "
+"first time, it is tried again in the next run; when the child cannot be "
+"started or waited for, that is not the file's fault, so the run stops "
+"without marking the file), and written back (`restored`)."
+
+#: src/api.md
+msgid ""
+"回の結果は、記録（`/api/logs`）に 1 行（`shrink run shrunk=… saved=… "
+"skipped=… failed=… seconds=…`）と、この道に残す。止める合図を受けたら、走って"
+"いる子を止めて回を終える。"
+msgstr ""
+"The result of a run goes into the log (`/api/logs`) as one line (`shrink run "
+"shrunk=… saved=… skipped=… failed=… seconds=…`) and into this path. On a "
+"stop signal, it stops the running child and ends the run."
+
+#: src/api.md
+msgid ""
+"縮めた file の URL・名・番号は替わらず、中身の道は `Content-Type: image/"
+"webp` で返す（下の「file の中身」）。ページの `<img>` はそのまま映る。"
+msgstr ""
+"A shrunk file keeps its URL, name and number, and its contents path returns "
+"`Content-Type: image/webp` (see \"File contents\" below). A page's `<img>` "
+"shows it as before."
+
+#: src/api.md
+msgid "`GET /api/shrink` は、縮めの今の様子を返す。"
+msgstr "`GET /api/shrink` returns the current state of shrinking."
+
+#: src/api.md
+msgid ""
+"`enabled`・`thresholdBytes`・`quality`・`ageDays`: 設定。`enabled` が false "
+"でも、ほかの欄は答える。"
+msgstr ""
+"`enabled`, `thresholdBytes`, `quality`, `ageDays`: the settings. The other "
+"fields are answered even when `enabled` is false."
+
+#: src/api.md
+msgid "`running`: 今、回が動いているか。"
+msgstr "`running`: whether a run is going on now."
+
+#: src/api.md
+msgid ""
+"`pendingCount`・`pendingBytes`: 今の候補の件数と大きさの合計（読む時の DB か"
+"ら）。"
+msgstr ""
+"`pendingCount`, `pendingBytes`: the current number and total size of the "
+"candidates (from the DB at the time of reading)."
+
+#: src/api.md
+msgid ""
+"`shrunkCount`・`savedBytes`・`lastShrunkAt`: これまでに縮めた file の数・減っ"
+"た byte の数（元の大きさの分かる物だけ）・いちばん新しく縮めた時刻（DB から。"
+"起こし直しても残る）。"
+msgstr ""
+"`shrunkCount`, `savedBytes`, `lastShrunkAt`: the number of files shrunk so "
+"far, the bytes saved (only for files whose original size is known), and the "
+"time of the latest shrink (from the DB; kept across restarts)."
+
+#: src/api.md
+msgid ""
+"`lastRun`: 置き場が起きてから終えた、いちばん新しい回（`startedAt`・"
+"`finishedAt`・`shrunk`・`savedBytes`・`skipped`・`failed`、見終える前に止めた"
+"時は `stopped`（`time-limit`・`closing`・`db: …`・`spawn: …`・`wait: …`。"
+"`db`・`spawn`・`wait` で止めた時は、続けずに次のきっかけを待つ））。起こし直"
+"すと消える。"
+msgstr ""
+"`lastRun`: the latest run finished since the store started (`startedAt`, "
+"`finishedAt`, `shrunk`, `savedBytes`, `skipped`, `failed`, and `stopped` "
+"(`time-limit`, `closing`, `db: …`, `spawn: …`, `wait: …`) when it stopped "
+"before looking at everything; after stopping on `db`, `spawn` or `wait`, it "
+"does not go on but waits for the next trigger). It is gone after a restart."
 
 #: src/api.md
 msgid "file を消す（DeleteFiles）"
@@ -4858,48 +5368,61 @@ msgstr ""
 
 #: src/api.md
 msgid ""
-"引数は付けない。引数を付けると、使い方を出して 2 で終わる。使い方の 1 行は、"
-"環境の言語（`LC_ALL` → `LC_MESSAGES` → `LANG` の初めの空でない値。`C`・"
-"`POSIX` は英語）で出し、無ければ英語（pagetray 2.1.0 から）。"
+"起こす時は引数を付けない。ほかの引数を付けると、使い方を出して 2 で終わる。引"
+"数を取るのは 2 つの役だけ: `shrink`（縮めの子。server が自分で起こす。上の"
+"「古い画像を縮める」）と `unshrink <バックアップ>`（縮めた画像を書き戻す。[動"
+"かす](run.md) の「縮めた画像を戻す」）。使い方の 1 行は、環境の言語"
+"（`LC_ALL` → `LC_MESSAGES` → `LANG` の初めの空でない値。`C`・`POSIX` は英語）"
+"で出し、無ければ英語（pagetray 2.1.0 から）。"
 msgstr ""
-"It takes no arguments. Given any argument, it prints the usage and exits "
-"with 2. The usage line is printed in the language of the environment (the "
-"first non-empty value of `LC_ALL`, `LC_MESSAGES`, `LANG`; `C` and `POSIX` "
-"mean English), and in English if there is none (since pagetray 2.1.0)."
+"It is started with no arguments. Given any other argument, it prints the "
+"usage and exits with 2. Only two roles take arguments: `shrink` (the shrink "
+"child, which the server starts itself; see \"Shrinking old images\" above) "
+"and `unshrink <backup>` (writes shrunk images back; \"Restoring shrunk "
+"images\" in [Running](run.md)). The usage line is printed in the language of "
+"the environment (the first non-empty value of `LC_ALL`, `LC_MESSAGES`, "
+"`LANG`; `C` and `POSIX` mean English), and in English if there is none "
+"(since pagetray 2.1.0)."
 
 #: src/api.md
 msgid ""
 "環境変数: `ARTIFACT_SHELF_DB`（既定 `/data/pages.db`）・"
 "`ARTIFACT_SHELF_LISTEN`（既定 `0.0.0.0:8080`）・`ARTIFACT_SHELF_CASTLIST_URL`"
-"（上の「送り手」）。"
+"（上の「送り手」）・`ARTIFACT_SHELF_SHRINK` などの縮めの設定（上の「古い画像"
+"を縮める」）。"
 msgstr ""
 "Environment variables: `ARTIFACT_SHELF_DB` (default `/data/pages.db`), "
-"`ARTIFACT_SHELF_LISTEN` (default `0.0.0.0:8080`), and "
-"`ARTIFACT_SHELF_CASTLIST_URL` (see \"Senders\" above)."
+"`ARTIFACT_SHELF_LISTEN` (default `0.0.0.0:8080`), "
+"`ARTIFACT_SHELF_CASTLIST_URL` (see \"Senders\" above), and the shrink "
+"settings such as `ARTIFACT_SHELF_SHRINK` (see \"Shrinking old images\" "
+"above)."
 
 #: src/api.md
 msgid ""
-"起きずに 1 で終わる物: castlist の設定の形が違う時（stderr に訳を書き、DB も"
-"記録の置き場も作らない）と、DB を開けない時（後の版の DB を含む。下の「デー"
-"タ」。記録の置き場に訳を残す）。"
+"起きずに 1 で終わる物: castlist の設定か縮めの設定の形が違う時（stderr に訳を"
+"書き、DB も記録の置き場も作らない）と、DB を開けない時（後の版の DB を含む。"
+"下の「データ」。記録の置き場に訳を残す）。"
 msgstr ""
-"It exits with 1 without starting when the castlist settings are in the wrong "
-"shape (it writes the reason to stderr and creates neither the DB nor the log "
-"place), and when it cannot open the DB (including a DB from a later version; "
-"see \"Data\" below. The reason is left in the log place)."
+"It exits with 1 without starting when the castlist settings or the shrink "
+"settings are in the wrong shape (it writes the reason to stderr and creates "
+"neither the DB nor the log place), and when it cannot open the DB (including "
+"a DB from a later version; see \"Data\" below. The reason is left in the log "
+"place)."
 
 #: src/api.md
 msgid ""
 "記録の置き場は DB の隣の `logs/`（大きさで回す記録の file・終わり方の印・生き"
 "ている印。[動かす](run.md) の「落ちた後に調べる」）。起きて初めに前の回の終わ"
 "り方の行（`previous: …`）、待ち受けたら起きた行（`artifact-shelf <版> "
-"listen=… db=…`。castlist を設定すれば後ろに ` castlist=…`）。"
+"listen=… db=… shrink=on threshold=50MiB quality=60 days=14`（縮めを止めれば "
+"` shrink=off`）。castlist を設定すれば後ろに ` castlist=…`）。"
 msgstr ""
 "The log place is `logs/` next to the DB (size-rotated log files, run marks, "
 "and the alive mark; \"Investigating after a crash\" in [Running](run.md)). "
 "On start, the first line is how the previous run ended (`previous: …`), and "
-"once listening, the start line (`artifact-shelf <version> listen=… db=…`, "
-"followed by ` castlist=…` when castlist is set)."
+"once listening, the start line (`artifact-shelf <version> listen=… db=… "
+"shrink=on threshold=50MiB quality=60 days=14` (` shrink=off` when shrinking "
+"is stopped), followed by ` castlist=…` when castlist is set)."
 
 #: src/api.md
 msgid ""
@@ -5005,16 +5528,31 @@ msgstr ""
 
 #: src/api.md
 msgid ""
-"置いた file は 200 で、置いたままの byte。`Content-Type` は置いた時に表で決め"
-"た物・`Content-Security-Policy: sandbox`（直に開いても中の script を動かさな"
-"い）・`X-Content-Type-Options: nosniff`・`Cache-Control: max-age=31536000, "
-"immutable`（同じ URL の中身は替わらない。上げ直すと次の番号）。"
+"置いた file は 200 で、置いたままの byte（置き場が縮めた file は縮めた byte "
+"で、`Content-Type` は `image/webp`）。`Content-Type` は置いた時に表で決めた"
+"物・`Content-Security-Policy: sandbox`（直に開いても中の script を動かさな"
+"い）・`X-Content-Type-Options: nosniff`。"
 msgstr ""
-"A stored file is 200 with the stored bytes as is. `Content-Type` is the one "
-"chosen from the table when it was put, with `Content-Security-Policy: "
-"sandbox` (scripts do not run even when opened directly), `X-Content-Type-"
-"Options: nosniff`, and `Cache-Control: max-age=31536000, immutable` (the "
-"contents at a URL never change; uploading again gives the next number)."
+"A stored file is 200 with the stored bytes as is (for a file the store "
+"shrank, the shrunk bytes, with `Content-Type: image/webp`). `Content-Type` "
+"is the one chosen from the table when it was put, with `Content-Security-"
+"Policy: sandbox` (scripts do not run even when opened directly) and `X-"
+"Content-Type-Options: nosniff`."
+
+#: src/api.md
+msgid ""
+"`Cache-Control`: 中身が後で替わりうる file（`png`・`jpg`・`jpeg` で、まだ縮め"
+"ていない物は縮めうる。縮めた物は書き戻しうる）は `max-age=86400`（1 日。"
+"2.3.0 から）。ほかは `max-age=31536000, immutable`（中身はもう替わらない。上"
+"げ直すと次の番号。縮めを飛ばした・書き戻した物も、二度と縮めないので替わらな"
+"い）。"
+msgstr ""
+"`Cache-Control`: files whose contents may change later (`png`, `jpg` and "
+"`jpeg`: those not shrunk yet may be shrunk, and shrunk ones may be written "
+"back) get `max-age=86400` (one day; since 2.3.0). Others get `max-"
+"age=31536000, immutable` (the contents no longer change; uploading again "
+"gives the next number. Files skipped by shrinking or written back are never "
+"shrunk again, so they do not change either)."
 
 #: src/api.md
 msgid ""
@@ -5196,10 +5734,11 @@ msgstr "Data"
 #: src/api.md
 msgid ""
 "DB は SQLite で、表は `crates/server/migrations/` の SQL で作る（[DB の作り]"
-"(db.md)）。"
+"(db.md)）。縮めの記録（表 `file_shrinks`。移行 0005）は 2.3.0 から。"
 msgstr ""
 "The DB is SQLite, and the tables are made by the SQL in `crates/server/"
-"migrations/` ([DB schema](db.md))."
+"migrations/` ([DB schema](db.md)). The shrink records (table `file_shrinks`; "
+"migration 0005) are there since 2.3.0."
 
 #: src/api.md
 msgid ""
@@ -5621,7 +6160,9 @@ msgid ""
 "COPYRIGHT.html`（toolchain の `COPYRIGHT-library.html`）・static に入る musl "
 "libc の `musl-COPYRIGHT`・LICENSE の file も authors も持たない crate の著作"
 "権の行の `third-party-holders.txt`・artifact-shelf の `artifact-shelf-"
-"LICENSE`。型どおりの文の crate が、みな authors か著作権の行を持つ"
+"LICENSE`・static に入る libwebp（2.3.0 から。`libwebp-sys` の crate の "
+"`vendor/` の C の source）の `libwebp-COPYING`（BSD-3-Clause）と `libwebp-"
+"PATENTS`。型どおりの文の crate が、みな authors か著作権の行を持つ"
 msgstr ""
 "The list of third-party crates `artifact-shelf-server.third-party.txt` (made "
 "by cargo-about from `Cargo.lock` in the build stage), the Rust standard "
@@ -5629,8 +6170,10 @@ msgstr ""
 "`COPYRIGHT-library.html`), the statically linked musl libc in `musl-"
 "COPYRIGHT`, the copyright lines of crates with neither a license file nor "
 "authors in `third-party-holders.txt`, and artifact-shelf's own `artifact-"
-"shelf-LICENSE`. Every crate with the generic license text has authors or a "
-"copyright line"
+"shelf-LICENSE`, and the statically linked libwebp (since 2.3.0; the C source "
+"in the `vendor/` of the `libwebp-sys` crate) in `libwebp-COPYING` (BSD-3-"
+"Clause) and `libwebp-PATENTS`. Every crate with the generic license text has "
+"authors or a copyright line"
 
 #: src/release.md
 msgid "`about.toml`・`about.hbs`・`licenses/`・`ci/check-licenses.sh`"
@@ -6105,11 +6648,11 @@ msgstr ""
 "Scripts that check that the published image and the CLI attached to a "
 "release contain only what is allowed and that they run, along with their "
 "rules. The script that checks, before a release pushes the image, that the "
-"same tag does not exist yet (`ci/check-image-absent.sh`; its test is "
-"`ci/test-check-image-absent.sh`), the script that pulls the base image "
-"before the build (`ci/pull-base-image.sh`; its test is "
-"`ci/test-pull-base-image.sh`) and the script that builds this book "
-"(`ci/docs-build.sh`) are also here"
+"same tag does not exist yet (`ci/check-image-absent.sh`; its test is `ci/"
+"test-check-image-absent.sh`), the script that pulls the base image before "
+"the build (`ci/pull-base-image.sh`; its test is `ci/test-pull-base-"
+"image.sh`) and the script that builds this book (`ci/docs-build.sh`) are "
+"also here"
 
 #: src/development.md
 msgid "`docs/`"
@@ -6159,23 +6702,22 @@ msgid ""
 "たないことがあるので、版を上げたら `docker buildx imagetools inspect "
 "mirror.gcr.io/library/rust@<digest>` が同じ digest を返すかも見る。"
 msgstr ""
-"When you raise the Rust version, also change the tag and digest of the "
-"build-stage image in `Containerfile` (`rust:<version>-alpine`). The image "
-"comes not from Docker Hub but from ECR Public "
-"(`public.ecr.aws/docker/library/rust`, a mirror of the Docker official "
-"images). The digest is the `Digest` that `docker buildx imagetools inspect "
-"public.ecr.aws/docker/library/rust:<version>-alpine` prints. The CI job "
-"`image` and the release `check` pull this image first with "
-"`ci/pull-base-image.sh`. When the connection to the registry breaks, it "
-"pulls again at growing intervals for up to 4 minutes. When ECR Public "
-"refuses with `toomanyrequests: Data limit exceeded` (the monthly limit per "
-"source IP, 500 GB without a login; GitHub runners share IPs) or the retries "
-"run out, it pulls the same digest from the fallback "
-"`mirror.gcr.io/library/rust` (Google's mirror of the Docker official "
-"images) and builds with `--build-context` replacing the FROM (AI-123). The "
-"fallback is a cache and may not hold an old digest or one it has not copied "
-"yet, so after raising the version also check that `docker buildx imagetools "
-"inspect mirror.gcr.io/library/rust@<digest>` returns the same digest."
+"When you raise the Rust version, also change the tag and digest of the build-"
+"stage image in `Containerfile` (`rust:<version>-alpine`). The image comes "
+"not from Docker Hub but from ECR Public (`public.ecr.aws/docker/library/"
+"rust`, a mirror of the Docker official images). The digest is the `Digest` "
+"that `docker buildx imagetools inspect public.ecr.aws/docker/library/rust:"
+"<version>-alpine` prints. The CI job `image` and the release `check` pull "
+"this image first with `ci/pull-base-image.sh`. When the connection to the "
+"registry breaks, it pulls again at growing intervals for up to 4 minutes. "
+"When ECR Public refuses with `toomanyrequests: Data limit exceeded` (the "
+"monthly limit per source IP, 500 GB without a login; GitHub runners share "
+"IPs) or the retries run out, it pulls the same digest from the fallback "
+"`mirror.gcr.io/library/rust` (Google's mirror of the Docker official images) "
+"and builds with `--build-context` replacing the FROM (AI-123). The fallback "
+"is a cache and may not hold an old digest or one it has not copied yet, so "
+"after raising the version also check that `docker buildx imagetools inspect "
+"mirror.gcr.io/library/rust@<digest>` returns the same digest."
 
 #: src/development.md
 msgid ""
@@ -7293,16 +7835,16 @@ msgid ""
 "**ページでできること**: 表どうしの結びの図（ERD）で表を押すと、その列と結びが"
 "出る。結びをたどる・名で探す・拡大と縮小・明るい色と暗い色の切り替えもでき"
 "る。下の表ごとのパネル（`pages`・`pages_fts`・`removed`・`files`・"
-"`files_removed`・`senders`・`page_targets`・ほかの表）に、列の表と、主キー・"
-"一意・索引と、書く所・読む所がある。"
+"`files_removed`・`file_shrinks`・`senders`・`page_targets`・ほかの表）に、列"
+"の表と、主キー・一意・索引と、書く所・読む所がある。"
 msgstr ""
 "**What the page offers**: select a table in the diagram of how the tables "
 "relate (ERD) to see its columns and relations. You can also trace relations, "
 "search by name, zoom, and switch between light and dark themes. The panels "
 "below it, one per table (`pages`, `pages_fts`, `removed`, `files`, "
-"`files_removed`, `senders`, `page_targets`, and other tables), have the "
-"column tables, primary keys, unique constraints, indexes, and where each "
-"table is written and read."
+"`files_removed`, `file_shrinks`, `senders`, `page_targets`, and other "
+"tables), have the column tables, primary keys, unique constraints, indexes, "
+"and where each table is written and read."
 
 #: src/db.md
 msgid ""
@@ -7743,6 +8285,61 @@ msgid ""
 msgstr ""
 "One file (an image, a PDF, or a text file) referenced from pages. Putting it "
 "again makes a different file with a different number"
+
+#: src/glossary.md
+msgid "縮める（shrink）"
+msgstr "shrink"
+
+#: src/glossary.md
+msgid "`file_shrinks`・`GET /api/shrink`・`ARTIFACT_SHELF_SHRINK`"
+msgstr "`file_shrinks`, `GET /api/shrink`, `ARTIFACT_SHELF_SHRINK`"
+
+#: src/glossary.md
+msgid ""
+"置いて日のたった画像（png・jpg）を、置き場が WebP に縮めて差し替えること"
+"（2.3.0 から）。名・番号・URL は替わらず、中身と `type`・`size`・`sha256` が"
+"縮めた物になる。元の大きさ・SHA-256・`Content-Type` と、縮めない訳は "
+"`file_shrinks` に残す"
+msgstr ""
+"The store shrinking images (png, jpg) that have been there for some days "
+"into WebP and swapping them in (since 2.3.0). The name, number and URL stay "
+"the same; the contents and `type`, `size` and `sha256` become those of the "
+"shrunk file. The original size, SHA-256 and `Content-Type`, and the reason "
+"for not shrinking, are kept in `file_shrinks`"
+
+#: src/glossary.md
+msgid "圧縮（png の可逆の圧縮と紛れる）"
+msgstr "compress (confused with png's lossless compression)"
+
+#: src/glossary.md
+msgid "縮めの候補（shrink candidate）"
+msgstr "shrink candidate"
+
+#: src/glossary.md
+msgid ""
+"まだ縮めも飛ばしもしていない、置いて決まった日数を過ぎた png・jpg。大きさの合"
+"計が線を越えると、置き場は縮めを始める"
+msgstr ""
+"A png or jpg put more than the set number of days ago, neither shrunk nor "
+"skipped yet. When their total size goes over the threshold, the store starts "
+"shrinking"
+
+#: src/glossary.md
+msgid "縮めの子（shrink child）"
+msgstr "shrink child"
+
+#: src/glossary.md
+msgid "`artifact-shelf-server shrink`"
+msgstr "`artifact-shelf-server shrink`"
+
+#: src/glossary.md
+msgid ""
+"縮める計算だけをする、server が自分の binary を起こした別の process。DB を開"
+"かず、stdin で元を受けて stdout に WebP を返す"
+msgstr ""
+"A separate process, started by the server from its own binary, that only "
+"does the shrinking. It does not open the DB; it takes the original on stdin "
+"and returns WebP on stdout"
 
 #: src/glossary.md
 msgid "消した番号（removed number）"

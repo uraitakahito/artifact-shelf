@@ -135,6 +135,16 @@ pub struct NewFile<'a> {
     pub created_at: Option<&'a str>,
     /// 送り手。あれば senders に 1 行足し、file から指す（同じ取引）。
     pub sender: Option<&'a NewSender>,
+    /// 縮めた物として受けた時（取り込み。中身は WebP）だけ。元の値は、分かる物だけ。
+    pub shrunk: Option<Original<'a>>,
+}
+
+/// 縮める前の値（取り込みで縮めた物を受けた時に、分かる物だけ）。
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Original<'a> {
+    pub size: Option<i64>,
+    pub sha256: Option<&'a str>,
+    pub content_type: Option<&'a str>,
 }
 
 /// file の記録の行（中身は入らない。送り手の列は senders を left join した物）。
@@ -158,6 +168,12 @@ pub struct FileRow {
     pub session_name: Option<String>,
     pub session_kind: Option<String>,
     pub resolved_at: Option<String>,
+    /// 縮めた時刻（縮めていなければ None）。縮めた行の size・sha256・content_type は縮めた物。
+    pub shrunk_at: Option<String>,
+    /// 縮める前の大きさ・SHA-256・Content-Type（縮めた行で、分かる物だけ）。
+    pub original_size: Option<i64>,
+    pub original_sha256: Option<String>,
+    pub original_type: Option<String>,
 }
 
 /// [`FileRow`] を読む select（`files f` と `senders s`。後ろに where を繋ぐ）。
@@ -165,8 +181,9 @@ pub const FILE_ROW: &str =
     "select f.id, f.project, f.key, f.name, f.ext, f.n, f.type as content_type, f.size, f.sha256,
         f.role, f.workspace, f.created_at,
         s.session_issuer, s.session_ref, s.session_id,
-        s.session_name, s.session_kind, s.resolved_at
- from files f left join senders s on s.id = f.sender_id";
+        s.session_name, s.session_kind, s.resolved_at,
+        k.shrunk_at, k.original_size, k.original_sha256, k.original_type
+ from files f left join senders s on s.id = f.sender_id left join file_shrinks k on k.file_id = f.id";
 
 /// 名指した file（project・Key・語・拡張子・番号）。
 pub struct FileKey<'a> {
@@ -756,6 +773,19 @@ impl Db {
         .bind(sender_id)
         .fetch_one(&mut *tx)
         .await?;
+        if let Some(original) = file.shrunk {
+            sqlx::query(
+                "insert into file_shrinks(file_id, shrunk_at, original_size, original_sha256, original_type)
+                 values(?1, ?2, ?3, ?4, ?5)",
+            )
+            .bind(id)
+            .bind(now())
+            .bind(original.size)
+            .bind(original.sha256)
+            .bind(original.content_type)
+            .execute(&mut *tx)
+            .await?;
+        }
         let row = sqlx::query_as(sqlx::AssertSqlSafe(format!("{FILE_ROW} where f.id = ?1")))
             .bind(id)
             .fetch_one(&mut *tx)
@@ -811,14 +841,17 @@ impl Db {
         Ok(removed)
     }
 
-    /// file の Content-Type と中身。無ければ None。
+    /// file の Content-Type と中身と、中身が後で替わりうるか（png・jpg で、まだ縮めていない物は縮めうる・縮めた物は書き戻しうる。
+    /// 飛ばした・書き戻した物は替わらない）。無ければ None。
     pub async fn file_body(
         &self,
         file: &FileKey<'_>,
-    ) -> Result<Option<(String, Vec<u8>)>, sqlx::Error> {
+    ) -> Result<Option<(String, Vec<u8>, bool)>, sqlx::Error> {
         sqlx::query_as(
-            "select type, body from files
-             where project = ?1 and key = ?2 and name = ?3 and ext = ?4 and n = ?5",
+            "select f.type, f.body,
+                    f.ext in ('png', 'jpg', 'jpeg') and k.skip is null
+             from files f left join file_shrinks k on k.file_id = f.id
+             where f.project = ?1 and f.key = ?2 and f.name = ?3 and f.ext = ?4 and f.n = ?5",
         )
         .bind(file.project)
         .bind(file.key)
@@ -880,6 +913,193 @@ impl Db {
         .bind(n)
         .fetch_optional(&self.read)
         .await
+    }
+}
+
+/// 縮めの候補の 1 件（中身は入らない）。
+#[derive(Clone, Debug, FromRow)]
+pub struct ShrinkCandidate {
+    pub id: i64,
+    pub ext: String,
+    pub sha256: String,
+    pub size: i64,
+}
+
+/// 縮めた物の数・減った大きさ・いちばん新しく縮めた時刻。
+#[derive(Clone, Debug, Default, FromRow)]
+pub struct ShrinkTotals {
+    pub count: i64,
+    pub saved: i64,
+    pub last: Option<String>,
+}
+
+/// 縮めの候補（まだ縮めも飛ばしもしていない png・jpg）の条件（`files f`）。`ext` の字は索引 files_shrinkable の条件と同じにする
+/// （同じ字でないと、SQLite が索引を使わない）。
+const SHRINKABLE: &str = "f.ext in ('png', 'jpg', 'jpeg')
+     and not exists (select 1 from file_shrinks k where k.file_id = f.id)";
+
+/// 縮めの読み書き（[`crate::shrink`]）。読むのは読む接続、差し替えは書く接続の短い取引。
+impl Db {
+    /// `before`（[`stamp`] の字）より前に置いた縮めの候補の、件数と大きさの合計（索引だけで引ける）。
+    pub async fn shrink_pending(&self, before: &str) -> Result<(i64, i64), sqlx::Error> {
+        sqlx::query_as(sqlx::AssertSqlSafe(format!(
+            "select count(*), coalesce(sum(f.size), 0) from files f where {SHRINKABLE} and f.created_at < ?1"
+        )))
+        .bind(before)
+        .fetch_one(&self.read)
+        .await
+    }
+
+    /// `before` より前に置いた縮めの候補を、置いた順に `limit` 件まで。
+    pub async fn shrink_candidates(
+        &self,
+        before: &str,
+        limit: i64,
+    ) -> Result<Vec<ShrinkCandidate>, sqlx::Error> {
+        sqlx::query_as(sqlx::AssertSqlSafe(format!(
+            "select f.id, f.ext, f.sha256, f.size from files f where {SHRINKABLE} and f.created_at < ?1
+             order by f.created_at, f.id limit ?2"
+        )))
+        .bind(before)
+        .bind(limit)
+        .fetch_all(&self.read)
+        .await
+    }
+
+    /// 候補の中身。その間に消された・縮めた・飛ばした物なら None。
+    pub async fn shrink_body(&self, id: i64, sha256: &str) -> Result<Option<Vec<u8>>, sqlx::Error> {
+        sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+            "select f.body from files f where f.id = ?1 and f.sha256 = ?2 and {SHRINKABLE}"
+        )))
+        .bind(id)
+        .bind(sha256)
+        .fetch_optional(&self.read)
+        .await
+    }
+
+    /// 縮めた中身に差し替え、元の大きさ・SHA-256・Content-Type を file_shrinks に残す（1 つの短い取引）。元の SHA-256 が合い、
+    /// まだ候補の時だけ替える（読んだ後に消された・置き直された物を替えない）。替えたら true。
+    pub async fn swap_shrunk(
+        &self,
+        id: i64,
+        sha256: &str,
+        body: &[u8],
+        new_sha256: &str,
+    ) -> Result<bool, WriteError> {
+        let mut tx = self.write.begin().await?;
+        let noted = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "insert into file_shrinks(file_id, shrunk_at, original_size, original_sha256, original_type)
+             select f.id, ?3, f.size, f.sha256, f.type from files f
+             where f.id = ?1 and f.sha256 = ?2 and {SHRINKABLE}"
+        )))
+        .bind(id)
+        .bind(sha256)
+        .bind(now())
+        .execute(&mut *tx)
+        .await?;
+        if noted.rows_affected() != 1 {
+            return Ok(false);
+        }
+        sqlx::query(
+            "update files set body = ?2, size = ?3, sha256 = ?4, type = 'image/webp' where id = ?1",
+        )
+        .bind(id)
+        .bind(body)
+        .bind(body.len() as i64)
+        .bind(new_sha256)
+        .execute(&mut *tx)
+        .await?;
+        tx.commit().await?;
+        Ok(true)
+    }
+
+    /// 縮めずに、二度と候補にしない（`reason` は飛ばした訳）。元の SHA-256 が合い、まだ候補の時だけ。印を付けたら true。
+    pub async fn skip_shrink(
+        &self,
+        id: i64,
+        sha256: &str,
+        reason: &str,
+    ) -> Result<bool, WriteError> {
+        let done = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "insert into file_shrinks(file_id, skip)
+             select f.id, ?3 from files f where f.id = ?1 and f.sha256 = ?2 and {SHRINKABLE}"
+        )))
+        .bind(id)
+        .bind(sha256)
+        .bind(reason)
+        .execute(&self.write)
+        .await?;
+        Ok(done.rows_affected() == 1)
+    }
+
+    /// 縮めた物の数・減った大きさ（元の大きさの分かる物だけ）・いちばん新しく縮めた時刻。
+    pub async fn shrink_totals(&self) -> Result<ShrinkTotals, sqlx::Error> {
+        sqlx::query_as(
+            "select count(*) as count, coalesce(sum(k.original_size - f.size), 0) as saved, max(k.shrunk_at) as last
+             from file_shrinks k join files f on f.id = k.file_id where k.shrunk_at is not null",
+        )
+        .fetch_one(&self.read)
+        .await
+    }
+
+    /// 縮めた file を、縮める前のバックアップ（`backup`。どの版の DB でもよい）の中身に書き戻す。バックアップの同じ id の行の
+    /// SHA-256 が、縮めた行の元の SHA-256 と合う物だけを戻し、戻した行は二度と縮めない（file_shrinks の訳 `restored`）。
+    /// 1 行ずつ短い取引で書く（書く接続を長く握らない）。戻した数と、バックアップに元の無かった数を返す。
+    pub async fn unshrink_from(&self, backup: &Path) -> Result<(u64, u64), sqlx::Error> {
+        let old = SqlitePoolOptions::new()
+            .max_connections(1)
+            .connect_with(
+                // 読むだけ・替わらない file として開く（読むだけの所に置いたバックアップでも、-wal・-shm を作らずに開ける）。
+                SqliteConnectOptions::new()
+                    .filename(backup)
+                    .read_only(true)
+                    .immutable(true),
+            )
+            .await?;
+        let shrunk: Vec<(i64, Option<String>)> = sqlx::query_as(
+            "select file_id, original_sha256 from file_shrinks where shrunk_at is not null order by file_id",
+        )
+        .fetch_all(&self.read)
+        .await?;
+        let (mut restored, mut missing) = (0, 0);
+        for (id, original) in shrunk {
+            let row: Option<(Vec<u8>, String, String)> =
+                sqlx::query_as("select body, sha256, type from files where id = ?1")
+                    .bind(id)
+                    .fetch_optional(&old)
+                    .await?;
+            let Some((body, sha256, content_type)) =
+                row.filter(|(_, sha256, _)| Some(sha256) == original.as_ref())
+            else {
+                missing += 1;
+                continue;
+            };
+            let mut tx = self.write.begin().await?;
+            let done = sqlx::query(
+                "update file_shrinks set shrunk_at = null, original_size = null, original_sha256 = null,
+                                         original_type = null, skip = 'restored'
+                 where file_id = ?1 and shrunk_at is not null",
+            )
+            .bind(id)
+            .execute(&mut *tx)
+            .await?;
+            if done.rows_affected() == 1 {
+                sqlx::query(
+                    "update files set body = ?2, size = ?3, sha256 = ?4, type = ?5 where id = ?1",
+                )
+                .bind(id)
+                .bind(&body)
+                .bind(body.len() as i64)
+                .bind(&sha256)
+                .bind(&content_type)
+                .execute(&mut *tx)
+                .await?;
+                restored += 1;
+            }
+            tx.commit().await?;
+        }
+        old.close().await;
+        Ok((restored, missing))
     }
 }
 

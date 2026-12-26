@@ -260,6 +260,26 @@ const JA: &[Copied] = &[
     ),
     ("file-content", &[("ext", "png")], "中身が .png の形でない"),
     (
+        "file-shrunk-ext",
+        &[],
+        "縮めた物（shrunk=true）として置けるのは .png・.jpg・.jpeg の名だけ",
+    ),
+    (
+        "file-shrunk-content-type",
+        &[],
+        "縮めた物（shrunk=true）の Content-Type は image/webp",
+    ),
+    (
+        "file-shrunk-content",
+        &[],
+        "縮めた物（shrunk=true）の中身が WebP の形でない",
+    ),
+    (
+        "file-original-without-shrunk",
+        &[],
+        "originalSize・originalSha256・originalType は shrunk=true の時だけ書く",
+    ),
+    (
         "files-n-needs-key-name",
         &[],
         "n を書くときは key と name も書く",
@@ -313,7 +333,7 @@ const JA: &[Copied] = &[
     (
         "usage",
         &[],
-        "使い方: artifact-shelf-server（image の中では /artifact-shelf-server。環境変数 ARTIFACT_SHELF_DB・ARTIFACT_SHELF_LISTEN などで起きる。引数は取らない）",
+        "使い方: artifact-shelf-server（image の中では /artifact-shelf-server。環境変数 ARTIFACT_SHELF_DB・ARTIFACT_SHELF_LISTEN などで起きる。起こす時は引数を取らない）・artifact-shelf-server unshrink <縮める前のバックアップ>（ARTIFACT_SHELF_DB の DB の縮めた画像を、バックアップの中身に書き戻す）",
     ),
 ];
 

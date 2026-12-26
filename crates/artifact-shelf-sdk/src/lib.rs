@@ -185,6 +185,7 @@
 //!        .get_file_rules(get_file_rules)
 //!        .get_health(get_health)
 //!        .get_page_facets(get_page_facets)
+//!        .get_shrink_status(get_shrink_status)
 //!        .list_files(list_files)
 //!        .list_pages(list_pages)
 //!        .list_reviews(list_reviews)
@@ -235,6 +236,10 @@
 //! }
 //!
 //! async fn get_page_facets(input: input::GetPageFacetsInput) -> Result<output::GetPageFacetsOutput, error::GetPageFacetsError> {
+//!     todo!()
+//! }
+//!
+//! async fn get_shrink_status(input: input::GetShrinkStatusInput) -> Result<output::GetShrinkStatusOutput, error::GetShrinkStatusError> {
 //!     todo!()
 //! }
 //!

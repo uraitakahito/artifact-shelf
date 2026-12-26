@@ -9,7 +9,7 @@ release の image を、host（artifact-shelf を動かす環境）の container
 | URL | `http://127.0.0.1:8801`（API と、ページの本文・file の中身。ページは `/<project>/<key>/<kind>-<n>.html`、file は `/<project>/<key>/files/<語>-<n>.<拡張子>`）。`8800` は、前の置き場（Nginx。今は無い）の port。前に置いたページの URL を同じ path で開けるように、同じ container が待ち受ける |
 | DB | 名前つきの volume `artifact-shelf-data-v1`（中の `/data/pages.db`。pagetray の DB からは、下の「pagetray の DB から移る」で移す）。host の folder は mount しない |
 | 記録 | 同じ volume の `/data/logs/`（pagetray 0.7.0 から。合わせて 4 MiB と 64 KiB まで）。下の「落ちた後に調べる」 |
-| 設定 | 環境変数 `ARTIFACT_SHELF_DB`（既定 `/data/pages.db`）・`ARTIFACT_SHELF_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい。`ARTIFACT_SHELF_CASTLIST_URL`（既定は無し）は下の「送り手を castlist に聞く」 |
+| 設定 | 環境変数 `ARTIFACT_SHELF_DB`（既定 `/data/pages.db`）・`ARTIFACT_SHELF_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい。`ARTIFACT_SHELF_CASTLIST_URL`（既定は無し）は下の「送り手を castlist に聞く」。`ARTIFACT_SHELF_SHRINK` など（既定は縮める）は下の「古い画像を縮める」 |
 
 誤りの文（`message`）は、頼みの `Accept-Language` の言語（日本語か英語）で返る（pagetray 2.1.0 から）。言語を付けない頼み（素の `curl` など）には英語で返るので、日本語で読むには `-H 'Accept-Language: ja'` を付ける。CLI（`artifact-shelf`）の字は、`ARTIFACT_SHELF_LANG=ja` か `--lang ja` で日本語になる（[CLI](cli.md) の「言語」）。記録（log）の行は英語（起こす時の誤りの字は、日本語のまま）。
 
@@ -44,6 +44,40 @@ castlist の居場所は、環境変数 `ARTIFACT_SHELF_CASTLIST_URL` で書く�
 - 形が `http://<host>:<port>` でなければ、サーバーは起きない。起きた時の log の頭の行の後ろに ` castlist=<聞く先>` が付く。
 - 画面の link の頭 `ARTIFACT_SHELF_CASTLIST_LINK_URL` は読まない（書いても、形の違う値でも起きる）。起こす命令に書かない。
 - castlist へは、つなぐ先に関わらず `Host: 127.0.0.1` で送る（castlist は `Host` が `127.0.0.1`・`localhost` でない要求を断るので、`castlist.box` の名でつないでも、`Host` は変えない）。
+
+## 古い画像を縮める
+
+2.3.0 から、置き場は、置いて 14 日を過ぎた png・jpg を WebP（質 60）に縮めて差し替える。縮めていない古い画像の合計が 50 MiB を越えると始め、100 件・30 秒までの回を 10 分おきに、無くなるまで続ける（決まりは [API の仕様](api.md) の「古い画像を縮める」）。縮める計算は、server が自分の binary を子の process として起こしてする（image に足す物は無い）。
+
+| 環境変数 | 既定 | 値 |
+|---|---|---|
+| `ARTIFACT_SHELF_SHRINK` | `on` | `off` で止める（縮めた物はそのまま。`GET /api/shrink` は候補の数を答え続ける） |
+| `ARTIFACT_SHELF_SHRINK_THRESHOLD_MIB` | `50` | 縮めを始める、候補の大きさの合計（MiB。1 以上） |
+| `ARTIFACT_SHELF_SHRINK_QUALITY` | `60` | WebP の質（1〜100） |
+| `ARTIFACT_SHELF_SHRINK_DAYS` | `14` | 置いてからこの日数を過ぎた物を縮める（1〜3650） |
+
+- 形の違う値では、サーバーは起きない（stderr に訳）。起きた時の log の行に、` shrink=on threshold=50MiB quality=60 days=14` か ` shrink=off` が付く。
+- 様子は `curl -s http://127.0.0.1:8801/api/shrink`（候補の件数と大きさ・縮めた数・前の回）。回ごとの 1 行は `curl -s http://127.0.0.1:8801/api/logs | grep shrink`。
+- 縮めの子が memory の上限（200 MiB）に当たって止められても、server は止まらない（子は自分を先に止められる側にする）。その file は、次の回で 1 度だけ試し直し、また落ちれば縮めない印を付ける。
+- 縮めた後の URL は替わらず、中身は WebP で返る。元の中身は、縮める前のバックアップと、roster の控え（`~/.local/share/roster/pages`）に残る。
+
+### 縮めた画像を戻す
+
+縮めた画像を元に戻すのは、縮める前に取ったバックアップから（元の中身は DB に残さない）。バックアップの同じ id の行が、縮めた file の元の SHA-256 と合う物だけを戻し、戻した物は二度と縮めない。
+
+```sh
+container stop artifact-shelf.box   # Apple Container では、動いている container の volume を別の container に付けられない
+container run --rm \
+  -v artifact-shelf-data-v1:/data -v "$HOME/artifact-shelf-backups:/in:ro" \
+  ghcr.io/uraitakahito/artifact-shelf:v<version> unshrink /in/artifact-shelf-<timestamp>.db
+container start artifact-shelf.box
+```
+
+- 出る 1 行: `unshrink restored=<戻した数> missing=<バックアップに元の無かった数>`。
+- 戻す先の DB（`/data/pages.db`）が無ければ、作らずに 1 で終わる（volume の名の誤りで、空の DB を作って「戻す物は無かった」と読めないように）。
+- Docker・Podman は volume を 2 つの container に同時に付けられるので、止めずに打ってよい（DB は SQLite の取引で守られる）。
+- 縮めた file は 1 日だけ cache させているので、戻した後、browser は 1 日の内に元の画像を読み直す。
+- 2.2.x へ版を戻すのは、移行（0005）があるので、当てる前のバックアップから DB ごと戻す（下の「版を上げる」の 5）。
 
 ## 起こす
 
@@ -162,7 +196,7 @@ container run --rm -v artifact-shelf-data-v1:/data docker.io/library/rust:1.100.
 
 ## 版を上げる
 
-1. [CHANGELOG.md](https://github.com/uraitakahito/artifact-shelf/blob/main/CHANGELOG.md) で、API の形が替わるか・移行の SQL が足されるか・先に上げておく呼び手があるかを見る（pagetray 2.1.0 は、言語を付けない頼みの誤りの文が英語に変わったので、roster と callboard を先に上げた。移行が足された版は、当てた後に前の版へ戻せない。どの版の server も、自分より新しい版が移行を足した DB では起きない）。
+1. [CHANGELOG.md](https://github.com/uraitakahito/artifact-shelf/blob/main/CHANGELOG.md) で、API の形が替わるか・移行の SQL が足されるか・先に上げておく呼び手があるかを見る（pagetray 2.1.0 は、言語を付けない頼みの誤りの文が英語に変わったので、roster と callboard を先に上げた。移行が足された版は、当てた後に前の版へ戻せない。どの版の server も、自分より新しい版が移行を足した DB では起きない。2.3.0 は移行 0005 を足す。当てたら 2.2.x では起きないので、戻すのは 3 のバックアップから。その後に置いたページと file は roster の控えから `roster page import`・`roster file import` で入れ直す）。
 2. 新しい版の image を pull し、digest を release の値と見比べる。
 3. 「DB のバックアップを取る」をする。
 4. `container stop artifact-shelf.box`・`container rm artifact-shelf.box` の後、新しい版で「起こす」の `container run` を打ち、「確かめる」をする（volume はそのまま付く）。

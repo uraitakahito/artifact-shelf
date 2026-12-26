@@ -22,6 +22,10 @@ bytes = "1"
 futures-util = { version = "0.3", default-features = false }
 http-body = "1"
 http-body-util = "0.1"
+# 古い画像を縮める子（src/squeeze.rs）が png・jpg を読む（向き・色の profile も）。読むのは png と jpeg だけ（ほかの形と rayon は入れない）。
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
+# 読んだ画素を非可逆の WebP にする（libwebp の C を cc で build して static に入れる。bindgen は使わない）。
+libwebp-sys = { version = "0.14.5", default-features = false, features = ["std"] }
 # 外に出す誤りの文を、言語ごとの file（crates/server/locales/）から引く（Fluent。AI-48。castlist の server と同じ形）。
 # .ftl は build の時に binary へ埋める（macros）。walkdir は、macro が build の時に locales/ を歩くのに要る（ignore か walkdir のどちらか。小さい方）。
 fluent-templates = { version = "0.15.1", default-features = false, features = ["macros", "walkdir"] }
@@ -33,8 +37,8 @@ sha2 = { version = "0.11.1", default-features = false }
 # SQL は動く時に組む形（query・query_as）だけを使う（.sqlx/ は要らない）。macros は、移行の SQL を埋め込む migrate!() のため。
 sqlx = { version = "0.9.1", default-features = false, features = ["sqlite", "runtime-tokio", "macros", "migrate"] }
 time = { version = "0.3", features = ["formatting", "parsing"] }
-# signal は binary の止める合図。
-tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "net", "signal", "fs", "time", "sync"] }
+# signal は binary の止める合図。process と io-util は、縮めの子を起こして byte を渡す（src/shrink.rs）。
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "net", "signal", "fs", "time", "sync", "process", "io-util"] }
 # 新着の知らせ（SSE）を broadcast の channel から流す。
 tokio-stream = { version = "0.1", default-features = false, features = ["sync"] }
 # backup の file を読みながら送る（io）と、止める合図の印（CancellationToken）。
@@ -48,4 +52,6 @@ tracing-subscriber = { version = "0.3", default-features = false, features = ["s
 
 [dev-dependencies]
 http-body-util = "0.1"
+# 試験で、縮めた WebP を読み戻す（release の binary には入れない）。
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "webp"] }
 tower = { version = "0.5", features = ["util"] }

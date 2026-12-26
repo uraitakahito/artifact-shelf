@@ -61,6 +61,10 @@ file-extension = That extension is not accepted (accepted: { $taken })
 list-separator = {", "}
 file-content-type = The Content-Type of .{ $ext } is { $mime }
 file-content = The content is not in .{ $ext } format
+file-shrunk-ext = Only .png, .jpg and .jpeg names can be put as shrunk (shrunk=true)
+file-shrunk-content-type = The Content-Type of a shrunk file (shrunk=true) is image/webp
+file-shrunk-content = The content of a shrunk file (shrunk=true) is not in WebP format
+file-original-without-shrunk = Give originalSize, originalSha256 and originalType only with shrunk=true
 files-n-needs-key-name = When giving n, also give key and name
 
 ## Reply state and review marks (src/marks.rs)
@@ -81,4 +85,4 @@ token-other-sort = Pass a nextToken from an answer with the same sort
 
 ## The binary (src/main.rs). There is no request, so it follows the environment (LC_ALL, then LC_MESSAGES, then LANG)
 
-usage = Usage: artifact-shelf-server (/artifact-shelf-server inside the image; starts from environment variables such as ARTIFACT_SHELF_DB and ARTIFACT_SHELF_LISTEN; takes no arguments)
+usage = Usage: artifact-shelf-server (/artifact-shelf-server inside the image; starts from environment variables such as ARTIFACT_SHELF_DB and ARTIFACT_SHELF_LISTEN; takes no arguments to serve), artifact-shelf-server unshrink <backup from before shrinking> (writes the shrunk images in the DB at ARTIFACT_SHELF_DB back to their contents in the backup)

@@ -562,6 +562,14 @@ pub struct CreateFileOutput {
     pub url: ::std::string::String,
     /// `url` と同じ。
     pub location: ::std::string::String,
+    /// 置き場が縮めた時刻（2.3.0 から。置いて日のたった png・jpg を WebP にした物だけ）。縮めた file の `type`・`size`・`sha256` は 縮めた物（`type` は `image/webp`）。名・拡張子・番号・URL は替わらない。
+    pub shrunk_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    /// 縮めた file の、縮める前の byte の数（分かる物だけ）。
+    pub original_size: ::std::option::Option<i64>,
+    /// 縮めた file の、縮める前の SHA-256（分かる物だけ）。
+    pub original_sha256: ::std::option::Option<::std::string::String>,
+    /// 縮めた file の、縮める前の `Content-Type`（分かる物だけ）。
+    pub original_type: ::std::option::Option<::std::string::String>,
 }
 impl CreateFileOutput {
     /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -643,6 +651,22 @@ impl CreateFileOutput {
     pub fn location(&self) -> &str {
         use std::ops::Deref;
         self.location.deref()
+    }
+    /// 置き場が縮めた時刻（2.3.0 から。置いて日のたった png・jpg を WebP にした物だけ）。縮めた file の `type`・`size`・`sha256` は 縮めた物（`type` は `image/webp`）。名・拡張子・番号・URL は替わらない。
+    pub fn shrunk_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.shrunk_at.as_ref()
+    }
+    /// 縮めた file の、縮める前の byte の数（分かる物だけ）。
+    pub fn original_size(&self) -> ::std::option::Option<i64> {
+        self.original_size
+    }
+    /// 縮めた file の、縮める前の SHA-256（分かる物だけ）。
+    pub fn original_sha256(&self) -> ::std::option::Option<&str> {
+        self.original_sha256.as_deref()
+    }
+    /// 縮めた file の、縮める前の `Content-Type`（分かる物だけ）。
+    pub fn original_type(&self) -> ::std::option::Option<&str> {
+        self.original_type.as_deref()
     }
 }
 impl CreateFileOutput {
@@ -853,6 +877,87 @@ impl GetFileRulesOutput {
     /// Creates a new builder-style object to manufacture [`GetFileRulesOutput`](crate::output::GetFileRulesOutput).
     pub fn builder() -> crate::output::get_file_rules_output::Builder {
         crate::output::get_file_rules_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct GetShrinkStatusOutput {
+    /// 縮めるか（設定 `ARTIFACT_SHELF_SHRINK=off` なら false。false でも候補の数は答える）。
+    pub enabled: bool,
+    /// 今、回が動いているか。
+    pub running: bool,
+    /// 候補の大きさの合計がこれを越えると縮めを始める（byte）。
+    pub threshold_bytes: i64,
+    /// WebP の質（1〜100）。
+    pub quality: i32,
+    /// 置いてからこの日数を過ぎた png・jpg が候補。
+    pub age_days: i32,
+    /// 今の候補の件数。
+    pub pending_count: i64,
+    /// 今の候補の大きさの合計（byte）。
+    pub pending_bytes: i64,
+    /// 縮めた file の数（これまでの全部）。
+    pub shrunk_count: i64,
+    /// 縮めて減った byte の数（これまでの全部。元の大きさの分かる物だけ）。
+    pub saved_bytes: i64,
+    /// いちばん新しく縮めた時刻（縮めた物が無ければ無い）。
+    pub last_shrunk_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    /// 置き場が起きてから終えた、いちばん新しい回（まだ無ければ無い）。
+    pub last_run: ::std::option::Option<crate::model::ShrinkRun>,
+}
+impl GetShrinkStatusOutput {
+    /// 縮めるか（設定 `ARTIFACT_SHELF_SHRINK=off` なら false。false でも候補の数は答える）。
+    pub fn enabled(&self) -> bool {
+        self.enabled
+    }
+    /// 今、回が動いているか。
+    pub fn running(&self) -> bool {
+        self.running
+    }
+    /// 候補の大きさの合計がこれを越えると縮めを始める（byte）。
+    pub fn threshold_bytes(&self) -> i64 {
+        self.threshold_bytes
+    }
+    /// WebP の質（1〜100）。
+    pub fn quality(&self) -> i32 {
+        self.quality
+    }
+    /// 置いてからこの日数を過ぎた png・jpg が候補。
+    pub fn age_days(&self) -> i32 {
+        self.age_days
+    }
+    /// 今の候補の件数。
+    pub fn pending_count(&self) -> i64 {
+        self.pending_count
+    }
+    /// 今の候補の大きさの合計（byte）。
+    pub fn pending_bytes(&self) -> i64 {
+        self.pending_bytes
+    }
+    /// 縮めた file の数（これまでの全部）。
+    pub fn shrunk_count(&self) -> i64 {
+        self.shrunk_count
+    }
+    /// 縮めて減った byte の数（これまでの全部。元の大きさの分かる物だけ）。
+    pub fn saved_bytes(&self) -> i64 {
+        self.saved_bytes
+    }
+    /// いちばん新しく縮めた時刻（縮めた物が無ければ無い）。
+    pub fn last_shrunk_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.last_shrunk_at.as_ref()
+    }
+    /// 置き場が起きてから終えた、いちばん新しい回（まだ無ければ無い）。
+    pub fn last_run(&self) -> ::std::option::Option<&crate::model::ShrinkRun> {
+        self.last_run.as_ref()
+    }
+}
+impl GetShrinkStatusOutput {
+    /// Creates a new builder-style object to manufacture [`GetShrinkStatusOutput`](crate::output::GetShrinkStatusOutput).
+    pub fn builder() -> crate::output::get_shrink_status_output::Builder {
+        crate::output::get_shrink_status_output::Builder::default()
     }
 }
 /// See [`GetHealthOutput`](crate::output::GetHealthOutput).
@@ -1740,6 +1845,10 @@ pub mod create_file_output {
         pub(crate) sender: ::std::option::Option<crate::model::Sender>,
         pub(crate) url: ::std::option::Option<::std::string::String>,
         pub(crate) location: ::std::option::Option<::std::string::String>,
+        pub(crate) shrunk_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) original_size: ::std::option::Option<i64>,
+        pub(crate) original_sha256: ::std::option::Option<::std::string::String>,
+        pub(crate) original_type: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
@@ -1825,6 +1934,35 @@ pub mod create_file_output {
             self.location = Some(input);
             self
         }
+        /// 置き場が縮めた時刻（2.3.0 から。置いて日のたった png・jpg を WebP にした物だけ）。縮めた file の `type`・`size`・`sha256` は 縮めた物（`type` は `image/webp`）。名・拡張子・番号・URL は替わらない。
+        pub fn shrunk_at(
+            mut self,
+            input: ::std::option::Option<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.shrunk_at = input;
+            self
+        }
+        /// 縮めた file の、縮める前の byte の数（分かる物だけ）。
+        pub fn original_size(mut self, input: ::std::option::Option<i64>) -> Self {
+            self.original_size = input;
+            self
+        }
+        /// 縮めた file の、縮める前の SHA-256（分かる物だけ）。
+        pub fn original_sha256(
+            mut self,
+            input: ::std::option::Option<::std::string::String>,
+        ) -> Self {
+            self.original_sha256 = input;
+            self
+        }
+        /// 縮めた file の、縮める前の `Content-Type`（分かる物だけ）。
+        pub fn original_type(
+            mut self,
+            input: ::std::option::Option<::std::string::String>,
+        ) -> Self {
+            self.original_type = input;
+            self
+        }
         /// Consumes the builder and constructs a [`CreateFileOutput`](crate::output::CreateFileOutput).
         ///
         /// The builder fails to construct a [`CreateFileOutput`](crate::output::CreateFileOutput) if you do not provide a value for all non-`Option`al members.
@@ -1855,6 +1993,10 @@ pub mod create_file_output {
                 sender: self.sender,
                 url: self.url.ok_or(ConstraintViolation::MissingUrl)?,
                 location: self.location.ok_or(ConstraintViolation::MissingLocation)?,
+                shrunk_at: self.shrunk_at,
+                original_size: self.original_size,
+                original_sha256: self.original_sha256,
+                original_type: self.original_type,
             })
         }
     }
@@ -2249,6 +2391,165 @@ pub mod get_file_rules_output {
             Ok(crate::output::GetFileRulesOutput {
                 types: self.types.ok_or(ConstraintViolation::MissingTypes)?,
                 max_bytes: self.max_bytes.ok_or(ConstraintViolation::MissingMaxBytes)?,
+            })
+        }
+    }
+}
+/// See [`GetShrinkStatusOutput`](crate::output::GetShrinkStatusOutput).
+pub mod get_shrink_status_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `enabled` was not provided but it is required when building `GetShrinkStatusOutput`.
+        MissingEnabled,
+        /// `running` was not provided but it is required when building `GetShrinkStatusOutput`.
+        MissingRunning,
+        /// `threshold_bytes` was not provided but it is required when building `GetShrinkStatusOutput`.
+        MissingThresholdBytes,
+        /// `quality` was not provided but it is required when building `GetShrinkStatusOutput`.
+        MissingQuality,
+        /// `age_days` was not provided but it is required when building `GetShrinkStatusOutput`.
+        MissingAgeDays,
+        /// `pending_count` was not provided but it is required when building `GetShrinkStatusOutput`.
+        MissingPendingCount,
+        /// `pending_bytes` was not provided but it is required when building `GetShrinkStatusOutput`.
+        MissingPendingBytes,
+        /// `shrunk_count` was not provided but it is required when building `GetShrinkStatusOutput`.
+        MissingShrunkCount,
+        /// `saved_bytes` was not provided but it is required when building `GetShrinkStatusOutput`.
+        MissingSavedBytes,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingEnabled => write!(f, "`enabled` was not provided but it is required when building `GetShrinkStatusOutput`"),
+                ConstraintViolation::MissingRunning => write!(f, "`running` was not provided but it is required when building `GetShrinkStatusOutput`"),
+                ConstraintViolation::MissingThresholdBytes => write!(f, "`threshold_bytes` was not provided but it is required when building `GetShrinkStatusOutput`"),
+                ConstraintViolation::MissingQuality => write!(f, "`quality` was not provided but it is required when building `GetShrinkStatusOutput`"),
+                ConstraintViolation::MissingAgeDays => write!(f, "`age_days` was not provided but it is required when building `GetShrinkStatusOutput`"),
+                ConstraintViolation::MissingPendingCount => write!(f, "`pending_count` was not provided but it is required when building `GetShrinkStatusOutput`"),
+                ConstraintViolation::MissingPendingBytes => write!(f, "`pending_bytes` was not provided but it is required when building `GetShrinkStatusOutput`"),
+                ConstraintViolation::MissingShrunkCount => write!(f, "`shrunk_count` was not provided but it is required when building `GetShrinkStatusOutput`"),
+                ConstraintViolation::MissingSavedBytes => write!(f, "`saved_bytes` was not provided but it is required when building `GetShrinkStatusOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::GetShrinkStatusOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetShrinkStatusOutput`](crate::output::GetShrinkStatusOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) enabled: ::std::option::Option<bool>,
+        pub(crate) running: ::std::option::Option<bool>,
+        pub(crate) threshold_bytes: ::std::option::Option<i64>,
+        pub(crate) quality: ::std::option::Option<i32>,
+        pub(crate) age_days: ::std::option::Option<i32>,
+        pub(crate) pending_count: ::std::option::Option<i64>,
+        pub(crate) pending_bytes: ::std::option::Option<i64>,
+        pub(crate) shrunk_count: ::std::option::Option<i64>,
+        pub(crate) saved_bytes: ::std::option::Option<i64>,
+        pub(crate) last_shrunk_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) last_run: ::std::option::Option<crate::model::ShrinkRun>,
+    }
+    impl Builder {
+        /// 縮めるか（設定 `ARTIFACT_SHELF_SHRINK=off` なら false。false でも候補の数は答える）。
+        pub fn enabled(mut self, input: bool) -> Self {
+            self.enabled = Some(input);
+            self
+        }
+        /// 今、回が動いているか。
+        pub fn running(mut self, input: bool) -> Self {
+            self.running = Some(input);
+            self
+        }
+        /// 候補の大きさの合計がこれを越えると縮めを始める（byte）。
+        pub fn threshold_bytes(mut self, input: i64) -> Self {
+            self.threshold_bytes = Some(input);
+            self
+        }
+        /// WebP の質（1〜100）。
+        pub fn quality(mut self, input: i32) -> Self {
+            self.quality = Some(input);
+            self
+        }
+        /// 置いてからこの日数を過ぎた png・jpg が候補。
+        pub fn age_days(mut self, input: i32) -> Self {
+            self.age_days = Some(input);
+            self
+        }
+        /// 今の候補の件数。
+        pub fn pending_count(mut self, input: i64) -> Self {
+            self.pending_count = Some(input);
+            self
+        }
+        /// 今の候補の大きさの合計（byte）。
+        pub fn pending_bytes(mut self, input: i64) -> Self {
+            self.pending_bytes = Some(input);
+            self
+        }
+        /// 縮めた file の数（これまでの全部）。
+        pub fn shrunk_count(mut self, input: i64) -> Self {
+            self.shrunk_count = Some(input);
+            self
+        }
+        /// 縮めて減った byte の数（これまでの全部。元の大きさの分かる物だけ）。
+        pub fn saved_bytes(mut self, input: i64) -> Self {
+            self.saved_bytes = Some(input);
+            self
+        }
+        /// いちばん新しく縮めた時刻（縮めた物が無ければ無い）。
+        pub fn last_shrunk_at(
+            mut self,
+            input: ::std::option::Option<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.last_shrunk_at = input;
+            self
+        }
+        /// 置き場が起きてから終えた、いちばん新しい回（まだ無ければ無い）。
+        pub fn last_run(mut self, input: ::std::option::Option<crate::model::ShrinkRun>) -> Self {
+            self.last_run = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`GetShrinkStatusOutput`](crate::output::GetShrinkStatusOutput).
+        ///
+        /// The builder fails to construct a [`GetShrinkStatusOutput`](crate::output::GetShrinkStatusOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::GetShrinkStatusOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::GetShrinkStatusOutput, ConstraintViolation> {
+            Ok(crate::output::GetShrinkStatusOutput {
+                enabled: self.enabled.ok_or(ConstraintViolation::MissingEnabled)?,
+                running: self.running.ok_or(ConstraintViolation::MissingRunning)?,
+                threshold_bytes: self
+                    .threshold_bytes
+                    .ok_or(ConstraintViolation::MissingThresholdBytes)?,
+                quality: self.quality.ok_or(ConstraintViolation::MissingQuality)?,
+                age_days: self.age_days.ok_or(ConstraintViolation::MissingAgeDays)?,
+                pending_count: self
+                    .pending_count
+                    .ok_or(ConstraintViolation::MissingPendingCount)?,
+                pending_bytes: self
+                    .pending_bytes
+                    .ok_or(ConstraintViolation::MissingPendingBytes)?,
+                shrunk_count: self
+                    .shrunk_count
+                    .ok_or(ConstraintViolation::MissingShrunkCount)?,
+                saved_bytes: self
+                    .saved_bytes
+                    .ok_or(ConstraintViolation::MissingSavedBytes)?,
+                last_shrunk_at: self.last_shrunk_at,
+                last_run: self.last_run,
             })
         }
     }

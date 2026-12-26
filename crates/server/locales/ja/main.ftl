@@ -61,6 +61,10 @@ file-extension = その拡張子は受けない（受けるのは { $taken }）
 list-separator = ・
 file-content-type = .{ $ext } の Content-Type は { $mime }
 file-content = 中身が .{ $ext } の形でない
+file-shrunk-ext = 縮めた物（shrunk=true）として置けるのは .png・.jpg・.jpeg の名だけ
+file-shrunk-content-type = 縮めた物（shrunk=true）の Content-Type は image/webp
+file-shrunk-content = 縮めた物（shrunk=true）の中身が WebP の形でない
+file-original-without-shrunk = originalSize・originalSha256・originalType は shrunk=true の時だけ書く
 files-n-needs-key-name = n を書くときは key と name も書く
 
 ## 返事の状態とレビューの印（src/marks.rs）
@@ -81,4 +85,4 @@ token-other-sort = nextToken は、同じ sort の答えの物を渡す
 
 ## 起こす binary（src/main.rs）。頼みが無いので、環境の言語（LC_ALL → LC_MESSAGES → LANG）で出す
 
-usage = 使い方: artifact-shelf-server（image の中では /artifact-shelf-server。環境変数 ARTIFACT_SHELF_DB・ARTIFACT_SHELF_LISTEN などで起きる。引数は取らない）
+usage = 使い方: artifact-shelf-server（image の中では /artifact-shelf-server。環境変数 ARTIFACT_SHELF_DB・ARTIFACT_SHELF_LISTEN などで起きる。起こす時は引数を取らない）・artifact-shelf-server unshrink <縮める前のバックアップ>（ARTIFACT_SHELF_DB の DB の縮めた画像を、バックアップの中身に書き戻す）

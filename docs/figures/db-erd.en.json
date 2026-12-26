@@ -310,6 +310,44 @@
           "key": "pk"
         }
       ]
+    },
+    {
+      "id": "file_shrinks",
+      "label": "file_shrinks",
+      "sublabel": "shrink records",
+      "row": 3,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "file_id",
+          "type": "integer",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "files.id"
+        },
+        {
+          "name": "shrunk_at",
+          "type": "text"
+        },
+        {
+          "name": "original_size",
+          "type": "integer"
+        },
+        {
+          "name": "original_sha256",
+          "type": "text"
+        },
+        {
+          "name": "original_type",
+          "type": "text"
+        },
+        {
+          "name": "skip",
+          "type": "text"
+        }
+      ]
     }
   ],
   "relationships": [
@@ -356,7 +394,9 @@
       "fromOptional": true,
       "toOptional": true,
       "identifying": false,
-      "variant": "dashed"
+      "variant": "dashed",
+      "labelDy": 24,
+      "labelDx": -4
     },
     {
       "id": "senders_pages",
@@ -387,6 +427,16 @@
       "label": "page_targets.page_id = id",
       "fromCardinality": "one",
       "toCardinality": "many",
+      "toOptional": true,
+      "identifying": true
+    },
+    {
+      "id": "files_shrinks",
+      "from": "files",
+      "to": "file_shrinks",
+      "label": "file_shrinks.file_id = id",
+      "fromCardinality": "one",
+      "toCardinality": "one",
       "toOptional": true,
       "identifying": true
     }
