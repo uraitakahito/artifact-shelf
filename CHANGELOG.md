@@ -2,6 +2,13 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 2.2.3
+
+API の版: 無い。URL・引数・JSON の欄は変わらない。`GET /api/backup` が、127.0.0.1 の別の口・同じ口のページからの要求も断るようになった（t-w33t）。
+
+- `GET /api/backup` は、`Sec-Fetch-Site` が無いか `none`（人が URL を打った）の時だけバックアップを作る。`Origin` の付いた要求と、`Sec-Fetch-Site` が `none` でない値（`same-origin`・`same-site`・`cross-site`・知らない値・空・`none` と並んだ値）の要求は、作る前に 403 `Forbidden` で断る（`HEAD` も）。2.2.1 から 2.2.2 までは `cross-site` だけを断っていたので、127.0.0.1 の別の口のページ（lightboard など）と、置き場が出すページ自身（同じ口）の `<img src="/api/backup">` は、そのたびに DB をまるごと写していた。`curl`・roster・CLI はどちらの header も付けないので、今どおり取れる。
+- 試験: 断る試験に `same-origin`・`same-site`・知らない値・空・`none` と `same-site` の並びを足した。返る試験を `none` だけにした（名を `backup_from_a_typed_url_is_served` に替えた）。
+
 ## 2.2.2
 
 API の版: 無い。URL・引数・JSON の欄は変わらない。`GET /api/backup` の時間切れを、ほかの道の 5 秒から 120 秒にした（t-qka5）。
