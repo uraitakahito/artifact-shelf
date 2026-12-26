@@ -315,8 +315,8 @@
       "id": "file_shrinks",
       "label": "file_shrinks",
       "sublabel": "縮めの記録",
-      "row": 2,
-      "col": 2,
+      "row": 3,
+      "col": 0,
       "attributes": [
         {
           "name": "file_id",
@@ -394,7 +394,8 @@
       "fromOptional": true,
       "toOptional": true,
       "identifying": false,
-      "variant": "dashed"
+      "variant": "dashed",
+      "labelDy": 24
     },
     {
       "id": "senders_pages",

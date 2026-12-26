@@ -315,8 +315,8 @@
       "id": "file_shrinks",
       "label": "file_shrinks",
       "sublabel": "shrink records",
-      "row": 2,
-      "col": 2,
+      "row": 3,
+      "col": 0,
       "attributes": [
         {
           "name": "file_id",
@@ -394,7 +394,9 @@
       "fromOptional": true,
       "toOptional": true,
       "identifying": false,
-      "variant": "dashed"
+      "variant": "dashed",
+      "labelDy": 24,
+      "labelDx": -4
     },
     {
       "id": "senders_pages",
