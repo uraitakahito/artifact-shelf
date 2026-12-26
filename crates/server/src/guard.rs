@@ -2,7 +2,7 @@
 //!
 //! 1. [`stamp`]: どの答えにも型の推し量りを止める header などを付ける（断った答えにも付く）。
 //! 2. 問い合わせごとの記録の 1 行（tower-http の TraceLayer。断った物も残る）。
-//! 3. [`guard`]: `Host` と `Origin` で断る。`HEAD` は `GET` と同じに答え、本文を捨てる。
+//! 3. [`guard`]: `Host` と `Origin` で断る。`HEAD` は `GET` と同じに答え、本文を捨てる（手の道が重い仕事を省く印 [`Head`] を付ける）。
 //! 4. [`timeout`]: 答えの頭までに時間がかかりすぎれば 503。
 //! 5. [`limit`]: 本文が [`crate::MAX_BODY`]（16 MiB）を超えれば 413。
 //!
@@ -30,6 +30,7 @@ pub struct RequestHost(pub String);
 ///   例外は無い（一覧の UI の form が file を上げる要求を通していたが、2.0.0 で画面と一緒に無くした）。
 ///
 /// `HEAD` は `GET` にして通し、答えの本文を捨てる（状態と header は `GET` と同じ）。生成した骨の道は `GET` だけなので、ここで揃える。
+/// 手の道は、印 [`Head`] を見て重い仕事を省くことがある（`/api/backup` は作らずに header だけを返すので、状態は `GET` と違いうる）。
 pub async fn guard(mut request: Request, next: Next) -> Response {
     let full = request
         .headers()
@@ -54,6 +55,8 @@ pub async fn guard(mut request: Request, next: Next) -> Response {
     let head = request.method() == Method::HEAD;
     if head {
         *request.method_mut() = Method::GET;
+        // 手の道（バックアップ）は、HEAD で重い仕事をしない（[`crate::hand`]）。
+        request.extensions_mut().insert(Head);
     }
     let response = next.run(request).await;
     if head {
@@ -72,6 +75,10 @@ pub async fn guard(mut request: Request, next: Next) -> Response {
         response
     }
 }
+
+/// `HEAD` を `GET` に替えた要求の印（[`guard`] が付ける）。
+#[derive(Clone, Copy, Debug)]
+pub struct Head;
 
 /// 本文を [`crate::MAX_BODY`] まで読んでから渡す。超えれば 413 `PayloadTooLarge`（何も置かない）。
 /// `Content-Length` で上限を超えると言う要求は、読まずに断る。大きさを言わずに流す要求は、上限まで読んで断る。
