@@ -6,7 +6,7 @@ image と、release に付ける CLI の binary は public で、だれでも取
 2. main のその commit に tag を打って push する: `git tag v<version>` を打ち、別の回に `roster push --tag v<version>` で push する（roster のメンバーは素の `git push` を打たない。`roster push --tag` は tag の commit が origin の main に在る時だけ push する）。CEO が自分の terminal で打つ時は `git push origin v<version>`。
 3. workflow の `check` が、tag と版が合うか・image の中身の一覧・設定・秘密の走査（下の「image に入る物」）・動くかを見る。`check-cli` が、CLI の binary の形・つながる library・版・秘密の走査（下の「release に付ける CLI に入る物」）・動くかを見る。**1 つでも落ちれば、`push` は動かず、image も CLI も出ない。**
 4. `push` が、確かめたその image（作り直さない）を `ghcr.io/uraitakahito/artifact-shelf:v<version>` に置き、release に digest と中身の一覧を書き、確かめたその CLI の tar と checksum を付ける。置くのは、同じ tag が ghcr.io に無いと確かに分かった時だけ（`ci/check-image-absent.sh`）。もうあれば止め、あるか無いかを聞けない時も、3 度聞いてから何も置かずに止める。
-5. release の中身の一覧が「`artifact-shelf-server`・空の `data`・`licenses`（file 5 つ。下の「image に入る物」）だけ」であることと、付いた file が `artifact-shelf-v<version>-aarch64-apple-darwin.tar.gz` とその `.sha256` の 2 つだけであることを見る（この時、image も CLI ももう public。違っていたら、すぐ下の「機微な物が出てしまった時」をする）。
+5. release の中身の一覧が「`artifact-shelf-server`・空の `data`・`licenses`（file 7 つ。下の「image に入る物」）だけ」であることと、付いた file が `artifact-shelf-v<version>-aarch64-apple-darwin.tar.gz` とその `.sha256` の 2 つだけであることを見る（この時、image も CLI ももう public。違っていたら、すぐ下の「機微な物が出てしまった時」をする）。
 6. `push` が通ると、release の workflow の job `docs` が docs の workflow（`.github/workflows/docs.yml`）を呼び、tag の commit の本を GitHub Pages（https://uraitakahito.github.io/artifact-shelf/）に出す。release の run で、job `docs / deploy` が skipped でなく通ったことを見る（deploy の if が偽になると、job は skipped で run は緑になる）。`check`・`check-cli`・`push` が落ちれば本は出ず、公開した本は前の版のまま。tag の push だけでは、本は出ない。
    - 落ちたのが `docs` だけなら、`gh run rerun <release の run の id> --failed` で落ちた job だけを流し直す。
    - `push` が、同じ tag の image が「在るか無いかを決められない」で落ちた時は、まだ何も置いていない。ghcr.io が戻ってから、`gh run rerun <release の run の id> --failed` で落ちた job から流し直す。
@@ -28,7 +28,7 @@ image は外に出す物なので、入ってよい物を決めてあり、CI（
 | 見る物 | 決まり | 書いてある所 |
 |---|---|---|
 | build の中に入る物 | 名指した source だけ（履歴・CI の設定・試験・手元の file は入れない） | `.dockerignore` |
-| image の file | binary 1 つ（`artifact-shelf-server`）・空の `/data`・許しの文の `/licenses`（file 5 つ）だけ。layer は 3 枚 | `ci/image-contents.txt` |
+| image の file | binary 1 つ（`artifact-shelf-server`）・空の `/data`・許しの文の `/licenses`（file 7 つ）だけ。layer は 3 枚 | `ci/image-contents.txt` |
 | 許しの文（`/licenses`） | 第三者の crate の一覧 `artifact-shelf-server.third-party.txt`（cargo-about が build の段で `Cargo.lock` から作る）・Rust の std とその依存の `rust-std-COPYRIGHT.html`（toolchain の `COPYRIGHT-library.html`）・static に入る musl libc の `musl-COPYRIGHT`・LICENSE の file も authors も持たない crate の著作権の行の `third-party-holders.txt`・artifact-shelf の `artifact-shelf-LICENSE`・static に入る libwebp（2.3.0 から。`libwebp-sys` の crate の `vendor/` の C の source）の `libwebp-COPYING`（BSD-3-Clause）と `libwebp-PATENTS`。型どおりの文の crate が、みな authors か著作権の行を持つ | `about.toml`・`about.hbs`・`licenses/`・`ci/check-licenses.sh` |
 | 設定 | 環境変数は DB の path と待ち受けの 2 つだけ。label は `org.opencontainers.image.source`・`version`・`revision` だけ。開ける port は 8080 だけ | `ci/check-image.sh` の頭 |
 | binary の中の字 | home の path・mail の形・秘密の鍵や token の頭が無い。gitleaks も掛ける（source にも） | `ci/strings-deny.txt`・`ci/strings-allow.txt` |

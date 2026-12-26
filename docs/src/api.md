@@ -285,7 +285,7 @@ DB の伸びを抑えるため、置き場は、置いて日のたった画像�
 
 - 合計を引くのは、ページか file を置いた後（答えを返した後、裏で）と、起きた時。引くのは 1 分に 1 度まで（索引 `files_shrinkable` だけで引ける。body を読まない）。
 - 1 件: 元の byte を読む接続で読み、縮める計算だけを子の process（自分の binary を `artifact-shelf-server shrink` の役で起こした物。DB を開かない）にさせる。子は stdin で元を受け、stdout に WebP を返す。大きな画像の memory の山を server の外に置き、memory が尽きても止められるのが子になるよう、子は起きた時に自分の `oom_score_adj` を 1000 にする（Linux）。
-  - JPEG の EXIF の向きは画素に当て、色の profile（ICC）は、RGB の profile だけ WebP に入れて残す（画素は RGB にして縮めるので、CMYK・gray の profile は落とす）。ほかの EXIF（位置など）は落とす。透けの無い画像は RGB で縮める。
+  - JPEG の EXIF の向きは画素に当て、色の profile（ICC）は、RGB の profile だけ WebP に入れて残す（画素は RGB か RGBA にして縮めるので、CMYK・gray の profile は落とす）。ほかの EXIF（位置など）は落とす。透けの無い画像には透けの層を付けない。
   - 縮めた物が元より小さければ、書く接続の 1 つの短い取引で差し替え、元の大きさ・SHA-256・`Content-Type` を表 `file_shrinks` に残す。読んだ時と SHA-256 が違えば（その間に消された・替わった）替えない。元の中身は残さない（戻すのは、縮める前のバックアップから。[動かす](run.md) の「縮めた画像を戻す」）。
   - 縮めずに二度と見ない物（訳を `file_shrinks` に残す）: 画素が 1600 万を越える・辺が 16383 を越える（`large`）・動く png（`animated`）・縮めても小さくならない（`bigger`）・子が 2 度落ちた（`failed`。子が落ちる・60 秒を過ぎるのが 1 度目なら、次の回で試し直す。子を起こせない・待てない時は file のせいでないので、印を付けずに回を止める）・書き戻した（`restored`）。
 - 回の結果は、記録（`/api/logs`）に 1 行（`shrink run shrunk=… saved=… skipped=… failed=… seconds=…`）と、この道に残す。止める合図を受けたら、走っている子を止めて回を終える。
