@@ -30,7 +30,7 @@ if ! $check; then
   archify=${ARCHIFY:?ARCHIFY に Archify の archify/bin/archify.mjs の path を入れる}
   have=$(node -p 'require(process.argv[1]).version' "$(dirname "$archify")/../package.json")
   if [ "$have" != "$ARCHIFY_VERSION" ]; then
-    echo "NG: Archify のバージョンが $have（$ARCHIFY_VERSION で描く。上げる時は、この file の ARCHIFY_VERSION を直して、描き直す）" >&2
+    echo "NG: Archify のバージョンが ${have}（$ARCHIFY_VERSION で描く。上げる時は、この file の ARCHIFY_VERSION を直して、描き直す）" >&2
     exit 1
   fi
 fi
@@ -57,7 +57,7 @@ for src in "${sources[@]}"; do
       echo "NG: docs/figures/$name.html が無い（ci/docs-figures.sh で描く）" >&2
       status=1
     elif [ "$(sed -n 2p "$out")" != "$note" ]; then
-      echo "NG: docs/figures/$name.html が、元（$files）の今の中身から描いた物でない（ci/docs-figures.sh で描き直して、元と一緒に commit する）" >&2
+      echo "NG: docs/figures/$name.html が、元（${files}）の今の中身から描いた物でない（ci/docs-figures.sh で描き直して、元と一緒に commit する）" >&2
       status=1
     fi
   else
