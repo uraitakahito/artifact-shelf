@@ -99,7 +99,9 @@ API は Smithy の定義から作る。server は定義から作った骨（`cra
 | `ci/docs-po.sh` | `en.po` を原文に合わせる。`--check` を付けると、合っているかを見るだけ |
 | `docs/figures/` | DB のページ（[DB の作り](db.md)）の元（Archify の explainer の Markdown と ERD の JSON。日本語と英語）と、描いた HTML（`db.ja.html`・`db.en.html`） |
 | `ci/docs-figures.sh` | DB のページを元から描く。`--check` を付けると、描いた物が元の今の中身から描いた物かを見るだけ（CI も流す） |
-| `ci/docs-build.sh` | 日本語の本を `docs/book/` に、英語の本を `docs/book/en/` に作り、検索の索引を `docs/book/pagefind/` に作る（`--no-index` を付けると索引だけを作らない。pagefind の無い手元で、roster の `roster push` が push の前に流す形） |
+| `ci/docs-build.sh` | 日本語の本を `docs/book/` に、英語の本を `docs/book/en/` に作り、検索の索引を `docs/book/pagefind/` に作る（`--no-index` を付けると索引だけを作らない。pagefind の無い手元で、roster の `roster push` が push の前に流す形）。mdbook は `ci/mdbook-build.sh` で流す |
+| `ci/mdbook-build.sh` | `mdbook build` を流し、作る間に ERROR・WARN の行が出たら落とす（mdbook は、include の先の file が無くても ERROR の行を出すだけで exit 0 で終わるため。SUMMARY.md に在って file の無い章は、`book.toml` の `create-missing = false` で mdbook が落ちる）。`ci/docs-build.sh` が、mdbook build の代わりに呼ぶ |
+| `ci/test-mdbook-build.sh` | 上の script の試験。偽の mdbook で、ERROR・WARN の行と exit を見る（CI の job `test`）。`--with-mdbook` を付けると、本物の mdbook で、欠けた本の写し（include の先が無い・章の file が無い）を `ci/docs-build.sh` が落とすかも見る（job `docs` と、push の前の確かめ） |
 
 道具は、workflow の `env` に書いた版を入れる（上げる時は、workflow の版と checksum を一緒に上げる）。
 

@@ -23,6 +23,11 @@
         "run": ["ci/docs-build.sh", "--no-index"],
       },
       {
+        // 本の作りの検査（ci/mdbook-build.sh）が、本物の mdbook で欠けた本の写しを落とすか（docs.yml と同じ。写しも --no-index で作る）。
+        "name": "test-mdbook-build",
+        "run": ["ci/test-mdbook-build.sh", "--with-mdbook"],
+      },
+      {
         "name": "docs-po",
         "run": ["ci/docs-po.sh", "--check"],
       },

@@ -7492,12 +7492,48 @@ msgstr "`ci/docs-build.sh`"
 msgid ""
 "日本語の本を `docs/book/` に、英語の本を `docs/book/en/` に作り、検索の索引"
 "を `docs/book/pagefind/` に作る（`--no-index` を付けると索引だけを作らない。"
-"pagefind の無い手元で、roster の `roster push` が push の前に流す形）"
+"pagefind の無い手元で、roster の `roster push` が push の前に流す形）。"
+"mdbook は `ci/mdbook-build.sh` で流す"
 msgstr ""
 "Builds the Japanese book into `docs/book/`, the English book into `docs/book/"
 "en/`, and the search index into `docs/book/pagefind/` (with `--no-index` it "
 "skips only the index; this is how roster's `roster push` runs it before a "
-"push on a machine without pagefind)"
+"push on a machine without pagefind). mdbook is run through `ci/mdbook-"
+"build.sh`"
+
+#: src/development.md
+msgid "`ci/mdbook-build.sh`"
+msgstr "`ci/mdbook-build.sh`"
+
+#: src/development.md
+msgid ""
+"`mdbook build` を流し、作る間に ERROR・WARN の行が出たら落とす（mdbook は、"
+"include の先の file が無くても ERROR の行を出すだけで exit 0 で終わるため。"
+"SUMMARY.md に在って file の無い章は、`book.toml` の `create-missing = false` "
+"で mdbook が落ちる）。`ci/docs-build.sh` が、mdbook build の代わりに呼ぶ"
+msgstr ""
+"Runs `mdbook build` and fails if an ERROR or WARN line appears while it "
+"builds (mdbook only prints an ERROR line and ends with exit 0 when the file "
+"an include points to is missing; a chapter in SUMMARY.md without a file "
+"makes mdbook fail by itself through `create-missing = false` in `book."
+"toml`). `ci/docs-build.sh` calls it in place of mdbook build"
+
+#: src/development.md
+msgid "`ci/test-mdbook-build.sh`"
+msgstr "`ci/test-mdbook-build.sh`"
+
+#: src/development.md
+msgid ""
+"上の script の試験。偽の mdbook で、ERROR・WARN の行と exit を見る（CI の "
+"job `test`）。`--with-mdbook` を付けると、本物の mdbook で、欠けた本の写し"
+"（include の先が無い・章の file が無い）を `ci/docs-build.sh` が落とすかも見"
+"る（job `docs` と、push の前の確かめ）"
+msgstr ""
+"The test of the script above. With a fake mdbook it checks ERROR and WARN "
+"lines and the exit code (CI job `test`). With `--with-mdbook` it also checks, "
+"with the real mdbook, that `ci/docs-build.sh` fails on broken copies of the "
+"book (an include target missing, a chapter file missing) (job `docs` and the "
+"checks before a push)"
 
 #: src/development.md
 msgid ""

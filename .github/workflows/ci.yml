@@ -46,6 +46,8 @@ jobs:
       - run: ci/test-check-image-absent.sh
       # 元の image の取り直しと予備への替え（ci/pull-base-image.sh）の試験。偽の docker で、落ちる・止まる・上限で断られる、を見る。
       - run: ci/test-pull-base-image.sh
+      # 本の作りの検査（ci/mdbook-build.sh。ci/docs-build.sh が使う）の試験。偽の mdbook で、ERROR・WARN の行と exit を見る。
+      - run: ci/test-mdbook-build.sh
   model:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
