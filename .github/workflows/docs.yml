@@ -71,8 +71,12 @@ jobs:
       - name: DB のページ（docs/figures/*.html）が元（*.archify.md・ERD の JSON）から描いた物か
         # 描くのは手元（node と Archify が要る）。ここは注の hash を比べるだけ（docs/src/development.md の「DB のページを描き直す」）。
         run: ci/docs-figures.sh --check
+      # mdbook は include の先が無くても ERROR の行を出すだけで exit 0 なので、ERROR・WARN の行が出たら落とす（ci/mdbook-build.sh）。
       - name: 本を作る（日本語・英語・検索の索引）
         run: ci/docs-build.sh
+      # 上の検査が、本物の mdbook の出力で欠けを当てるか（mdbook の版を上げて出力の形が変わった時に、黙って通らないように）。
+      - name: 欠けた本で落ちるかを見る
+        run: ci/test-mdbook-build.sh --with-mdbook
       - name: 英語の訳（docs/po/en.po）が原文と合っているか
         # gettext は runner の image に無いので apt で入れる。message-records（前の名 pagetray）の同じ段で、update が W: も出さず 0 で終わったのに、
         # install が「Package 'gettext' has no installation candidate」で落ち、流し直すと通ったことがある（台帳 #1282・#1306）。

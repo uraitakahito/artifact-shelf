@@ -4,6 +4,8 @@
 # --no-index: 検索の索引（pagefind）だけを作らず、その検査も飛ばす（pagefind の無い手元で、roster push が push の前に流すため。CI は付けない）。
 # 版は .github/workflows/docs.yml の env。手元での入れ方は docs/src/development.md の「この本を直す」。
 set -euo pipefail
+# mdbook build は、みな ci/mdbook-build.sh で流す（作る間に ERROR・WARN の行が出たら落とす。下で cd するので、先に道を取る）。
+ci=$(cd "$(dirname "$0")" && pwd)
 # macOS の bash 3.2 は、set -u の誤り（未定義の変数）で止まると、EXIT の trap を持つ script を 0 で終わらせる
 # （trap の $? も 0）。落ちたのに通ったと見えないよう、finish で終えた時のほかは 0 を 1 に替える（ci/gen.sh と同じ形。t-4qug）。
 finished=false
@@ -17,9 +19,9 @@ cd "$(dirname "$0")/../docs"
 
 rm -rf book
 # 原文（日本語）は site の root に出る。
-mdbook build
+"$ci/mdbook-build.sh"
 # 訳は /<言葉>/ に出る。po/<言葉>.po に訳の無い所は、原文のまま出る。
-MDBOOK_BOOK__LANGUAGE=en MDBOOK_OUTPUT__HTML__SITE_URL=/artifact-shelf/en/ mdbook build -d book/en
+MDBOOK_BOOK__LANGUAGE=en MDBOOK_OUTPUT__HTML__SITE_URL=/artifact-shelf/en/ "$ci/mdbook-build.sh" -d book/en
 
 # DB のページ（Archify の explainer。ci/docs-figures.sh が docs/figures/ に描く）を、それぞれの言葉の本に置く。
 # どちらの本からも figures/db.html で開け、検索の索引も、それぞれの言葉（ページの lang）に入る。
