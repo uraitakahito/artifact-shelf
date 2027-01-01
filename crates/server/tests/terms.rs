@@ -23,7 +23,7 @@ fn files(dir: &Path, out: &mut Vec<PathBuf>) {
 /// 見ない所: 用語集そのもの・CHANGELOG・この試験・英語の訳。
 #[test]
 fn retired_terms_stay_out() {
-    let retired = ["口の約束", "口のバージョン", "右の枠", "サイドメニュー"];
+    let retired = ["口の約束", "口の版", "右の枠", "サイドメニュー"];
     let mut paths = vec![root().join("README.md")];
     for dir in ["docs/src", "docs/figures", "crates", "ci"] {
         files(&root().join(dir), &mut paths);

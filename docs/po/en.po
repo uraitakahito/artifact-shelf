@@ -8540,7 +8540,7 @@ msgstr ""
 "diff` against the model's release tag (`ci/gen.sh --diff`)"
 
 #: src/glossary.md
-msgid "口のバージョン"
+msgid "口の版"
 msgstr "—"
 
 #: src/glossary.md
