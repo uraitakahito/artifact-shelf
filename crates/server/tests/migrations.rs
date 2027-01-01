@@ -397,7 +397,7 @@ async fn a_database_with_a_modified_migration_is_refused_as_a_migration_failure(
     remove_db(&path);
 }
 
-/// binary も、後のバージョンが書いた DB（この server の移行をみな当てた後に、後のバージョンの移行を 1 つ当てた物）では起きずに 1 で終わり、
+/// binary も、後のバージョンが書いた DB（この server の移行を全て当てた後に、後のバージョンの移行を 1 つ当てた物）では起きずに 1 で終わり、
 /// 後のバージョンの訳を stdout と記録の置き場（DB の隣の logs/ の server.log と、終わり方の印の runs.log）に残す。
 #[tokio::test]
 async fn the_binary_refuses_a_database_from_a_later_version() {
