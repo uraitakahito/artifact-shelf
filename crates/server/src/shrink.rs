@@ -31,7 +31,7 @@ pub const BIGGER: &str = "bigger";
 /// 縮めずに二度と見ない訳: 子が 2 度落ちた。
 pub const FAILED: &str = "failed";
 
-/// 縮めの設定。既定は plan-2 の決め（CEO の決め: 量の線・14 日・WebP の質 60。DevOps の線: 1 回 100 件・30 秒・10 分の間）。
+/// 縮めの設定。既定は plan-2 の決め（HUMAN の決め: 量の線・14 日・WebP の質 60。DevOps の線: 1 回 100 件・30 秒・10 分の間）。
 #[derive(Clone, Debug)]
 pub struct Settings {
     /// 縮めるか（`ARTIFACT_SHELF_SHRINK=off` で止める。止めても、読む道は候補の数を答える）。

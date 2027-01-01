@@ -225,7 +225,7 @@ impl Reply {
     }
 }
 
-/// 返事の待ちの相手。DB では CEO を空で持つ（0.8.x の server と同じ）。
+/// 返事の待ちの相手。DB では HUMAN を空で持つ（0.8.x の server と同じ）。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Party {
     #[default]
@@ -246,7 +246,7 @@ impl Party {
         }
     }
 
-    /// DB の `waits_on` の値（CEO は空）。
+    /// DB の `waits_on` の値（HUMAN は空）。
     pub fn column(self) -> Option<&'static str> {
         match self {
             Party::Pm => None,
@@ -255,7 +255,7 @@ impl Party {
         }
     }
 
-    /// DB の `waits_on` の値から読む（空と知らない字は CEO）。
+    /// DB の `waits_on` の値から読む（空と知らない字は HUMAN）。
     pub fn of(column: Option<&str>) -> Self {
         column.and_then(Self::parse).unwrap_or_default()
     }
@@ -570,7 +570,7 @@ impl Db {
     /// - 返事待ち: 待ちの相手を `on` にし、答えた時刻を空にする。答えた後にもう 1 度求めた時は、求めた時刻を今にする。
     ///   今ほかの相手の返事待ちなら、何も替えない（[`Marked::Refused`]）。
     /// - 答えた: 答えた時刻を入れる（求めた時刻が空なら、同じ時刻を入れる）。待ちの相手が `on` と違えば何も替えない
-    ///   （[`Marked::Refused`]）。CEO のほかの相手は、返事待ちにしたページだけを答えたにできる。
+    ///   （[`Marked::Refused`]）。HUMAN のほかの相手は、返事待ちにしたページだけを答えたにできる。
     pub async fn set_reply(
         &self,
         page: &PageKey<'_>,
@@ -595,7 +595,7 @@ impl Db {
         };
         let party = Party::of(waits_on.as_deref());
         let waiting = asked_at.is_some() && answered_at.is_none();
-        // 答えた: 相手が違う・相手が CEO でないのに求めていない。返事待ち: 今ほかの相手を待っている
+        // 答えた: 相手が違う・相手が HUMAN でないのに求めていない。返事待ち: 今ほかの相手を待っている
         // （待ちを黙って移さない。答えた後の求め直しは、相手を替えてよい）。
         let refused = if answered {
             party != on || (on != Party::Pm && asked_at.is_none())

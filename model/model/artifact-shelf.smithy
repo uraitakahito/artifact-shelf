@@ -495,7 +495,7 @@ operation ListPages {
 @httpResponseTests([
     {
         id: "ArtifactShelfSetReplyStateResponse"
-        documentation: "答えはページの記録。CEO（前の名 PM。pm と ceo は同じ）の待ちには waitsOn が無い"
+        documentation: "答えはページの記録。HUMAN（前の名 CEO・PM。pm と ceo は同じ）の待ちには waitsOn が無い"
         protocol: restJson1
         code: 200
         headers: { "Content-Type": "application/json" }
@@ -1089,7 +1089,7 @@ operation DeleteFiles {
 
 /// ページの、絞り込みの候補と件数・待ちの数（lightboard のページの一覧の画面が、絞り込みと待ちの数に使う）。
 /// どれも、置き場の全部を数える（絞らない）。引数は無い。件数が 0 の値は出さない。
-/// - `waiting`・`answered`: CEO の返事待ち・答えたページの数。`reviewWaiting`: レビュー待ちのページの数。
+/// - `waiting`・`answered`: HUMAN の返事待ち・答えたページの数。`reviewWaiting`: レビュー待ちのページの数。
 ///   `escalated`: TPM メンバーに上げて、まだ決まっていないページの数。
 /// - `senders`: 送り手ごとの数。castlist の答えのある送り手だけ。`value` はセッションの id、`note` はその名。新しくページを置いた順に 100 まで。
 /// - `roles`・`kinds`・`projects`・`verdicts`: 役割・種類・project・レビューの判定ごとの数。件数の多い順（同じなら名の順）。
@@ -1150,11 +1150,11 @@ operation GetPageFacets {
     input := {}
 
     output := {
-        /// CEO の返事待ちのページの数。
+        /// HUMAN の返事待ちのページの数。
         @required
         waiting: Long
 
-        /// CEO が答えたページの数。
+        /// HUMAN が答えたページの数。
         @required
         answered: Long
 
@@ -1588,7 +1588,7 @@ structure PageState {
     /// 答えた時刻。まだ答えていなければ無い。
     answeredAt: DateTime
 
-    /// 誰の返事を待つか（`review`・`tpm`）。CEO を待つ・返事を求めていないページには無い。
+    /// 誰の返事を待つか（`review`・`tpm`）。HUMAN を待つ・返事を求めていないページには無い。
     waitsOn: Party
 
     /// レビューの判定。書いていなければ無い。
@@ -1674,7 +1674,7 @@ list Targets {
 @pattern("^(waiting|answered)$")
 string ReplyState
 
-/// 返事の待ちの相手: `ceo`（CEO。前の名 `pm`。`pm` と `ceo` は同じ）・`pm`・`review`・`tpm`。
+/// 返事の待ちの相手: `ceo`（HUMAN。前の名 `pm`。`pm` と `ceo` は同じ）・`pm`・`review`・`tpm`。
 @pattern("^(pm|ceo|review|tpm)$")
 string Party
 
