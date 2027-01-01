@@ -8529,7 +8529,7 @@ msgstr "API version"
 
 #: src/glossary.md
 msgid ""
-"pagetray の 0.8.x までの API の形のバージョンの数。どの答えにも header `Pagetray-"
+"pagetray の 0.8.x までの API の形のバージョン番号。どの答えにも header `Pagetray-"
 "Api` で付いていた。pagetray の 1.0.0 からの API（artifact-shelf も同じ）には"
 "無く、形の替わりは、定義の release の tag との `smithy diff`（`ci/gen.sh --"
 "diff`）が守る"

@@ -76,7 +76,7 @@ bump_major() {
   IFS=. read -r major minor _ <<<"${version%%-*}"
   if [ "$major" = 0 ]; then next="0.$((minor + 1)).0"; else next="$((major + 1)).0.0"; fi
   perl -0pi -e "s/\\nversion = \"\\Q$version\\E\"\\n/\\nversion = \"$next\"\\n/" "$manifest"
-  grep -qx "version = \"$next\"" "$manifest" || ng "試験のバージョンの上げが Cargo.toml に当たらない"
+  grep -qx "version = \"$next\"" "$manifest" || ng "試験のバージョン上げが Cargo.toml に当たらない"
 }
 
 # バージョンの小さい数（1 つ目の数でも 0.x の 2 つ目の数でもない、3 つ目の数）を上げる。
@@ -86,7 +86,7 @@ bump_patch() {
   IFS=. read -r major minor patch <<<"${version%%-*}"
   next="$major.$minor.$((patch + 1))"
   perl -0pi -e "s/\\nversion = \"\\Q$version\\E\"\\n/\\nversion = \"$next\"\\n/" "$manifest"
-  grep -qx "version = \"$next\"" "$manifest" || ng "試験のバージョンの上げが Cargo.toml に当たらない"
+  grep -qx "version = \"$next\"" "$manifest" || ng "試験のバージョン上げが Cargo.toml に当たらない"
 }
 
 # 名: 書き替え（空なら書き替えない）: バージョンを上げるか（major・patch か空）: 待つ終わりのコード: 出るはずの字
