@@ -370,7 +370,8 @@ async fn a_database_from_a_later_version_is_refused_without_applying_migrations(
             "{e}"
         );
         assert!(
-            e.to_string().contains("この server より新しいバージョンの DB"),
+            e.to_string()
+                .contains("この server より新しいバージョンの DB"),
             "{e}"
         );
         assert!(e.to_string().contains("移行 6"), "{e}");
