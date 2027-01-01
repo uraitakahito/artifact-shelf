@@ -15,7 +15,7 @@ release の image を、host（artifact-shelf を動かす環境）の container
 
 画面（ページの一覧）は、pagetray 2.0.0 から画面のサーバー（今は lightboard）の `http://127.0.0.1:8803/pages/` にある（前の画面の道 `http://127.0.0.1:8801/` などは `404`）。HUMAN が file を上げるのも、lightboard のページの一覧の Key の画面から。
 
-`roster` を使う host では、container と volume に触る命令を `roster infra run artifact-shelf -- <命令>` で打つ（この repo の `.claude/roles/config.jsonc` と、roster の設定が、環境 `artifact-shelf` を「TPM に相談」の手続きで宣言している）。下の命令は、その頭を省いて書いてある。使う版は、roster の `.artifact-shelf-version`（roster の cli と合わせてある版）。
+`roster` を使う host では、container と volume に触る命令を `roster infra run artifact-shelf -- <命令>` で打つ（この repo の `.claude/roles/config.jsonc` と、roster の設定が、環境 `artifact-shelf` を「TPM に相談」の手続きで宣言している）。下の命令は、その頭を省いて書いてある。使うバージョンは、roster の `.artifact-shelf-version`（roster の cli と合わせてあるバージョン）。
 
 ## container の道具
 
@@ -77,7 +77,7 @@ container start artifact-shelf.box
 - 戻す先の DB（`/data/pages.db`）が無ければ、作らずに 1 で終わる（volume の名の誤りで、空の DB を作って「戻す物は無かった」と読めないように）。
 - Docker・Podman は volume を 2 つの container に同時に付けられるので、止めずに打ってよい（DB は SQLite の取引で守られる）。
 - 縮めた file は 1 日だけ cache させているので、戻した後、browser は 1 日の内に元の画像を読み直す。
-- 2.2.x へ版を戻すのは、移行（0005）があるので、当てる前のバックアップから DB ごと戻す（下の「版を上げる」の 5）。
+- 2.2.x へバージョンを戻すのは、移行（0005）があるので、当てる前のバックアップから DB ごと戻す（下の「バージョンを上げる」の 5）。
 
 ## 起こす
 
@@ -93,7 +93,7 @@ container run -d --name artifact-shelf.box \
   ghcr.io/uraitakahito/artifact-shelf:v<version>
 ```
 
-- container の名は `artifact-shelf.box`。同じ network の container（画面を出す lightboard）が、名 `artifact-shelf.box` で artifact-shelf に届く（要る物は、上の「container の道具」）。どの道具でも、この名にする。Docker と Podman で名で届かせるなら、上の `run` に `--network <network>` を足す（版を上げる時の `run` にも）。host からの URL（`http://127.0.0.1:8801`）は、pagetray の時と変わらない。
+- container の名は `artifact-shelf.box`。同じ network の container（画面を出す lightboard）が、名 `artifact-shelf.box` で artifact-shelf に届く（要る物は、上の「container の道具」）。どの道具でも、この名にする。Docker と Podman で名で届かせるなら、上の `run` に `--network <network>` を足す（バージョンを上げる時の `run` にも）。host からの URL（`http://127.0.0.1:8801`）は、pagetray の時と変わらない。
 - digest の見方: `container image inspect` の行が出す値のどれかが、release の digest と同じならよい（ほかは、image の層などの digest）。Apple Container の `container image list` に出る digest は、Apple Container が付ける別の値なので、比べるのに使わない。
 
 > [!WARNING]
@@ -106,10 +106,10 @@ container run -d --name artifact-shelf.box \
 
 1. `container list` で `artifact-shelf.box` が `running`（Docker・Podman は `docker ps`・`podman ps` で `Up …`）。
 2. `lsof -nP -iTCP:8801 -iTCP:8800 -sTCP:LISTEN` が `127.0.0.1:8801` と `127.0.0.1:8800` だけを出す（`*:` で始まる行があれば LAN に開いている）。何も出ない時は `sudo` を付ける（Linux の Docker のように、root の process が待ち受ける道具では、付けないと出ない）。
-3. `curl -s http://127.0.0.1:8801/healthz` と `curl -s http://127.0.0.1:8800/healthz` が `{"status":"ok","version":"<version>",…}` を返す（`version` が起こした版。1.1.0 からは `legacySenderQueries` も付く）。
+3. `curl -s http://127.0.0.1:8801/healthz` と `curl -s http://127.0.0.1:8800/healthz` が `{"status":"ok","version":"<version>",…}` を返す（`version` が起こしたバージョン。1.1.0 からは `legacySenderQueries` も付く）。
 4. `container logs artifact-shelf.box` の、起こした時の 2 行（Apple Container では頭の 2 行。Docker・Podman で起こし直した後は、前の行の後ろに出る）が、前回の終わり方（`previous: …`。下の「落ちた後に調べる」）と、`artifact-shelf <version> listen=0.0.0.0:8080 db=/data/pages.db` で終わる行（pagetray 0.7.0 から、どの行も頭に時刻と `INFO` などの重さが付く。castlist に聞く時は、後ろに ` castlist=http://castlist.box:8080`）。
 5. `container stats --no-stream artifact-shelf.box` のメモリが、Apple Container では数 MiB〜20 MiB ほど（初めて起こした直後と、たくさん置いた直後は、OS が file を覚えている分で 50 MiB を超えることがある。起こし直すと戻る）。
-6. ほかの container から名 `artifact-shelf.box` が引ける（Apple Container の時。名で呼ぶ lightboard などのため）。起こし直した後は、host の port が戻っても、DNS が新しい IP を答えるまで 1 分を超えることがある（2026-12-25 に artifact-shelf を 2.2.0 に上げた時は約 76 秒。その間、lightboard から artifact-shelf の名が引けず、lightboard の `/api/pages` が 503 だった）。下の 2 行目が、`container list` に出る `artifact-shelf.box` の IP を返せば引けた。何も返らない・前の IP が返る間は、10 秒ほど置いて打ち直す。3 分を過ぎても返らなければ、版は戻さない（作り直すと同じ待ちがまた起きる）。`container system dns list` に `box` が在るかと、名で呼ぶ側がつながるかを見て、つながらなければ落ちとして知らせる（roster を使う host では `roster ask tpm`）。
+6. ほかの container から名 `artifact-shelf.box` が引ける（Apple Container の時。名で呼ぶ lightboard などのため）。起こし直した後は、host の port が戻っても、DNS が新しい IP を答えるまで 1 分を超えることがある（2026-12-25 に artifact-shelf を 2.2.0 に上げた時は約 76 秒。その間、lightboard から artifact-shelf の名が引けず、lightboard の `/api/pages` が 503 だった）。下の 2 行目が、`container list` に出る `artifact-shelf.box` の IP を返せば引けた。何も返らない・前の IP が返る間は、10 秒ほど置いて打ち直す。3 分を過ぎても返らなければ、バージョンは戻さない（作り直すと同じ待ちがまた起きる）。`container system dns list` に `box` が在るかと、名で呼ぶ側がつながるかを見て、つながらなければ落ちとして知らせる（roster を使う host では `roster ask tpm`）。
 
    ```sh
    container network inspect default | grep ipv4Gateway   # DNS の番地（status.ipv4Gateway）
@@ -118,7 +118,7 @@ container run -d --name artifact-shelf.box \
 
 ## DB のバックアップを取る
 
-**版を上げる前と、volume に触る前**に取る。動かしたまま取れる。
+**バージョンを上げる前と、volume に触る前**に取る。動かしたまま取れる。
 
 ```sh
 mkdir -p -m 700 ~/artifact-shelf-backups
@@ -158,7 +158,7 @@ container start artifact-shelf.box
 
 ## 落ちた後に調べる
 
-pagetray 0.7.0 から、artifact-shelf は自分の終わり方と、時刻つきの記録を volume の `/data/logs/` に残す。`container logs` の行は container を消すと無くなり、Apple Container では起こし直しただけでも頭から書き直されるが、こちらは起こし直しても、版を上げても残る。
+pagetray 0.7.0 から、artifact-shelf は自分の終わり方と、時刻つきの記録を volume の `/data/logs/` に残す。`container logs` の行は container を消すと無くなり、Apple Container では起こし直しただけでも頭から書き直されるが、こちらは起こし直しても、バージョンを上げても残る。
 
 | file | 中身 | 上限 |
 |---|---|---|
@@ -194,13 +194,13 @@ container run --rm -v artifact-shelf-data-v1:/data docker.io/library/rust:1.100.
 - host を起こし直すと止まったままになる。道具を起こした（Apple Container は `container system start`）後に `container start artifact-shelf.box` を打ち、「確かめる」をする。
 - volume（`artifact-shelf-data-v1`）は消さない。
 
-## 版を上げる
+## バージョンを上げる
 
-1. [CHANGELOG.md](https://github.com/uraitakahito/artifact-shelf/blob/main/CHANGELOG.md) で、API の形が替わるか・移行の SQL が足されるか・先に上げておく呼び手があるかを見る（pagetray 2.1.0 は、言語を付けない頼みの誤りの文が英語に変わったので、roster と callboard を先に上げた。移行が足された版は、当てた後に前の版へ戻せない。どの版の server も、自分より新しい版が移行を足した DB では起きない。2.3.0 は移行 0005 を足す。当てたら 2.2.x では起きないので、戻すのは 3 のバックアップから。その後に置いたページと file は roster の控えから `roster page import`・`roster file import` で入れ直す）。
-2. 新しい版の image を pull し、digest を release の値と見比べる。
+1. [CHANGELOG.md](https://github.com/uraitakahito/artifact-shelf/blob/main/CHANGELOG.md) で、API の形が替わるか・移行の SQL が足されるか・先に上げておく呼び手があるかを見る（pagetray 2.1.0 は、言語を付けない頼みの誤りの文が英語に変わったので、roster と callboard を先に上げた。移行が足されたバージョンは、当てた後に前のバージョンへ戻せない。どのバージョンの server も、自分より新しいバージョンが移行を足した DB では起きない。2.3.0 は移行 0005 を足す。当てたら 2.2.x では起きないので、戻すのは 3 のバックアップから。その後に置いたページと file は roster の控えから `roster page import`・`roster file import` で入れ直す）。
+2. 新しいバージョンの image を pull し、digest を release の値と見比べる。
 3. 「DB のバックアップを取る」をする。
-4. `container stop artifact-shelf.box`・`container rm artifact-shelf.box` の後、新しい版で「起こす」の `container run` を打ち、「確かめる」をする（volume はそのまま付く）。
-5. 駄目なら、`container stop artifact-shelf.box`・`container rm artifact-shelf.box` の後、前の版で `container run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、3 のバックアップから戻す）。
+4. `container stop artifact-shelf.box`・`container rm artifact-shelf.box` の後、新しいバージョンで「起こす」の `container run` を打ち、「確かめる」をする（volume はそのまま付く）。
+5. 駄目なら、`container stop artifact-shelf.box`・`container rm artifact-shelf.box` の後、前のバージョンで `container run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、3 のバックアップから戻す）。
 6. 古い image は `container image rm` で消す。
 
 ## pagetray の DB から移る

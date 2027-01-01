@@ -4,7 +4,7 @@
 -- （元の中身は残さない。戻すのは、縮める前のバックアップから `artifact-shelf-server unshrink`）。名（name・ext）と番号と URL は替えない。
 -- 縮めずに二度と見ない file（大きすぎる・動く png・縮めても小さくならない・子が 2 度落ちた・書き戻した）も、訳を file_shrinks に残す。
 -- files に列を足さず別の表にするのは、足した列が body（大きな blob）の後ろに並び、一覧の読みが body を読み通すことになるため。
--- 足すだけだが、この移行を当てた DB は 2.2.x の image では開けない（後の版の移行として断る）。戻すのは、当てる前の写しから。
+-- 足すだけだが、この移行を当てた DB は 2.2.x の image では開けない（後のバージョンの移行として断る）。戻すのは、当てる前の写しから。
 create table file_shrinks(
   file_id         integer primary key references files(id) on delete cascade on update restrict,
   shrunk_at       text,      -- 縮めた時刻（UTC・ミリ秒まで・24 字）。飛ばした行は空

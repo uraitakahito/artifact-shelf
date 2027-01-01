@@ -234,7 +234,7 @@ impl Server {
     }
 }
 
-/// 起きた行（`artifact-shelf <版> listen=127.0.0.1:<port> db=…`）から、待ち受けた port を読む。
+/// 起きた行（`artifact-shelf <バージョン> listen=127.0.0.1:<port> db=…`）から、待ち受けた port を読む。
 pub fn listening_port(stdout: &str) -> Option<u16> {
     let (_, rest) = stdout.split_once(" listen=127.0.0.1:")?;
     let (port, _) = rest.split_once(' ')?;

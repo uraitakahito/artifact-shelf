@@ -21,9 +21,9 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | 状態の数 | `@http` の `code`（置けば 201） |
 | 決まった字の欄 | `waitsOn`・`verdict`・`reply` などは、enum でなく `@pattern` の字で書く（castlist と同じ訳: codegen-server 0.1.40 の作る protocol の試験が、要る enum を空の字から作って落ちる） |
 | 知らない欄と引数 | restJson1 は読み飛ばす。重ねられない引数を 2 度付ければ初めの物を使う |
-| 版 | 版の header と版だけを返す道は無い。形の版は、service の版（`GET /healthz` の `version`）と、定義の release の tag との `smithy diff`（`ci/gen.sh --diff`。壊す変わりで落ちる）で守る |
+| バージョン | バージョンの header とバージョンだけを返す道は無い。形のバージョンは、service のバージョン（`GET /healthz` の `version`）と、定義の release の tag との `smithy diff`（`ci/gen.sh --diff`。壊す変わりで落ちる）で守る |
 
-呼ぶ側は、知らない欄を読み飛ばし、`message` の文で分けないこと（誤りは状態の数と `X-Amzn-Errortype` で見分ける。`message` の字は、頼みの言語と版で変わる: 上の表の「誤りの文の言語」）。
+呼ぶ側は、知らない欄を読み飛ばし、`message` の文で分けないこと（誤りは状態の数と `X-Amzn-Errortype` で見分ける。`message` の字は、頼みの言語とバージョンで変わる: 上の表の「誤りの文の言語」）。
 
 ## 操作
 
@@ -341,8 +341,8 @@ artifact-shelf は画面を持たない（pagetray が 2.0.0 で外し、callboa
 
 - 起こす時は引数を付けない。ほかの引数を付けると、使い方を出して 2 で終わる。引数を取るのは 2 つの役だけ: `shrink`（縮めの子。server が自分で起こす。上の「古い画像を縮める」）と `unshrink <バックアップ>`（縮めた画像を書き戻す。[動かす](run.md) の「縮めた画像を戻す」）。使い方の 1 行は、環境の言語（`LC_ALL` → `LC_MESSAGES` → `LANG` の初めの空でない値。`C`・`POSIX` は英語）で出し、無ければ英語（pagetray 2.1.0 から）。
 - 環境変数: `ARTIFACT_SHELF_DB`（既定 `/data/pages.db`）・`ARTIFACT_SHELF_LISTEN`（既定 `0.0.0.0:8080`）・`ARTIFACT_SHELF_CASTLIST_URL`（上の「送り手」）・`ARTIFACT_SHELF_SHRINK` などの縮めの設定（上の「古い画像を縮める」）。
-- 起きずに 1 で終わる物: castlist の設定か縮めの設定の形が違う時（stderr に訳を書き、DB も記録の置き場も作らない）と、DB を開けない時（後の版の DB を含む。下の「データ」。記録の置き場に訳を残す）。
-- 記録の置き場は DB の隣の `logs/`（大きさで回す記録の file・終わり方の印・生きている印。[動かす](run.md) の「落ちた後に調べる」）。起きて初めに前の回の終わり方の行（`previous: …`）、待ち受けたら起きた行（`artifact-shelf <版> listen=… db=… shrink=on threshold=50MiB quality=60 days=14`（縮めを止めれば ` shrink=off`）。castlist を設定すれば後ろに ` castlist=…`）。
+- 起きずに 1 で終わる物: castlist の設定か縮めの設定の形が違う時（stderr に訳を書き、DB も記録の置き場も作らない）と、DB を開けない時（後のバージョンの DB を含む。下の「データ」。記録の置き場に訳を残す）。
+- 記録の置き場は DB の隣の `logs/`（大きさで回す記録の file・終わり方の印・生きている印。[動かす](run.md) の「落ちた後に調べる」）。起きて初めに前の回の終わり方の行（`previous: …`）、待ち受けたら起きた行（`artifact-shelf <バージョン> listen=… db=… shrink=on threshold=50MiB quality=60 days=14`（縮めを止めれば ` shrink=off`）。castlist を設定すれば後ろに ` castlist=…`）。
 - 問い合わせごとの 1 行（method・uri・status・latency）は記録の file にだけ書き、stdout には出さない（下の「守りの層」）。
 - SIGTERM と SIGINT で新しい問い合わせを断り、新着の知らせの流れを閉じ、走っている物を終えてから閉じる（印は `signal` と `stopped`）。知らせの流れは聞き手が切るまで続くので、閉じないと止まらない。走っている物を待つのは 3 秒（`SHUTDOWN_WAIT`。問い合わせの時間切れ 5 秒と、container を止める命令が SIGKILL を送るまでの待ちより短い）まで。過ぎたら記録に `stop wait exceeded wait=3s` を書き、DB を閉じて 0 で終わる（印は `stopped`。固まって切られた時と見分けられる）。ただし、バックアップを作っている間に合図が来ると、DB を閉じるのはバックアップを作り終えるまで待つ（その分は上限に入らない）。
 - 記録の書き手は `crates/server/src/runlog.rs`。
@@ -384,7 +384,7 @@ artifact-shelf は画面を持たない（pagetray が 2.0.0 で外し、callboa
 - DB は SQLite で、表は `crates/server/migrations/` の SQL で作る（[DB の作り](db.md)）。縮めの記録（表 `file_shrinks`。移行 0005）は 2.3.0 から。
 - 接続は castlist と同じ: 書く接続は 1 本（`WRITE_WAIT` 2 秒まで待つ）、読む接続は読むだけの 4 本（`READ_WAIT` 3 秒）。どの接続も WAL・`foreign_keys`・`recursive_triggers`・`busy_timeout` 5 秒・一時の物は memory。開く時に移行を当て、`foreign_key_check` に崩れがあれば開かない。
 - pagetray の DB（2.1.1 まで）は、そのまま開ける。開く時に移行 0003 がメッセージの記録の表を外す（[動かす](run.md) の「pagetray の DB から移る」）。
-- `_sqlx_migrations` に、`crates/server/migrations/` に無い版か、中身の写しの違う版がある DB は、開かない（sqlx の移行が、当てる前に突き合わせて断る）。移行は 1 つも当てないが、記録の置き場（`logs/`）と WAL の file（`-wal`・`-shm`）は書く。無い版がこの server の最も新しい版より後なら、後の版（移行を足した版）が書いた DB として、「この server より新しい版の DB。…書いた版の image で起こす」の訳で断る。ほかは「DB の移行に落ちた: …」。binary は 1 で終わる。試験は `crates/server/tests/migrations.rs`（出した migrations の中身が 1 byte も替わっていないことも見る）。
+- `_sqlx_migrations` に、`crates/server/migrations/` に無いバージョンか、中身の写しの違うバージョンがある DB は、開かない（sqlx の移行が、当てる前に突き合わせて断る）。移行は 1 つも当てないが、記録の置き場（`logs/`）と WAL の file（`-wal`・`-shm`）は書く。無いバージョンがこの server の最も新しいバージョンより後なら、後のバージョン（移行を足したバージョン）が書いた DB として、「この server より新しいバージョンの DB。…書いたバージョンの image で起こす」の訳で断る。ほかは「DB の移行に落ちた: …」。binary は 1 で終わる。試験は `crates/server/tests/migrations.rs`（出した migrations の中身が 1 byte も替わっていないことも見る）。
 
 ## 定義の取り方
 

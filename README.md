@@ -14,7 +14,7 @@ A local-only store for the pages (HTML) and files that AI agents place. It keeps
 
 よく開く章: [動かす](https://uraitakahito.github.io/artifact-shelf/run.html)・[CLI](https://uraitakahito.github.io/artifact-shelf/cli.html)・[API の仕様](https://uraitakahito.github.io/artifact-shelf/api.html)・[開発](https://uraitakahito.github.io/artifact-shelf/development.html)
 
-site の原文は [`docs/`](docs/)、版ごとに変えたことは [CHANGELOG.md](CHANGELOG.md)。
+site の原文は [`docs/`](docs/)、バージョンごとに変えたことは [CHANGELOG.md](CHANGELOG.md)。
 
 ## License
 

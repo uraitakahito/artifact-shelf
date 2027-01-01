@@ -2,12 +2,12 @@
 # release に付ける CLI（artifact-shelf。macOS・arm64）を作る。CI の job `cli` と release の workflow の `check-cli` が、同じこの script を使う。
 #   ci/build-cli.sh          macOS の arm64 の binary を作る: target/aarch64-apple-darwin/release/artifact-shelf
 #   ci/build-cli.sh --host   打った機械の OS・CPU の binary を作る: target/release/artifact-shelf
-#                            （版を --version で見て、CLI の試験で打つ物。macOS の binary は Linux では動かないため）
+#                            （バージョンを --version で見て、CLI の試験で打つ物。macOS の binary は Linux では動かないため）
 #
 # macOS の binary も Linux の runner で作る（GitHub の macOS の runner は取り合いで、付かずに止まることがあるので使わない）。
-# 結ぶのは zig（cargo-zigbuild が呼ぶ）。道具は ci/cli-cross-tools.txt の版と sha256 で入れ、PATH に cargo-zigbuild と
+# 結ぶのは zig（cargo-zigbuild が呼ぶ）。道具は ci/cli-cross-tools.txt のバージョンと sha256 で入れ、PATH に cargo-zigbuild と
 # python3 -m ziglang が要る。target の std は `rustup target add aarch64-apple-darwin` で入れる。
-# 動く macOS の下限は 11.0（Apple silicon の初めの版。Rust の既定と同じ）。
+# 動く macOS の下限は 11.0（Apple silicon の初めのバージョン。Rust の既定と同じ）。
 #
 # Rust は、source の path を binary に埋め込む（panic の文など）。そのままだと、build した人の home の path
 # （runner なら /home/runner、手元なら自分の名）が外に出る。home と repo の path を、決まった名に付け替える。

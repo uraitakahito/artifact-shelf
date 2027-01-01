@@ -26,7 +26,7 @@ pub const READS: u32 = 4;
 /// この server の移行（crates/server/migrations/）。
 static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
 
-/// この server の migrations の、最も新しい版。
+/// この server の migrations の、最も新しいバージョン。
 fn newest_migration() -> i64 {
     MIGRATOR.iter().map(|m| m.version).max().unwrap_or(0)
 }
@@ -236,7 +236,7 @@ pub enum Party {
 
 impl Party {
     /// 定義の字（`pm`・`ceo`・`review`・`tpm`。形は定義が見てある）。`ceo` は `pm` の新しい名で、同じ相手
-    /// （DB でも同じ空で持つ。前の名は後の版で外す）。
+    /// （DB でも同じ空で持つ。前の名は後のバージョンで外す）。
     pub fn parse(s: &str) -> Option<Self> {
         match s {
             "pm" | "ceo" => Some(Party::Pm),
@@ -329,12 +329,12 @@ impl fmt::Display for OpenError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             OpenError::Db(e) => write!(f, "DB を開けない: {e}"),
-            // 無い版がこの server の最も新しい版より後なら、後の版（移行を足した版）が書いた DB（後の版から戻した時など）。
+            // 無いバージョンがこの server の最も新しいバージョンより後なら、後のバージョン（移行を足したバージョン）が書いた DB（後のバージョンから戻した時など）。
             OpenError::Migrate(MigrateError::VersionMissing(v)) if *v > newest_migration() => {
                 write!(
                     f,
-                    "この server より新しい版の DB（この server の migrations に無い移行 {v} を当ててある）。\
-                 開かずに止める。書いた版の image で起こす"
+                    "この server より新しいバージョンの DB（この server の migrations に無い移行 {v} を当ててある）。\
+                 開かずに止める。書いたバージョンの image で起こす"
                 )
             }
             OpenError::Migrate(e) => write!(f, "DB の移行に落ちた: {e}"),
@@ -402,7 +402,7 @@ async fn page_row(tx: &mut SqliteConnection, id: i64) -> Result<PageRow, sqlx::E
 
 impl Db {
     /// 開き、移行し、外のキーの崩れが無いかを見る。崩れがあれば開かない。
-    /// 後の版（移行を足した版）が書いた DB は、移行を当てずに断る（WAL で開くので、-wal と -shm は作る）。
+    /// 後のバージョン（移行を足したバージョン）が書いた DB は、移行を当てずに断る（WAL で開くので、-wal と -shm は作る）。
     pub async fn open(path: &Path) -> Result<Self, OpenError> {
         // どの接続にも: 外のキーを効かせ、置き換え（REPLACE）が行を消す時も trigger を動かす。
         // 一時の物は memory に置く（動かす image には /tmp が無い）。
@@ -1042,7 +1042,7 @@ impl Db {
         .await
     }
 
-    /// 縮めた file を、縮める前のバックアップ（`backup`。どの版の DB でもよい）の中身に書き戻す。バックアップの同じ id の行の
+    /// 縮めた file を、縮める前のバックアップ（`backup`。どのバージョンの DB でもよい）の中身に書き戻す。バックアップの同じ id の行の
     /// SHA-256 が、縮めた行の元の SHA-256 と合う物だけを戻し、戻した行は二度と縮めない（file_shrinks の訳 `restored`）。
     /// 1 行ずつ短い取引で書く（書く接続を長く握らない）。戻した数と、バックアップに元の無かった数を返す。
     pub async fn unshrink_from(&self, backup: &Path) -> Result<(u64, u64), sqlx::Error> {

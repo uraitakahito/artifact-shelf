@@ -12,13 +12,13 @@ on:
 permissions:
   contents: read
 env:
-  # 秘密の走査の道具。版と、release の checksums.txt の値（linux_arm64）を一緒に上げる。
+  # 秘密の走査の道具。バージョンと、release の checksums.txt の値（linux_arm64）を一緒に上げる。
   GITLEAKS_VERSION: 8.30.1
   GITLEAKS_SHA256: e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080
-  # 許しの文の一覧を作る道具（CLI の tar の分）。版と、release の *.sha256 の値を一緒に上げる。ci.yml と release.yml で同じ値にする。
+  # 許しの文の一覧を作る道具（CLI の tar の分）。バージョンと、release の *.sha256 の値を一緒に上げる。ci.yml と release.yml で同じ値にする。
   CARGO_ABOUT_VERSION: 0.9.3
   # Linux（aarch64-unknown-linux-musl）用の値。job `cli` が使う。Containerfile の aarch64 の値と同じ値にする
-  # （版を上げる時は、ここと Containerfile と release.yml を一緒に替える）。
+  # （バージョンを上げる時は、ここと Containerfile と release.yml を一緒に替える）。
   CARGO_ABOUT_LINUX_SHA256: eb4d9ff6ebd2518152a8308729431a04b3836e71d2bd5ead7aea69f91a71162e
 # action は commit の SHA で固定する（tag は後から中身が替わりうる）。
 jobs:
@@ -58,14 +58,14 @@ jobs:
         with:
           # 定義を release の tag と比べるため、tag も取る。
           fetch-depth: 0
-      # 生成器が作った crate に流す rustfmt を、rust-toolchain.toml の版にする。
+      # 生成器が作った crate に流す rustfmt を、rust-toolchain.toml のバージョンにする。
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
-      # Smithy の CLI の zip（版と digest を ci/gen.sh が固め、毎回 digest を見る）・公開から 2 日たったと見た依存の印・
+      # Smithy の CLI の zip（バージョンと digest を ci/gen.sh が固め、毎回 digest を見る）・公開から 2 日たったと見た依存の印・
       # 生成器とその依存の jar（model/smithy-lock.json の一覧。ci/gen.sh が毎回 sha1 を見る）を cache に置き、毎回は取りに行かない（開いた CLI は gen.sh が毎回 zip から開くので入れない。429 で落ちたため）。
       # Smithy の CLI には Maven で依存を解かせないので、~/.m2 は使わない（AI-66）。
       # zip は今は CI の token を付けて取る（下の ci/gen.sh --check の段。t-24ys）が、Maven Central（pom・jar）は token で上限が上がらないので、cache は要る。
-      # cache の key の頭に Smithy の版を入れる（下の restore-keys で、同じ版の cache だけを戻すため。message-records と同じ）。
-      - name: Smithy の版を読む
+      # cache の key の頭に Smithy のバージョンを入れる（下の restore-keys で、同じバージョンの cache だけを戻すため。message-records と同じ）。
+      - name: Smithy のバージョンを読む
         id: smithy
         run: |
           version=$(sed -n 's/^SMITHY_VERSION=//p' ci/gen.sh)
@@ -77,16 +77,16 @@ jobs:
             ~/.cache/artifact-shelf-smithy
             !~/.cache/artifact-shelf-smithy/*/smithy-cli-*
           key: smithy-${{ runner.os }}-${{ runner.arch }}-${{ steps.smithy.outputs.version }}-${{ hashFiles('ci/gen.sh', 'model/smithy-build.json', 'model/smithy-lock.json') }}
-          # key が当たらない時（ci/gen.sh を変えた時）は、同じ Smithy の版の前の cache から戻す。無いと、公開の時刻を Maven Central に
+          # key が当たらない時（ci/gen.sh を変えた時）は、同じ Smithy のバージョンの前の cache から戻す。無いと、公開の時刻を Maven Central に
           # 聞き直し、runner の IP ごとの上限で 429 を返されて落ちる（t-24ys・台帳 #1327。#128 の merge の後の main）。
-          # 前の cache の物を使ってよい: 置き場は Smithy の版と OS・CPU ごとで、その下も依存の座標ごとに分かれ（maven-aged-<決まりの秒>/<依存>・
+          # 前の cache の物を使ってよい: 置き場は Smithy のバージョンと OS・CPU ごとで、その下も依存の座標ごとに分かれ（maven-aged-<決まりの秒>/<依存>・
           # jars/<Maven の path>）、gen.sh が毎回 zip の digest と jar の sha1 を見る。公開から 2 日の印は古くならない。
-          # Smithy の版を上げた時は戻さない（置き場が替わり、前の物は使えないのに、zip を運ぶことになる）。
+          # Smithy のバージョンを上げた時は戻さない（置き場が替わり、前の物は使えないのに、zip を運ぶことになる）。
           restore-keys: |
             smithy-${{ runner.os }}-${{ runner.arch }}-${{ steps.smithy.outputs.version }}-
       # castlist から取った定義（model/castlist/）が固めた digest と合い、定義（model/）から作った 3 つの crate
       # （crates/artifact-shelf-sdk/・crates/castlist-client/・crates/artifact-shelf-client/）が、入れてある物と同じか。
-      # Smithy の CLI は版と digest を固めて取る（JRE を同梱しているので Java は要らない）。生成器は公開から 2 日たった物だけ。
+      # Smithy の CLI はバージョンと digest を固めて取る（JRE を同梱しているので Java は要らない）。生成器は公開から 2 日たった物だけ。
       # Smithy の CLI の zip を、認証を付けて releases API から取らせる（gen.sh の fetch_smithy_cli。認証の無い取りは混むと 429 で断られる。
       # t-24ys・台帳 #1322）。token はこの段にだけ渡す（job 全体には付けない。後の段は、この段が置いた zip を使い、取りに行かない）。
       - run: ci/gen.sh --check
@@ -113,7 +113,7 @@ jobs:
         run: |
           mapfile -t base < "$RUNNER_TEMP/base-image.args"
           docker build "${base[@]}" --provenance=false --sbom=false -t artifact-shelf:ci -f Containerfile .
-      - name: gitleaks を入れる（版と checksum を固定）
+      - name: gitleaks を入れる（バージョンと checksum を固定）
         run: |
           curl -fsSL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
             "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_arm64.tar.gz"
@@ -126,7 +126,7 @@ jobs:
   cli:
     if: github.event_name != 'schedule'
     # 出す CLI（macOS・arm64）を、release の check-cli と同じ script で、PR ごとに Linux（arm64）で作って、みな確かめる
-    # （形・つながる library・版・秘密の走査・tar の中身）。GitHub の macOS の runner は取り合いで付かないことがあるので使わない。
+    # （形・つながる library・バージョン・秘密の走査・tar の中身）。GitHub の macOS の runner は取り合いで付かないことがあるので使わない。
     # macOS の binary は Linux では動かないので、CLI の試験と --version は、同じ source から作った host の binary で打つ。
     # job の名は ruleset の必須の check なので、変えない。
     runs-on: ubuntu-24.04-arm
@@ -138,7 +138,7 @@ jobs:
         with:
           # RUSTFLAGS は ci/build-cli.sh が決める（この action の既定の -D warnings を入れない）。
           rustflags: ""
-      - name: gitleaks を入れる（版と checksum を固定）
+      - name: gitleaks を入れる（バージョンと checksum を固定）
         run: |
           curl -fsSL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
             "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_arm64.tar.gz"
@@ -146,7 +146,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/bin"
           tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP/bin" gitleaks
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      - name: cargo-about を入れる（版と checksum を固定。CLI の tar の許しの文の一覧を作る）
+      - name: cargo-about を入れる（バージョンと checksum を固定。CLI の tar の許しの文の一覧を作る）
         run: |
           name="cargo-about-${CARGO_ABOUT_VERSION}-aarch64-unknown-linux-musl"
           curl -fsSL -o "$RUNNER_TEMP/cargo-about.tar.gz" \
@@ -155,7 +155,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/bin"
           tar -xzf "$RUNNER_TEMP/cargo-about.tar.gz" -C "$RUNNER_TEMP/bin" --strip-components=1 "${name}/cargo-about"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      - name: macOS の binary を作る道具を入れる（zig と cargo-zigbuild。版と sha256 を固定）
+      - name: macOS の binary を作る道具を入れる（zig と cargo-zigbuild。バージョンと sha256 を固定）
         run: |
           python3 -m venv "$RUNNER_TEMP/cross"
           "$RUNNER_TEMP/cross/bin/pip" install --quiet --require-hashes -r ci/cli-cross-tools.txt
@@ -165,7 +165,7 @@ jobs:
         run: |
           ci/build-cli.sh
           ci/build-cli.sh --host
-      - name: binary に、入ってよい物だけが入っているか（形・library・版・秘密の走査）
+      - name: binary に、入ってよい物だけが入っているか（形・library・バージョン・秘密の走査）
         run: ci/check-cli.sh target/aarch64-apple-darwin/release/artifact-shelf target/release/artifact-shelf
       - name: 同じ source の host の binary を、同じ commit のサーバーに向けて打つ
         run: ARTIFACT_SHELF_TEST_BIN="$PWD/target/release/artifact-shelf" cargo test --locked -p artifact-shelf
@@ -180,9 +180,9 @@ jobs:
       # cargo-deny は cargo metadata で依存を読む。
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
       # cargo-deny-action は使わない。流すたびに Docker Hub の image から自分を作るので、Docker Hub が断ると
-      # （429）、code と関わりなく落ちる（AI-92）。release の binary を、版と checksum を固定して置く
+      # （429）、code と関わりなく落ちる（AI-92）。release の binary を、バージョンと checksum を固定して置く
       # （上げ方は docs/src/development.md）。取りだけを 3 度まで取り直し、checksum の違いはすぐ落とす。
-      - name: cargo-deny を入れる（版と checksum を固定）
+      - name: cargo-deny を入れる（バージョンと checksum を固定）
         env:
           CARGO_DENY_VERSION: 0.22.0
           CARGO_DENY_SHA256: 98c56e6a408bfa5c3c60744b6015aaa6aa08f743fdeb88386d06fca035bb1786

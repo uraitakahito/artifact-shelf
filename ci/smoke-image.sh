@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # image が、空の image の中で起き、ページと file を置いて読めて、browser から来た書く要求を断り、画面の道は 404 で、
 # 止める合図で終わり、起こし直しても残るか、前回の終わり方を次の起動で出すかを見る。終わりに、分ける前の pagetray の
-# 出した版（v1.0.0）が書いた volume を開いて読めるかも見る（ghcr.io の pagetray の v1.0.0 の image を digest で取る）。
+# 出したバージョン（v1.0.0）が書いた volume を開いて読めるかも見る（ghcr.io の pagetray の v1.0.0 の image を digest で取る）。
 # 使い方: ci/smoke-image.sh <image>
-#   置く道は `POST /api/projects/{project}/keys/{key}/…`、一覧の並べ方は `createdAt`、版は `GET /healthz` の JSON、
+#   置く道は `POST /api/projects/{project}/keys/{key}/…`、一覧の並べ方は `createdAt`、バージョンは `GET /healthz` の JSON、
 #   断る答えは restJson1 の形（X-Amzn-Errortype）。
 set -euo pipefail
 
@@ -26,7 +26,7 @@ up() {
   done
   return 1
 }
-# 後片付け: container の log を出してから、container と volume を消す（出した版の container $name-prev と、
+# 後片付け: container の log を出してから、container と volume を消す（出したバージョンの container $name-prev と、
 # その volume をこの image で開いた $name-next も）。
 cleanup() {
   for c in "$name" "$name-prev" "$name-next"; do
@@ -58,7 +58,7 @@ curl -fsS -X POST -H 'Content-Type: image/png' --data-binary "@$tmp/dot.png" \
 jq -e '.path == "/ci/K-1/files/dot-1.png"' "$tmp/put-file.json" >/dev/null
 curl -fsS -o "$tmp/got.png" "$url/ci/K-1/files/dot-1.png"
 cmp "$tmp/dot.png" "$tmp/got.png"
-# 版は GetHealth の答え。
+# バージョンは GetHealth の答え。
 curl -fsS "$url/healthz" | jq -e '.status == "ok" and (.version | length > 0)' >/dev/null
 # browser から来た書く要求（Origin 付き）は、どれも断る（画面の form の例外は、2.0.0 で画面と一緒に無くした）。
 code() { curl -s -D "$tmp/answer-head.txt" -o "$tmp/answer.json" -w '%{http_code}' "$@"; }
@@ -115,19 +115,19 @@ curl -fsS "$url/api/pages?q=image" | jq -e '[.pages[].path] == ["/ci/K-1/result-
 rm -f "$tmp/got.png"
 curl -fsS -o "$tmp/got.png" "$url/ci/K-1/files/dot-1.png"
 cmp "$tmp/dot.png" "$tmp/got.png"
-# pagetray の出した版（v1.0.0。digest で固める）が書いた volume を、この image が開いて読めるか（移行の file を替えると、ここで断られる）。
+# pagetray の出したバージョン（v1.0.0。digest で固める）が書いた volume を、この image が開いて読めるか（移行の file を替えると、ここで断られる）。
 # port は同じ物を使うので、先の container は止める。送り手は書かない（castlist の設定が要らない）。
 docker stop "$name" >/dev/null
 prev_image=ghcr.io/uraitakahito/pagetray@sha256:612ba0d335e67ca2c91765c58e573b30ab76ace6c844e936099f32cea87ec8cd
 docker run -d --name "$name-prev" -p 127.0.0.1:8801:8080 -v "$name-prev-data:/data" "$prev_image"
 up
-curl -fsS -X POST "${html[@]}" --data-binary '<title>prev</title><p>前の版が書いた</p>' "$url/$put_page" \
+curl -fsS -X POST "${html[@]}" --data-binary '<title>prev</title><p>前のバージョンが書いた</p>' "$url/$put_page" \
   | jq -e '.n == "1" and .path == "/ci/K-1/result-1.html"' >/dev/null
 docker stop "$name-prev" >/dev/null
 docker rm "$name-prev" >/dev/null
 docker run -d --name "$name-next" -p 127.0.0.1:8801:8080 -v "$name-prev-data:/data" "$image"
 up
 test "$(curl -fsS "$url/api/pages?project=ci" | jq -r '[.pages[].path] | join(" ")')" = '/ci/K-1/result-1.html'
-curl -fsS "$url/ci/K-1/result-1.html" | grep -q '前の版が書いた'
+curl -fsS "$url/ci/K-1/result-1.html" | grep -q '前のバージョンが書いた'
 echo "image は動く: ${image}"
 finish

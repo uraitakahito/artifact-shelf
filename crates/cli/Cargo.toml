@@ -25,7 +25,7 @@ aws-smithy-types = { version = "1.9.4", features = ["http-body-1-x"] }
 # string は、help の値の名（訳の file から引いた、持ち物の字）を value_name に渡すため。
 clap = { version = "4.6", features = ["derive", "env", "string"] }
 clap_complete = "4.6"
-# 字（help）を、言語ごとの file（locales/）から引く。file は build の時に binary へ埋める（crates/server と同じ版と features）。
+# 字（help）を、言語ごとの file（locales/）から引く。file は build の時に binary へ埋める（crates/server と同じバージョンと features）。
 fluent-templates = { version = "0.15.1", default-features = false, features = ["macros", "walkdir"] }
 http-body-util = "0.1"
 serde_json = "1"

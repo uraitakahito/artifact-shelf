@@ -290,7 +290,7 @@ fn 日本語で_行をまたぐ出力の並びは_鍵へ移す前と同じ() {
     assert_eq!(
         ran.stdout,
         format!(
-            "置き場: {}（生きている）\nサーバーの版: {version}\nartifact-shelf の版: {version}\n",
+            "置き場: {}（生きている）\nサーバーのバージョン: {version}\nartifact-shelf のバージョン: {version}\n",
             s.url
         )
     );

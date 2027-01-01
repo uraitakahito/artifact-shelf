@@ -3,7 +3,7 @@
 Usage: artifact-shelf [OPTIONS] <COMMAND>
 
 Commands:
-  status      置き場が生きているかと、サーバーの版を見る
+  status      置き場が生きているかと、サーバーのバージョンを見る
   page        ページを探す・読む・置く・消す
   file        file（画像・PDF・字の file）を探す・読む・置く・消す
   backup      DB のバックアップ（SQLite の file 1 つ）を取る

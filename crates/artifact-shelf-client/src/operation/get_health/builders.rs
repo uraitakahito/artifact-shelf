@@ -22,7 +22,7 @@ impl crate::operation::get_health::builders::GetHealthInputBuilder {
 }
 /// Fluent builder constructing a request to `GetHealth`.
 ///
-/// 動いているかと、artifact-shelf の版。
+/// 動いているかと、artifact-shelf のバージョン。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct GetHealthFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,

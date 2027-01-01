@@ -11,7 +11,7 @@ help-artifact-shelf = ページと file の置き場（artifact-shelf）を操�
 help-url = 置き場の URL
 help-lang = 言語（無ければ、環境変数 ARTIFACT_SHELF_LANG・LC_ALL・LC_MESSAGES・LANG から決める。どれも無ければ英語）
 
-help-status = 置き場が生きているかと、サーバーの版を見る
+help-status = 置き場が生きているかと、サーバーのバージョンを見る
 help-status-json = JSON で出す
 
 help-page = ページを探す・読む・置く・消す
@@ -155,7 +155,7 @@ out-answer-unreadable-in-time = 置き場の答えを読めない: 10 秒で読�
 out-answer-unreadable = 置き場の答えを読めない: { $error }
 out-answer-stalled = 置き場の答えが { $seconds } 秒届かない（途中で止まった）
 out-answer-cut = 置き場の答えが途中で切れた: { $error }
-out-unknown-operation = 置き場（{ $url }）が、この CLI（artifact-shelf { $version }）の呼ぶ操作を知らない（置き場の版が古い）。置き場を上げて、版を合わせる
+out-unknown-operation = 置き場（{ $url }）が、この CLI（artifact-shelf { $version }）の呼ぶ操作を知らない（置き場のバージョンが古い）。置き場を上げて、バージョンを合わせる
 
 # どの命令にも（src/main.rs・src/output.rs）
 out-cannot-start = 動かせない: { $error }
@@ -174,8 +174,8 @@ out-project-name = project の名は、英数字と . _ - で 255 字まで: { $
 out-status-refused = 置き場が生きていると答えなかった
 out-status-store = 置き場: { $url }（{ $state }）
 out-status-alive = 生きている
-out-status-server-version = サーバーの版: { $version }
-out-status-cli-version = artifact-shelf の版: { $version }
+out-status-server-version = サーバーのバージョン: { $version }
+out-status-cli-version = artifact-shelf のバージョン: { $version }
 
 # backup
 out-backup-refused = 置き場が DB のバックアップを返さなかった

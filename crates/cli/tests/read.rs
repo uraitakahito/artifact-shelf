@@ -13,13 +13,13 @@ fn status_reports_the_server_version() {
     assert_eq!(ran.code, 0, "{}", ran.stderr);
     let version = env!("CARGO_PKG_VERSION");
     assert!(
-        ran.stdout.contains(&format!("サーバーの版: {version}")),
+        ran.stdout.contains(&format!("サーバーのバージョン: {version}")),
         "{}",
         ran.stdout
     );
     assert!(
         ran.stdout
-            .contains(&format!("artifact-shelf の版: {version}")),
+            .contains(&format!("artifact-shelf のバージョン: {version}")),
         "{}",
         ran.stdout
     );
@@ -81,7 +81,7 @@ fn requests_name_127_0_0_1_as_the_host_and_skip_the_proxy() {
         "{head}"
     );
     assert!(!head.contains("origin:"), "{head}");
-    assert!(ran.stdout.contains("サーバーの版: 9.9.9"), "{}", ran.stdout);
+    assert!(ran.stdout.contains("サーバーのバージョン: 9.9.9"), "{}", ran.stdout);
 }
 
 #[test]
