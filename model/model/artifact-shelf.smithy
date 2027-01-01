@@ -1,7 +1,7 @@
 $version: "2"
 
 // artifact-shelf（ページと file の置き場）の API。決まりは docs/src/api.md。共通の形（ai.common）は castlist の release の tag で固めて取った
-// model/castlist/common.smithy（ci/gen.sh が版と digest を見る）。
+// model/castlist/common.smithy（ci/gen.sh がバージョンと digest を見る）。
 // 例（@httpRequestTests・@httpResponseTests）の id は、castlist の定義と 1 つの model に入って重なれないので、頭に ArtifactShelf を付ける。
 namespace ai.artifactshelf
 
@@ -50,7 +50,7 @@ service ArtifactShelf {
     ]
 }
 
-/// 動いているかと、artifact-shelf の版。
+/// 動いているかと、artifact-shelf のバージョン。
 @readonly
 @http(method: "GET", uri: "/healthz")
 @httpRequestTests([
@@ -65,7 +65,7 @@ service ArtifactShelf {
 @httpResponseTests([
     {
         id: "ArtifactShelfGetHealthResponse"
-        documentation: "状態と版を返す"
+        documentation: "状態とバージョンを返す"
         protocol: restJson1
         code: 200
         headers: { "Content-Type": "application/json" }
@@ -83,7 +83,7 @@ operation GetHealth {
         @required
         status: String
 
-        /// artifact-shelf の版。
+        /// artifact-shelf のバージョン。
         @required
         version: String
 

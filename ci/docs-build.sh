@@ -2,7 +2,7 @@
 # この本（docs/）を作る: 日本語を docs/book/ に、英語を docs/book/en/ に、検索の索引を docs/book/pagefind/ に。
 # 要る道具（PATH に）: mdbook・mdbook-mermaid・mdbook-gettext・pagefind_extended か pagefind。
 # --no-index: 検索の索引（pagefind）だけを作らず、その検査も飛ばす（pagefind の無い手元で、roster push が push の前に流すため。CI は付けない）。
-# 版は .github/workflows/docs.yml の env。手元での入れ方は docs/src/development.md の「この本を直す」。
+# バージョンは .github/workflows/docs.yml の env。手元での入れ方は docs/src/development.md の「この本を直す」。
 set -euo pipefail
 # mdbook build は、みな ci/mdbook-build.sh で流す（作る間に ERROR・WARN の行が出たら落とす。下で cd するので、先に道を取る）。
 ci=$(cd "$(dirname "$0")" && pwd)

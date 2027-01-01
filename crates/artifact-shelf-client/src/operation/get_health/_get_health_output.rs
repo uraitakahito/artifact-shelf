@@ -5,7 +5,7 @@
 pub struct GetHealthOutput {
     /// いつも `ok`。
     pub status: ::std::string::String,
-    /// artifact-shelf の版。
+    /// artifact-shelf のバージョン。
     pub version: ::std::string::String,
     /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来て、断った要求の数（2.0.0 から断る。1.x では、絞りの `actor` も含めて受けた数）。
     pub legacy_sender_queries: i64,
@@ -16,7 +16,7 @@ impl GetHealthOutput {
         use std::ops::Deref;
         self.status.deref()
     }
-    /// artifact-shelf の版。
+    /// artifact-shelf のバージョン。
     pub fn version(&self) -> &str {
         use std::ops::Deref;
         self.version.deref()
@@ -59,18 +59,18 @@ impl GetHealthOutputBuilder {
     pub fn get_status(&self) -> &::std::option::Option<::std::string::String> {
         &self.status
     }
-    /// artifact-shelf の版。
+    /// artifact-shelf のバージョン。
     /// This field is required.
     pub fn version(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.version = ::std::option::Option::Some(input.into());
         self
     }
-    /// artifact-shelf の版。
+    /// artifact-shelf のバージョン。
     pub fn set_version(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.version = input;
         self
     }
-    /// artifact-shelf の版。
+    /// artifact-shelf のバージョン。
     pub fn get_version(&self) -> &::std::option::Option<::std::string::String> {
         &self.version
     }

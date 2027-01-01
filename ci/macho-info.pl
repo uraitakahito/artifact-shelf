@@ -3,7 +3,7 @@
 # release に付ける CLI（macOS・arm64）は Linux の runner で作るので、macOS の otool・file の代わりにこれで見る。
 # 出す行:
 #   kind: Mach-O 64-bit executable arm64   （そうでなければ、見えた値をそのまま）
-#   minos: <版>                            （LC_BUILD_VERSION の、動く macOS の下限）
+#   minos: <バージョン>                            （LC_BUILD_VERSION の、動く macOS の下限）
 #   codesign: yes|no                       （LC_CODE_SIGNATURE があるか。arm64 の macOS は、署名の無い binary を動かさない）
 #   dylib: <path>                          （つながる library。1 つに 1 行）
 # 使い方: ci/macho-info.pl <binary>

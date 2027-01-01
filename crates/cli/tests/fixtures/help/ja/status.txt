@@ -1,4 +1,4 @@
-置き場が生きているかと、サーバーの版を見る
+置き場が生きているかと、サーバーのバージョンを見る
 
 Usage: artifact-shelf status [OPTIONS]
 

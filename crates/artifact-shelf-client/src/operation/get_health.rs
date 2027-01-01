@@ -302,7 +302,7 @@ mod get_health_test {
         ::pretty_assertions::assert_eq!(uri.path(), "/healthz", "path was incorrect");
     }
 
-    /// 状態と版を返す
+    /// 状態とバージョンを返す
     /// Test ID: ArtifactShelfGetHealthResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]

@@ -174,8 +174,8 @@ fn emit(out: &[u8]) -> Result<(), Failure> {
     }
 }
 
-/// `GET /healthz`（`GetHealth`）で、生きているかとサーバーの版を見る。形の版は、定義の release の tag との
-/// `smithy diff` が守るので、版の突き合わせはしない（定義より古い置き場は code 4）。
+/// `GET /healthz`（`GetHealth`）で、生きているかとサーバーのバージョンを見る。形のバージョンは、定義の release の tag との
+/// `smithy diff` が守るので、バージョンの突き合わせはしない（定義より古い置き場は code 4）。
 async fn status(store: &Store, args: &StatusArgs) -> Result<Vec<u8>, Failure> {
     let health = store
         .api

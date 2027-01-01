@@ -3,7 +3,7 @@
 ページ（HTML）と file（画像・PDF・字の file）の置き場のサーバー。置かれたページと file を DB（SQLite）に持ち、番号を付け、API で絞って探せるようにする。artifact-shelf は画面を持たず、一覧の画面は lightboard（castlist・artifact-shelf・message-records・four-keys などの画面をまとめて出すサーバー）が出す。
 `roster page`・`roster file` の命令（[roster](https://github.com/uraitakahito/roster)）が、ここの API を呼ぶ。
 AI のメンバーどうしのメッセージの記録は、ここには無く、[message-records](https://github.com/uraitakahito/message-records)（前の名 pagetray）が持つ。画面は lightboard が出す。
-artifact-shelf は、2026-12 に pagetray 2.1.1 から分けた（AI-59）。この本の「（pagetray 2.1.0 から）」のような版の注は、分ける前の pagetray の版（[CHANGELOG.md](https://github.com/uraitakahito/artifact-shelf/blob/main/CHANGELOG.md) の「pagetray の版」）。artifact-shelf の版は、「（artifact-shelf 1.1.0 から）」のように名を付けて書く。
+artifact-shelf は、2026-12 に pagetray 2.1.1 から分けた（AI-59）。この本の「（pagetray 2.1.0 から）」のようなバージョンの注は、分ける前の pagetray のバージョン（[CHANGELOG.md](https://github.com/uraitakahito/artifact-shelf/blob/main/CHANGELOG.md) の「pagetray のバージョン」）。artifact-shelf のバージョンは、「（artifact-shelf 1.1.0 から）」のように名を付けて書く。
 
 ```mermaid
 flowchart LR
@@ -19,7 +19,7 @@ flowchart LR
 
 | 章 | 中身 |
 |---|---|
-| [動かす](run.md) | 起こす・確かめる・DB のバックアップを取る・バックアップから戻す・止める・版を上げる |
+| [動かす](run.md) | 起こす・確かめる・DB のバックアップを取る・バックアップから戻す・止める・バージョンを上げる |
 | [CLI](cli.md) | 置き場を端末から操作する命令の入れ方と一覧 |
 | [API の仕様](api.md) | 呼ぶ側が頼ってよい形（操作・誤り・守りの層） |
 | [release を出す](release.md) | image を出す手順と、image に入ってよい物 |
@@ -46,7 +46,7 @@ flowchart LR
 | `GET /api/events` | 置かれるたび・書かれるたびに 1 件を push（SSE。file は `event: file`、返事は `event: reply`、印は `event: review`） |
 | `GET /api/backup` | DB のバックアップ |
 | `GET /api/logs` | 残した記録 |
-| `GET /healthz` | 生きているかと、サーバーの版（`{"status":"ok","version":"<version>","legacySenderQueries":<数>}`。数は、送り手の古い名で来た要求の数） |
+| `GET /healthz` | 生きているかと、サーバーのバージョン（`{"status":"ok","version":"<version>","legacySenderQueries":<数>}`。数は、送り手の古い名で来た要求の数） |
 
 - **同じ host の中からだけ**: `Host` が `127.0.0.1`・`localhost` でない要求と、`Origin` の付いた書く要求は断る（例外は無い。[API の仕様](api.md) の「守りの層」）。
 - **誤りの文の言語**: 誤りの `message` は、頼みの `Accept-Language` の言語（`ja` か `en`）で返す（pagetray 2.1.0 から）。言語を付けない頼みには、英語。CLI（`artifact-shelf`）の help と出力は、`--lang` か環境変数 `ARTIFACT_SHELF_LANG` の言語で出て、無ければ環境の言語、それも無ければ英語（[CLI](cli.md) の「言語」）。

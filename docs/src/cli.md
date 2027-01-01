@@ -22,7 +22,7 @@ artifact-shelf status
 
 | 命令 | すること |
 |---|---|
-| `artifact-shelf status` | 置き場が生きているかと、サーバーの版と CLI の版を出す（`GetHealth`。`--json` は `url`・`server`・`cli`） |
+| `artifact-shelf status` | 置き場が生きているかと、サーバーのバージョンと CLI のバージョンを出す（`GetHealth`。`--json` は `url`・`server`・`cli`） |
 | `artifact-shelf page list` | ページを絞って探す（`ListPages`。新しい順） |
 | `artifact-shelf page view <page>` | ページの本文を出す（手の道）。`--web` で browser に、`-o <file>` で file に |
 | `artifact-shelf page put <file>` | ページを置く（`CreatePage`。`-` は stdin）。置いたページの URL を出す |
@@ -58,7 +58,7 @@ artifact-shelf file put shot.png --project p --key AI-24 --reviewed
 ### 置く（`page put`）
 
 - `--project`（か環境変数 `ARTIFACT_SHELF_PROJECT`）・`--key`・`--kind` が要る。project を今いる folder から勝手に決めることは無い（置き間違いを防ぐため）。
-- 番号は置き場が決める。同じ project・Key・種類に置き直すと次の番号になり、前の版は残る。
+- 番号は置き場が決める。同じ project・Key・種類に置き直すと次の番号になり、前のバージョンは残る。
 - 置く人の役割は `--role`（か `ARTIFACT_SHELF_ROLE`。既定は `human`）、居場所は `--workspace`。
 - 出す URL は、一覧と同じく、頼んだ先（`--url`）で組む（`file put` も同じ）。`--json` は、ページの記録にその `url` を足した物。
 
@@ -167,7 +167,7 @@ ARTIFACT_SHELF_LANG=ja artifact-shelf status
 
 誤りの訳は stderr に 1 行で出る。stdout には、頼んだ物だけが出る。
 
-- API には版の header が無く、形の版は定義の release の tag との `smithy diff` が守る（[API の仕様](api.md) の「共通の決まり」）。壊す形の替わりは無いので、置き場の版が CLI より古くて困るのは、CLI の呼ぶ操作が置き場に無い時だけ。それを code 1 の断りとせず、code 4 の「置き場を上げる」と分けて出す。
+- API にはバージョンの header が無く、形のバージョンは定義の release の tag との `smithy diff` が守る（[API の仕様](api.md) の「共通の決まり」）。壊す形の替わりは無いので、置き場のバージョンが CLI より古くて困るのは、CLI の呼ぶ操作が置き場に無い時だけ。それを code 1 の断りとせず、code 4 の「置き場を上げる」と分けて出す。
 
 ## `roster page` との関わり
 

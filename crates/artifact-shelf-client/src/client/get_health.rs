@@ -5,7 +5,7 @@ impl super::Client {
     /// - The fluent builder takes no input, just [`send`](crate::operation::get_health::builders::GetHealthFluentBuilder::send) it.
     /// - On success, responds with [`GetHealthOutput`](crate::operation::get_health::GetHealthOutput) with field(s):
     ///   - [`status(String)`](crate::operation::get_health::GetHealthOutput::status): いつも `ok`。
-    ///   - [`version(String)`](crate::operation::get_health::GetHealthOutput::version): artifact-shelf の版。
+    ///   - [`version(String)`](crate::operation::get_health::GetHealthOutput::version): artifact-shelf のバージョン。
     ///   - [`legacy_sender_queries(i64)`](crate::operation::get_health::GetHealthOutput::legacy_sender_queries): 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来て、断った要求の数（2.0.0 から断る。1.x では、絞りの `actor` も含めて受けた数）。
     /// - On failure, responds with [`SdkError<GetHealthError>`](crate::operation::get_health::GetHealthError)
     pub fn get_health(&self) -> crate::operation::get_health::builders::GetHealthFluentBuilder {

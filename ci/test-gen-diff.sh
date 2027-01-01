@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # ci/gen.sh --diff の試験: 定義を壊す形に変えると exit 1 になり、変えなければ通るか、を見る（AI-70）。
 # 壊す変わりは 3 つ: 必須の項目を足す・項目の型を替える・操作を外す。それぞれ smithy diff の事の名（AddedRequiredMember など）が出るかも見る。
-# 壊しても、版の大きい数を上げていれば通すか（わざと入れる壊す変わり）、小さい数だけなら止めるかも見る。
+# 壊しても、バージョンの大きい数を上げていれば通すか（わざと入れる壊す変わり）、小さい数だけなら止めるかも見る。
 # castlist から取った定義（model/castlist/）は、ai.castlist の項目の並べ替え（ChangedMemberOrder）だけを通し、ほかは止めるかも見る（t-9j3q）。
 # CASTLIST_TAG を上げた時は、castlist の定義の差を比べず（ai.castlist の型の替えも通す）、自分の定義が use する ai.common の形と、
 # それが参照する形の中身が替わった時だけ止めるかも見る（t-2gjz）。
-# repo を一時の folder に clone し、今の ci/gen.sh・model/・Cargo.toml を写して commit し、今の版の release の tag を打ってから
+# repo を一時の folder に clone し、今の ci/gen.sh・model/・Cargo.toml を写して commit し、今のバージョンの release の tag を打ってから
 # （比べる相手を今の定義にする。本物の tag の定義が今と違っても試験は揺れない）、定義を書き替えて流す。
 # repo の中の物は変えない。Smithy の CLI と jar は ci/gen.sh の cache を使う（CI では job model の cache）。
 set -euo pipefail
@@ -31,7 +31,7 @@ common_model=model/castlist/common.smithy
 castlist_reorder='s/(\nstructure SessionRow \{\n)(    \@required\n    id: SessionId\n)\n(    \@required\n    name: String\n)/$1$3\n$2/'
 castlist_change_type='s/(\nstructure SessionRow \{\n(?:.*\n)*?    name): String\n/$1: Integer\n/'
 common_reorder='s/(\nstructure SessionSummary \{\n)(    \@required\n    id: SessionId\n)\n((?:    \/\/\/.*\n)*    \@required\n    name: String\n)/$1$3\n$2/'
-# tag の側の CASTLIST_TAG を前の版にする（CASTLIST_TAG を上げた PR の形）。
+# tag の側の CASTLIST_TAG を前のバージョンにする（CASTLIST_TAG を上げた PR の形）。
 gen_script=ci/gen.sh
 castlist_tag_down='s/\nCASTLIST_TAG=v\K[0-9.]+\n/0.0.1\n/'
 # 参照される形（SessionSummary の kind の型）の中身を替える（字の比べだけを見る。替え方は何でもよい）。
@@ -44,7 +44,7 @@ ng() {
   exit 1
 }
 
-# 試すたびに、今の repo の写しを作り直し、今の定義に今の版の tag を打つ（版の後ろの - からは除く。gen.sh は - の付く tag を選ばない）。
+# 試すたびに、今の repo の写しを作り直し、今の定義に今のバージョンの tag を打つ（バージョンの後ろの - からは除く。gen.sh は - の付く tag を選ばない）。
 # 書き替えと file の組（$1・$2、$3・$4、…）を渡すと、tag の側の file だけを書き替え、tag を打った後に今の物へ戻す。
 fresh() {
   local version i
@@ -69,27 +69,27 @@ edit() {
   ! cmp -s "$work/before" "$file" || ng "試験の書き替えが定義に当たらない: $1"
 }
 
-# 版の大きい数を上げる（1.0.0 からは 1 つ目の数、0.x の間は 2 つ目の数）。
+# バージョンの大きい数を上げる（1.0.0 からは 1 つ目の数、0.x の間は 2 つ目の数）。
 bump_major() {
   local manifest="$work/repo/Cargo.toml" version major minor next
   version=$(sed -n 's/^version = "\(.*\)"$/\1/p' "$manifest" | head -1)
   IFS=. read -r major minor _ <<<"${version%%-*}"
   if [ "$major" = 0 ]; then next="0.$((minor + 1)).0"; else next="$((major + 1)).0.0"; fi
   perl -0pi -e "s/\\nversion = \"\\Q$version\\E\"\\n/\\nversion = \"$next\"\\n/" "$manifest"
-  grep -qx "version = \"$next\"" "$manifest" || ng "試験の版の上げが Cargo.toml に当たらない"
+  grep -qx "version = \"$next\"" "$manifest" || ng "試験のバージョン上げが Cargo.toml に当たらない"
 }
 
-# 版の小さい数（1 つ目の数でも 0.x の 2 つ目の数でもない、3 つ目の数）を上げる。
+# バージョンの小さい数（1 つ目の数でも 0.x の 2 つ目の数でもない、3 つ目の数）を上げる。
 bump_patch() {
   local manifest="$work/repo/Cargo.toml" version major minor patch next
   version=$(sed -n 's/^version = "\(.*\)"$/\1/p' "$manifest" | head -1)
   IFS=. read -r major minor patch <<<"${version%%-*}"
   next="$major.$minor.$((patch + 1))"
   perl -0pi -e "s/\\nversion = \"\\Q$version\\E\"\\n/\\nversion = \"$next\"\\n/" "$manifest"
-  grep -qx "version = \"$next\"" "$manifest" || ng "試験の版の上げが Cargo.toml に当たらない"
+  grep -qx "version = \"$next\"" "$manifest" || ng "試験のバージョン上げが Cargo.toml に当たらない"
 }
 
-# 名: 書き替え（空なら書き替えない）: 版を上げるか（major・patch か空）: 待つ終わりのコード: 出るはずの字
+# 名: 書き替え（空なら書き替えない）: バージョンを上げるか（major・patch か空）: 待つ終わりのコード: 出るはずの字
 # : tag の側を書き替える file（空なら今の側の $model を書き替える）: tag の側をさらに書き替える組（書き替え・file）…
 run_case() {
   local name=$1 subst=$2 bump=$3 want=$4 expect=$5 tag_file=${6:-} code
@@ -118,8 +118,8 @@ run_case "定義を変えない" "" "" 0 "壊す形に変わっていない"
 run_case "必須の項目を足す" "$add_required" "" 1 AddedRequiredMember
 run_case "項目の型を替える" "$change_type" "" 1 ChangedMemberTarget
 run_case "操作を外す" "$remove_operation" "" 1 RemovedOperationBinding
-run_case "操作を外し、版の大きい数を上げる" "$remove_operation" major 0 "版の大きい数を上げた"
-run_case "操作を外し、版の小さい数だけを上げる" "$remove_operation" patch 1 RemovedOperationBinding
+run_case "操作を外し、バージョンの大きい数を上げる" "$remove_operation" major 0 "バージョンの大きい数を上げた"
+run_case "操作を外し、バージョンの小さい数だけを上げる" "$remove_operation" patch 1 RemovedOperationBinding
 run_case "ai.castlist の項目を並べ替える" "$castlist_reorder" "" 0 "壊す形に変わっていない" "$castlist_model"
 run_case "ai.castlist の項目の型を替える" "$castlist_change_type" "" 1 ChangedMemberTarget "$castlist_model"
 run_case "ai.common の項目を並べ替える" "$common_reorder" "" 1 ChangedMemberOrder "$common_model"
@@ -127,7 +127,7 @@ run_case "CASTLIST_TAG を上げ、ai.castlist の項目の型を替える" "$ca
 run_case "CASTLIST_TAG を上げ、use する ai.common の形の中身を替える" "$common_reorder" "" 1 "ai.common#SessionSummary" "$common_model" "$castlist_tag_down" "$gen_script"
 run_case "CASTLIST_TAG を上げ、use する形が参照する ai.common の形の中身を替える" "$common_kind_pattern" "" 1 "ai.common#SessionKind" "$common_model" "$castlist_tag_down" "$gen_script"
 run_case "CASTLIST_TAG を上げ、use する形が参照する ai.common の形の trait の後に空の行を入れる" "$common_kind_blank" "" 0 "置き換えて比べる" "$common_model" "$castlist_tag_down" "$gen_script"
-echo "ci/gen.sh --diff は、壊す変わり 3 つを止め、変えない定義と版の大きい数を上げた壊す変わりを通し、小さい数だけを上げた壊す変わりを止めた"
+echo "ci/gen.sh --diff は、壊す変わり 3 つを止め、変えない定義とバージョンの大きい数を上げた壊す変わりを通し、小さい数だけを上げた壊す変わりを止めた"
 echo "castlist から取った定義は、ai.castlist の項目の並べ替えだけを通し、ai.castlist の型の替えと ai.common の並べ替えを止めた"
 echo "CASTLIST_TAG を上げた時は、castlist の定義の差を比べず、use する ai.common の形（と参照する形）の中身の替わりを止め、trait の後の空の行では止めなかった"
 finish

@@ -5,7 +5,7 @@
 | `crates/server/` | server（package と binary `artifact-shelf-server`）。image（`Containerfile`）に `/artifact-shelf-server` の名で入る |
 | `crates/server/src/main.rs` | 起こす binary。設定を読む・起こす・止める |
 | `crates/server/src/lib.rs`・`guard.rs` | 道筋（生成した骨と手の道を 1 つの Router に並べる）と、同じ host の中からの要求だけを受ける守りの層 |
-| `crates/server/src/db.rs` | 接続・移行・SQL。ほかの版の server の DB を断る所も |
+| `crates/server/src/db.rs` | 接続・移行・SQL。ほかのバージョンの server の DB を断る所も |
 | `crates/server/src/pages.rs`・`files.rs`・`list.rs`・`search.rs`・`marks.rs`・`remove.rs`・`facets.rs` | ページと file を置く・探す・印を書く・消す・絞り込みの候補を数える・ページを見たレビューを探す・受ける file の種類を返す（生成した操作の handler）と、ページの本文・file の中身を返す道 |
 | `crates/server/src/castlist.rs` | 置かれる時に、送り手を castlist に聞く（castlist の定義から作った client で。1 秒まで待つ）。聞く先の設定を読む |
 | `crates/server/src/hand.rs` | 手の道の DB のバックアップ（`GET /api/backup`）と記録（`GET /api/logs`） |
@@ -22,11 +22,11 @@
 | `docs/` | この本（mdBook）。原文は `docs/src/` の日本語で、`docs/src/api.md` が、呼ぶ側との API の仕様。直し方は下の「この本を直す」 |
 | `.claude/roles/config.jsonc` | `roster` に向けた、環境 `artifact-shelf` の宣言 |
 
-Rust は `rustup` で入れる（Homebrew の `rust` は `rust-toolchain.toml` を読まない）。版は `rust-toolchain.toml` が決め、この repo の中で `cargo` を打つと、その版が入って使われる。
+Rust は `rustup` で入れる（Homebrew の `rust` は `rust-toolchain.toml` を読まない）。バージョンは `rust-toolchain.toml` が決め、この repo の中で `cargo` を打つと、そのバージョンが入って使われる。
 
-Rust の版を上げる時は、`Containerfile` の build の段の image（`rust:<版>-alpine`）の tag と digest も一緒に替える。この image は、Docker Hub でなく ECR Public（`public.ecr.aws/docker/library/rust`。Docker の公式の image の写し）から取る。digest は `docker buildx imagetools inspect public.ecr.aws/docker/library/rust:<版>-alpine` の `Digest`。CI の job `image` と release の `check` は、この image を `ci/pull-base-image.sh` で先に取る。registry との通信が切れたら 4 分まで間を空けて取り直し、ECR Public が `toomanyrequests: Data limit exceeded`（送り元の IP の月の上限。login 無しで 500 GB。GitHub の runner は IP を共用する）で断った時と、取り直しを使い切った時は、同じ digest を予備の `mirror.gcr.io/library/rust`（Google の、Docker Hub の公式の image の写し）から取り、`--build-context` で FROM を差し替えて build する（AI-123）。予備は写し（cache）で、古い digest やまだ写していない digest を持たないことがあるので、版を上げたら `docker buildx imagetools inspect mirror.gcr.io/library/rust@<digest>` が同じ digest を返すかも見る。
+Rust のバージョンを上げる時は、`Containerfile` の build の段の image（`rust:<バージョン>-alpine`）の tag と digest も一緒に替える。この image は、Docker Hub でなく ECR Public（`public.ecr.aws/docker/library/rust`。Docker の公式の image の写し）から取る。digest は `docker buildx imagetools inspect public.ecr.aws/docker/library/rust:<バージョン>-alpine` の `Digest`。CI の job `image` と release の `check` は、この image を `ci/pull-base-image.sh` で先に取る。registry との通信が切れたら 4 分まで間を空けて取り直し、ECR Public が `toomanyrequests: Data limit exceeded`（送り元の IP の月の上限。login 無しで 500 GB。GitHub の runner は IP を共用する）で断った時と、取り直しを使い切った時は、同じ digest を予備の `mirror.gcr.io/library/rust`（Google の、Docker Hub の公式の image の写し）から取り、`--build-context` で FROM を差し替えて build する（AI-123）。予備は写し（cache）で、古い digest やまだ写していない digest を持たないことがあるので、バージョンを上げたら `docker buildx imagetools inspect mirror.gcr.io/library/rust@<digest>` が同じ digest を返すかも見る。
 
-CI の job `advisories` の cargo-deny は、release の binary を版と checksum で固定して置く。上げる時は `.github/workflows/ci.yml` の `CARGO_DENY_VERSION` と `CARGO_DENY_SHA256` を一緒に替える（checksum は、[cargo-deny の release](https://github.com/EmbarkStudios/cargo-deny/releases) に付いている `…-x86_64-unknown-linux-musl.tar.gz.sha256` の値）。どちらも自動では上がらない（この repo は Dependabot を使っていない）。
+CI の job `advisories` の cargo-deny は、release の binary をバージョンと checksum で固定して置く。上げる時は `.github/workflows/ci.yml` の `CARGO_DENY_VERSION` と `CARGO_DENY_SHA256` を一緒に替える（checksum は、[cargo-deny の release](https://github.com/EmbarkStudios/cargo-deny/releases) に付いている `…-x86_64-unknown-linux-musl.tar.gz.sha256` の値）。どちらも自動では上がらない（この repo は Dependabot を使っていない）。
 
 ```sh
 brew install rustup                              # keg-only。PATH に /opt/homebrew/opt/rustup/bin を足す
@@ -36,16 +36,16 @@ cargo test --locked
 ARTIFACT_SHELF_DB=/tmp/pages.db ARTIFACT_SHELF_LISTEN=127.0.0.1:18801 cargo run --bin artifact-shelf-server   # 手元で起こす
 ```
 
-GitHub Actions でも同じ順に流す（`.github/workflows/ci.yml`）。試験は、試験ごとに一時の DB を作る。workflow の `image` は、`Containerfile` を arm64 の runner で build し、[image に入る物](release.md#image-に入る物) を確かめ（`ci/check-image.sh`）、空の image の中で起きて API で置いて読めること・断る答えが restJson1 の形であること・止める合図で終わること・起こし直しても残ることを見る（`ci/smoke-image.sh <image>`）。終わりに、出した v1.0.0 の image（digest で固める）が書いた volume を、この image で開いて読めるかも見る。release の workflow も、同じ 2 つを push の前に流す。workflow の `cli` は、release に付ける CLI（macOS・arm64）を、出す時と同じ script（`ci/build-cli.sh`）で、Linux（arm64）の runner で作る（zig と cargo-zigbuild。版と sha256 は `ci/cli-cross-tools.txt` で固める）。binary の形・つながる library・版・秘密の走査を確かめ（`ci/check-cli.sh`）、同じ source から作った Linux の binary を同じ commit のサーバーに向けて打ち、tar を作って中身を見る（`ci/pack-cli.sh`。許しの文の一覧は `ci/about-cli.sh`）。release の `check-cli` も同じ段を流す。GitHub の macOS の runner は取り合いで、付かずに止まることがあるので（2026-12-23 の毎日の回が、15 分待っても runner が付かずに取り消された）、2026-12-23 から使わない（前は毎日 1 度、macOS の runner で見ていた）。Linux では macOS の binary を動かせないので、本物の Mac で CLI が動くかは、どの workflow も見ない。
+GitHub Actions でも同じ順に流す（`.github/workflows/ci.yml`）。試験は、試験ごとに一時の DB を作る。workflow の `image` は、`Containerfile` を arm64 の runner で build し、[image に入る物](release.md#image-に入る物) を確かめ（`ci/check-image.sh`）、空の image の中で起きて API で置いて読めること・断る答えが restJson1 の形であること・止める合図で終わること・起こし直しても残ることを見る（`ci/smoke-image.sh <image>`）。終わりに、出した v1.0.0 の image（digest で固める）が書いた volume を、この image で開いて読めるかも見る。release の workflow も、同じ 2 つを push の前に流す。workflow の `cli` は、release に付ける CLI（macOS・arm64）を、出す時と同じ script（`ci/build-cli.sh`）で、Linux（arm64）の runner で作る（zig と cargo-zigbuild。バージョンと sha256 は `ci/cli-cross-tools.txt` で固める）。binary の形・つながる library・バージョン・秘密の走査を確かめ（`ci/check-cli.sh`）、同じ source から作った Linux の binary を同じ commit のサーバーに向けて打ち、tar を作って中身を見る（`ci/pack-cli.sh`。許しの文の一覧は `ci/about-cli.sh`）。release の `check-cli` も同じ段を流す。GitHub の macOS の runner は取り合いで、付かずに止まることがあるので（2026-12-23 の毎日の回が、15 分待っても runner が付かずに取り消された）、2026-12-23 から使わない（前は毎日 1 度、macOS の runner で見ていた）。Linux では macOS の binary を動かせないので、本物の Mac で CLI が動くかは、どの workflow も見ない。
 
-API の形（URL・引数の名・JSON の欄）を変える時は、定義（`model/model/artifact-shelf.smithy`）を直す。壊す変わり（前からある呼ぶ側が困る変わり）は、CI の `ci/gen.sh --diff` が落とす（下の「定義と生成」と、[API の仕様](api.md) の「共通の決まり」の「版」）。変えたら、`roster page`（roster の `cli/src/commands/page.ts`）と、その偽の置き場（`cli/test/helpers.ts` の `FakeStore`）も合わせて直す。roster の CI が、この repo の決めた版に向けて、つなぎの試験を流す。
+API の形（URL・引数の名・JSON の欄）を変える時は、定義（`model/model/artifact-shelf.smithy`）を直す。壊す変わり（前からある呼ぶ側が困る変わり）は、CI の `ci/gen.sh --diff` が落とす（下の「定義と生成」と、[API の仕様](api.md) の「共通の決まり」の「バージョン」）。変えたら、`roster page`（roster の `cli/src/commands/page.ts`）と、その偽の置き場（`cli/test/helpers.ts` の `FakeStore`）も合わせて直す。roster の CI が、この repo の決めたバージョンに向けて、つなぎの試験を流す。
 
 - **SQL**: SQL は動く時に組む形（`query`・`query_as`）だけを使うので、build の時の検査の file（`.sqlx/`）は要らない。
 - **当てた移行の SQL は変えない**: 動いている DB が、当てた SQL の中身を覚えている。表を変える時は `crates/server/migrations/` に次の番号の file を足し、`crates/server/tests/migrations.rs` の `UNRELEASED` に名を足す（出したら `RELEASED` に移し、SHA-256 を書く）。出した file が 1 byte でも替わるか、どちらにも名指さない file があると、試験が落ちる。
 - **表を変えたら、DB のページも直す**: 表・列・型・空を許すか・主キーと一意と索引を変えたら、同じ PR で DB のページの元（`docs/figures/` の `db.ja.archify.md`・`db.en.archify.md`・`db-erd.ja.json`・`db-erd.en.json`）を直して描き直し（下の「DB のページを描き直す」）、表を足したなら [用語集](glossary.md) も直す。`crates/server/tests/schema_doc.rs` が、移行を当てた DB と元を突き合わせ、食い違えば落ちる。
 - **記録（`crates/server/src/runlog.rs`）**: 終わり方の印と、大きさで回す記録の file（[動かす](run.md) の「落ちた後に調べる」）。ここだけは、tokio の糸を塞ぐ同期の書き方をする（`panic = "abort"` で、落ちる直前の行を残すため）。上限（`LOG_FILE_MAX`・`LOG_FILES`・`RUNS_MAX`）を変えたら、「落ちた後に調べる」の表も直す。binary を起こして終わり方を見る試験は `crates/server/tests/runlog.rs` と `crates/server/tests/server.rs`（試験ごとに空の folder を作り、その中に DB を置く。記録が DB の隣の `logs/` にできるため）、本物の image での確かめは `ci/smoke-image.sh`。log に出す行は、今までの行と同じく英語の `名=値` の形で書く（頼みの言語の字を書かない。下の「外に出す文」）。
-- **版を上げる**: `Cargo.toml` の `[workspace.package]` の `version` を上げ（server と CLI が同じ版になる。`Cargo.lock` も変わる）、`CHANGELOG.md` に、API の形が替わったかを書く。
-- **crate を上げる**: `.cargo/config.toml` の `global-min-publish-age` が、公開から 2 日たっていない版を選ばせない（Cargo 1.100 から）。上げる時は `cargo update` → 試験 → PR。`cargo install` はこの決まりを見ないので、道具は版を書いて入れる。
+- **バージョンを上げる**: `Cargo.toml` の `[workspace.package]` の `version` を上げ（server と CLI が同じバージョンになる。`Cargo.lock` も変わる）、`CHANGELOG.md` に、API の形が替わったかを書く。
+- **crate を上げる**: `.cargo/config.toml` の `global-min-publish-age` が、公開から 2 日たっていないバージョンを選ばせない（Cargo 1.100 から）。上げる時は `cargo update` → 試験 → PR。`cargo install` はこの決まりを見ないので、道具はバージョンを書いて入れる。
 - **弱点と license の見張り**: workflow の `advisories` が `cargo deny --workspace check advisories licenses`（設定は `deny.toml`。workspace の member をみな見る）を、PR ごとと毎日 1 度流す。`deny.toml` に無い license の crate が入ると落ちる。許す一覧の外の license は、名指した crate 1 つだけに、訳と一緒に許す（今は server が引く `minicbor` の BlueOak-1.0.0 だけ）。
 - **workflow の action**: commit の SHA で固定する（tag は後から中身が替わりうる）。
 - **job の時間の上限**: workflow のどの job にも、時間の上限（`timeout-minutes`）を付ける。付けないと、runner が固まった job は落ちず、GitHub の既定の 6 時間まで「動いている」と出続ける。値は、ふだんの長さに余裕を足して決める。step でなく job に付ける（step の上限は runner が数えるので、runner ごと固まると効かない）。
@@ -57,10 +57,10 @@ API は Smithy の定義から作る。server は定義から作った骨（`cra
 
 - 定義は `model/model/artifact-shelf.smithy`。共通の形 `ai.common` と castlist の定義は、castlist の release の tag から取った `model/castlist/`（tag と digest は `ci/gen.sh` の 1 か所。手で直さない）。
 - 生成した crate（`crates/artifact-shelf-sdk/`・`crates/castlist-client/`・`crates/artifact-shelf-client/`）は `ci/gen.sh` が作る。**手で直さない**。定義を替えたら `ci/gen.sh` を流し、作り直した物も同じ commit に入れる。workspace の member だが、既定の命令（`default-members`）の外。中の protocol の試験は `cargo test --locked -p artifact_shelf_sdk`・`-p castlist_client`・`-p artifact_shelf_client` で流す。定義の例の引数の値は、呼ぶ側が逃がす字（`:` など）を `%3A` と逃がして書く（逃がさずに書くと、呼ぶ側の crate の試験が合わずに落ちる。server の骨の試験は、逃がしを戻してから比べるので、どちらでも通る）。
-- 生成器の版は `model/smithy-build.json`（Maven の物）と `ci/gen.sh`（Smithy の CLI と digest）に書く。`smithy-build.json` に名指した Maven の物は、公開から 2 日たっていなければ `ci/gen.sh` が断る。
+- 生成器のバージョンは `model/smithy-build.json`（Maven の物）と `ci/gen.sh`（Smithy の CLI と digest）に書く。`smithy-build.json` に名指した Maven の物は、公開から 2 日たっていなければ `ci/gen.sh` が断る。
 - 生成器とその依存の jar は、`model/smithy-lock.json`（`smithy lock` が書く一覧と sha1）のとおりに `ci/gen.sh` が取って確かめ、Smithy の CLI に classpath で渡す（Smithy の CLI に Maven で依存を解かせない）。`smithy-build.json` の Maven の物か取り先を替えたら、`ci/gen.sh --lock` で一覧を作り直し、一緒に commit する。
 - Maven の物（pom の見出しと jar）の取り先は、`model/smithy-build.json` の `maven.repositories` の並び（1 番目が Google の Maven Central のミラー、2 番目が Maven Central）。`ci/gen.sh` はこの順に聞く。ミラーは Maven Central のような 429 を返さないが、写しが数時間遅れるので、まだ無い物（404）は Maven Central から取る。404 のほかで落ちた取り先は、その run の間はもう聞かない。jar の sha1 が一覧と違えば、次の取り先へは進まずに止まる。`ci/gen.sh` は終わりに、取り先ごとに取った jar の数を出す（t-24ys）。
-- CI の job `model` が `ci/gen.sh --check`（取った定義が digest と合い、作り直した物が入れてある物と同じか）と `ci/gen.sh --diff`（定義の入った最新の release（rc を除く）から壊す形に変わっていないか）と `ci/test-gen-diff.sh`（その確かめが、必須の項目を足す・型を替える・操作を外すを止めるか。castlist から取った定義は、`ai.castlist` の並べ替えだけを通すか。`CASTLIST_TAG` を上げた時は、castlist の定義の差を比べず、use する `ai.common` の形の中身の替わりを止めるか）を流す。わざと壊す時は、同じ PR で `Cargo.toml` の版の大きい数（0.x の間は 2 つ目の数）を上げる（上げていれば比べずに通す）。castlist から取った定義の `ai.castlist` の項目の並べ替え（`ChangedMemberOrder`）だけは、`model/model/diff-suppressions.smithy` で外す（restJson1 の JSON には効かず、artifact-shelf の API でもない）。その file は消さない（release の tag に入った後に消すと `RemovedMetadata` で落ちる。外すのをやめる時は `metadata suppressions = []` にする）。`CASTLIST_TAG` を上げた時（比べる tag と違う時）は、tag の側の `model/castlist/` を今の物に置き換えて比べ、castlist の定義の差は比べない（castlist の版と review で見る。castlist 5.0.0 が消した操作や型は ERROR で、suppressions で外せない）。置き換えで見えなくなる差のうち、自分の定義が `use` する `ai.common` の形と、それが参照する形（1 段だけ）は、2 つの tag の `common.smithy` の定義の字（doc の行を除く）を比べ、違えば落とす（artifact-shelf の API に出る差のため）。
+- CI の job `model` が `ci/gen.sh --check`（取った定義が digest と合い、作り直した物が入れてある物と同じか）と `ci/gen.sh --diff`（定義の入った最新の release（rc を除く）から壊す形に変わっていないか）と `ci/test-gen-diff.sh`（その確かめが、必須の項目を足す・型を替える・操作を外すを止めるか。castlist から取った定義は、`ai.castlist` の並べ替えだけを通すか。`CASTLIST_TAG` を上げた時は、castlist の定義の差を比べず、use する `ai.common` の形の中身の替わりを止めるか）を流す。わざと壊す時は、同じ PR で `Cargo.toml` のバージョンの大きい数（0.x の間は 2 つ目の数）を上げる（上げていれば比べずに通す）。castlist から取った定義の `ai.castlist` の項目の並べ替え（`ChangedMemberOrder`）だけは、`model/model/diff-suppressions.smithy` で外す（restJson1 の JSON には効かず、artifact-shelf の API でもない）。その file は消さない（release の tag に入った後に消すと `RemovedMetadata` で落ちる。外すのをやめる時は `metadata suppressions = []` にする）。`CASTLIST_TAG` を上げた時（比べる tag と違う時）は、tag の側の `model/castlist/` を今の物に置き換えて比べ、castlist の定義の差は比べない（castlist のバージョンと review で見る。castlist 5.0.0 が消した操作や型は ERROR で、suppressions で外せない）。置き換えで見えなくなる差のうち、自分の定義が `use` する `ai.common` の形と、それが参照する形（1 段だけ）は、2 つの tag の `common.smithy` の定義の字（doc の行を除く）を比べ、違えば落とす（artifact-shelf の API に出る差のため）。
 - server の試験は `crates/server/tests/`、CLI の試験は `crates/cli/tests/`。試験だけの commit を先に作り、落ちるのを見てから実装を足す。
 
 ## 外に出す文
@@ -103,7 +103,7 @@ API は Smithy の定義から作る。server は定義から作った骨（`cra
 | `ci/mdbook-build.sh` | `mdbook build` を流し、作る間に ERROR・WARN の行が出たら落とす（mdbook は、include の先の file が無くても ERROR の行を出すだけで exit 0 で終わるため。SUMMARY.md に在って file の無い章は、`book.toml` の `create-missing = false` で mdbook が落ちる）。`ci/docs-build.sh` が、mdbook build の代わりに呼ぶ |
 | `ci/test-mdbook-build.sh` | 上の script の試験。偽の mdbook で、ERROR・WARN の行と exit を見る（CI の job `test`）。`--with-mdbook` を付けると、本物の mdbook で、欠けた本の写し（include の先が無い・章の file が無い）を `ci/docs-build.sh` が落とすかも見る（job `docs` と、push の前の確かめ） |
 
-道具は、workflow の `env` に書いた版を入れる（上げる時は、workflow の版と checksum を一緒に上げる）。
+道具は、workflow の `env` に書いたバージョンを入れる（上げる時は、workflow のバージョンと checksum を一緒に上げる）。
 
 ```sh
 cargo install mdbook@0.5.4 mdbook-mermaid@0.17.1 --locked
@@ -116,7 +116,7 @@ python3 -m http.server -d docs/book
 
 `ci/docs-build.sh` が本を `docs/book/` に作る。最後の行で配り、`http://localhost:8000/` で見る。
 
-- **mdbook-i18n-helpers は commit を名指して入れる**: 公開済みの 0.4.0 は、訳した本で囲み（`> [!WARNING]` など）を崩す。直し（[#344](https://github.com/google/mdbook-i18n-helpers/pull/344)）を含む版が出たら、版の名指しに替える。
+- **mdbook-i18n-helpers は commit を名指して入れる**: 公開済みの 0.4.0 は、訳した本で囲み（`> [!WARNING]` など）を崩す。直し（[#344](https://github.com/google/mdbook-i18n-helpers/pull/344)）を含むバージョンが出たら、バージョンの名指しに替える。
 - **原文を直したら、同じ PR で英語も直す**: `ci/docs-po.sh` を流すと、足した段落が `docs/po/en.po` に空の訳で入り、変えた段落に `#, fuzzy` の印が付く。空の所と印の所を訳し、印の行を消す。`ci/docs-po.sh --check` が通れば済み（CI も同じ検査を流す。原文にあって訳に無い段落・`fuzzy` の残り・訳に残った日本語があると落ちる）。
 - **コードの塊**: 訳に出るのは、コードの中の註（`#` の行）と、引用符の中の字だけ。命令の中の置き換えの名は訳せないので、`<version>` のように英字で書く。行の後ろに付けた註は、取り出されないことがある（`ci/docs-build.sh` が、英語の本に日本語が残っていれば落ちる）。
 - **訳さない物も `msgstr` に書く**: 命令・URL だけの項は、原文をそのまま写す。link の先の file の名（`run.md` など）は変えない。見出しを指す `#…` は、英語の本では見出しの id が訳した題から作られるので、訳した見出しの id に書き替える（`release.md#image-に入る物` → `release.md#what-goes-into-the-image`）。
@@ -135,7 +135,7 @@ python3 -m http.server -d docs/book
   ARTIFACT_SHELF_E2E_CHANNEL=chrome pnpm test:docs
   ```
 
-- **Node の依存**: 依存は `@playwright/test` の 1 つで、版は `e2e/package.json` にそのまま書く（`^` を付けない）。`pnpm-lock.yaml` を commit し、CI は `--frozen-lockfile` で入れる。`pnpm-workspace.yaml` の `minimumReleaseAge` が、公開から 2 日たっていない版を入れさせない。弱点は、workflow の `advisories` が `pnpm audit` で、PR ごとと毎日 1 度見る。版は手で上げる（Playwright を上げると browser も替わるので、試験が通るのを見る）。`package.json` の版を書き替え、`pnpm install` → 試験 → PR。
+- **Node の依存**: 依存は `@playwright/test` の 1 つで、バージョンは `e2e/package.json` にそのまま書く（`^` を付けない）。`pnpm-lock.yaml` を commit し、CI は `--frozen-lockfile` で入れる。`pnpm-workspace.yaml` の `minimumReleaseAge` が、公開から 2 日たっていないバージョンを入れさせない。弱点は、workflow の `advisories` が `pnpm audit` で、PR ごとと毎日 1 度見る。バージョンは手で上げる（Playwright を上げると browser も替わるので、試験が通るのを見る）。`package.json` のバージョンを書き替え、`pnpm install` → 試験 → PR。
 - **図**: ```` ```mermaid ```` の塊で書く。構文を間違えても build は通る。描けるかは、本の試験が見る（図のある章は `docs.spec.ts` の `FIGURES` に並べる。図を足した章は、そこにも足す）。
 - **検索と言葉の切り替え**: `docs/theme/site.js` は、mdBook の画面の `#mdbook-menu-bar` と `path_to_root` に頼っている。mdBook を上げても検索の枠が開くこと・言葉が切り替わることは、本の試験が見る。
 
@@ -149,7 +149,7 @@ python3 -m http.server -d docs/book
 | `docs/figures/db-erd.ja.json`・`db-erd.en.json` | 表どうしの結びの図（ERD）。表・列・キーと、結び（実線は外部キーか `rowid`、点線は同じ値で結ぶだけ） |
 | `docs/figures/db.ja.html`・`db.en.html` | 描いた物。手で直さない |
 
-描くには node と、`ci/docs-figures.sh` の `ARCHIFY_VERSION` の版の Archify が要る（手元だけ。image にも CLI にも入らない）。
+描くには node と、`ci/docs-figures.sh` の `ARCHIFY_VERSION` のバージョンの Archify が要る（手元だけ。image にも CLI にも入らない）。
 
 ```sh
 git clone --depth 1 --branch v3.3.5 https://github.com/tt-a1i/archify.git /tmp/archify

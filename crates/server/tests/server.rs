@@ -10,7 +10,7 @@ use common::server::Server;
 use common::{remove_db, temp_db};
 
 #[test]
-fn healthz_は版を返す() {
+fn healthz_はバージョンを返す() {
     let server = Server::start();
     let answer = server.get("/healthz");
     assert_eq!(answer.status, 200, "{answer:?}");
@@ -224,7 +224,7 @@ fn 新着の知らせを聞いている者がいても_止める合図で閉じ�
 }
 
 #[test]
-fn 起きた行は版と待ち受ける所と_db_を出す() {
+fn 起きた行はバージョンと待ち受ける所と_db_を出す() {
     let db = temp_db("start-line");
     let mut server = Server::start_at(&db);
     let out = server.stdout();

@@ -2,13 +2,13 @@
 # binary 1 つ・空の /data・/licenses（配る時に添える許しの文）だけを置く。
 # 入れるのは server（crates/server の artifact-shelf-server）。image の中の path は /artifact-shelf-server（ci/check-image.sh と
 # ci/image-contents.txt が見る）。
-# build の段の Rust の版は rust-toolchain.toml と合わせる（合わないと、build の中で別の版を取りに行く）。
+# build の段の Rust のバージョンは rust-toolchain.toml と合わせる（合わないと、build の中で別のバージョンを取りに行く）。
 # image は、Docker の公式の image の写し（Amazon の ECR Public）から取る。Docker Hub は、CI の runner の共用の login が断られると、
 # code と関わりなく build が落ちる（AI-92）。digest は Docker Hub の物と同じ。上げ方は docs/src/development.md。
 FROM public.ecr.aws/docker/library/rust:1.100.0-alpine@sha256:8d0e82abfdf9a38071e07cabc5afba4ddbe077631a80e4e742a760c38beadc33 AS build
 RUN apk add --no-cache musl-dev curl
 # cargo-about（第三者の許しの文の一覧を作る道具）の release の binary。digest を確かめてから置く。
-# 版を上げる時は、版と 2 つの digest（release の *.sha256 の字）を一緒に替える（CLI の tar の分は、
+# バージョンを上げる時は、バージョンと 2 つの digest（release の *.sha256 の字）を一緒に替える（CLI の tar の分は、
 # ci.yml と release.yml の CARGO_ABOUT_VERSION・CARGO_ABOUT_LINUX_SHA256。aarch64 の値は、それと
 # 同じ値にする）。
 RUN set -eu; arch="$(uname -m)"; \
@@ -30,7 +30,7 @@ RUN cargo build --release --locked -p artifact-shelf-server && mkdir /data
 # COPYRIGHT-library.html）・static に入る musl libc（licenses/musl-COPYRIGHT）・LICENSE も authors も持たない
 # crate の著作権の行（licenses/third-party-holders.txt）・artifact-shelf 自身の LICENSE・
 # static に入る libwebp（libwebp-sys の crate が持つ C の source。BSD-3-Clause と特許の許し。crate の vendor/ から写す。
-# 取った crate の版は Cargo.lock の 1 つだけなので、在るのが 1 つでなければ落とす）。
+# 取った crate のバージョンは Cargo.lock の 1 つだけなので、在るのが 1 つでなければ落とす）。
 # --frozen（offline）にするため、先に cargo fetch で全ての target の crate を取る。
 RUN cargo fetch --locked && mkdir /licenses \
  && cargo about generate --frozen --fail -m crates/server/Cargo.toml \

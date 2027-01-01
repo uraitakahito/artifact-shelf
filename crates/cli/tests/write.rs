@@ -39,7 +39,7 @@ fn put_prints_the_url_and_the_store_numbers_the_pages() {
     let ran = s.run(&put_args(file, "plan"));
     assert_eq!(ran.code, 0, "{}", ran.stderr);
     assert_eq!(ran.stdout, format!("{}/p/AI-22/plan-1.html\n", s.url));
-    // 置き直すと、次の番号になる。前の版は残る。
+    // 置き直すと、次の番号になる。前のバージョンは残る。
     assert_eq!(
         s.run(&put_args(file, "plan")).stdout,
         format!("{}/p/AI-22/plan-2.html\n", s.url)

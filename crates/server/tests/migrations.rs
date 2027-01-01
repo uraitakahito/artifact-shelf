@@ -1,4 +1,4 @@
-//! 移行の file と、移行の表の合わない DB。出した移行の file は 1 byte も替えない。後の版が書いた DB は、移行を当てずに断る。
+//! 移行の file と、移行の表の合わない DB。出した移行の file は 1 byte も替えない。後のバージョンが書いた DB は、移行を当てずに断る。
 mod common;
 
 use std::path::{Path, PathBuf};
@@ -11,9 +11,9 @@ use sha2::{Digest, Sha256, Sha384};
 use sqlx::migrate::MigrateError;
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 
-/// 出した版（1.0.0 から）が当てた移行の file と、その SHA-256。1 byte も替えない（替えると checksum が変わり、動いている DB を
+/// 出したバージョン（1.0.0 から）が当てた移行の file と、その SHA-256。1 byte も替えない（替えると checksum が変わり、動いている DB を
 /// sqlx の移行が「中身の違う移行」として断る）。直す時は新しい番号の file を足す。
-/// 値は `git show <出した版の tag>:crates/server/migrations/<file> | shasum -a 256`（0001・0002 は pagetray の v1.0.0・v1.1.0、
+/// 値は `git show <出したバージョンの tag>:crates/server/migrations/<file> | shasum -a 256`（0001・0002 は pagetray の v1.0.0・v1.1.0、
 /// 0003 は artifact-shelf の v1.0.0、0004 は v2.0.0）。
 const RELEASED: [(&str, &str); 4] = [
     (
@@ -71,8 +71,8 @@ async fn ours() -> String {
     checksum("0001_init.sql").await
 }
 
-/// 出した版が書いた DB の形を作る: 出した移行の file（[`RELEASED`]）の初めの `upto` 個を当て、当てた印を移行の表に書く
-/// （sqlx が当てた時と同じ版と checksum）。`rows` の SQL で行を置いてから閉じる。
+/// 出したバージョンが書いた DB の形を作る: 出した移行の file（[`RELEASED`]）の初めの `upto` 個を当て、当てた印を移行の表に書く
+/// （sqlx が当てた時と同じバージョンと checksum）。`rows` の SQL で行を置いてから閉じる。
 async fn released_db(tag: &str, upto: usize, rows: &[&str]) -> PathBuf {
     let path = temp_db(tag);
     let pool = SqlitePoolOptions::new()
@@ -141,7 +141,7 @@ where
     value
 }
 
-/// 移行の表の行（版・名・checksum の 16 進）と表を 1 つ持つ DB を作る。
+/// 移行の表の行（バージョン・名・checksum の 16 進）と表を 1 つ持つ DB を作る。
 async fn ledger_db(tag: &str, rows: &[(i64, &str, String)]) -> PathBuf {
     let path = temp_db(tag);
     let pool = SqlitePoolOptions::new()
@@ -180,7 +180,7 @@ async fn ledger_db(tag: &str, rows: &[(i64, &str, String)]) -> PathBuf {
     path
 }
 
-/// DB の表の名と、移行の表の版。
+/// DB の表の名と、移行の表のバージョン。
 async fn contents(path: &Path) -> (Vec<String>, Vec<i64>) {
     let pool = SqlitePoolOptions::new()
         .max_connections(1)
@@ -350,8 +350,8 @@ async fn a_database_from_1_x_renames_the_sender_columns_and_keeps_the_rows() {
     remove_db(&path);
 }
 
-/// 後の版（移行を足した版）が書いた DB は、書いた版で起こすよう言って断り、移行を 1 つも当てない
-/// （この server の版 1 を当てていない DB でも、当てる前に断る）。この server の移行は 5 つなので、後の版の移行は 6。
+/// 後のバージョン（移行を足したバージョン）が書いた DB は、書いたバージョンで起こすよう言って断り、移行を 1 つも当てない
+/// （この server のバージョン 1 を当てていない DB でも、当てる前に断る）。この server の移行は 5 つなので、後のバージョンの移行は 6。
 #[tokio::test]
 async fn a_database_from_a_later_version_is_refused_without_applying_migrations() {
     let ours = ours().await;
@@ -362,7 +362,7 @@ async fn a_database_from_a_later_version_is_refused_without_applying_migrations(
         let path = ledger_db("refuse-later", &rows).await;
         let before = contents(&path).await;
         let e = match Db::open(&path).await {
-            Ok(_) => panic!("後の版の DB を開いた（{rows:?}）"),
+            Ok(_) => panic!("後のバージョンの DB を開いた（{rows:?}）"),
             Err(e) => e,
         };
         assert!(
@@ -370,7 +370,8 @@ async fn a_database_from_a_later_version_is_refused_without_applying_migrations(
             "{e}"
         );
         assert!(
-            e.to_string().contains("この server より新しい版の DB"),
+            e.to_string()
+                .contains("この server より新しいバージョンの DB"),
             "{e}"
         );
         assert!(e.to_string().contains("移行 6"), "{e}");
@@ -379,7 +380,7 @@ async fn a_database_from_a_later_version_is_refused_without_applying_migrations(
     }
 }
 
-/// 中身の違う移行を当てた DB は、ふつうの移行の誤りの訳で断る（後の版の訳を出さない）。
+/// 中身の違う移行を当てた DB は、ふつうの移行の誤りの訳で断る（後のバージョンの訳を出さない）。
 #[tokio::test]
 async fn a_database_with_a_modified_migration_is_refused_as_a_migration_failure() {
     let path = ledger_db("refuse-modified", &[(1, "init", "00".repeat(48))]).await;
@@ -392,12 +393,12 @@ async fn a_database_with_a_modified_migration_is_refused_as_a_migration_failure(
         "{e}"
     );
     assert!(e.to_string().starts_with("DB の移行に落ちた"), "{e}");
-    assert!(!e.to_string().contains("新しい版"), "{e}");
+    assert!(!e.to_string().contains("新しいバージョン"), "{e}");
     remove_db(&path);
 }
 
-/// binary も、後の版が書いた DB（この server の移行をみな当てた後に、後の版の移行を 1 つ当てた物）では起きずに 1 で終わり、
-/// 後の版の訳を stdout と記録の置き場（DB の隣の logs/ の server.log と、終わり方の印の runs.log）に残す。
+/// binary も、後のバージョンが書いた DB（この server の移行を全て当てた後に、後のバージョンの移行を 1 つ当てた物）では起きずに 1 で終わり、
+/// 後のバージョンの訳を stdout と記録の置き場（DB の隣の logs/ の server.log と、終わり方の印の runs.log）に残す。
 #[tokio::test]
 async fn the_binary_refuses_a_database_from_a_later_version() {
     let path = temp_db("refuse-later-binary");
@@ -429,7 +430,7 @@ async fn the_binary_refuses_a_database_from_a_later_version() {
         }
         if Instant::now() > deadline {
             child.kill().unwrap();
-            panic!("後の版の DB で起きたまま");
+            panic!("後のバージョンの DB で起きたまま");
         }
         tokio::time::sleep(Duration::from_millis(50)).await;
     };
@@ -438,7 +439,7 @@ async fn the_binary_refuses_a_database_from_a_later_version() {
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert_eq!(status.code(), Some(1), "{stdout}{stderr}");
     let reason = format!(
-        "この server より新しい版の DB（この server の migrations に無い移行 {later} を当ててある）"
+        "この server より新しいバージョンの DB（この server の migrations に無い移行 {later} を当ててある）"
     );
     assert!(
         stdout.contains(&reason),

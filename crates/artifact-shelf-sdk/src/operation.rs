@@ -156,7 +156,7 @@ mod get_health_test {
         );
     }
 
-    /// 状態と版を返す
+    /// 状態とバージョンを返す
     /// Test ID: ArtifactShelfGetHealthResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
