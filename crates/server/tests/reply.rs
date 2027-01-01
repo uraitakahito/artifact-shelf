@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 const CONFIRM: &str = "/p/SKILLS-14/confirm-1.html";
 const BRIEF: &str = "/p/SKILLS-14/brief-1.html";
 const REVIEW: &str = "/p/SKILLS-14/review-1.html";
-/// 確認のページの `waits_on` が空でない行の数（CEO の待ちは空で持つ）。
+/// 確認のページの `waits_on` が空でない行の数（HUMAN の待ちは空で持つ）。
 const WAITS_ON: &str = "select count(*) from pages where kind = 'confirm' and waits_on is not null";
 const SE: &str = "role=software-engineer&workspace=workspace:1";
 
@@ -61,7 +61,7 @@ async fn a_page_waits_for_a_reply_until_it_is_answered() {
     assert_eq!(asked["title"], "confirm");
     let asked_at = asked["askedAt"].as_str().unwrap().to_owned();
     assert!(asked_at.ends_with('Z'), "{asked_at}");
-    // CEO の待ちには waitsOn が出ない。答えに url は無い。
+    // HUMAN の待ちには waitsOn が出ない。答えに url は無い。
     assert_eq!(
         keys(&asked),
         [
@@ -129,16 +129,16 @@ async fn a_review_wait_is_not_a_reply_the_product_manager_owes() {
     let escalated = ok(&app, REVIEW, waiting(Some("tpm"))).await;
     assert_eq!(escalated["waitsOn"], "tpm");
 
-    // on が無ければ CEO の分だけ。
+    // on が無ければ HUMAN の分だけ。
     assert_eq!(app.paths("reply=waiting").await, [CONFIRM]);
     assert_eq!(app.paths("reply=waiting&on=pm").await, [CONFIRM]);
     assert_eq!(app.paths("reply=waiting&on=review").await, [BRIEF]);
     assert_eq!(app.paths("reply=waiting&on=tpm").await, [REVIEW]);
-    // CEO の待ちの記録には waitsOn が出ない。
+    // HUMAN の待ちの記録には waitsOn が出ない。
     let (_, _, listed) = app.json("/api/pages?kind=confirm").await;
     assert!(listed["pages"][0].get("waitsOn").is_none(), "{listed}");
 
-    // 答えると、その相手の「答えた」に入る。CEO の「答えた」には入らない。
+    // 答えると、その相手の「答えた」に入る。HUMAN の「答えた」には入らない。
     let done = ok(&app, BRIEF, answered(Some("review"))).await;
     assert_eq!(done["waitsOn"], "review");
     assert!(done["answeredAt"].is_string());
@@ -227,7 +227,7 @@ async fn answering_for_the_wrong_party_changes_nothing() {
     let (_, _, listed) = app.json("/api/pages?kind=brief").await;
     assert!(listed["pages"][0].get("askedAt").is_none(), "{listed}");
 
-    // レビューを待つ依頼書は、on の無い答え（CEO）でも、ほかの相手でも替わらない。
+    // レビューを待つ依頼書は、on の無い答え（HUMAN）でも、ほかの相手でも替わらない。
     let brief = ok(&app, BRIEF, waiting(Some("review"))).await;
     for body in [answered(None), answered(Some("pm")), answered(Some("tpm"))] {
         conflict(&app, BRIEF, body).await;
@@ -235,7 +235,7 @@ async fn answering_for_the_wrong_party_changes_nothing() {
     assert_eq!(app.paths("reply=waiting&on=review").await, [BRIEF]);
     assert!(app.paths("reply=answered").await.is_empty());
 
-    // CEO の確認を、レビューの相手として答えたにはできない。
+    // HUMAN の確認を、レビューの相手として答えたにはできない。
     ok(&app, CONFIRM, waiting(None)).await;
     conflict(&app, CONFIRM, answered(Some("review"))).await;
     assert_eq!(app.paths("reply=waiting").await, [CONFIRM]);
@@ -254,7 +254,7 @@ async fn answering_for_the_wrong_party_changes_nothing() {
     let again = ok(&app, BRIEF, waiting(Some("tpm"))).await;
     assert_eq!(again["waitsOn"], "tpm");
     assert!(again.get("answeredAt").is_none());
-    // CEO に替えれば、waitsOn は消える。
+    // HUMAN に替えれば、waitsOn は消える。
     ok(&app, BRIEF, answered(Some("tpm"))).await;
     let pm = ok(&app, BRIEF, waiting(None)).await;
     assert!(pm.get("waitsOn").is_none(), "{pm}");
